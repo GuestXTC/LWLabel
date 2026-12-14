@@ -5849,7 +5849,7 @@ Used by:
 - [tauri-plugin-fs 2.7.1](https://github.com/tauri-apps/plugins-workspace)
 - [tauri-plugin-opener 2.7.3](https://github.com/tauri-apps/plugins-workspace)
 - [tauri-plugin-process 2.4.0](https://github.com/tauri-apps/plugins-workspace)
-- [tauri-plugin-single-instance 2.5.5](https://github.com/tauri-apps/plugins-workspace)
+- [tauri-plugin-single-instance 2.5.5](https://github.com/tauri-apps/plugins-workspace)（本地补丁：第二实例退出跳过 `cleanup_before_exit`）
 - [tauri-plugin-updater 2.14.1](https://github.com/tauri-apps/plugins-workspace)
 - [tauri-plugin-window-state 2.5.0](https://github.com/tauri-apps/plugins-workspace)
 - [tauri-plugin 2.7.2](https://github.com/tauri-apps/tauri)
