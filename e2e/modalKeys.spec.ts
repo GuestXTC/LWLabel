@@ -1,7 +1,8 @@
 import { test, expect } from '@playwright/test';
+import { openBlankLabel } from './helpers';
 
 test('a key on a dialog button keeps the canvas selection and the view', async ({ page }) => {
-  await page.goto('/');
+  await openBlankLabel(page);
   await page.getByText('Box', { exact: true }).first().dblclick();
   await page.getByRole('button', { name: 'Expand', exact: true }).click();
   const output = page.getByRole('region', { name: 'ZPL' }).getByRole('textbox');
@@ -35,7 +36,7 @@ test('Escape on a dialog closes it and keeps the preview', async ({ page }) => {
       body: Buffer.from(png, 'base64'),
     }),
   );
-  await page.goto('/');
+  await openBlankLabel(page);
   await page.getByText('Box', { exact: true }).first().dblclick();
   await page.getByRole('button', { name: 'Expand', exact: true }).click();
   const preview = page.getByRole('region', { name: 'ZPL' }).getByRole('button', { name: 'Preview', exact: true });
@@ -56,7 +57,7 @@ test('Escape on a dialog closes it and keeps the preview', async ({ page }) => {
 });
 
 test('Escape on a dialog closes it and keeps the RFID position pick', async ({ page }) => {
-  await page.goto('/');
+  await openBlankLabel(page);
   const openSettings = async () => {
     await page.getByRole('button', { name: 'File', exact: true }).click();
     await page.getByRole('menuitem', { name: 'Settings…' }).click();

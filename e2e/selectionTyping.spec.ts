@@ -1,4 +1,5 @@
 import { test, expect, type Page } from '@playwright/test';
+import { openBlankLabel } from './helpers';
 
 async function dropOnCanvas(page: Page, entry: string) {
   const row = page.getByText(entry, { exact: true }).first();
@@ -33,7 +34,7 @@ function nodeCenter(page: Page, type: 'Text' | 'Image', text?: string) {
 for (const collapsed of [false, true]) {
   test(`typing immediately after a text drop works with Properties ${collapsed ? 'collapsed' : 'open'}`, async ({ page }) => {
     await page.addInitScript((closed) => localStorage.setItem('zpl-panel-right', closed ? '1' : '0'), collapsed);
-    await page.goto('/');
+    await openBlankLabel(page);
     if (!collapsed) await page.getByRole('searchbox').fill('text');
     await dropOnCanvas(page, 'Text');
 
@@ -65,7 +66,7 @@ for (const collapsed of [false, true]) {
 }
 
 test('a Code 128 drop keeps the open tab, and Enter and double-click open the content field', async ({ page }) => {
-  await page.goto('/');
+  await openBlankLabel(page);
   const grid = page.getByRole('button', { name: 'Grid', exact: true });
   const gridBefore = await grid.getAttribute('aria-pressed');
   const layers = page.getByRole('tab', { name: 'Layers' });
@@ -91,7 +92,7 @@ test('a Code 128 drop keeps the open tab, and Enter and double-click open the co
 });
 
 test('a serial text drop selects its start value', async ({ page }) => {
-  await page.goto('/');
+  await openBlankLabel(page);
   await page.getByRole('searchbox').fill('serial');
   await dropOnCanvas(page, 'Serial');
   const seed = page.getByRole('textbox', { name: 'Start value' });
@@ -102,7 +103,7 @@ test('a serial text drop selects its start value', async ({ page }) => {
 });
 
 test('Enter opens the content field while the ZPL panel is expanded', async ({ page }) => {
-  await page.goto('/');
+  await openBlankLabel(page);
   await dropOnCanvas(page, 'Text');
   const editor = page.getByRole('textbox', { name: 'Type text or insert a variable…' });
   await expect(editor).toBeFocused();
@@ -114,7 +115,7 @@ test('Enter opens the content field while the ZPL panel is expanded', async ({ p
 });
 
 test('Enter stays with an open context menu', async ({ page }) => {
-  await page.goto('/');
+  await openBlankLabel(page);
   await dropOnCanvas(page, 'Text');
   const editor = page.getByRole('textbox', { name: 'Type text or insert a variable…' });
   await expect(editor).toBeFocused();
@@ -129,7 +130,7 @@ test('Enter stays with an open context menu', async ({ page }) => {
 });
 
 test('a right-click straight after a click opens only the context menu', async ({ page }) => {
-  await page.goto('/');
+  await openBlankLabel(page);
   await dropOnCanvas(page, 'Code 128');
   const layers = page.getByRole('tab', { name: 'Layers' });
   await layers.click();
@@ -141,7 +142,7 @@ test('a right-click straight after a click opens only the context menu', async (
 });
 
 test('a selected text field leaves the menu and canvas keys available', async ({ page }) => {
-  await page.goto('/');
+  await openBlankLabel(page);
   await dropOnCanvas(page, 'Text');
   const editor = page.getByRole('textbox', { name: 'Type text or insert a variable…' });
   await expect(editor).toBeFocused();
@@ -191,7 +192,7 @@ test('a selected text field leaves the menu and canvas keys available', async ({
 });
 
 test('double-click and Enter preserve an imported field binding', async ({ page }) => {
-  await page.goto('/');
+  await openBlankLabel(page);
   await page.getByRole('button', { name: 'File', exact: true }).click();
   await page.getByRole('menuitem', { name: 'Import ZPL' }).click();
   const dialog = page.getByRole('dialog');

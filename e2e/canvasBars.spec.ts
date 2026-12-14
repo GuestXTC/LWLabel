@@ -1,4 +1,5 @@
 import { test, expect, type Locator, type Page } from '@playwright/test';
+import { openBlankLabel } from './helpers';
 
 // jsdom lays nothing out, so no bar has a size there.
 
@@ -42,7 +43,7 @@ test.describe(() => {
   for (const width of [900, 820]) {
     test(`the view bar keeps every control inside the canvas at ${width} px`, async ({ page }) => {
       await page.setViewportSize({ width, height: 720 });
-      await page.goto('/');
+      await openBlankLabel(page);
       const canvas = await box(page.locator('main'));
       const controls = await page.locator('main button').all();
       expect(controls.length).toBeGreaterThanOrEqual(7);

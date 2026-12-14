@@ -2,8 +2,10 @@ import { describe, expect, it } from "vitest";
 import { formatVersionLabel } from "./appVersion";
 
 describe("formatVersionLabel", () => {
-  it("shows the requested 0.01 label for the semver 0.0.1 build", () => {
+  it("appends the patch digit for 0.0.N builds", () => {
     expect(formatVersionLabel("0.0.1")).toBe("0.01");
+    expect(formatVersionLabel("0.0.2")).toBe("0.02");
+    expect(formatVersionLabel("0.0.12")).toBe("0.12");
   });
 
   it("keeps every other version unchanged", () => {

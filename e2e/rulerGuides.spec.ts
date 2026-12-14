@@ -1,4 +1,5 @@
 import { test, expect, type Page } from '@playwright/test';
+import { openBlankLabel } from './helpers';
 
 // Needs the real browser because the guides are Konva nodes, which jsdom does not draw.
 
@@ -9,6 +10,10 @@ interface Line {
 
 const RULER = 20;
 const pageErrors: Error[] = [];
+
+// A blank label is not persisted, so only an imported design comes back after a
+// reload; the persistence test needs a document the storage layer has saved.
+const SAMPLE_ZPL = '^XA\n^PW400\n^LL200\n^FO20,20^A0N,30,0^FDHi^FS\n^XZ';
 
 test.beforeEach(({ page }) => {
   pageErrors.length = 0;
@@ -42,8 +47,21 @@ async function canvas(page: Page) {
 }
 
 async function open(page: Page) {
-  await page.goto('/');
+  await openBlankLabel(page);
   await expect(page.getByRole('button', { name: 'File', exact: true })).toBeVisible();
+  const origin = await page.locator('.konvajs-content').boundingBox();
+  if (!origin) throw new Error('no canvas');
+  return origin;
+}
+
+/** Same as open(), but through an imported design the store persists. */
+async function openPersisted(page: Page) {
+  await page.goto('/');
+  await page.getByRole('button', { name: 'File', exact: true }).click();
+  await page.getByRole('menuitem', { name: 'Import ZPL' }).click();
+  await page.getByRole('dialog').getByRole('textbox').fill(SAMPLE_ZPL);
+  await page.getByRole('button', { name: 'Import', exact: true }).click();
+  await expect(page.getByRole('dialog')).toBeHidden();
   const origin = await page.locator('.konvajs-content').boundingBox();
   if (!origin) throw new Error('no canvas');
   return origin;
@@ -82,7 +100,7 @@ test('a guide comes out of a ruler, moves by its mark and drops back on a ruler'
 });
 
 test('a guide from the left ruler stands upright and survives a reload', async ({ page }) => {
-  const origin = await open(page);
+  const origin = await openPersisted(page);
   await page.mouse.move(origin.x + RULER / 2, origin.y + 300);
   await page.mouse.down();
   await page.mouse.move(origin.x + 260, origin.y + 300, { steps: 6 });
