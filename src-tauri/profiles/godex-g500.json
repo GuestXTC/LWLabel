@@ -1,0 +1,12 @@
+{
+  "id": "godex-g500",
+  "vendor": "Godex",
+  "match": { "driverPattern": "Godex*G500*", "queuePattern": "*G500*" },
+  "pdl": ["zpl", "epl"],
+  "dpi": [203, 300],
+  "maxWidthMm": 108,
+  "features": { "cutter": true, "peeler": false, "blackMark": true, "rfid": false },
+  "port": { "raw": 9100, "usb": true },
+  "rawPassthrough": true,
+  "notes": "支持 ZPL/EPL 双指令集"
+}

@@ -1,0 +1,4686 @@
+{
+  "^XA": {
+    "hash": "f3d074de",
+    "summary": "Bắt đầu một định dạng nhãn mới. Các lệnh sau nó xác định các trường, xử lý phương tiện và hoạt động của máy in cho nhãn đó."
+  },
+  "^XZ": {
+    "hash": "bf5bc6ff",
+    "summary": "Đóng định dạng nhãn hiện tại và gửi nó để in."
+  },
+  "^PW": {
+    "hash": "872ad16c",
+    "summary": "Đặt chiều rộng có thể in theo dấu chấm. Nội dung vượt quá chiều rộng đó sẽ bị máy in cắt bớt.",
+    "reference": {
+      "hash": "7f2591f0",
+      "params": [
+        {
+          "meaning": "chiều rộng in tính bằng dấu chấm",
+          "values": "2 đến chiều rộng nhãn",
+          "default": "giá trị được lưu lần cuối"
+        }
+      ]
+    }
+  },
+  "^LL": {
+    "hash": "86c085dc",
+    "summary": "Đặt độ dài nhãn theo dấu chấm, xác định nơi kết thúc định dạng có thể in.",
+    "reference": {
+      "hash": "97877e8d",
+      "params": [
+        {
+          "meaning": "chiều dài nhãn tính bằng dấu chấm",
+          "values": "1 đến 32000",
+          "default": "cài đặt máy in"
+        },
+        {
+          "meaning": "áp dụng cho tất cả các phương tiện truyền thông",
+          "values": "Chỉ N liên tục, Y tất cả phương tiện",
+          "default": "N"
+        }
+      ]
+    }
+  },
+  "^LH": {
+    "hash": "d8a36b68",
+    "summary": "Di chuyển vị trí ban đầu của nhãn, thay đổi điểm gốc được sử dụng bởi tọa độ trường sau này.",
+    "reference": {
+      "hash": "87ecbcbd",
+      "params": [
+        {
+          "meaning": "vị trí ban đầu của nhãn trục x",
+          "values": "0 đến 32000",
+          "default": "0 hoặc giá trị được lưu lần cuối"
+        },
+        {
+          "meaning": "vị trí ban đầu của nhãn trục y",
+          "values": "0 đến 32000",
+          "default": "0 hoặc giá trị được lưu lần cuối"
+        }
+      ]
+    }
+  },
+  "^LS": {
+    "hash": "12991cd1",
+    "summary": "Áp dụng độ lệch ngang cho các vị trí trường để tương thích với các định dạng Zebra cũ hơn.",
+    "reference": {
+      "hash": "6a356728",
+      "params": [
+        {
+          "meaning": "dịch chuyển trái của tất cả các vị trí trường",
+          "values": "-9999 đến 9999",
+          "default": "0"
+        }
+      ]
+    }
+  },
+  "^LT": {
+    "hash": "6d055f3e",
+    "summary": "Thêm phần bù dọc cho toàn bộ định dạng so với cạnh trên của phương tiện.",
+    "reference": {
+      "hash": "7fb651cd",
+      "params": [
+        {
+          "meaning": "di chuyển toàn bộ định dạng lên hoặc xuống theo hàng dấu chấm",
+          "values": "-120 đến 120, XiIIIPlus 600 dpi -240 đến 240"
+        }
+      ]
+    }
+  },
+  "^MU": {
+    "hash": "a9e9b73e",
+    "summary": "Đặt đơn vị tọa độ thành dấu chấm, inch hoặc milimét và có thể chia tỷ lệ định dạng giữa các độ phân giải in.",
+    "reference": {
+      "hash": "ab766c80",
+      "params": [
+        {
+          "meaning": "đơn vị tọa độ cho các trường sau",
+          "values": "D chấm, I inch, M mm",
+          "default": "D"
+        },
+        {
+          "meaning": "định dạng độ phân giải cơ sở tính bằng số chấm trên mỗi inch",
+          "values": "150, 200, 300"
+        },
+        {
+          "meaning": "độ phân giải mục tiêu để chuyển đổi sang",
+          "values": "300, 600"
+        }
+      ]
+    }
+  },
+  "^MM": {
+    "hash": "715bf316",
+    "summary": "Đặt chế độ xử lý giấy sau khi in, bao gồm các chế độ xé, bóc, cắt, tua lại và bôi.",
+    "reference": {
+      "hash": "188f7006",
+      "params": [
+        {
+          "meaning": "chế độ xử lý phương tiện sau khi in",
+          "values": "T xé, bóc P, tua lại R, đầu phun A, máy cắt C, máy cắt trễ D, F rfid, K kiosk",
+          "default": "cài đặt máy in"
+        },
+        {
+          "meaning": "bóc trước nhãn tiếp theo",
+          "values": "N no, Y yes",
+          "default": "N"
+        }
+      ]
+    }
+  },
+  "^MT": {
+    "hash": "11020285",
+    "summary": "Chọn chế độ truyền nhiệt hoặc nhiệt trực tiếp, phù hợp với việc phương tiện được tải có sử dụng ruy băng hay không.",
+    "reference": {
+      "hash": "6bd664fd",
+      "params": [
+        {
+          "meaning": "loại phương tiện được máy in sử dụng",
+          "values": "T truyền nhiệt, D truyền nhiệt trực tiếp"
+        }
+      ]
+    }
+  },
+  "^PQ": {
+    "hash": "2ee04fa7",
+    "summary": "Đặt số lượng in, tạm dừng hoặc cắt nhóm và sao chép theo giá trị sê-ri.",
+    "reference": {
+      "hash": "45d2bc7d",
+      "params": [
+        {
+          "meaning": "tổng số nhãn cần in",
+          "values": "1 tới 99999999",
+          "default": "1"
+        },
+        {
+          "meaning": "nhãn được in trước khi tạm dừng",
+          "values": "1 tới 99999999",
+          "default": "0"
+        },
+        {
+          "meaning": "bản sao của từng số sê-ri",
+          "values": "0 đến 99999999",
+          "default": "0"
+        },
+        {
+          "meaning": "ghi đè số lần tạm dừng",
+          "values": "N no, Y yes",
+          "default": "N"
+        },
+        {
+          "meaning": "cắt sau một nhãn rfid bị vô hiệu",
+          "values": "N no, Y yes",
+          "default": "Y"
+        }
+      ]
+    }
+  },
+  "^LR": {
+    "hash": "2a57db4c",
+    "summary": "Đảo ngược việc in các trường sau bằng cách hoán đổi nền trước và nền sau.",
+    "reference": {
+      "hash": "a999a955",
+      "params": [
+        {
+          "meaning": "đảo ngược màu in cho các trường sau",
+          "values": "N no, Y yes",
+          "default": "N hoặc giá trị được lưu lần cuối"
+        }
+      ]
+    }
+  },
+  "^PO": {
+    "hash": "747bcecc",
+    "summary": "Xoay định dạng nhãn hoàn chỉnh 180 độ.",
+    "reference": {
+      "hash": "954b8a54",
+      "params": [
+        {
+          "meaning": "in nhãn lộn ngược",
+          "values": "N normal, I invert",
+          "default": "N"
+        }
+      ]
+    }
+  },
+  "^PM": {
+    "hash": "2e2ee22b",
+    "summary": "Phản chiếu vùng có thể in theo chiều ngang.",
+    "reference": {
+      "hash": "12ca3665",
+      "params": [
+        {
+          "meaning": "phản chiếu nhãn từ trái sang phải",
+          "values": "N no, Y yes",
+          "default": "N"
+        }
+      ]
+    }
+  },
+  "^PR": {
+    "hash": "dc62c5d8",
+    "summary": "Đặt tốc độ in, tốc độ xoay và tốc độ nạp ngược tính bằng inch trên giây.",
+    "reference": {
+      "hash": "70b838c7",
+      "params": [
+        {
+          "meaning": "tốc độ in tính bằng inch/giây",
+          "values": "1 đến 14 hoặc A 2, B 3, C 4, D 6, E 8",
+          "default": "6"
+        },
+        {
+          "meaning": "tốc độ quay khi nạp nhãn trống",
+          "values": "2 đến 14",
+          "default": "6"
+        },
+        {
+          "meaning": "tốc độ nạp ngược sau khi in",
+          "values": "2 đến 14",
+          "default": "2"
+        }
+      ]
+    }
+  },
+  "^FO": {
+    "hash": "630ff472",
+    "summary": "Định vị trường tiếp theo từ gốc nhãn bằng cách sử dụng góc trên bên trái của nó.",
+    "reference": {
+      "hash": "6d7d1abf",
+      "params": [
+        {
+          "meaning": "vị trí nằm ngang trong dấu chấm",
+          "values": "0 đến 32000",
+          "default": "0"
+        },
+        {
+          "meaning": "vị trí dọc trong dấu chấm",
+          "values": "0 đến 32000",
+          "default": "0"
+        },
+        {
+          "meaning": "sự biện minh",
+          "values": "0 trái, 1 phải, 2 tự động",
+          "default": "cuối cùng ^FW"
+        }
+      ]
+    }
+  },
+  "^FT": {
+    "hash": "b65c2858",
+    "summary": "Định vị trường tiếp theo từ đường cơ sở hoặc cạnh mã vạch của nó, tạo cho các trường được xoay một điểm neo ổn định.",
+    "reference": {
+      "hash": "8622dfba",
+      "params": [
+        {
+          "meaning": "vị trí nằm ngang trong dấu chấm",
+          "values": "0 đến 32000",
+          "default": "vị trí trường cuối cùng"
+        },
+        {
+          "meaning": "vị trí dọc trong dấu chấm",
+          "values": "0 đến 32000",
+          "default": "vị trí trường cuối cùng"
+        },
+        {
+          "meaning": "sự biện minh",
+          "values": "0 trái, 1 phải, 2 tự động",
+          "default": "cuối cùng ^FW"
+        }
+      ]
+    }
+  },
+  "^FD": {
+    "hash": "7d45febb",
+    "summary": "Cung cấp nội dung cho trường hiện tại, bao gồm văn bản, dữ liệu mã vạch hoặc dữ liệu RFID.",
+    "reference": {
+      "hash": "9d86f113",
+      "params": [
+        {
+          "meaning": "nội dung trường",
+          "values": "bất kỳ dữ liệu có thể in nào lên tới 3072 byte, không có ký tự tiền tố"
+        }
+      ]
+    }
+  },
+  "^FS": {
+    "hash": "315545e6",
+    "summary": "Chấm dứt định nghĩa trường hiện tại."
+  },
+  "^FH": {
+    "hash": "cf2f32c2",
+    "summary": "Cho phép thoát hệ thập lục phân bên trong dữ liệu trường đối với byte nhị phân và ký tự lệnh dành riêng.",
+    "reference": {
+      "hash": "ee6b1d75",
+      "params": [
+        {
+          "meaning": "ký tự chỉ báo thập lục phân",
+          "values": "bất kỳ ký tự nào ngoại trừ tiền tố định dạng và điều khiển",
+          "default": "_"
+        }
+      ]
+    }
+  },
+  "^FR": {
+    "hash": "8558c364",
+    "summary": "Đảo ngược nền trước và nền chỉ cho trường tiếp theo."
+  },
+  "^FX": {
+    "hash": "4b631378",
+    "summary": "Thêm một trường bình luận. Máy in bỏ qua nội dung của nó thông qua dấu phân cách trường tiếp theo.",
+    "reference": {
+      "hash": "fada4673",
+      "params": [
+        {
+          "meaning": "văn bản bình luận không in được",
+          "values": "bất kỳ văn bản nào, bị bỏ qua cho đến lệnh tiếp theo"
+        }
+      ]
+    }
+  },
+  "^FW": {
+    "hash": "e6ac176b",
+    "summary": "Đặt hướng trường mặc định và trên chương trình cơ sở mới hơn, căn chỉnh mặc định.",
+    "reference": {
+      "hash": "46229c71",
+      "params": [
+        {
+          "meaning": "xoay trường mặc định",
+          "values": "N bình thường, R 90 theo chiều kim đồng hồ, I 180, B 270",
+          "default": "N"
+        },
+        {
+          "meaning": "biện minh mặc định",
+          "values": "0 trái, 1 phải, 2 tự động",
+          "default": "tự động cho ^TB, nếu không thì để lại"
+        }
+      ]
+    }
+  },
+  "^FB": {
+    "hash": "fff60b96",
+    "summary": "Bao bọc dữ liệu trường bên trong một khối có chiều rộng cố định với các điều khiển đếm dòng, khoảng cách, thụt lề và căn đều.",
+    "reference": {
+      "hash": "ad6b7cab",
+      "params": [
+        {
+          "meaning": "chiều rộng khối tính bằng dấu chấm",
+          "values": "0 đến chiều rộng nhãn",
+          "default": "0"
+        },
+        {
+          "meaning": "dòng tối đa",
+          "values": "1 đến 9999",
+          "default": "1"
+        },
+        {
+          "meaning": "giãn cách dòng thêm trong dấu chấm",
+          "values": "-9999 đến 9999",
+          "default": "0"
+        },
+        {
+          "meaning": "sự biện minh",
+          "values": "L trái, C ở giữa, R phải, J căn đều",
+          "default": "L"
+        },
+        {
+          "meaning": "treo thụt lề các dòng sau bằng dấu chấm",
+          "values": "0 đến 9999",
+          "default": "0"
+        }
+      ]
+    }
+  },
+  "^TB": {
+    "hash": "82215c30",
+    "summary": "Gói văn bản bên trong hộp có chiều rộng và chiều cao cố định, cắt bớt phần tràn.",
+    "reference": {
+      "hash": "a7cfb9e1",
+      "params": [
+        {
+          "meaning": "xoay khối",
+          "values": "N bình thường, R 90 theo chiều kim đồng hồ, I 180, B 270",
+          "default": "cuối cùng ^A"
+        },
+        {
+          "meaning": "chiều rộng khối tính bằng dấu chấm",
+          "values": "1 cho chiều rộng nhãn",
+          "default": "1"
+        },
+        {
+          "meaning": "chiều cao khối tính bằng dấu chấm",
+          "values": "1 đến chiều dài nhãn",
+          "default": "1"
+        }
+      ]
+    }
+  },
+  "^FN": {
+    "hash": "82f5e3c1",
+    "summary": "Gán một số cho một trường biến ở định dạng được lưu trữ và gọi lại.",
+    "reference": {
+      "hash": "2c9942a6",
+      "params": [
+        {
+          "meaning": "số trường",
+          "values": "0 đến 9999",
+          "default": "0"
+        },
+        {
+          "meaning": "văn bản nhắc KDU tùy chọn",
+          "values": "lên tới 255 ký tự chữ và số"
+        }
+      ]
+    }
+  },
+  "^FV": {
+    "hash": "ccd42fa5",
+    "summary": "Cung cấp dữ liệu cho một trường biến. Không giống như dữ liệu ^FD, nó sẽ bị xóa sau khi in nhãn.",
+    "reference": {
+      "hash": "a86e6531",
+      "params": [
+        {
+          "meaning": "dữ liệu trường biến",
+          "values": "Chuỗi 0 đến 3072 byte"
+        }
+      ]
+    }
+  },
+  "^FE": {
+    "hash": "7edab05e",
+    "summary": "Đặt ký tự được sử dụng để nhúng các giá trị trường được đánh số bên trong một chuỗi trường khác.",
+    "reference": {
+      "hash": "2bb6b78f",
+      "params": [
+        {
+          "meaning": "dấu phân cách nối trường",
+          "values": "bất kỳ ký tự nào ngoại trừ tiền tố định dạng và điều khiển",
+          "default": "#"
+        }
+      ]
+    }
+  },
+  "^FC": {
+    "hash": "a867e6f6",
+    "summary": "Đặt các điểm đánh dấu được sử dụng cho mã thông báo đồng hồ thời gian thực bên trong dữ liệu trường.",
+    "reference": {
+      "hash": "048c0ec1",
+      "params": [
+        {
+          "meaning": "ký tự chỉ báo đồng hồ chính",
+          "values": "bất kỳ ký tự ASCII nào",
+          "default": "%"
+        },
+        {
+          "meaning": "ký tự chỉ báo đồng hồ phụ",
+          "values": "bất kỳ ký tự ASCII nào, khác với một"
+        },
+        {
+          "meaning": "ký tự chỉ báo đồng hồ thứ ba",
+          "values": "bất kỳ ký tự ASCII nào, khác với a và b"
+        }
+      ]
+    }
+  },
+  "^BY": {
+    "hash": "ff32dae7",
+    "summary": "Đặt chiều rộng, tỷ lệ rộng và chiều cao mô-đun mã vạch mặc định cho các trường mã vạch sau.",
+    "reference": {
+      "hash": "50612c57",
+      "params": [
+        {
+          "meaning": "chiều rộng mô-đun tính bằng dấu chấm",
+          "values": "1 đến 10",
+          "default": "2"
+        },
+        {
+          "meaning": "tỷ lệ thanh rộng và hẹp",
+          "values": "2.0 to 3.0 in steps of 0.1",
+          "default": "3.0"
+        },
+        {
+          "meaning": "chiều cao mã vạch tính bằng dấu chấm",
+          "values": "bất kỳ chiều cao nào tính bằng dấu chấm",
+          "default": "10"
+        }
+      ]
+    }
+  },
+  "^FM": {
+    "hash": "3f270842",
+    "summary": "Đặt các phân đoạn PDF417 hoặc MicroPDF417 tại các nguồn gốc cụ thể khi một thông báo trải dài trên nhiều ký hiệu.",
+    "reference": {
+      "hash": "32d7679b",
+      "params": [
+        {
+          "meaning": "trục x của ký hiệu đầu tiên, lặp lại các cặp để biết thêm",
+          "values": "0 đến 32000 hoặc e để bỏ qua biểu tượng này"
+        },
+        {
+          "meaning": "trục y của ký hiệu đầu tiên, lặp lại các cặp để biết thêm",
+          "values": "0 đến 32000 hoặc e để bỏ qua biểu tượng này"
+        }
+      ]
+    }
+  },
+  "^FP": {
+    "hash": "7e64a235",
+    "summary": "Đặt thứ tự ký tự cho trường hiện tại và có thể thêm khoảng cách ký tự bổ sung.",
+    "reference": {
+      "hash": "ba99b0c7",
+      "params": [
+        {
+          "meaning": "hướng in",
+          "values": "H ngang, V dọc, R đảo ngược",
+          "default": "H"
+        },
+        {
+          "meaning": "khoảng cách giữa các ký tự bổ sung trong dấu chấm",
+          "values": "0 đến 9999",
+          "default": "0"
+        }
+      ]
+    }
+  },
+  "^A0": {
+    "hash": "8e0f770f",
+    "summary": "Chọn phông chữ có thể mở rộng thường trú 0 cho trường tiếp theo theo kích thước và hướng được yêu cầu.",
+    "reference": {
+      "hash": "ff3e3dd4",
+      "params": [
+        {
+          "meaning": "định hướng",
+          "values": "N bình thường, R 90 theo chiều kim đồng hồ, I 180, B 270",
+          "default": "cuối cùng ^FW"
+        },
+        {
+          "meaning": "chiều cao ký tự tính bằng dấu chấm",
+          "values": "10 đến 32000",
+          "default": "^CF cuối cùng"
+        },
+        {
+          "meaning": "chiều rộng ký tự tính bằng dấu chấm",
+          "values": "10 đến 32000",
+          "default": "^CF cuối cùng"
+        }
+      ]
+    }
+  },
+  "^A": {
+    "hash": "29c0b50a",
+    "summary": "Chọn phông chữ thường trú theo tên một ký tự, với hướng, chiều cao và chiều rộng tùy chọn.",
+    "reference": {
+      "hash": "6ce2e841",
+      "params": [
+        {
+          "meaning": "tên phông chữ",
+          "values": "A đến Z, 0 đến 9",
+          "default": "^CF cuối cùng"
+        },
+        {
+          "meaning": "định hướng",
+          "values": "N bình thường, R 90 theo chiều kim đồng hồ, I 180, B 270",
+          "default": "cuối cùng ^FW"
+        },
+        {
+          "meaning": "chiều cao ký tự tính bằng dấu chấm",
+          "values": "Có thể mở rộng từ 10 đến 32000, ánh xạ bit chiều cao cơ sở từ 1 đến 10 lần",
+          "default": "^CF cuối cùng"
+        },
+        {
+          "meaning": "chiều rộng ký tự tính bằng dấu chấm",
+          "values": "Có thể mở rộng từ 10 đến 32000, gấp 1 đến 10 lần độ rộng cơ sở được ánh xạ bit",
+          "default": "^CF cuối cùng"
+        }
+      ]
+    }
+  },
+  "^A@": {
+    "hash": "79b7d2f4",
+    "summary": "Chọn tệp phông chữ được lưu trữ cho trường tiếp theo, với hướng, chiều cao và chiều rộng tùy chọn.",
+    "reference": {
+      "hash": "aba82fa4",
+      "params": [
+        {
+          "meaning": "định hướng trường",
+          "values": "N bình thường, R 90 theo chiều kim đồng hồ, I 180, B 270",
+          "default": "cuối cùng ^FW"
+        },
+        {
+          "meaning": "chiều cao ký tự tính bằng dấu chấm",
+          "values": "Có thể mở rộng từ 10 đến 32000, ánh xạ bit chiều cao cơ sở từ 1 đến 10 lần",
+          "default": "^CF cuối cùng"
+        },
+        {
+          "meaning": "chiều rộng ký tự tính bằng dấu chấm",
+          "values": "Khả năng mở rộng 10 đến 32000, ánh xạ bit chiều rộng cơ sở từ 1 đến 10 lần",
+          "default": "^CF cuối cùng"
+        },
+        {
+          "meaning": "ổ đĩa giữ phông chữ",
+          "values": "R DRAM, E flash, thẻ nhớ B, A compact flash",
+          "default": "R"
+        },
+        {
+          "meaning": "tên tập tin phông chữ để sử dụng",
+          "values": "bất kỳ tên phông chữ hợp lệ nào",
+          "default": "^CF cuối cùng"
+        },
+        {
+          "meaning": "phần mở rộng tập tin phông chữ",
+          "values": "Phông chữ FNT, TTF TrueType, phần mở rộng TTE TrueType"
+        }
+      ]
+    }
+  },
+  "^CF": {
+    "hash": "c92321e4",
+    "summary": "Đặt phông chữ dự phòng, chiều cao và chiều rộng được sử dụng bởi các trường văn bản không chỉ định trường nào của riêng chúng.",
+    "reference": {
+      "hash": "40bf32e6",
+      "params": [
+        {
+          "meaning": "phông chữ mặc định",
+          "values": "A đến Z, 0 đến 9",
+          "default": "A"
+        },
+        {
+          "meaning": "chiều cao ký tự mặc định tính bằng dấu chấm",
+          "values": "0 đến 32000",
+          "default": "9"
+        },
+        {
+          "meaning": "chiều rộng ký tự mặc định tính bằng dấu chấm",
+          "values": "0 đến 32000",
+          "default": "5 hoặc giá trị được lưu lần cuối"
+        }
+      ]
+    }
+  },
+  "^CI": {
+    "hash": "b21e3b71",
+    "summary": "Chọn mã hóa được sử dụng để diễn giải dữ liệu trường, bao gồm các trang mã và UTF-8.",
+    "reference": {
+      "hash": "c4702cc7",
+      "params": [
+        {
+          "meaning": "mã hóa ký tự để sử dụng",
+          "values": "0 đến 36, 28 UTF-8, 29 UTF-16BE, 30 UTF-16LE",
+          "default": "0"
+        },
+        {
+          "meaning": "vị trí ký tự để ánh xạ lại",
+          "values": "0 đến 255",
+          "default": "không có"
+        },
+        {
+          "meaning": "vị trí ký tự thay thế",
+          "values": "0 đến 255",
+          "default": "không có"
+        }
+      ]
+    }
+  },
+  "^PA": {
+    "hash": "01139df4",
+    "summary": "Bật bố cục văn bản nâng cao cho các trường sau, bao gồm văn bản hai chiều, tính năng tạo hình và OpenType.",
+    "reference": {
+      "hash": "fb3e7ed3",
+      "params": [
+        {
+          "meaning": "nguồn glyph mặc định",
+          "values": "0 ký tự khoảng trắng, 1 ký tự phông chữ",
+          "default": "0"
+        },
+        {
+          "meaning": "bố cục văn bản hai chiều",
+          "values": "0 tắt, 1 bật",
+          "default": "0"
+        },
+        {
+          "meaning": "tạo hình nhân vật",
+          "values": "0 tắt, 1 bật",
+          "default": "0"
+        },
+        {
+          "meaning": "Hỗ trợ bảng OpenType",
+          "values": "0 tắt, 1 bật",
+          "default": "0"
+        }
+      ]
+    }
+  },
+  "^CW": {
+    "hash": "0e41c729",
+    "summary": "Ánh xạ tên phông chữ một ký tự vào tệp phông chữ được lưu trữ.",
+    "reference": {
+      "hash": "83fde160",
+      "params": [
+        {
+          "meaning": "chữ phông chữ để thêm hoặc thay thế",
+          "values": "A đến Z, 0 đến 9"
+        },
+        {
+          "meaning": "ổ đĩa để lưu trữ phông chữ",
+          "values": "R DRAM, E flash, thẻ nhớ B, A compact flash",
+          "default": "R"
+        },
+        {
+          "meaning": "tên tập tin phông chữ được lưu trữ",
+          "values": "tối đa 8 ký tự chữ và số",
+          "default": "UNKNOWN"
+        },
+        {
+          "meaning": "phần mở rộng tập tin phông chữ",
+          "values": "Phông chữ FNT, TTF TrueType, phần mở rộng TTE TrueType"
+        }
+      ]
+    }
+  },
+  "^CO": {
+    "hash": "737205eb",
+    "summary": "Đặt kích thước bộ đệm cho các glyph có thể mở rộng được hiển thị để tăng tốc độ xuất ra phông chữ lớn lặp lại.",
+    "reference": {
+      "hash": "9df7f1f9",
+      "params": [
+        {
+          "meaning": "đã bật bộ nhớ đệm ký tự",
+          "values": "N no, Y yes",
+          "default": "Y"
+        },
+        {
+          "meaning": "bộ nhớ đệm bổ sung ở K",
+          "values": "1 đến 9999",
+          "default": "40"
+        },
+        {
+          "meaning": "loại bộ đệm bộ đệm",
+          "values": "0 phông chữ thường, 1 phông chữ Châu Á",
+          "default": "0"
+        }
+      ]
+    }
+  },
+  "^FL": {
+    "hash": "c18f889f",
+    "summary": "Xác định chuỗi dự phòng TrueType được sử dụng khi phông chữ cơ sở thiếu glyph.",
+    "reference": {
+      "hash": "727a92db",
+      "params": [
+        {
+          "meaning": "phông chữ mở rộng cho liên kết, thiết bị và tập tin",
+          "values": "Tệp TTF hoặc TTE trên thiết bị"
+        },
+        {
+          "meaning": "phông chữ cơ bản hoặc phông chữ để nhận được nó",
+          "values": "Tệp FNT, TTF hoặc TTE, cho phép ký tự đại diện"
+        },
+        {
+          "meaning": "liên kết hoặc hủy liên kết tiện ích mở rộng",
+          "values": "0 hủy liên kết, 1 liên kết"
+        }
+      ]
+    }
+  },
+  "^LF": {
+    "hash": "93f13086",
+    "summary": "In danh sách nhãn liên kết phông chữ được định cấu hình và các mặt dự phòng theo chuỗi của chúng."
+  },
+  "~DB": {
+    "hash": "3aed3cba",
+    "summary": "Tải phông chữ bitmap và số liệu của nó vào bộ nhớ máy in.",
+    "reference": {
+      "hash": "89cb2754",
+      "params": [
+        {
+          "meaning": "ổ đĩa để lưu trữ phông chữ",
+          "values": "R DRAM, E flash, thẻ nhớ B, A compact flash",
+          "default": "R"
+        },
+        {
+          "meaning": "tên của phông chữ",
+          "values": "tối đa 8 ký tự chữ và số",
+          "default": "UNKNOWN"
+        },
+        {
+          "meaning": "phần mở rộng tập tin phông chữ",
+          "values": "Giá trị cố định FNT",
+          "default": "FNT"
+        },
+        {
+          "meaning": "hướng của phông chữ gốc",
+          "values": "N chỉ bình thường thôi",
+          "default": "N"
+        },
+        {
+          "meaning": "chiều cao ô tối đa tính bằng dấu chấm",
+          "values": "1 đến 32000"
+        },
+        {
+          "meaning": "chiều rộng ô tối đa tính bằng dấu chấm",
+          "values": "1 đến 32000"
+        },
+        {
+          "meaning": "dấu chấm từ đầu ô đến đường cơ sở",
+          "values": "1 đến 32000"
+        },
+        {
+          "meaning": "chiều rộng của ký tự khoảng trắng",
+          "values": "1 đến 32000"
+        },
+        {
+          "meaning": "số ký tự trong phông chữ",
+          "values": "1 đến 256"
+        },
+        {
+          "meaning": "văn bản giữ bản quyền",
+          "values": "1 đến 63 ký tự chữ và số"
+        },
+        {
+          "meaning": "dữ liệu bitmap có cấu trúc cho mỗi ký tự",
+          "values": "mã băm sau đó bù chiều rộng rồi đến dữ liệu hex"
+        }
+      ]
+    }
+  },
+  "~DS": {
+    "hash": "15997aa7",
+    "summary": "Tải xuống Intellifont có thể mở rộng được mã hóa vào bộ nhớ máy in.",
+    "reference": {
+      "hash": "4d1c3ffa",
+      "params": [
+        {
+          "meaning": "ổ đĩa để lưu trữ phông chữ",
+          "values": "R DRAM, E flash, thẻ nhớ B, A compact flash",
+          "default": "R"
+        },
+        {
+          "meaning": "tên của phông chữ",
+          "values": "tối đa 8 ký tự chữ và số",
+          "default": "UNKNOWN"
+        },
+        {
+          "meaning": "phần mở rộng tập tin phông chữ",
+          "values": "Giá trị cố định FNT",
+          "default": "FNT"
+        },
+        {
+          "meaning": "kích thước phông chữ tính bằng byte từ ZTools",
+          "values": "số byte của phông chữ được chuyển đổi"
+        },
+        {
+          "meaning": "dữ liệu byte phông chữ được mã hóa",
+          "values": "cặp hex phù hợp với kích thước"
+        }
+      ]
+    }
+  },
+  "~DT": {
+    "hash": "dd726145",
+    "summary": "Tải xuống phông chữ TrueType được mã hóa có tối đa 256 ký tự vào bộ nhớ máy in.",
+    "reference": {
+      "hash": "3419fdb4",
+      "params": [
+        {
+          "meaning": "ổ đĩa để lưu trữ phông chữ",
+          "values": "R DRAM, E flash, thẻ nhớ B, A compact flash",
+          "default": "R"
+        },
+        {
+          "meaning": "tên của phông chữ",
+          "values": "tối đa 8 ký tự chữ và số",
+          "default": "UNKNOWN"
+        },
+        {
+          "meaning": "phần mở rộng tập tin phông chữ",
+          "values": "Giá trị cố định DAT",
+          "default": "DAT"
+        },
+        {
+          "meaning": "cỡ chữ tính bằng byte",
+          "values": "số byte của phông chữ được chuyển đổi"
+        },
+        {
+          "meaning": "dữ liệu byte phông chữ được mã hóa",
+          "values": "cặp hex phù hợp với kích thước"
+        }
+      ]
+    }
+  },
+  "~DU": {
+    "hash": "060fb361",
+    "summary": "Tải xuống phông chữ TrueType được mã hóa có hơn 256 glyph vào bộ nhớ máy in.",
+    "reference": {
+      "hash": "9ca55d45",
+      "params": [
+        {
+          "meaning": "ổ đĩa để lưu trữ phông chữ",
+          "values": "R DRAM, E flash, thẻ nhớ B, A compact flash",
+          "default": "R"
+        },
+        {
+          "meaning": "tên của phông chữ",
+          "values": "tối đa 8 ký tự chữ và số",
+          "default": "UNKNOWN"
+        },
+        {
+          "meaning": "phần mở rộng tập tin phông chữ",
+          "values": "Giá trị cố định FNT",
+          "default": "FNT"
+        },
+        {
+          "meaning": "cỡ chữ tính bằng byte",
+          "values": "số byte của phông chữ được chuyển đổi"
+        },
+        {
+          "meaning": "dữ liệu byte phông chữ được mã hóa",
+          "values": "cặp hex phù hợp với kích thước"
+        }
+      ]
+    }
+  },
+  "~DE": {
+    "hash": "07fddda6",
+    "summary": "Tải xuống bảng mã hóa ánh xạ các byte dữ liệu trường thành giá trị Unicode cho phông chữ TrueType.",
+    "reference": {
+      "hash": "57df4bf5",
+      "params": [
+        {
+          "meaning": "lái xe giữ bàn",
+          "values": "R DRAM, E flash, thẻ nhớ B, A compact flash",
+          "default": "R"
+        },
+        {
+          "meaning": "tên của bảng",
+          "values": "tối đa 8 ký tự chữ và số",
+          "default": "UNKNOWN"
+        },
+        {
+          "meaning": "phần mở rộng tập tin bảng",
+          "values": "Giá trị cố định DAT",
+          "default": "DAT"
+        },
+        {
+          "meaning": "kích thước bảng tính bằng byte",
+          "values": "số byte của bảng được chuyển đổi"
+        },
+        {
+          "meaning": "dữ liệu byte bảng được mã hóa",
+          "values": "cặp hex phù hợp với kích thước"
+        }
+      ]
+    }
+  },
+  "^BC": {
+    "hash": "e992c85f",
+    "summary": "Vẽ mã vạch Mã 128 cho dữ liệu ASCII có độ dài thay đổi, với các chế độ chuyển đổi tập hợp con tự động và dữ liệu UCC/EAN.",
+    "reference": {
+      "hash": "efa0586e",
+      "params": [
+        {
+          "meaning": "định hướng",
+          "values": "N bình thường, R 90 theo chiều kim đồng hồ, I 180, B 270",
+          "default": "cuối cùng ^FW"
+        },
+        {
+          "meaning": "chiều cao mã vạch tính bằng dấu chấm",
+          "values": "1 đến 32000",
+          "default": "last ^BY"
+        },
+        {
+          "meaning": "dòng giải thích",
+          "values": "N no, Y yes",
+          "default": "Y"
+        },
+        {
+          "meaning": "dòng giải thích phía trên mã",
+          "values": "N no, Y yes",
+          "default": "N"
+        },
+        {
+          "meaning": "chữ số kiểm tra UCC",
+          "values": "N no, Y yes",
+          "default": "N"
+        },
+        {
+          "meaning": "chế độ",
+          "values": "Không có, Chế độ hộp U UCC, A tự động, D UCC/EAN",
+          "default": "N"
+        }
+      ]
+    }
+  },
+  "^B3": {
+    "hash": "dece8a28",
+    "summary": "Vẽ mã vạch Mã 39 với chữ số kiểm tra Mod 43 tùy chọn.",
+    "reference": {
+      "hash": "ebc06976",
+      "params": [
+        {
+          "meaning": "định hướng",
+          "values": "N bình thường, R 90 theo chiều kim đồng hồ, I 180, B 270",
+          "default": "cuối cùng ^FW"
+        },
+        {
+          "meaning": "Số kiểm tra Mod 43",
+          "values": "Y yes, N no",
+          "default": "N"
+        },
+        {
+          "meaning": "chiều cao mã vạch tính bằng dấu chấm",
+          "values": "1 đến 32000",
+          "default": "last ^BY"
+        },
+        {
+          "meaning": "dòng giải thích",
+          "values": "Y yes, N no",
+          "default": "Y"
+        },
+        {
+          "meaning": "dòng giải thích ở trên mã",
+          "values": "Y yes, N no",
+          "default": "N"
+        }
+      ]
+    }
+  },
+  "^BA": {
+    "hash": "699bb436",
+    "summary": "Vẽ mã vạch Mã 93, thể hiện dữ liệu ASCII đầy đủ thông qua các ký tự dịch chuyển.",
+    "reference": {
+      "hash": "d464a5c5",
+      "params": [
+        {
+          "meaning": "định hướng",
+          "values": "N bình thường, R 90 theo chiều kim đồng hồ, I 180, B 270",
+          "default": "cuối cùng ^FW"
+        },
+        {
+          "meaning": "chiều cao mã vạch tính bằng dấu chấm",
+          "values": "1 đến 32000",
+          "default": "last ^BY"
+        },
+        {
+          "meaning": "dòng giải thích",
+          "values": "Y yes, N no",
+          "default": "Y"
+        },
+        {
+          "meaning": "dòng giải thích ở trên mã",
+          "values": "Y yes, N no",
+          "default": "N"
+        },
+        {
+          "meaning": "in chữ số kiểm tra",
+          "values": "Y yes, N no",
+          "default": "N"
+        }
+      ]
+    }
+  },
+  "^B1": {
+    "hash": "8ca731c4",
+    "summary": "Vẽ mã vạch Mã 11 cho các chữ số và dấu gạch nối, với các chữ số kiểm tra tùy chọn.",
+    "reference": {
+      "hash": "23baf94d",
+      "params": [
+        {
+          "meaning": "định hướng",
+          "values": "N bình thường, R 90 theo chiều kim đồng hồ, I 180, B 270",
+          "default": "cuối cùng ^FW"
+        },
+        {
+          "meaning": "kiểm tra số chữ số",
+          "values": "Y 1 chữ số, N 2 chữ số",
+          "default": "N"
+        },
+        {
+          "meaning": "chiều cao mã vạch tính bằng dấu chấm",
+          "values": "1 đến 32000",
+          "default": "last ^BY"
+        },
+        {
+          "meaning": "dòng giải thích",
+          "values": "Y yes, N no",
+          "default": "Y"
+        },
+        {
+          "meaning": "dòng giải thích ở trên mã",
+          "values": "Y yes, N no",
+          "default": "N"
+        }
+      ]
+    }
+  },
+  "^B2": {
+    "hash": "8a4f8a6a",
+    "summary": "Vẽ mã vạch 2 trên 5 xen kẽ cho dữ liệu số có độ dài chẵn, với một chữ số kiểm tra tùy chọn.",
+    "reference": {
+      "hash": "a4f4f257",
+      "params": [
+        {
+          "meaning": "định hướng",
+          "values": "N bình thường, R 90 theo chiều kim đồng hồ, I 180, B 270",
+          "default": "cuối cùng ^FW"
+        },
+        {
+          "meaning": "chiều cao mã vạch tính bằng dấu chấm",
+          "values": "1 đến 32000",
+          "default": "last ^BY"
+        },
+        {
+          "meaning": "dòng giải thích",
+          "values": "Y yes, N no",
+          "default": "Y"
+        },
+        {
+          "meaning": "dòng giải thích ở trên mã",
+          "values": "Y yes, N no",
+          "default": "N"
+        },
+        {
+          "meaning": "Số kiểm tra Mod 10",
+          "values": "Y yes, N no",
+          "default": "N"
+        },
+        {
+          "meaning": "vị trí thứ sáu, không có giấy tờ",
+          "values": "không được ghi lại trong hướng dẫn"
+        }
+      ]
+    }
+  },
+  "^BI": {
+    "hash": "4a34e094",
+    "summary": "Vẽ mã vạch Công nghiệp 2 trên 5, mã số chỉ có dữ liệu được mã hóa dưới dạng vạch.",
+    "reference": {
+      "hash": "810d04b0",
+      "params": [
+        {
+          "meaning": "định hướng",
+          "values": "N bình thường, R 90 theo chiều kim đồng hồ, I 180, B 270",
+          "default": "cuối cùng ^FW"
+        },
+        {
+          "meaning": "chiều cao mã vạch tính bằng dấu chấm",
+          "values": "1 đến 32000",
+          "default": "last ^BY"
+        },
+        {
+          "meaning": "dòng giải thích",
+          "values": "Y yes, N no",
+          "default": "Y"
+        },
+        {
+          "meaning": "dòng giải thích ở trên mã",
+          "values": "Y yes, N no",
+          "default": "N"
+        }
+      ]
+    }
+  },
+  "^BJ": {
+    "hash": "b593e233",
+    "summary": "Vẽ mã vạch Tiêu chuẩn 2 trên 5, mã số tự kiểm tra với dữ liệu chỉ được mã hóa dưới dạng vạch.",
+    "reference": {
+      "hash": "810d04b0",
+      "params": [
+        {
+          "meaning": "định hướng",
+          "values": "N bình thường, R 90 theo chiều kim đồng hồ, I 180, B 270",
+          "default": "cuối cùng ^FW"
+        },
+        {
+          "meaning": "chiều cao mã vạch tính bằng dấu chấm",
+          "values": "1 đến 32000",
+          "default": "last ^BY"
+        },
+        {
+          "meaning": "dòng giải thích",
+          "values": "Y yes, N no",
+          "default": "Y"
+        },
+        {
+          "meaning": "dòng giải thích ở trên mã",
+          "values": "Y yes, N no",
+          "default": "N"
+        }
+      ]
+    }
+  },
+  "^BK": {
+    "hash": "60c5d7b4",
+    "summary": "Vẽ mã vạch ANSI Codabar, còn được gọi là USD-4, cho nhãn thư viện, chăm sóc sức khỏe và chuyển phát nhanh.",
+    "reference": {
+      "hash": "9baaa417",
+      "params": [
+        {
+          "meaning": "định hướng",
+          "values": "N bình thường, R 90 theo chiều kim đồng hồ, I 180, B 270",
+          "default": "cuối cùng ^FW"
+        },
+        {
+          "meaning": "kiểm tra chữ số, sửa lỗi",
+          "values": "chỉ có N",
+          "default": "N"
+        },
+        {
+          "meaning": "chiều cao mã vạch tính bằng dấu chấm",
+          "values": "1 đến 32000",
+          "default": "last ^BY"
+        },
+        {
+          "meaning": "dòng giải thích",
+          "values": "Y yes, N no",
+          "default": "Y"
+        },
+        {
+          "meaning": "dòng giải thích ở trên mã",
+          "values": "Y yes, N no",
+          "default": "N"
+        },
+        {
+          "meaning": "ký tự bắt đầu",
+          "values": "A, B, C, D",
+          "default": "A"
+        },
+        {
+          "meaning": "ký tự dừng",
+          "values": "A, B, C, D",
+          "default": "A"
+        }
+      ]
+    }
+  },
+  "^BL": {
+    "hash": "5423204e",
+    "summary": "Vẽ mã vạch LOGMARS, biến thể của Mã 39 của Bộ Quốc phòng và gấp dữ liệu chữ thường thành chữ hoa.",
+    "reference": {
+      "hash": "38dc9df5",
+      "params": [
+        {
+          "meaning": "định hướng",
+          "values": "N bình thường, R 90 theo chiều kim đồng hồ, I 180, B 270",
+          "default": "cuối cùng ^FW"
+        },
+        {
+          "meaning": "chiều cao mã vạch tính bằng dấu chấm",
+          "values": "1 đến 32000",
+          "default": "last ^BY"
+        },
+        {
+          "meaning": "dòng giải thích ở trên mã",
+          "values": "Y yes, N no",
+          "default": "N"
+        }
+      ]
+    }
+  },
+  "^BM": {
+    "hash": "e86eb289",
+    "summary": "Vẽ mã vạch MSI, mã số có nguồn gốc từ Plessey với các lược đồ số kiểm tra có thể lựa chọn.",
+    "reference": {
+      "hash": "5f13bdf8",
+      "params": [
+        {
+          "meaning": "định hướng",
+          "values": "N bình thường, R 90 theo chiều kim đồng hồ, I 180, B 270",
+          "default": "cuối cùng ^FW"
+        },
+        {
+          "meaning": "lược đồ kiểm tra chữ số",
+          "values": "A không, B 1-Mod10, C 2-Mod10, D Mod11-Mod10",
+          "default": "B"
+        },
+        {
+          "meaning": "chiều cao mã vạch tính bằng dấu chấm",
+          "values": "1 đến 32000",
+          "default": "last ^BY"
+        },
+        {
+          "meaning": "dòng giải thích",
+          "values": "Y yes, N no",
+          "default": "Y"
+        },
+        {
+          "meaning": "dòng giải thích ở trên mã",
+          "values": "Y yes, N no",
+          "default": "N"
+        },
+        {
+          "meaning": "kiểm tra chữ số trong dòng giải thích",
+          "values": "Y yes, N no",
+          "default": "N"
+        }
+      ]
+    }
+  },
+  "^BP": {
+    "hash": "1c540146",
+    "summary": "Vẽ mã vạch Plessey, mã số cũ hơn với các chữ số kiểm tra tùy chọn.",
+    "reference": {
+      "hash": "74620966",
+      "params": [
+        {
+          "meaning": "định hướng",
+          "values": "N bình thường, R 90 theo chiều kim đồng hồ, I 180, B 270",
+          "default": "cuối cùng ^FW"
+        },
+        {
+          "meaning": "in chữ số kiểm tra",
+          "values": "Y yes, N no",
+          "default": "N"
+        },
+        {
+          "meaning": "chiều cao mã vạch tính bằng dấu chấm",
+          "values": "1 đến 32000",
+          "default": "last ^BY"
+        },
+        {
+          "meaning": "dòng giải thích",
+          "values": "Y yes, N no",
+          "default": "Y"
+        },
+        {
+          "meaning": "dòng giải thích ở trên mã",
+          "values": "Y yes, N no",
+          "default": "N"
+        }
+      ]
+    }
+  },
+  "^BE": {
+    "hash": "8292a7c9",
+    "summary": "Vẽ mã vạch EAN-13 cho số mặt hàng bán lẻ và lấy số kiểm tra từ mười hai chữ số dữ liệu.",
+    "reference": {
+      "hash": "810d04b0",
+      "params": [
+        {
+          "meaning": "định hướng",
+          "values": "N bình thường, R 90 theo chiều kim đồng hồ, I 180, B 270",
+          "default": "cuối cùng ^FW"
+        },
+        {
+          "meaning": "chiều cao mã vạch tính bằng dấu chấm",
+          "values": "1 đến 32000",
+          "default": "last ^BY"
+        },
+        {
+          "meaning": "dòng giải thích",
+          "values": "Y yes, N no",
+          "default": "Y"
+        },
+        {
+          "meaning": "dòng giải thích ở trên mã",
+          "values": "Y yes, N no",
+          "default": "N"
+        }
+      ]
+    }
+  },
+  "^B8": {
+    "hash": "18351c75",
+    "summary": "Vẽ mã vạch EAN-8 cho các gói bán lẻ nhỏ và lấy số kiểm tra từ bảy chữ số dữ liệu.",
+    "reference": {
+      "hash": "810d04b0",
+      "params": [
+        {
+          "meaning": "định hướng",
+          "values": "N bình thường, R 90 theo chiều kim đồng hồ, I 180, B 270",
+          "default": "cuối cùng ^FW"
+        },
+        {
+          "meaning": "chiều cao mã vạch tính bằng dấu chấm",
+          "values": "1 đến 32000",
+          "default": "last ^BY"
+        },
+        {
+          "meaning": "dòng giải thích",
+          "values": "Y yes, N no",
+          "default": "Y"
+        },
+        {
+          "meaning": "dòng giải thích ở trên mã",
+          "values": "Y yes, N no",
+          "default": "N"
+        }
+      ]
+    }
+  },
+  "^BU": {
+    "hash": "3b71109a",
+    "summary": "Vẽ mã vạch UPC-A cho bao bì bán lẻ từ mười một chữ số dữ liệu, với tính năng in chữ số kiểm tra tùy chọn.",
+    "reference": {
+      "hash": "ad71d17d",
+      "params": [
+        {
+          "meaning": "định hướng",
+          "values": "N bình thường, R 90 theo chiều kim đồng hồ, I 180, B 270",
+          "default": "cuối cùng ^FW"
+        },
+        {
+          "meaning": "chiều cao mã vạch tính bằng dấu chấm",
+          "values": "1 đến 9999",
+          "default": "last ^BY"
+        },
+        {
+          "meaning": "dòng giải thích",
+          "values": "Y yes, N no",
+          "default": "Y"
+        },
+        {
+          "meaning": "dòng giải thích ở trên mã",
+          "values": "Y yes, N no",
+          "default": "N"
+        },
+        {
+          "meaning": "in chữ số kiểm tra",
+          "values": "Y yes, N no",
+          "default": "Y"
+        }
+      ]
+    }
+  },
+  "^B9": {
+    "hash": "355b9a9c",
+    "summary": "Vẽ mã vạch UPC-E, dạng viết tắt của UPC-A. Dữ liệu trường là mã sản phẩm và nhà sản xuất đầy đủ gồm mười chữ số.",
+    "reference": {
+      "hash": "e87ee6a3",
+      "params": [
+        {
+          "meaning": "định hướng",
+          "values": "N bình thường, R 90 theo chiều kim đồng hồ, I 180, B 270",
+          "default": "cuối cùng ^FW"
+        },
+        {
+          "meaning": "chiều cao mã vạch tính bằng dấu chấm",
+          "values": "1 đến 32000",
+          "default": "last ^BY"
+        },
+        {
+          "meaning": "dòng giải thích",
+          "values": "Y yes, N no",
+          "default": "Y"
+        },
+        {
+          "meaning": "dòng giải thích ở trên mã",
+          "values": "Y yes, N no",
+          "default": "N"
+        },
+        {
+          "meaning": "in chữ số kiểm tra",
+          "values": "Y yes, N no",
+          "default": "Y"
+        }
+      ]
+    }
+  },
+  "^BR": {
+    "hash": "106cb78e",
+    "summary": "Vẽ ký hiệu GS1 DataBar với loại phụ, độ phóng đại, chiều cao và chiều rộng phân đoạn có thể lựa chọn.",
+    "reference": {
+      "hash": "e797e531",
+      "params": [
+        {
+          "meaning": "định hướng",
+          "values": "N normal, R rotated, I inverted, B bottom-up",
+          "default": "R"
+        },
+        {
+          "meaning": "Kiểu ký hiệu DataBar",
+          "values": "1 omni, 2 cắt ngắn, 3 xếp chồng, 4 omni xếp chồng, 5 giới hạn, 6 mở rộng, 7 UPC-A, 8 UPC-E, 9 EAN-13, 10 EAN-8, 11 UCC/EAN-128 với CC-A/B, 12 UCC/EAN-128 với CC-C",
+          "default": "1"
+        },
+        {
+          "meaning": "hệ số phóng đại",
+          "values": "1 đến 10",
+          "default": "cài đặt máy in"
+        },
+        {
+          "meaning": "chiều cao dải phân cách",
+          "values": "1 hoặc 2",
+          "default": "1"
+        },
+        {
+          "meaning": "chiều cao phần tuyến tính tính bằng dấu chấm",
+          "values": "1 đến 32000",
+          "default": "25"
+        },
+        {
+          "meaning": "chiều rộng phân đoạn cho GS1 DataBar được mở rộng",
+          "values": "chỉ từ 2 đến 22",
+          "default": "22"
+        }
+      ]
+    }
+  },
+  "^B5": {
+    "hash": "7a401432",
+    "summary": "Vẽ mã vạch bưu chính Planet Code từ các chữ số được mã hóa dưới dạng thanh cao và thanh ngắn.",
+    "reference": {
+      "hash": "89c55346",
+      "params": [
+        {
+          "meaning": "định hướng",
+          "values": "N bình thường, R xoay, I 180, B 270",
+          "default": "cuối cùng ^FW"
+        },
+        {
+          "meaning": "chiều cao mã vạch tính bằng dấu chấm",
+          "values": "1 đến 9999",
+          "default": "last ^BY"
+        },
+        {
+          "meaning": "dòng giải thích",
+          "values": "Y yes, N no",
+          "default": "N"
+        },
+        {
+          "meaning": "dòng giải thích ở trên mã",
+          "values": "Y yes, N no",
+          "default": "N"
+        }
+      ]
+    }
+  },
+  "^BZ": {
+    "hash": "7bb58ff4",
+    "summary": "Vẽ POSTNET, Planet Code hoặc USPS Intelligence Mail theo loại mã bưu chính được chọn.",
+    "reference": {
+      "hash": "88985f55",
+      "params": [
+        {
+          "meaning": "định hướng",
+          "values": "N bình thường, R 90 theo chiều kim đồng hồ, I 180, B 270",
+          "default": "cuối cùng ^FW"
+        },
+        {
+          "meaning": "chiều cao mã vạch tính bằng dấu chấm",
+          "values": "1 đến 32000",
+          "default": "last ^BY"
+        },
+        {
+          "meaning": "dòng giải thích",
+          "values": "Y yes, N no",
+          "default": "N"
+        },
+        {
+          "meaning": "dòng giải thích ở trên mã",
+          "values": "Y yes, N no",
+          "default": "N"
+        },
+        {
+          "meaning": "loại mã bưu chính",
+          "values": "0 postnet, 1 hành tinh, 2 dành riêng, 3 thư thông minh",
+          "default": "0"
+        }
+      ]
+    }
+  },
+  "^BS": {
+    "hash": "697bbc1d",
+    "summary": "Vẽ ký hiệu bổ sung UPC/EAN gồm hai chữ số hoặc năm chữ số bên cạnh mã vạch chính.",
+    "reference": {
+      "hash": "24d48584",
+      "params": [
+        {
+          "meaning": "định hướng",
+          "values": "N bình thường, R 90 theo chiều kim đồng hồ, I 180, B 270",
+          "default": "cuối cùng ^FW"
+        },
+        {
+          "meaning": "chiều cao mã vạch tính bằng dấu chấm",
+          "values": "1 đến 32000",
+          "default": "last ^BY"
+        },
+        {
+          "meaning": "dòng giải thích",
+          "values": "Y yes, N no",
+          "default": "Y"
+        },
+        {
+          "meaning": "dòng giải thích ở trên mã",
+          "values": "Y yes, N no",
+          "default": "Y"
+        }
+      ]
+    }
+  },
+  "^B4": {
+    "hash": "0d426450",
+    "summary": "Vẽ mã vạch xếp chồng Mã 49 với hai đến tám hàng dữ liệu ASCII đầy đủ.",
+    "reference": {
+      "hash": "bf48ed59",
+      "params": [
+        {
+          "meaning": "định hướng",
+          "values": "N bình thường, R 90 theo chiều kim đồng hồ, I 180, B 270",
+          "default": "cuối cùng ^FW"
+        },
+        {
+          "meaning": "hệ số chiều cao của từng hàng riêng lẻ",
+          "values": "1 đến chiều cao của nhãn",
+          "default": "last ^BY"
+        },
+        {
+          "meaning": "vị trí đường thông dịch",
+          "values": "N none, A above, B below",
+          "default": "N"
+        },
+        {
+          "meaning": "chế độ bắt đầu",
+          "values": "0 chữ và số, 1 đa đọc, 2 số, 3 nhóm alpha, 4 ca 1, 5 ca 2, A tự động",
+          "default": "A"
+        }
+      ]
+    }
+  },
+  "^BQ": {
+    "hash": "51883826",
+    "summary": "Vẽ biểu tượng Mã QR. Lệnh thiết lập các tham số mô hình, độ phóng đại và mặt nạ. Dữ liệu trường sửa lỗi và chế độ ký tự.",
+    "reference": {
+      "hash": "535da24f",
+      "params": [
+        {
+          "meaning": "định hướng trường",
+          "values": "N chỉ bình thường thôi",
+          "default": "N"
+        },
+        {
+          "meaning": "người mẫu",
+          "values": "1 bản gốc, 2 bản nâng cao",
+          "default": "2"
+        },
+        {
+          "meaning": "hệ số phóng đại",
+          "values": "1 đến 100",
+          "default": "150 dpi 1, 200 dpi 2, 300 dpi 3, 600 dpi 6"
+        },
+        {
+          "meaning": "mức độ sửa lỗi",
+          "values": "H cực cao, Q cao, tiêu chuẩn M, mật độ cao L",
+          "default": "Q khi trống, M khi giá trị không hợp lệ"
+        },
+        {
+          "meaning": "giá trị mặt nạ",
+          "values": "0 đến 7",
+          "default": "7"
+        }
+      ]
+    }
+  },
+  "^BX": {
+    "hash": "edec7520",
+    "summary": "Vẽ biểu tượng Ma trận dữ liệu với kích thước phần tử có thể định cấu hình, mức chất lượng và xử lý thoát.",
+    "reference": {
+      "hash": "14f660d1",
+      "params": [
+        {
+          "meaning": "định hướng",
+          "values": "N bình thường, R 90 theo chiều kim đồng hồ, I 180, B 270",
+          "default": "cuối cùng ^FW"
+        },
+        {
+          "meaning": "chiều cao chiều của các phần tử ký hiệu",
+          "values": "1 cho chiều rộng nhãn",
+          "default": "0, lấy chiều cao ký hiệu từ ^BY"
+        },
+        {
+          "meaning": "mức chất lượng",
+          "values": "0, 50, 80, 100, 140, 200",
+          "default": "0"
+        },
+        {
+          "meaning": "cột để mã hóa",
+          "values": "9 đến 49, chỉ lẻ cho chất lượng 0 đến 140, chỉ cho chất lượng 200"
+        },
+        {
+          "meaning": "hàng để mã hóa",
+          "values": "9 đến 49"
+        },
+        {
+          "meaning": "ID định dạng",
+          "values": "1 chữ số, 2 chữ cái viết hoa, 3 chữ cái viết hoa với . , - /, 4 chữ số viết hoa, 5 ascii7, 6 iso8",
+          "default": "6"
+        },
+        {
+          "meaning": "ký tự điều khiển trình tự thoát",
+          "values": "bất kỳ ký tự nào",
+          "default": "dấu ngã"
+        },
+        {
+          "meaning": "tỷ lệ khung hình",
+          "values": "1 hình vuông, 2 hình chữ nhật",
+          "default": "1"
+        }
+      ]
+    }
+  },
+  "^B7": {
+    "hash": "70fe1379",
+    "summary": "Vẽ biểu tượng hai chiều xếp chồng PDF417 cho văn bản lớn hoặc tải trọng nhị phân.",
+    "reference": {
+      "hash": "74e5565e",
+      "params": [
+        {
+          "meaning": "định hướng",
+          "values": "N bình thường, R 90 theo chiều kim đồng hồ, I 180, B 270",
+          "default": "cuối cùng ^FW"
+        },
+        {
+          "meaning": "chiều cao mã vạch trên mỗi hàng tính bằng dấu chấm",
+          "values": "1 đến chiều cao của nhãn",
+          "default": "last ^BY"
+        },
+        {
+          "meaning": "mức độ bảo mật",
+          "values": "1 đến 8",
+          "default": "0"
+        },
+        {
+          "meaning": "số cột dữ liệu",
+          "values": "1 đến 30",
+          "default": "tỷ lệ khung hình tự động"
+        },
+        {
+          "meaning": "số hàng",
+          "values": "3 đến 90",
+          "default": "tỷ lệ khung hình tự động"
+        },
+        {
+          "meaning": "cắt bớt các chỉ báo hàng bên phải và mẫu dừng",
+          "values": "Y yes, N no",
+          "default": "N"
+        }
+      ]
+    }
+  },
+  "^BF": {
+    "hash": "fe48da2b",
+    "summary": "Vẽ ký hiệu MicroPDF417, một biến thể PDF417 nhỏ gọn với các mẫu địa chỉ hàng.",
+    "reference": {
+      "hash": "732ba291",
+      "params": [
+        {
+          "meaning": "định hướng",
+          "values": "N bình thường, R 90 theo chiều kim đồng hồ, I 180, B 270",
+          "default": "cuối cùng ^FW"
+        },
+        {
+          "meaning": "chiều cao mã vạch tính bằng dấu chấm",
+          "values": "1 đến 9999",
+          "default": "^BY cuối cùng hoặc 10 nếu không có ^BY được gửi"
+        },
+        {
+          "meaning": "chế độ",
+          "values": "0 đến 33",
+          "default": "0"
+        }
+      ]
+    }
+  },
+  "^B0": {
+    "hash": "b7e0a784",
+    "summary": "Vẽ biểu tượng ma trận Aztec với độ phóng đại có thể định cấu hình và sửa lỗi.",
+    "reference": {
+      "hash": "e2b438ff",
+      "params": [
+        {
+          "meaning": "định hướng",
+          "values": "N bình thường, R xoay, I 180, B 270",
+          "default": "cuối cùng ^FW"
+        },
+        {
+          "meaning": "hệ số phóng đại",
+          "values": "1 đến 10",
+          "default": "150 dpi 1, 200 dpi 2, 300 dpi 3, 600 dpi 6"
+        },
+        {
+          "meaning": "chỉ báo giải thích kênh mở rộng",
+          "values": "Y yes, N no",
+          "default": "N"
+        },
+        {
+          "meaning": "kiểm soát lỗi và kích thước ký hiệu",
+          "values": "0 mặc định, 1 đến 99 phần trăm lỗi, 101 đến 104 lớp nhỏ gọn, 201 đến 232 lớp đầy đủ, 300 rune",
+          "default": "0"
+        },
+        {
+          "meaning": "chỉ báo biểu tượng menu",
+          "values": "Y yes, N no",
+          "default": "N"
+        },
+        {
+          "meaning": "số ký hiệu cho phần bổ sung có cấu trúc",
+          "values": "1 đến 26",
+          "default": "1"
+        },
+        {
+          "meaning": "trường ID nối thêm có cấu trúc",
+          "values": "văn bản tối đa 24 ký tự",
+          "default": "không có giấy tờ tùy thân"
+        }
+      ]
+    }
+  },
+  "^BB": {
+    "hash": "f0c04fb6",
+    "summary": "Vẽ biểu tượng CODABLOCK ở chế độ A, E hoặc F cho tải trọng dữ liệu lớn hơn.",
+    "reference": {
+      "hash": "570ab96d",
+      "params": [
+        {
+          "meaning": "định hướng",
+          "values": "N bình thường, R 90 theo chiều kim đồng hồ, I 180, B 270",
+          "default": "N"
+        },
+        {
+          "meaning": "chiều cao mã vạch trên mỗi hàng tính bằng dấu chấm",
+          "values": "2 đến 32000",
+          "default": "8"
+        },
+        {
+          "meaning": "mức độ bảo mật",
+          "values": "Y yes, N no",
+          "default": "Y"
+        },
+        {
+          "meaning": "ký tự trên mỗi hàng",
+          "values": "2 đến 62"
+        },
+        {
+          "meaning": "hàng để mã hóa",
+          "values": "chế độ-A 1-22, chế độ-EF 2-4"
+        },
+        {
+          "meaning": "chế độ",
+          "values": "A code39-set, E code128-fnc1, F code128-set",
+          "default": "F"
+        }
+      ]
+    }
+  },
+  "^BD": {
+    "hash": "3bb22e31",
+    "summary": "Vẽ biểu tượng UPS MaxiCode với chế độ dành cho thông báo của nhà cung cấp dịch vụ có cấu trúc hoặc dữ liệu chung.",
+    "reference": {
+      "hash": "8dd74ae0",
+      "params": [
+        {
+          "meaning": "chế độ",
+          "values": "2 us-postal, 3 non-us-postal, 4 tiêu chuẩn, 5 full-eec, 6 chương trình đọc",
+          "default": "2"
+        },
+        {
+          "meaning": "số ký hiệu theo thứ tự",
+          "values": "1 đến 8",
+          "default": "1"
+        },
+        {
+          "meaning": "tổng số ký hiệu",
+          "values": "1 đến 8",
+          "default": "1"
+        }
+      ]
+    }
+  },
+  "^BT": {
+    "hash": "52326a87",
+    "summary": "Vẽ ký hiệu nhãn viễn thông TLC39 kết hợp Mã 39 với thành phần MicroPDF417.",
+    "reference": {
+      "hash": "5681aee9",
+      "params": [
+        {
+          "meaning": "định hướng",
+          "values": "N normal, R rotated, I inverted, B bottom-up"
+        },
+        {
+          "meaning": "chiều rộng của phần Mã 39 tính bằng dấu chấm",
+          "values": "1 đến 10",
+          "default": "600 dpi 4, khác 2"
+        },
+        {
+          "meaning": "tỉ lệ rộng và hẹp của phần Code 39",
+          "values": "2.0 to 3.0 in steps of 0.1",
+          "default": "2.0"
+        },
+        {
+          "meaning": "chiều cao của phần Code 39 tính bằng dấu chấm",
+          "values": "1 đến 9999",
+          "default": "600 dpi 120, 300 dpi 60, 200 dpi 40"
+        },
+        {
+          "meaning": "chiều rộng thanh hẹp của phần MicroPDF417",
+          "values": "1 đến 10",
+          "default": "600 dpi 4, khác 2"
+        },
+        {
+          "meaning": "chiều cao hàng của phần MicroPDF417 tính bằng dấu chấm",
+          "values": "1 đến 255",
+          "default": "600 dpi 8, khác 4"
+        }
+      ]
+    }
+  },
+  "^CV": {
+    "hash": "f82fc556",
+    "summary": "Khi được bật, xác thực dữ liệu và thông số mã vạch và in INVALID thay vì ký hiệu xấu.",
+    "reference": {
+      "hash": "3d54062f",
+      "params": [
+        {
+          "meaning": "xác thực mã",
+          "values": "N no, Y yes",
+          "default": "N"
+        }
+      ]
+    }
+  },
+  "^GB": {
+    "hash": "bd69726e",
+    "summary": "Vẽ một hình chữ nhật được tô màu hoặc có đường viền. Việc khớp một cạnh với độ dày của đường viền sẽ tạo ra một đường.",
+    "reference": {
+      "hash": "e23ccb76",
+      "params": [
+        {
+          "meaning": "chiều rộng hộp tính bằng dấu chấm",
+          "values": "t đến 32000",
+          "default": "t hoặc 1"
+        },
+        {
+          "meaning": "chiều cao hộp tính bằng dấu chấm",
+          "values": "t đến 32000",
+          "default": "t hoặc 1"
+        },
+        {
+          "meaning": "độ dày đường viền tính bằng dấu chấm",
+          "values": "1 đến 32000",
+          "default": "1"
+        },
+        {
+          "meaning": "màu đường",
+          "values": "B đen, W trắng",
+          "default": "B"
+        },
+        {
+          "meaning": "làm tròn góc",
+          "values": "0 không đến 8 làm tròn mạnh nhất",
+          "default": "0"
+        }
+      ]
+    }
+  },
+  "^GD": {
+    "hash": "74d7e804",
+    "summary": "Vẽ một đường chéo trên một chiều rộng và chiều cao nhất định, nghiêng sang phải hoặc sang trái.",
+    "reference": {
+      "hash": "fc48270e",
+      "params": [
+        {
+          "meaning": "chiều rộng hộp tính bằng dấu chấm",
+          "values": "3 đến 32000",
+          "default": "t hoặc 3"
+        },
+        {
+          "meaning": "chiều cao hộp tính bằng dấu chấm",
+          "values": "3 đến 32000",
+          "default": "t hoặc 3"
+        },
+        {
+          "meaning": "độ dày đường viền tính bằng dấu chấm",
+          "values": "1 đến 32000",
+          "default": "1"
+        },
+        {
+          "meaning": "màu đường",
+          "values": "B đen, W trắng",
+          "default": "B"
+        },
+        {
+          "meaning": "hướng chéo",
+          "values": "R hoặc / nghiêng sang phải, L hoặc \\ nghiêng sang trái",
+          "default": "R"
+        }
+      ]
+    }
+  },
+  "^GE": {
+    "hash": "7f37613a",
+    "summary": "Vẽ một hình elip từ chiều rộng và chiều cao theo dấu chấm, với độ dày đường viền hướng vào trong và đầu ra màu đen hoặc trắng.",
+    "reference": {
+      "hash": "db784bf9",
+      "params": [
+        {
+          "meaning": "chiều rộng hình elip tính bằng dấu chấm",
+          "values": "3 đến 4095",
+          "default": "t hoặc 1"
+        },
+        {
+          "meaning": "chiều cao hình elip tính bằng dấu chấm",
+          "values": "3 đến 4095",
+          "default": "t hoặc 1"
+        },
+        {
+          "meaning": "độ dày đường viền tính bằng dấu chấm",
+          "values": "2 đến 4095",
+          "default": "1"
+        },
+        {
+          "meaning": "màu đường",
+          "values": "B đen, W trắng",
+          "default": "B"
+        }
+      ]
+    }
+  },
+  "^GC": {
+    "hash": "075461c2",
+    "summary": "Vẽ một vòng tròn có đường kính cho trước bằng các dấu chấm, với độ dày đường viền vào trong và đầu ra màu đen hoặc trắng.",
+    "reference": {
+      "hash": "a8ed2df3",
+      "params": [
+        {
+          "meaning": "đường kính hình tròn tính bằng dấu chấm",
+          "values": "3 đến 4095",
+          "default": "3"
+        },
+        {
+          "meaning": "độ dày đường viền tính bằng dấu chấm",
+          "values": "2 đến 4095",
+          "default": "1"
+        },
+        {
+          "meaning": "màu đường",
+          "values": "B đen, W trắng",
+          "default": "B"
+        }
+      ]
+    }
+  },
+  "^GF": {
+    "hash": "ebe9c440",
+    "summary": "Đặt một bitmap đơn sắc ở vị trí trường hiện tại bằng cách sử dụng dữ liệu hex, nhị phân hoặc nén ASCII.",
+    "reference": {
+      "hash": "755a86a1",
+      "params": [
+        {
+          "meaning": "kiểu nén",
+          "values": "A ascii hex, B nhị phân, C nén nhị phân",
+          "default": "A"
+        },
+        {
+          "meaning": "tổng số byte cần gửi",
+          "values": "1 đến 99999"
+        },
+        {
+          "meaning": "tổng số byte trong hình ảnh",
+          "values": "1 đến 99999"
+        },
+        {
+          "meaning": "byte trên mỗi hàng hình ảnh",
+          "values": "1 đến 99999"
+        },
+        {
+          "meaning": "dữ liệu hình ảnh",
+          "values": "ascii hex 00 đến FF"
+        }
+      ]
+    }
+  },
+  "^GS": {
+    "hash": "a5bcd861",
+    "summary": "In ký hiệu thường trú được chọn theo dữ liệu trường, chẳng hạn như bản quyền hoặc nhãn hiệu đã đăng ký.",
+    "reference": {
+      "hash": "76550a48",
+      "params": [
+        {
+          "meaning": "định hướng",
+          "values": "N bình thường, R 90 theo chiều kim đồng hồ, I 180, B 270",
+          "default": "N hoặc cuối cùng ^FW"
+        },
+        {
+          "meaning": "chiều cao ký tự tỷ lệ thuận với chiều rộng",
+          "values": "0 đến 32000",
+          "default": "^CF cuối cùng"
+        },
+        {
+          "meaning": "chiều rộng ký tự tỷ lệ thuận với chiều cao",
+          "values": "0 đến 32000",
+          "default": "^CF cuối cùng"
+        }
+      ]
+    }
+  },
+  "^IL": {
+    "hash": "2530cc9c",
+    "summary": "Tải hình ảnh được lưu trữ khi bắt đầu định dạng và neo nó ở gốc nhãn.",
+    "reference": {
+      "hash": "ef71968c",
+      "params": [
+        {
+          "meaning": "thiết bị lưu trữ",
+          "values": "R DRAM, E flash, thẻ nhớ B, A compact flash",
+          "default": "R"
+        },
+        {
+          "meaning": "tên đối tượng",
+          "values": "1 đến 8 ký tự chữ và số",
+          "default": "UNKNOWN"
+        },
+        {
+          "meaning": "phần mở rộng tập tin",
+          "values": ".GRF hoặc .PNG"
+        }
+      ]
+    }
+  },
+  "^IM": {
+    "hash": "4f79eb5a",
+    "summary": "Đặt hình ảnh được lưu trữ ở vị trí trường hiện tại mà không chia tỷ lệ.",
+    "reference": {
+      "hash": "6ab179d9",
+      "params": [
+        {
+          "meaning": "thiết bị lưu trữ",
+          "values": "R DRAM, E flash, thẻ nhớ B, A compact flash",
+          "default": "thứ tự ưu tiên tìm kiếm"
+        },
+        {
+          "meaning": "tên đối tượng",
+          "values": "1 đến 8 ký tự chữ và số",
+          "default": "UNKNOWN"
+        },
+        {
+          "meaning": "phần mở rộng tập tin",
+          "values": ".GRF hoặc .PNG"
+        }
+      ]
+    }
+  },
+  "^ID": {
+    "hash": "daa69cf9",
+    "summary": "Xóa đồ họa, phông chữ hoặc định dạng được lưu trữ khỏi bộ nhớ máy in, có hỗ trợ ký tự đại diện cho các nhóm.",
+    "reference": {
+      "hash": "6772eef0",
+      "params": [
+        {
+          "meaning": "thiết bị lưu trữ",
+          "values": "R DRAM, E flash, thẻ nhớ B, A compact flash",
+          "default": "R"
+        },
+        {
+          "meaning": "tên đối tượng, ký tự đại diện được phép",
+          "values": "1 đến 8 ký tự",
+          "default": "UNKNOWN"
+        },
+        {
+          "meaning": "phần mở rộng tập tin, cho phép ký tự đại diện",
+          "values": "bất kỳ phần mở rộng nào",
+          "default": ".GRF"
+        }
+      ]
+    }
+  },
+  "^IS": {
+    "hash": "4ccfff35",
+    "summary": "Lưu định dạng hiện tại dưới dạng hình ảnh đồ họa để thu hồi nhanh và phủ dữ liệu có thể thay đổi.",
+    "reference": {
+      "hash": "363a0b50",
+      "params": [
+        {
+          "meaning": "thiết bị lưu trữ",
+          "values": "R DRAM, E flash, thẻ nhớ B, A compact flash",
+          "default": "R"
+        },
+        {
+          "meaning": "tên đối tượng",
+          "values": "1 đến 8 ký tự chữ và số",
+          "default": "UNKNOWN"
+        },
+        {
+          "meaning": "phần mở rộng tập tin",
+          "values": ".GRF hoặc .PNG",
+          "default": ".GRF"
+        },
+        {
+          "meaning": "in nhãn sau khi lưu",
+          "values": "N no, Y yes",
+          "default": "Y"
+        }
+      ]
+    }
+  },
+  "~DG": {
+    "hash": "220038fa",
+    "summary": "Tải đồ họa ASCII-hex xuống bộ nhớ máy in dưới tên có thể sử dụng lại.",
+    "reference": {
+      "hash": "e40d2595",
+      "params": [
+        {
+          "meaning": "thiết bị lưu trữ",
+          "values": "R DRAM, E flash, thẻ nhớ B, A compact flash",
+          "default": "R"
+        },
+        {
+          "meaning": "tên hình ảnh",
+          "values": "1 đến 8 ký tự chữ và số",
+          "default": "UNKNOWN"
+        },
+        {
+          "meaning": "phần mở rộng tập tin",
+          "values": ".GRF"
+        },
+        {
+          "meaning": "tổng kích thước hình ảnh tính bằng byte",
+          "values": "được tính từ chiều rộng và chiều cao của hình ảnh"
+        },
+        {
+          "meaning": "byte trên mỗi hàng hình ảnh",
+          "values": "tính từ chiều rộng hình ảnh"
+        },
+        {
+          "meaning": "dữ liệu hình ảnh đồ họa",
+          "values": "ascii hex 00 đến FF"
+        }
+      ]
+    }
+  },
+  "~DN": {
+    "hash": "b004ef7d",
+    "summary": "Dừng quá trình tải lên đồ họa bị gián đoạn giữa chừng và đưa máy in trở lại hoạt động bình thường."
+  },
+  "~DY": {
+    "hash": "e14aeb32",
+    "summary": "Tải đồ họa, phông chữ hoặc chứng chỉ vào bộ nhớ máy in dưới tên có thể sử dụng lại.",
+    "reference": {
+      "hash": "9ba6824f",
+      "params": [
+        {
+          "meaning": "thiết bị lưu trữ",
+          "values": "R DRAM, E flash, thẻ nhớ B, A compact flash",
+          "default": "R"
+        },
+        {
+          "meaning": "tên tập tin",
+          "values": "1 đến 8 ký tự chữ và số",
+          "default": "UNKNOWN"
+        },
+        {
+          "meaning": "định dạng dữ liệu",
+          "values": "A ascii hoặc zb64, B nhị phân, C ar nén, P png zb64"
+        },
+        {
+          "meaning": "loại tập tin được lưu trữ",
+          "values": "B bitmap, E tte, G raw grf, P png, T ttf hoặc otf, X pcx, NRD không thể đọc được, thông tin xác thực truy cập PAC, menu C wml, trang F htm, phản hồi của máy in H",
+          "default": "G"
+        },
+        {
+          "meaning": "tổng số byte trong tệp",
+          "values": "kích thước file giải nén thực tế"
+        },
+        {
+          "meaning": "byte mỗi hàng cho hình ảnh grf",
+          "values": "tính từ chiều rộng hình ảnh"
+        },
+        {
+          "meaning": "dữ liệu tập tin",
+          "values": "ascii hex, zb64 hoặc nhị phân"
+        }
+      ]
+    }
+  },
+  "~EG": {
+    "hash": "2d5c2385",
+    "summary": "Xóa tất cả đồ họa đã tải xuống khỏi bộ nhớ máy in. Sử dụng ^ID để xóa các đối tượng đã chọn."
+  },
+  "^SN": {
+    "hash": "0675b2ba",
+    "summary": "Tuần tự hóa dữ liệu trường văn bản hoặc mã vạch trên các nhãn, sử dụng giá trị bắt đầu, hướng và số gia.",
+    "reference": {
+      "hash": "e90cf989",
+      "params": [
+        {
+          "meaning": "giá trị nối tiếp bắt đầu",
+          "values": "lên đến 12 chữ số",
+          "default": "1"
+        },
+        {
+          "meaning": "bước tăng hoặc giảm",
+          "values": "lên đến 12 chữ số",
+          "default": "1"
+        },
+        {
+          "meaning": "pad có số 0 đứng đầu",
+          "values": "N no, Y yes",
+          "default": "N"
+        }
+      ]
+    }
+  },
+  "^SF": {
+    "hash": "de570c17",
+    "summary": "Sắp xếp theo thứ tự các vị trí đã chọn trong dữ liệu trường bằng cách sử dụng mặt nạ và bộ ký tự.",
+    "reference": {
+      "hash": "9eee1e00",
+      "params": [
+        {
+          "meaning": "mặt nạ tuần tự hóa chọn ký tự nào thay đổi",
+          "values": "D thập phân, H hex, O bát phân, A alpha, N chữ và số, % bỏ qua"
+        },
+        {
+          "meaning": "chuỗi tăng hoặc giảm cho mặt nạ",
+          "values": "một giá trị cho mỗi vị trí mặt nạ, % để lại nó",
+          "default": "1"
+        }
+      ]
+    }
+  },
+  "^DF": {
+    "hash": "f84ea776",
+    "summary": "Lưu trữ các lệnh sau dưới dạng định dạng có thể sử dụng lại thay vì in chúng ngay lập tức.",
+    "reference": {
+      "hash": "bafd49c7",
+      "params": [
+        {
+          "meaning": "thiết bị lưu trữ mẫu",
+          "values": "R DRAM, E flash, thẻ nhớ B, A compact flash",
+          "default": "R"
+        },
+        {
+          "meaning": "tên mẫu",
+          "values": "1 đến 16 ký tự chữ và số",
+          "default": "UNKNOWN"
+        },
+        {
+          "meaning": "phần mở rộng tập tin",
+          "values": "ZPL"
+        }
+      ]
+    }
+  },
+  "^XF": {
+    "hash": "651406b0",
+    "summary": "Gọi lại một định dạng đã lưu trữ và cung cấp các giá trị cho các trường giữ chỗ được đánh số của nó.",
+    "reference": {
+      "hash": "bcd407fd",
+      "params": [
+        {
+          "meaning": "thiết bị nguồn của mẫu được lưu trữ",
+          "values": "R DRAM, E flash, thẻ nhớ B, A compact flash",
+          "default": "R rồi E rồi B rồi A"
+        },
+        {
+          "meaning": "tên của mẫu được lưu trữ",
+          "values": "1 đến 8 ký tự chữ và số",
+          "default": "UNKNOWN"
+        },
+        {
+          "meaning": "phần mở rộng tập tin",
+          "values": "ZPL"
+        }
+      ]
+    }
+  },
+  "^XG": {
+    "hash": "87f554d0",
+    "summary": "Gọi lại đồ họa được lưu trữ ở vị trí hiện tại với tỷ lệ ngang và dọc độc lập.",
+    "reference": {
+      "hash": "97af30d7",
+      "params": [
+        {
+          "meaning": "thiết bị nguồn của đồ họa được lưu trữ",
+          "values": "R, E, B, A",
+          "default": "R rồi E rồi B rồi A"
+        },
+        {
+          "meaning": "tên của đồ họa được lưu trữ",
+          "values": "1 đến 8 ký tự chữ và số",
+          "default": "UNKNOWN"
+        },
+        {
+          "meaning": "phần mở rộng tập tin",
+          "values": "GRF"
+        },
+        {
+          "meaning": "hệ số phóng đại trục x",
+          "values": "1 đến 10",
+          "default": "1"
+        },
+        {
+          "meaning": "hệ số phóng đại trục y",
+          "values": "1 đến 10",
+          "default": "1"
+        }
+      ]
+    }
+  },
+  "^MN": {
+    "hash": "151d39b8",
+    "summary": "Chọn cách máy in phát hiện ranh giới nhãn, sử dụng các khoảng trống, dấu hoặc vật liệu in liên tục.",
+    "reference": {
+      "hash": "bdca1f65",
+      "params": [
+        {
+          "meaning": "phương pháp theo dõi phương tiện truyền thông",
+          "values": "N liên tục, Y hoặc W web không liên tục, M không liên tục, A tự động phát hiện, V chiều dài biến liên tục",
+          "default": "phải được chỉ định"
+        },
+        {
+          "meaning": "dấu đen bù đắp bằng dấu chấm",
+          "values": "-120 đến 283 trên hầu hết các máy in, -240 đến 566 ở 600 dpi",
+          "default": "0"
+        }
+      ]
+    }
+  },
+  "^ML": {
+    "hash": "f893dead",
+    "summary": "Đặt độ dài nhãn tối đa mà máy in tìm kiếm trong khi hiệu chỉnh phương tiện không liên tục.",
+    "reference": {
+      "hash": "369383c1",
+      "params": [
+        {
+          "meaning": "độ dài nhãn tối đa tính theo hàng dấu chấm",
+          "values": "máy in dpi nhân hai, độ dài tối đa",
+          "default": "giá trị được lưu lần cuối"
+        }
+      ]
+    }
+  },
+  "^MF": {
+    "hash": "cb8cb6e8",
+    "summary": "Đặt hành động bật nguồn và đóng đầu in, bao gồm hiệu chuẩn, cấp giấy hoặc đo chiều dài.",
+    "reference": {
+      "hash": "3eb1892a",
+      "params": [
+        {
+          "meaning": "thức ăn hành động khi bật nguồn",
+          "values": "F nạp vào web đầu tiên, C hiệu chỉnh như ~JC, L đặt độ dài như ~JL, N không nạp, S hiệu chuẩn ngắn",
+          "default": "C"
+        },
+        {
+          "meaning": "hành động nạp sau khi đóng đầu",
+          "values": "F nạp vào web đầu tiên, C hiệu chỉnh như ~JC, L đặt độ dài như ~JL, N không nạp, S hiệu chuẩn ngắn",
+          "default": "C"
+        }
+      ]
+    }
+  },
+  "^XB": {
+    "hash": "81ff9b03",
+    "summary": "Việc ngăn chặn quá trình nạp ngược cho nhãn hiện tại khi di chuyển đến vị trí xé là không cần thiết."
+  },
+  "^MA": {
+    "hash": "eafb8b50",
+    "summary": "Định cấu hình cảnh báo bảo trì được in để làm sạch hoặc thay thế đầu in.",
+    "reference": {
+      "hash": "b338453a",
+      "params": [
+        {
+          "meaning": "loại cảnh báo",
+          "values": "Thay đầu R, vệ sinh đầu C"
+        },
+        {
+          "meaning": "in nhãn cảnh báo",
+          "values": "Y yes, N no",
+          "default": "N"
+        },
+        {
+          "meaning": "khoảng cách đến cảnh báo đầu tiên",
+          "values": "R 0 đến 150 km, C 100 đến 2000 mét, 0 tắt",
+          "default": "50 km cho R, 0 giảm cho C"
+        },
+        {
+          "meaning": "khoảng cách trước khi phát lại cảnh báo",
+          "values": "0 đến 2000 mét",
+          "default": "0"
+        },
+        {
+          "meaning": "đơn vị đo lường được báo cáo",
+          "values": "C cm, I inch, M mét",
+          "default": "I"
+        }
+      ]
+    }
+  },
+  "^MC": {
+    "hash": "56f218a2",
+    "summary": "Kiểm soát xem bitmap nhãn có bị xóa sau khi in hay được giữ lại để các nhãn sau này sử dụng lại.",
+    "reference": {
+      "hash": "a7f8d552",
+      "params": [
+        {
+          "meaning": "xóa bitmap sau khi in",
+          "values": "Y xóa, N giữ lại",
+          "default": "Y"
+        }
+      ]
+    }
+  },
+  "^MI": {
+    "hash": "04285e97",
+    "summary": "Đặt văn bản hiển thị trên nhãn cảnh báo bảo trì để làm sạch hoặc thay thế đầu in.",
+    "reference": {
+      "hash": "9f714fd1",
+      "params": [
+        {
+          "meaning": "loại cảnh báo",
+          "values": "Thay đầu R, vệ sinh đầu C",
+          "default": "R"
+        },
+        {
+          "meaning": "thông báo được in trên nhãn cảnh báo",
+          "values": "tối đa 63 ký tự, không có dấu phẩy",
+          "default": "vui lòng làm sạch đầu in hoặc thay thế đầu in"
+        }
+      ]
+    }
+  },
+  "^MP": {
+    "hash": "2bf0486e",
+    "summary": "Khóa cài đặt bảng điều khiển, chẳng hạn như độ tối hoặc hiệu chỉnh, cho đến khi được mở khóa.",
+    "reference": {
+      "hash": "87c9d0ee",
+      "params": [
+        {
+          "meaning": "chế độ bảng điều khiển để bảo vệ",
+          "values": "Độ tối D, vị trí P, hiệu chỉnh C, bật tất cả E, S không lưu, tạm dừng W, nạp F, hủy X, menu M",
+          "default": "phải được chỉ định"
+        }
+      ]
+    }
+  },
+  "^MW": {
+    "hash": "a6985480",
+    "summary": "Bật hoặc tắt đèn báo cảnh báo đầu in nguội.",
+    "reference": {
+      "hash": "b85dcc16",
+      "params": [
+        {
+          "meaning": "kích hoạt cảnh báo đầu lạnh",
+          "values": "Y kích hoạt, N vô hiệu hóa"
+        }
+      ]
+    }
+  },
+  "^MD": {
+    "hash": "7bbdd180",
+    "summary": "Điều chỉnh độ tối của bản in tương ứng với độ tối được cấu hình hiện tại của máy in.",
+    "reference": {
+      "hash": "8b14cd4d",
+      "params": [
+        {
+          "meaning": "độ tối của phương tiện truyền thông so với cài đặt hiện tại",
+          "values": "-30 đến 30",
+          "default": "0"
+        }
+      ]
+    }
+  },
+  "~SD": {
+    "hash": "f4cce0b1",
+    "summary": "Đặt độ tối tuyệt đối của bản in ngay lập tức, phù hợp với cài đặt độ tối của bảng mặt trước.",
+    "reference": {
+      "hash": "835fc643",
+      "params": [
+        {
+          "meaning": "mức độ tối tuyệt đối của bản in",
+          "values": "00 đến 30",
+          "default": "giá trị được lưu lần cuối"
+        }
+      ]
+    }
+  },
+  "^JZ": {
+    "hash": "0311743b",
+    "summary": "Kiểm soát xem nhãn bị gián đoạn do lỗi phương tiện, ruy băng hoặc đầu in có được in lại sau khi khôi phục hay không.",
+    "reference": {
+      "hash": "1d1be33a",
+      "params": [
+        {
+          "meaning": "in lại nhãn sau khi xóa lỗi",
+          "values": "N no, Y yes",
+          "default": "Y"
+        }
+      ]
+    }
+  },
+  "^JT": {
+    "hash": "f1d59c73",
+    "summary": "Lên lịch kiểm tra phần tử đầu in định kỳ theo số lượng nhãn in và phạm vi phần tử tùy chọn.",
+    "reference": {
+      "hash": "4176754c",
+      "params": [
+        {
+          "meaning": "nhãn được in giữa các bài kiểm tra đầu",
+          "values": "0 đến 9999",
+          "default": "0"
+        },
+        {
+          "meaning": "chọn thủ công phạm vi phần tử kiểm tra đầu",
+          "values": "N no, Y yes",
+          "default": "N"
+        },
+        {
+          "meaning": "số phần tử thử nghiệm đầu tiên",
+          "values": "0 đến 9999",
+          "default": "0"
+        },
+        {
+          "meaning": "số phần tử thử nghiệm cuối cùng",
+          "values": "0 đến 9999",
+          "default": "9999"
+        }
+      ]
+    }
+  },
+  "~TA": {
+    "hash": "8c0ec36b",
+    "summary": "Điều chỉnh vị trí xé hoặc cắt nghỉ bằng một điểm bù nhỏ sau khi in.",
+    "reference": {
+      "hash": "5ba878ee",
+      "params": [
+        {
+          "meaning": "xé bỏ phần còn lại thay đổi vị trí trong dấu chấm",
+          "values": "-120 đến 120",
+          "default": "giá trị được lưu lần cuối"
+        }
+      ]
+    }
+  },
+  "^JH": {
+    "hash": "bb049b9c",
+    "summary": "Định cấu hình ngưỡng cảnh báo sớm để bảo trì phương tiện, ruy băng và đầu in.",
+    "reference": {
+      "hash": "c9d8f4dd",
+      "params": [
+        {
+          "meaning": "cảnh báo sớm cho phương tiện hoặc vật tư",
+          "values": "E kích hoạt, D vô hiệu hóa",
+          "default": "D"
+        },
+        {
+          "meaning": "nhãn trên mỗi cuộn",
+          "values": "100 đến 9999",
+          "default": "900"
+        },
+        {
+          "meaning": "phương tiện truyền thông đã được thay thế",
+          "values": "Y yes, N no",
+          "default": "N"
+        },
+        {
+          "meaning": "Mã chiều dài ruy băng theo mẫu",
+          "values": "N 0 m, 0 đến 7 là 100 đến 450 m, 10 đến 16 là 600 đến 900 m",
+          "default": "1 hoặc 7 theo mẫu"
+        },
+        {
+          "meaning": "ruy băng đã được thay thế",
+          "values": "Y yes, N no",
+          "default": "N"
+        },
+        {
+          "meaning": "Đã bật bảo trì cảnh báo sớm",
+          "values": "E kích hoạt, D vô hiệu hóa",
+          "default": "D"
+        },
+        {
+          "meaning": "mã khoảng thời gian làm sạch đầu",
+          "values": "0 đến 16 cho 100 m đến 900 m trong 50 m bước",
+          "default": "1 hoặc 7 theo mẫu"
+        },
+        {
+          "meaning": "đầu in đã được làm sạch",
+          "values": "N no, Y yes",
+          "default": "N"
+        },
+        {
+          "meaning": "ngưỡng cảnh báo tuổi thọ đầu tính bằng inch",
+          "values": "0 tắt hoặc 100 đến 3500000 inch",
+          "default": "1000000"
+        },
+        {
+          "meaning": "đầu in đã được thay thế",
+          "values": "N no, Y yes",
+          "default": "N"
+        }
+      ]
+    }
+  },
+  "~JS": {
+    "hash": "5bd1e99b",
+    "summary": "Kiểm soát thời gian nạp ngược khi in và cắt hoặc tắt nạp ngược.",
+    "reference": {
+      "hash": "821c3d59",
+      "params": [
+        {
+          "meaning": "thời gian phản hồi liên quan đến in ấn",
+          "values": "A đầy sau, B đầy trước, N bình thường, O tắt, 10 đến 90 phần trăm",
+          "default": "N"
+        }
+      ]
+    }
+  },
+  "^PF": {
+    "hash": "aaf17a35",
+    "summary": "Cung cấp một số hàng chấm trống được chỉ định ở tốc độ quay.",
+    "reference": {
+      "hash": "7730e5a1",
+      "params": [
+        {
+          "meaning": "hàng chấm xoay từ dưới lên",
+          "values": "0 đến 32000",
+          "default": "phải được chỉ định"
+        }
+      ]
+    }
+  },
+  "^PH": {
+    "hash": "41c6c916",
+    "summary": "Cung cấp một nhãn trống sau khi định dạng hiện tại được in."
+  },
+  "~PH": {
+    "hash": "28c7d3d5",
+    "summary": "Nạp một nhãn trống ngay khi máy in rảnh, sau định dạng hiện tại hoặc trong khi tạm dừng."
+  },
+  "^PP": {
+    "hash": "9d3255df",
+    "summary": "Tạm dừng sau khi in định dạng hiện tại. Các nhãn đã được lưu vào bộ đệm vẫn có thể in trước."
+  },
+  "~PP": {
+    "hash": "f5847428",
+    "summary": "Tạm dừng sau khi nhãn hiện tại kết thúc. Quá trình in sẽ tiếp tục lại khi trạng thái tạm dừng bị xóa."
+  },
+  "~PR": {
+    "hash": "77f066a6",
+    "summary": "In lại nhãn trước đó khi bật chế độ in lại dụng cụ bôi."
+  },
+  "~PS": {
+    "hash": "1ad15d52",
+    "summary": "Xóa chế độ tạm dừng và tiếp tục in."
+  },
+  "^CN": {
+    "hash": "f73bb8bf",
+    "summary": "Chạy máy cắt ngay lập tức trên máy in KR403 ở chế độ in kiosk.",
+    "reference": {
+      "hash": "d3d9e357",
+      "params": [
+        {
+          "meaning": "chế độ ghi đè số tiền cắt giảm",
+          "values": "0 cài đặt kiosk, 1 lần cắt hoàn toàn"
+        }
+      ]
+    }
+  },
+  "~PL": {
+    "hash": "e2c87f54",
+    "summary": "Thêm chiều dài đẩy bổ sung cho máy trình bày ki-ốt KR403, giúp phương tiện in dễ lấy hơn.",
+    "reference": {
+      "hash": "f9e6ffa8",
+      "params": [
+        {
+          "meaning": "chiều dài đẩy phương tiện bổ sung tính bằng mm",
+          "values": "0 đến 255",
+          "default": "0"
+        }
+      ]
+    }
+  },
+  "^PN": {
+    "hash": "98d9df86",
+    "summary": "Chạy chu trình thuyết trình KR403, cung cấp phương tiện in để loại bỏ thủ công.",
+    "reference": {
+      "hash": "a4c3eb6f",
+      "params": [
+        {
+          "meaning": "chiều dài đẩy phương tiện cho người thuyết trình tính bằng mm",
+          "values": "0 đến 255"
+        }
+      ]
+    }
+  },
+  "^JW": {
+    "hash": "13f2c7f4",
+    "summary": "Đặt độ căng cung cấp ruy băng trên máy in dòng PAX.",
+    "reference": {
+      "hash": "8fea311a",
+      "params": [
+        {
+          "meaning": "mức độ căng của ruy băng",
+          "values": "L thấp, M trung bình, H cao",
+          "default": "phải được chỉ định"
+        }
+      ]
+    }
+  },
+  "^ST": {
+    "hash": "2405167f",
+    "summary": "Đặt ngày và giờ đồng hồ thời gian thực của máy in.",
+    "reference": {
+      "hash": "d2806f61",
+      "params": [
+        {
+          "meaning": "tháng",
+          "values": "01 đến 12",
+          "default": "tháng hiện tại"
+        },
+        {
+          "meaning": "ngày",
+          "values": "01 đến 31",
+          "default": "ngày hiện tại"
+        },
+        {
+          "meaning": "năm",
+          "values": "1998 đến 2097",
+          "default": "năm hiện tại"
+        },
+        {
+          "meaning": "giờ",
+          "values": "00 đến 23",
+          "default": "giờ hiện tại"
+        },
+        {
+          "meaning": "phút",
+          "values": "00 đến 59",
+          "default": "phút hiện tại"
+        },
+        {
+          "meaning": "thứ hai",
+          "values": "00 đến 59",
+          "default": "giây hiện tại"
+        },
+        {
+          "meaning": "sáng chiều hoặc định dạng 24 giờ",
+          "values": "A sáng, P chiều, M 24 giờ",
+          "default": "M"
+        }
+      ]
+    }
+  },
+  "^KD": {
+    "hash": "0799ff99",
+    "summary": "Chọn định dạng ngày giờ hiển thị trên nhãn cấu hình và bảng điều khiển.",
+    "reference": {
+      "hash": "f1d97e96",
+      "params": [
+        {
+          "meaning": "định dạng hiển thị ngày và giờ",
+          "values": "0 số phiên bản, 1 MM/DD/YY 24 giờ, 2 MM/DD/YY 12 giờ, 3 DD/MM/YY 24 giờ, 4 DD/MM/YY 12 giờ",
+          "default": "0"
+        }
+      ]
+    }
+  },
+  "^SO": {
+    "hash": "b1f8a0fe",
+    "summary": "Xác định độ lệch đồng hồ thứ cấp từ đồng hồ thời gian thực. Giá trị offset bị mất khi máy in tắt nguồn.",
+    "reference": {
+      "hash": "ed3a7fe4",
+      "params": [
+        {
+          "meaning": "số đồng hồ để bù đắp",
+          "values": "2 thứ cấp, 3 thứ ba",
+          "default": "phải được chỉ định"
+        },
+        {
+          "meaning": "bù đắp tháng",
+          "values": "-32000 đến 32000",
+          "default": "0"
+        },
+        {
+          "meaning": "ngày bù đắp",
+          "values": "-32000 đến 32000",
+          "default": "0"
+        },
+        {
+          "meaning": "bù đắp năm",
+          "values": "-32000 đến 32000",
+          "default": "0"
+        },
+        {
+          "meaning": "bù giờ",
+          "values": "-32000 đến 32000",
+          "default": "0"
+        },
+        {
+          "meaning": "phút bù đắp",
+          "values": "-32000 đến 32000",
+          "default": "0"
+        },
+        {
+          "meaning": "bù đắp giây",
+          "values": "-32000 đến 32000",
+          "default": "0"
+        }
+      ]
+    }
+  },
+  "^SL": {
+    "hash": "c92ac3ae",
+    "summary": "Đặt thời điểm các trường thời gian được đóng dấu và chọn ngôn ngữ cho tên ngày và tháng.",
+    "reference": {
+      "hash": "dfefa096",
+      "params": [
+        {
+          "meaning": "chế độ đọc đồng hồ",
+          "values": "Thời gian bắt đầu S, thời gian T hiện tại, dung sai từ 0 đến 999",
+          "default": "S"
+        },
+        {
+          "meaning": "ngôn ngữ cho tên ngày và tháng",
+          "values": "1 tiếng Anh, 2 tiếng Tây Ban Nha, 3 tiếng Pháp, 4 tiếng Đức, 5 tiếng Ý, 6 đến 18 ngôn ngữ khác",
+          "default": "^KL cuối cùng"
+        }
+      ]
+    }
+  },
+  "^KL": {
+    "hash": "cc881728",
+    "summary": "Chọn ngôn ngữ hiển thị của bảng điều khiển máy in từ danh sách khác nhau tùy theo kiểu máy.",
+    "reference": {
+      "hash": "53ee3577",
+      "params": [
+        {
+          "meaning": "ngôn ngữ hiển thị bảng điều khiển",
+          "values": "1 đến 20 mã ngôn ngữ",
+          "default": "1"
+        }
+      ]
+    }
+  },
+  "^SE": {
+    "hash": "e934d1c1",
+    "summary": "Chọn bảng mã hóa được lưu trữ dùng để ánh xạ dữ liệu trường trước khi in.",
+    "reference": {
+      "hash": "362bf452",
+      "params": [
+        {
+          "meaning": "vị trí ổ đĩa của bảng mã hóa",
+          "values": "R DRAM, E flash, thẻ nhớ B, A compact flash",
+          "default": "R"
+        },
+        {
+          "meaning": "tên của tập tin bảng mã hóa",
+          "values": "1 đến 8 ký tự chữ và số"
+        },
+        {
+          "meaning": "phần mở rộng tập tin",
+          "values": "Giá trị cố định DAT",
+          "default": "DAT"
+        }
+      ]
+    }
+  },
+  "^SZ": {
+    "hash": "ea549756",
+    "summary": "Chọn giải thích lệnh ZPL hoặc ZPL II gốc để tương thích với các định dạng cũ hơn.",
+    "reference": {
+      "hash": "c1d4e690",
+      "params": [
+        {
+          "meaning": "Phiên bản thông dịch ZPL",
+          "values": "1 ZPL, 2 ZPL II",
+          "default": "2"
+        }
+      ]
+    }
+  },
+  "^KN": {
+    "hash": "0269028a",
+    "summary": "Gán cho máy in tên mạng và mô tả văn bản tự do, cả hai đều được hiển thị trên nhãn cấu hình và trang web tích hợp của nó.",
+    "reference": {
+      "hash": "13c7fb1f",
+      "params": [
+        {
+          "meaning": "tên mạng máy in",
+          "values": "tối đa 16 ký tự chữ và số",
+          "default": "Hậu tố ZBR cộng với MAC"
+        },
+        {
+          "meaning": "mô tả máy in cho nhãn cấu hình và trang web",
+          "values": "tối đa 35 ký tự chữ và số",
+          "default": "chỗ trống"
+        }
+      ]
+    }
+  },
+  "^KP": {
+    "hash": "dfff2683",
+    "summary": "Đặt mật khẩu gồm bốn chữ số cho các menu cài đặt bảng điều khiển.",
+    "reference": {
+      "hash": "4ba8180f",
+      "params": [
+        {
+          "meaning": "mật khẩu bảng điều khiển gồm bốn chữ số",
+          "values": "0000 đến 9999",
+          "default": "1234"
+        },
+        {
+          "meaning": "cấp độ mật khẩu, chỉ máy in S4M",
+          "values": "1 đến 4",
+          "default": "3"
+        }
+      ]
+    }
+  },
+  "^JU": {
+    "hash": "0d28f5a3",
+    "summary": "Lưu, khôi phục hoặc đặt lại cài đặt cấu hình máy in.",
+    "reference": {
+      "hash": "e01c6e1c",
+      "params": [
+        {
+          "meaning": "hành động cấu hình",
+          "values": "A factory all, F factory, N network, R recall, S save"
+        }
+      ]
+    }
+  },
+  "^CC": {
+    "hash": "872b8b17",
+    "summary": "Thay đổi ký tự tiền tố lệnh định dạng, thường là dấu mũ, trên toàn cầu hoặc cho định dạng hiện tại.",
+    "reference": {
+      "hash": "24fe574f",
+      "params": [
+        {
+          "meaning": "tiền tố lệnh định dạng mới",
+          "values": "bất kỳ ký tự ASCII nào"
+        }
+      ]
+    }
+  },
+  "^CD": {
+    "hash": "c0ef72ac",
+    "summary": "Thay đổi ký tự phân cách tham số, thường là dấu phẩy, trên toàn cầu hoặc cho định dạng hiện tại.",
+    "reference": {
+      "hash": "d9bf15a2",
+      "params": [
+        {
+          "meaning": "ký tự phân cách tham số mới",
+          "values": "bất kỳ ký tự ASCII nào"
+        }
+      ]
+    }
+  },
+  "^CT": {
+    "hash": "841d0676",
+    "summary": "Thay đổi ký tự tiền tố lệnh ngay lập tức, thường là dấu ngã, trên toàn cầu hoặc cho định dạng hiện tại.",
+    "reference": {
+      "hash": "71a6fc0c",
+      "params": [
+        {
+          "meaning": "tiền tố lệnh điều khiển mới",
+          "values": "bất kỳ ký tự ASCII nào"
+        }
+      ]
+    }
+  },
+  "^CM": {
+    "hash": "a8e66bc4",
+    "summary": "Ánh xạ lại các ký tự bộ nhớ máy in để các đối tượng được lưu trữ có thể giữ tên hiện có của chúng.",
+    "reference": {
+      "hash": "e827b9f2",
+      "params": [
+        {
+          "meaning": "bí danh bộ nhớ cho B",
+          "values": "B memory card, E flash, R DRAM, A compact flash, NONE unset",
+          "default": "B"
+        },
+        {
+          "meaning": "bí danh bộ nhớ cho E",
+          "values": "B memory card, E flash, R DRAM, A compact flash, NONE unset",
+          "default": "E"
+        },
+        {
+          "meaning": "bí danh bộ nhớ cho R",
+          "values": "B memory card, E flash, R DRAM, A compact flash, NONE unset",
+          "default": "R"
+        },
+        {
+          "meaning": "bí danh bộ nhớ cho A",
+          "values": "B memory card, E flash, R DRAM, A compact flash, NONE unset",
+          "default": "A"
+        },
+        {
+          "meaning": "cho phép gán bí danh trùng lặp",
+          "values": "M nhiều bí danh",
+          "default": "không có"
+        }
+      ]
+    }
+  },
+  "~JA": {
+    "hash": "4acd9d0f",
+    "summary": "Hủy các định dạng được xếp hàng đợi và lô hiện tại. Nhãn đã in có thể hoàn tất."
+  },
+  "^JB": {
+    "hash": "46fa3633",
+    "summary": "Xóa và khởi động lại một thiết bị bộ nhớ flash. Mất điện trong quá trình thực hiện thao tác này có thể làm hỏng bộ nhớ.",
+    "reference": {
+      "hash": "4548dced",
+      "params": [
+        {
+          "meaning": "thiết bị bộ nhớ flash để khởi tạo",
+          "values": "Đèn flash tùy chọn A, thẻ flash B, đèn flash bên trong E",
+          "default": "phải được chỉ định"
+        }
+      ]
+    }
+  },
+  "~JB": {
+    "hash": "67e8395b",
+    "summary": "Khởi động lại thẻ nhớ dùng pin sau khi lắp đặt hoặc thay pin."
+  },
+  "~JC": {
+    "hash": "3aa08e00",
+    "summary": "Chạy hiệu chuẩn phương tiện để đo chiều dài nhãn và điều chỉnh cảm biến phương tiện và dải băng."
+  },
+  "~JD": {
+    "hash": "4d020bbb",
+    "summary": "In các byte đến và các giá trị thập lục phân của chúng thay vì thực thi chúng để chẩn đoán giao tiếp máy chủ."
+  },
+  "~JE": {
+    "hash": "7d4e29da",
+    "summary": "Rời khỏi chế độ chẩn đoán giao tiếp và đưa máy in về chế độ in nhãn bình thường."
+  },
+  "~JF": {
+    "hash": "b38d6228",
+    "summary": "Đặt xem điện áp pin yếu sẽ tạm dừng máy in di động hay cho phép tiếp tục in.",
+    "reference": {
+      "hash": "8ef68420",
+      "params": [
+        {
+          "meaning": "tạm dừng khi điện áp pin yếu",
+          "values": "Y tạm dừng, N tiếp tục in",
+          "default": "Y"
+        }
+      ]
+    }
+  },
+  "~JG": {
+    "hash": "4554b6c3",
+    "summary": "Chạy hiệu chỉnh phương tiện và in biểu đồ cấu hình cảm biến để chuyển đổi khoảng cách phương tiện."
+  },
+  "^JI": {
+    "hash": "06eabfbb",
+    "summary": "Khởi động Trình thông dịch Zebra BASIC trên máy in, tùy chọn khởi chạy chương trình đã lưu trữ.",
+    "reference": {
+      "hash": "95546a5f",
+      "params": [
+        {
+          "meaning": "vị trí lưu trữ chương trình",
+          "values": "R, E, B, A",
+          "default": "phải được chỉ định"
+        },
+        {
+          "meaning": "tên chương trình cần chạy",
+          "values": "bất kỳ tên chương trình hợp lệ",
+          "default": "phải được chỉ định"
+        },
+        {
+          "meaning": "phần mở rộng tập tin chương trình",
+          "values": "BAS hoặc BAE"
+        },
+        {
+          "meaning": "điều khiển đầu ra giao diện điều khiển",
+          "values": "Y bật, N tắt",
+          "default": "Y"
+        },
+        {
+          "meaning": "điều khiển tiếng vang lệnh",
+          "values": "Y bật, N tắt",
+          "default": "Y"
+        },
+        {
+          "meaning": "bộ nhớ được cấp phát cho ZBI",
+          "values": "20K đến 1024K",
+          "default": "50K"
+        }
+      ]
+    }
+  },
+  "^JJ": {
+    "hash": "4432cbae",
+    "summary": "Định cấu hình cổng phụ cho tín hiệu của thiết bị ứng dụng hoặc bộ kiểm tra và xử lý lỗi.",
+    "reference": {
+      "hash": "328aa9f4",
+      "params": [
+        {
+          "meaning": "chế độ xử lý lỗi xác minh",
+          "values": "Tắt 0, lỗi in lại 1, thông lượng tối đa 2",
+          "default": "0"
+        },
+        {
+          "meaning": "chế độ định giờ tín hiệu bôi",
+          "values": "0 tắt, định thời tín hiệu từ 1 đến 4",
+          "default": "0"
+        },
+        {
+          "meaning": "bắt đầu chế độ định giờ tín hiệu in",
+          "values": "chế độ xung p, chế độ mức l"
+        },
+        {
+          "meaning": "chế độ phản hồi lỗi nhãn",
+          "values": "e chế độ lỗi, chế độ nạp f",
+          "default": "f"
+        },
+        {
+          "meaning": "in lại ở chế độ tín hiệu",
+          "values": "e kích hoạt, d vô hiệu hóa",
+          "default": "d"
+        },
+        {
+          "meaning": "chế độ cảnh báo ribbon thấp",
+          "values": "e kích hoạt, d vô hiệu hóa",
+          "default": "e"
+        }
+      ]
+    }
+  },
+  "^JS": {
+    "hash": "bc9a5fde",
+    "summary": "Chọn cảm biến phương tiện được sử dụng để theo dõi, thường phản xạ hoặc truyền phát.",
+    "reference": {
+      "hash": "8321755c",
+      "params": [
+        {
+          "meaning": "cảm biến sử dụng",
+          "values": "A tự động, phản xạ R, truyền T",
+          "default": "thay đổi tùy theo kiểu máy in"
+        }
+      ]
+    }
+  },
+  "~JL": {
+    "hash": "f3148843",
+    "summary": "Đo và lưu trữ chiều dài nhãn, cung cấp nhãn trống trong quá trình này."
+  },
+  "^JM": {
+    "hash": "dff7a8d7",
+    "summary": "Đặt số chấm bình thường hoặc giảm trên mỗi milimet. Mật độ giảm sẽ tăng gấp đôi kích thước vật lý của tọa độ định dạng.",
+    "reference": {
+      "hash": "990b4d92",
+      "params": [
+        {
+          "meaning": "cài đặt mật độ in",
+          "values": "A normal density, B halved density",
+          "default": "A"
+        }
+      ]
+    }
+  },
+  "~JN": {
+    "hash": "1e9fd837",
+    "summary": "Làm cho việc kiểm tra phần tử đầu in không thành công sẽ dừng in cho đến khi máy in được đặt lại hoặc chế độ dung sai được khôi phục."
+  },
+  "~JO": {
+    "hash": "4d4bdb11",
+    "summary": "Báo cáo việc kiểm tra phần tử đầu in không thành công là một lỗi mà PAUSE có thể xóa mà không cần bật nguồn."
+  },
+  "~JP": {
+    "hash": "8d1d171d",
+    "summary": "Hủy định dạng được xếp hàng tiếp theo và tạm dừng máy in, một định dạng được lưu vào bộ đệm cho mỗi lệnh."
+  },
+  "~JQ": {
+    "hash": "e7b46150",
+    "summary": "Thoát khỏi phiên Phiên dịch Zebra BASIC đang hoạt động và trả cổng về quá trình xử lý ZPL."
+  },
+  "~JR": {
+    "hash": "4b7d74fb",
+    "summary": "Khởi động lại chương trình cơ sở của máy in và tải lại các giá trị mặc định về cấu hình và giao tiếp đã lưu."
+  },
+  "~JX": {
+    "hash": "541ca0f0",
+    "summary": "Hủy định dạng hiện đang được nhận mà không hủy các nhãn đã in."
+  },
+  "~RO": {
+    "hash": "305ffa34",
+    "summary": "Đặt lại bộ đếm sử dụng máy in đã chọn, bao gồm bộ đếm người dùng hoặc bộ đếm RFID.",
+    "reference": {
+      "hash": "c8be415f",
+      "params": [
+        {
+          "meaning": "bộ đếm để thiết lập lại",
+          "values": "1 bộ đếm một, 2 bộ đếm hai, 3 bộ đếm RFID hợp lệ, 4 bộ đếm RFID bị vô hiệu, đầu C được làm sạch, đầu R được thay thế",
+          "default": "phải được chỉ định"
+        }
+      ]
+    }
+  },
+  "^SC": {
+    "hash": "7fc83e36",
+    "summary": "Định cấu hình tất cả các tham số giao tiếp cổng nối tiếp trong một lệnh.",
+    "reference": {
+      "hash": "9dbc12e3",
+      "params": [
+        {
+          "meaning": "tốc độ truyền nối tiếp",
+          "values": "110, 300, 600, 1200, 2400, 4800, 9600, 14400, 19200, 28800, 38400, 57600, 115200",
+          "default": "phải được chỉ định"
+        },
+        {
+          "meaning": "bit dữ liệu trên mỗi ký tự",
+          "values": "7 hoặc 8",
+          "default": "phải được chỉ định"
+        },
+        {
+          "meaning": "thiết lập tính chẵn lẻ",
+          "values": "N none, E even, O odd",
+          "default": "phải được chỉ định"
+        },
+        {
+          "meaning": "dừng bit",
+          "values": "1 hoặc 2",
+          "default": "phải được chỉ định"
+        },
+        {
+          "meaning": "giao thức điều khiển luồng",
+          "values": "Xon/Xoff, D DTR/DSR, R RTS, M DTR/DSR và Xon/Xoff",
+          "default": "phải được chỉ định"
+        },
+        {
+          "meaning": "bắt tay giao thức ngựa vằn",
+          "values": "A ACK/NAK, N none, Z ngựa vằn",
+          "default": "phải được chỉ định"
+        }
+      ]
+    }
+  },
+  "^SI": {
+    "hash": "a54846c8",
+    "summary": "Ghi đè cường độ cảm biến truyền qua hoặc các giá trị cơ bản thường được thiết lập bằng hiệu chuẩn.",
+    "reference": {
+      "hash": "4df4bac5",
+      "params": [
+        {
+          "meaning": "cài đặt cảm biến để sửa đổi",
+          "values": "1 độ sáng, 2 đường cơ sở",
+          "default": "phải được chỉ định"
+        },
+        {
+          "meaning": "giá trị cho cài đặt đã chọn",
+          "values": "0 đến 196",
+          "default": "phải được chỉ định"
+        }
+      ]
+    }
+  },
+  "^SP": {
+    "hash": "6881d909",
+    "summary": "Bắt đầu in trước khi có định dạng đầy đủ để cải thiện năng suất trên các nhãn phức tạp.",
+    "reference": {
+      "hash": "59d44e26",
+      "params": [
+        {
+          "meaning": "hàng dấu chấm để bắt đầu in",
+          "values": "0 đến 32000",
+          "default": "0"
+        }
+      ]
+    }
+  },
+  "^SQ": {
+    "hash": "ce9e1949",
+    "summary": "Vô hiệu hóa đích và điều kiện cảnh báo ZebraNet cụ thể.",
+    "reference": {
+      "hash": "25195c87",
+      "params": [
+        {
+          "meaning": "tình trạng cảnh báo dừng lại",
+          "values": "A đến O và Q đến V, mỗi điều kiện một điều kiện, W tất cả trên máy in RFID, * tất cả trên các điều kiện khác"
+        },
+        {
+          "meaning": "cảnh báo điểm đến dừng lại",
+          "values": "A nối tiếp, B song song, C e-mail, D TCP/IP, E UDP/IP, F SNMP bẫy, * tất cả"
+        },
+        {
+          "meaning": "tạm dừng hoặc tiếp tục các cảnh báo này",
+          "values": "Tin nhắn tạm dừng Y, tin nhắn bắt đầu N",
+          "default": "Y"
+        }
+      ]
+    }
+  },
+  "^SR": {
+    "hash": "aa5bd741",
+    "summary": "Đặt giá trị điện trở đầu in được sử dụng để tính toán năng lượng đốt.",
+    "reference": {
+      "hash": "06ad705b",
+      "params": [
+        {
+          "meaning": "giá trị điện trở đầu in",
+          "values": "0488 đến 1175",
+          "default": "giá trị được lưu vĩnh viễn lần cuối"
+        }
+      ]
+    }
+  },
+  "^SS": {
+    "hash": "7276b95c",
+    "summary": "Đặt ngưỡng cảm biến phương tiện, độ dài nhãn và cường độ đèn LED thường được xác định bằng hiệu chuẩn.",
+    "reference": {
+      "hash": "e3e9bbaa",
+      "params": [
+        {
+          "meaning": "giá trị cảm biến web",
+          "values": "0 đến 100",
+          "default": "hiển thị trên hồ sơ cảm biến hoặc nhãn cấu hình"
+        },
+        {
+          "meaning": "giá trị cảm biến phương tiện truyền thông",
+          "values": "0 đến 100",
+          "default": "hiển thị trên hồ sơ cảm biến hoặc nhãn cấu hình"
+        },
+        {
+          "meaning": "giá trị cảm biến ribbon",
+          "values": "0 đến 100",
+          "default": "hiển thị trên hồ sơ cảm biến hoặc nhãn cấu hình"
+        },
+        {
+          "meaning": "chiều dài nhãn tính bằng dấu chấm",
+          "values": "1 đến 32000",
+          "default": "giá trị từ hiệu chuẩn"
+        },
+        {
+          "meaning": "cường độ đèn LED truyền thông",
+          "values": "0 đến 255",
+          "default": "giá trị từ hiệu chuẩn"
+        },
+        {
+          "meaning": "cường độ đèn LED ruy băng",
+          "values": "0 đến 255",
+          "default": "giá trị từ hiệu chuẩn"
+        },
+        {
+          "meaning": "đánh dấu giá trị cảm nhận",
+          "values": "0 đến 100",
+          "default": "giá trị từ hiệu chuẩn"
+        },
+        {
+          "meaning": "đánh dấu giá trị cảm biến phương tiện truyền thông",
+          "values": "0 đến 100",
+          "default": "giá trị từ hiệu chuẩn"
+        },
+        {
+          "meaning": "đánh dấu giá trị cảm biến LED",
+          "values": "0 đến 255",
+          "default": "giá trị từ hiệu chuẩn"
+        }
+      ]
+    }
+  },
+  "^SX": {
+    "hash": "c13a4455",
+    "summary": "Kích hoạt cảnh báo ZebraNet cho một điều kiện và đích đến cụ thể.",
+    "reference": {
+      "hash": "cc5632f8",
+      "params": [
+        {
+          "meaning": "loại tình trạng cảnh báo",
+          "values": "Từ A đến V mỗi điều kiện một, * tất cả",
+          "default": "bỏ qua nếu thiếu hoặc không hợp lệ"
+        },
+        {
+          "meaning": "loại đích cảnh báo",
+          "values": "A nối tiếp, B song song, C e-mail, D TCP/IP, E UDP/IP, F SNMP bẫy",
+          "default": "bỏ qua nếu thiếu hoặc không hợp lệ"
+        },
+        {
+          "meaning": "bật cảnh báo khi đặt điều kiện",
+          "values": "N no, Y yes",
+          "default": "Y hoặc giá trị trước đó"
+        },
+        {
+          "meaning": "bật cảnh báo về tình trạng rõ ràng",
+          "values": "N no, Y yes",
+          "default": "N hoặc giá trị trước đó"
+        },
+        {
+          "meaning": "địa chỉ đích cho cảnh báo",
+          "values": "email, địa chỉ IP hoặc mục tiêu SNMP",
+          "default": "bỏ qua nếu thiếu hoặc không hợp lệ"
+        },
+        {
+          "meaning": "số cổng cho cảnh báo",
+          "values": "0 đến 65535",
+          "default": "bỏ qua nếu thiếu hoặc không hợp lệ"
+        }
+      ]
+    }
+  },
+  "^TO": {
+    "hash": "8f37a07b",
+    "summary": "Sao chép các đối tượng được lưu trữ giữa các thiết bị bộ nhớ máy in, có hỗ trợ ký tự đại diện cho các nhóm.",
+    "reference": {
+      "hash": "69a63b26",
+      "params": [
+        {
+          "meaning": "thiết bị lưu trữ nguồn",
+          "values": "R, E, B, A"
+        },
+        {
+          "meaning": "tên của đối tượng nguồn",
+          "values": "bất kỳ tên đối tượng hiện có",
+          "default": "* chọn tất cả các đối tượng"
+        },
+        {
+          "meaning": "phần mở rộng đối tượng nguồn",
+          "values": "bất kỳ phần mở rộng tập tin hợp lệ",
+          "default": "* chọn tất cả các tiện ích mở rộng"
+        },
+        {
+          "meaning": "thiết bị lưu trữ đích",
+          "values": "R, E, B, A",
+          "default": "phải được chỉ định"
+        },
+        {
+          "meaning": "tên cho đối tượng tại đích",
+          "values": "tối đa 8 ký tự chữ và số",
+          "default": "tên đối tượng nguồn"
+        },
+        {
+          "meaning": "phần mở rộng đối tượng đích",
+          "values": "bất kỳ phần mở rộng tập tin hợp lệ",
+          "default": "phần mở rộng đối tượng nguồn"
+        }
+      ]
+    }
+  },
+  "~WC": {
+    "hash": "9ffb7f98",
+    "summary": "In nhãn cấu hình với thông tin về cảm biến, mạng, chương trình cơ sở và bộ nhớ."
+  },
+  "^WD": {
+    "hash": "a4c9ed19",
+    "summary": "In nhãn thư mục cho các đối tượng được lưu trữ, phông chữ thường trú hoặc mã vạch có sẵn.",
+    "reference": {
+      "hash": "a4185e4c",
+      "params": [
+        {
+          "meaning": "thiết bị nguồn cho danh sách",
+          "values": "R, E, B, A, Z",
+          "default": "R"
+        },
+        {
+          "meaning": "bộ lọc tên đối tượng",
+          "values": "1 đến 8 ký tự, * hoặc ? ký tự đại diện",
+          "default": "*"
+        },
+        {
+          "meaning": "bộ lọc mở rộng",
+          "values": "mọi phần mở rộng hợp lệ, * ký tự đại diện",
+          "default": "*"
+        }
+      ]
+    }
+  },
+  "~WQ": {
+    "hash": "598068da",
+    "summary": "In thông tin dịch vụ được yêu cầu, chẳng hạn như lịch sử đồng hồ đo đường hoặc đầu in, trên nhãn.",
+    "reference": {
+      "hash": "5942779b",
+      "params": [
+        {
+          "meaning": "loại báo cáo dịch vụ cần in",
+          "values": "Trạng thái ES, địa chỉ phần cứng HA, kiểm tra đầu JT, cài đặt cảnh báo MA, tin nhắn MI, đồng hồ đo đường OD, tuổi thọ đầu PH, phích cắm và chạy PP, số sê-ri SN, ID USB UI",
+          "default": "phải được chỉ định"
+        }
+      ]
+    }
+  },
+  "^KV": {
+    "hash": "b56294a5",
+    "summary": "Định cấu hình cài đặt của người thuyết trình tại ki-ốt KR403, bao gồm độ dài cắt, lề cắt, thời gian chờ rút lại và độ dài vòng lặp.",
+    "reference": {
+      "hash": "3a176152",
+      "params": [
+        {
+          "meaning": "số tiền cắt ki-ốt",
+          "values": "0 cắt bình thường, 10 đến 60 mm một phần",
+          "default": "0"
+        },
+        {
+          "meaning": "lề cắt ki-ốt tính bằng mm",
+          "values": "2 đến 9",
+          "default": "9"
+        },
+        {
+          "meaning": "loại quà tặng kiosk sau khi in",
+          "values": "0 đẩy ra, 1 rút lại, 2 không hành động",
+          "default": "0"
+        },
+        {
+          "meaning": "thời gian chờ hiện tại của kiosk tính bằng giây",
+          "values": "0 đến 300, 0 không có thời gian chờ",
+          "default": "0"
+        },
+        {
+          "meaning": "chiều dài vòng lặp của người thuyết trình tính bằng mm",
+          "values": "0 xuyên suốt, 3 đến 1023",
+          "default": "400"
+        }
+      ]
+    }
+  },
+  "^XS": {
+    "hash": "8f9e3e07",
+    "summary": "Kiểm soát việc hiệu chỉnh lại động độ dài nhãn và ngưỡng cảm biến sau khi bật nguồn hoặc mở ngăn chứa giấy. Khe khuếch đại được công bố cho chương trình cơ sở sau này.",
+    "reference": {
+      "hash": "4c3c08cd",
+      "params": [
+        {
+          "meaning": "cho phép hiệu chỉnh độ dài động",
+          "values": "Y kích hoạt, N vô hiệu hóa",
+          "default": "Y"
+        },
+        {
+          "meaning": "cho phép hiệu chỉnh ngưỡng động",
+          "values": "Y kích hoạt, N vô hiệu hóa",
+          "default": "Y"
+        },
+        {
+          "meaning": "cho phép hiệu chỉnh mức tăng động",
+          "values": "Y kích hoạt, N vô hiệu hóa",
+          "default": "Y"
+        }
+      ]
+    }
+  },
+  "~PM": {
+    "hash": "e553f937",
+    "summary": "Bắt đầu chế độ ngừng hoạt động để chuẩn bị bán lại hoặc tái chế máy in.",
+    "reference": {
+      "hash": "6ce7cdca",
+      "params": [
+        {
+          "meaning": "số sê-ri máy in",
+          "values": "chuỗi chữ và số",
+          "default": "phải được chỉ định"
+        },
+        {
+          "meaning": "số lượt xóa flash",
+          "values": "0 đến 3",
+          "default": "0"
+        }
+      ]
+    }
+  },
+  "^ZZ": {
+    "hash": "e2f8b46f",
+    "summary": "Đặt tự động tắt chế độ ngủ sau một khoảng thời gian không hoạt động, với các tùy chọn cho các nhãn được xếp hàng đợi.",
+    "reference": {
+      "hash": "b0e91194",
+      "params": [
+        {
+          "meaning": "giây nhàn rỗi trước khi tự động tắt",
+          "values": "0 đến 999999, 0 tắt máy",
+          "default": "giá trị được lưu lần cuối hoặc 0"
+        },
+        {
+          "meaning": "trạng thái nhãn khi tắt máy",
+          "values": "Y tắt máy với hàng đợi, N kết thúc hàng đợi trước",
+          "default": "N"
+        }
+      ]
+    }
+  },
+  "^CP": {
+    "hash": "9c24bb8c",
+    "summary": "Đẩy hoặc rút lại phương tiện đã được trình bày tại ki-ốt KR403 trình bày.",
+    "reference": {
+      "hash": "37757720",
+      "params": [
+        {
+          "meaning": "hành động trình bày ki-ốt",
+          "values": "0 đẩy ra, 1 rút lại, 2 sử dụng ^KV cài đặt"
+        }
+      ]
+    }
+  },
+  "~KB": {
+    "hash": "09113ec1",
+    "summary": "Chạy chế độ xả pin trên máy in di động để điều chỉnh gói."
+  },
+  "~HB": {
+    "hash": "a0d9d150",
+    "summary": "Trả về số đọc năng lượng pin và đầu in từ máy in di động."
+  },
+  "~HD": {
+    "hash": "57bb5bf6",
+    "summary": "Trả về dữ liệu chẩn đoán đầu in, bao gồm nhiệt độ, kết quả kiểm tra phần tử, độ tối và tốc độ."
+  },
+  "^HF": {
+    "hash": "b3930522",
+    "summary": "Trả về định dạng ZPL được lưu trữ từ bộ nhớ máy in về máy chủ.",
+    "reference": {
+      "hash": "7e702f4e",
+      "params": [
+        {
+          "meaning": "thiết bị nhớ để tìm kiếm",
+          "values": "R DRAM, E flash, thẻ nhớ B, A compact flash",
+          "default": "R"
+        },
+        {
+          "meaning": "tên định dạng được lưu trữ",
+          "values": "1 đến 8 ký tự chữ và số",
+          "default": "UNKNOWN"
+        },
+        {
+          "meaning": "phần mở rộng tập tin",
+          "values": ".ZPL đã được sửa",
+          "default": ".ZPL"
+        }
+      ]
+    }
+  },
+  "^HG": {
+    "hash": "2b6246b8",
+    "summary": "Trả về hình ảnh đồ họa được lưu trữ từ bộ nhớ máy in về máy chủ.",
+    "reference": {
+      "hash": "e7012334",
+      "params": [
+        {
+          "meaning": "thiết bị nhớ để tìm kiếm",
+          "values": "R DRAM, E flash, thẻ nhớ B, A compact flash",
+          "default": "ưu tiên tìm kiếm"
+        },
+        {
+          "meaning": "tên đồ họa để tải lên",
+          "values": "1 đến 8 ký tự chữ và số",
+          "default": "UNKNOWN"
+        },
+        {
+          "meaning": "phần mở rộng tập tin",
+          "values": "Đã sửa lỗi .GRF",
+          "default": ".GRF"
+        }
+      ]
+    }
+  },
+  "^HH": {
+    "hash": "2c08ade4",
+    "summary": "Trả về cấu hình hiện tại của máy in dưới dạng văn bản có thể đọc được qua cổng máy chủ."
+  },
+  "~HI": {
+    "hash": "2e21fab4",
+    "summary": "Trả về dữ liệu nhận dạng máy in, bao gồm model, chương trình cơ sở, độ phân giải, bộ nhớ và các tùy chọn đã cài đặt."
+  },
+  "~HM": {
+    "hash": "2e56f6ca",
+    "summary": "Trả về tổng số, bộ nhớ máy in hiện có tối đa và hiện còn trống tính bằng kilobyte."
+  },
+  "~HQ": {
+    "hash": "11a92108",
+    "summary": "Trả về dữ liệu trạng thái, danh tính, đồng hồ đo đường hoặc bảo trì được yêu cầu cho máy chủ.",
+    "reference": {
+      "hash": "9d96a508",
+      "params": [
+        {
+          "meaning": "bộ chọn truy vấn cho dữ liệu trả về",
+          "values": "Trạng thái ES, MAC có dây HA, kiểm tra đầu in JT, cảnh báo bảo trì MA, thông tin bảo trì MI, máy đo đường OD, tuổi thọ đầu in PH, phích cắm và chạy PP, số sê-ri SN, id sản phẩm UI USB"
+        }
+      ]
+    }
+  },
+  "~HS": {
+    "hash": "d72f1996",
+    "summary": "Trả về chuỗi trạng thái máy chủ cho giao diện, phương tiện, trạng thái tạm dừng, độ dài nhãn và định dạng được đệm."
+  },
+  "^HT": {
+    "hash": "1c66e981",
+    "summary": "Trả về bảng liên kết phông chữ cho máy chủ, liệt kê các phông chữ cơ sở và khuôn mặt dự phòng."
+  },
+  "~HU": {
+    "hash": "753044eb",
+    "summary": "Trả về các cảnh báo ZebraNet đã định cấu hình, bao gồm các điều kiện, đích đến và đặt hoặc xóa cờ."
+  },
+  "^HV": {
+    "hash": "6d4cead9",
+    "summary": "Trả về dữ liệu từ một trường được đánh số về máy chủ, với giới hạn byte tùy chọn.",
+    "reference": {
+      "hash": "9cf067c9",
+      "params": [
+        {
+          "meaning": "số trường được đặt bởi ^FN",
+          "values": "0 đến 9999",
+          "default": "0"
+        },
+        {
+          "meaning": "byte để trả về",
+          "values": "1 đến 256",
+          "default": "64"
+        },
+        {
+          "meaning": "văn bản tiêu đề trước dữ liệu",
+          "values": "0 đến 3072 byte",
+          "default": "không có tiêu đề"
+        },
+        {
+          "meaning": "văn bản kết thúc sau dữ liệu",
+          "values": "0 đến 3072 ký tự"
+        },
+        {
+          "meaning": "phản hồi được gửi mỗi",
+          "values": "Định dạng F, nhãn L",
+          "default": "F"
+        }
+      ]
+    }
+  },
+  "^HW": {
+    "hash": "624ddd80",
+    "summary": "Trả về danh sách thư mục cho thiết bị bộ nhớ, bao gồm cả dung lượng trống còn lại.",
+    "reference": {
+      "hash": "4589d283",
+      "params": [
+        {
+          "meaning": "thiết bị bộ nhớ để liệt kê",
+          "values": "R DRAM, E flash, thẻ nhớ B, A compact flash, Z khác",
+          "default": "R"
+        },
+        {
+          "meaning": "bộ lọc tên đối tượng",
+          "values": "1 đến 8 ký tự chữ và số",
+          "default": "*"
+        },
+        {
+          "meaning": "bộ lọc mở rộng",
+          "values": "bất kỳ phần mở rộng tệp Zebra nào",
+          "default": "*"
+        },
+        {
+          "meaning": "bố cục danh sách",
+          "values": "cột c, d mặc định",
+          "default": "d"
+        }
+      ]
+    }
+  },
+  "^HY": {
+    "hash": "29d47808",
+    "summary": "Trả về đồ họa được lưu trữ cho máy chủ ở định dạng tệp có thể tải xuống.",
+    "reference": {
+      "hash": "d1550c45",
+      "params": [
+        {
+          "meaning": "vị trí thiết bị nhớ của đối tượng",
+          "values": "R DRAM, E flash, thẻ nhớ B, A compact flash",
+          "default": "ưu tiên tìm kiếm"
+        },
+        {
+          "meaning": "tên đối tượng để tải lên",
+          "values": "1 đến 8 ký tự chữ và số",
+          "default": "yêu cầu tên"
+        },
+        {
+          "meaning": "định dạng tải lên",
+          "values": "Bitmap thô G, bitmap nén P",
+          "default": "định dạng được lưu trữ"
+        }
+      ]
+    }
+  },
+  "^HZ": {
+    "hash": "14da0a93",
+    "summary": "Trả về XML mô tả máy in cho cài đặt, thư mục đối tượng hoặc trạng thái.",
+    "reference": {
+      "hash": "639f8fb7",
+      "params": [
+        {
+          "meaning": "loại mô tả để trả về",
+          "values": "a tất cả, định dạng f, thư mục l, đối tượng o, trạng thái r"
+        }
+      ]
+    }
+  },
+  "^RF": {
+    "hash": "8984b485",
+    "summary": "Đọc hoặc ghi vào thẻ RFID, bao gồm định dạng dữ liệu, ngân hàng bộ nhớ và mật khẩu truy cập.",
+    "reference": {
+      "hash": "13026ef7",
+      "params": [
+        {
+          "meaning": "hoạt động",
+          "values": "W ghi, L ghi và khóa, R đọc, P đọc mật khẩu, S đặt mật khẩu",
+          "default": "W"
+        },
+        {
+          "meaning": "định dạng dữ liệu",
+          "values": "A ASCII, H hex, E EPC",
+          "default": "H"
+        },
+        {
+          "meaning": "cờ mật khẩu hoặc số khối bắt đầu",
+          "values": "Mật khẩu P theo sau, khối 0 đến n",
+          "default": "0"
+        },
+        {
+          "meaning": "số byte để đọc hoặc ghi",
+          "values": "1 đến n, tối đa cho mỗi thẻ",
+          "default": "1"
+        },
+        {
+          "meaning": "Ngân hàng bộ nhớ thế hệ 2",
+          "values": "E EPC 96-bit, A EPC auto PC bit, 0 dành riêng, 1 EPC, 2 TID, 3 người dùng",
+          "default": "E"
+        }
+      ]
+    }
+  },
+  "^RI": {
+    "hash": "87091064",
+    "summary": "Đọc ID thẻ RFID hiện tại để sử dụng trong dữ liệu nhãn hoặc phản hồi của máy chủ."
+  },
+  "^RM": {
+    "hash": "f86988c8",
+    "summary": "Kiểm soát chuyển động của phương tiện truyền thông trong các hoạt động RFID kế thừa. Thay vào đó, các định dạng Link-OS sử dụng ^RS."
+  },
+  "^RN": {
+    "hash": "201c03cf",
+    "summary": "Phát hiện nhiều thẻ RFID trong trường mã hóa và có thể vô hiệu hóa các nhãn có thẻ lạc gần đó."
+  },
+  "^RR": {
+    "hash": "789cab49",
+    "summary": "Đặt số lần thử lại cho lần đọc hoặc ghi RFID kế thừa. Thay vào đó, các định dạng Link-OS sử dụng ^RS."
+  },
+  "^RB": {
+    "hash": "15939ef7",
+    "summary": "Xác định bố cục bit được sử dụng để mã hóa các trường RFID EPC trên thẻ.",
+    "reference": {
+      "hash": "59b61787",
+      "params": [
+        {
+          "meaning": "tổng kích thước bit của các phân vùng",
+          "values": "1 đến kích thước bit của thẻ",
+          "default": "96"
+        },
+        {
+          "meaning": "bit trong mỗi phân vùng, tối đa 16 phân vùng",
+          "values": "1 đến 64",
+          "default": "1"
+        }
+      ]
+    }
+  },
+  "^RS": {
+    "hash": "62e2b805",
+    "summary": "Đặt tùy chọn RFID cho các nhãn sau, bao gồm loại thẻ, vị trí lập trình, xử lý lỗi và độ dài thanh VOID.",
+    "reference": {
+      "hash": "548b93db",
+      "params": [
+        {
+          "meaning": "loại thẻ",
+          "values": "Chỉ 8 thế hệ 2",
+          "default": "8"
+        },
+        {
+          "meaning": "gắn thẻ vị trí chương trình",
+          "values": "dấu chấm tuyệt đối, F0 đến Fxxx chuyển tiếp, B0 đến B30 quay lại, lên tiếp theo, xuống trước đó",
+          "default": "cài đặt máy in"
+        },
+        {
+          "meaning": "chiều dài của bản in trống",
+          "values": "0 đến chiều dài nhãn",
+          "default": "chiều dài nhãn"
+        },
+        {
+          "meaning": "nhãn để thử lại khi thất bại",
+          "values": "1 đến 10",
+          "default": "3"
+        },
+        {
+          "meaning": "xử lý lỗi sau khi thử lại",
+          "values": "N không hành động, P tạm dừng, chế độ lỗi E",
+          "default": "N"
+        },
+        {
+          "meaning": "tín hiệu được gửi đến thiết bị ứng dụng",
+          "values": "Tín hiệu đơn S, tín hiệu kép D",
+          "default": "S"
+        },
+        {
+          "meaning": "dành riêng, không được sử dụng",
+          "values": "không có"
+        },
+        {
+          "meaning": "tốc độ in nhãn VOID",
+          "values": "bất kỳ tốc độ in hợp lệ nào",
+          "default": "tốc độ in tối đa"
+        }
+      ]
+    }
+  },
+  "^RT": {
+    "hash": "c17c6fe0",
+    "summary": "Đọc dữ liệu thẻ vào trường nhãn ở định dạng RFID cũ."
+  },
+  "^WT": {
+    "hash": "4386d9c8",
+    "summary": "Ghi dữ liệu thẻ ở định dạng RFID cũ. ^RF bao gồm việc đọc, ghi và xử lý mật khẩu."
+  },
+  "^RU": {
+    "hash": "8e5d397e",
+    "summary": "Xây dựng số sê-ri EPC từ ID thẻ và ghi nó vào các bit thấp của EPC.",
+    "reference": {
+      "hash": "8b177e8b",
+      "params": [
+        {
+          "meaning": "tiền tố nhị phân cho id nối tiếp",
+          "values": "ASCII 1 và 0, tối đa 38 bit",
+          "default": "chip MDID phụ thuộc"
+        },
+        {
+          "meaning": "ký tự đặc biệt đánh dấu trường nối tiếp",
+          "values": "bất kỳ ASCII nào ngoại trừ lệnh, điều khiển, dấu phân cách, RTC",
+          "default": "#"
+        }
+      ]
+    }
+  },
+  "~RV": {
+    "hash": "a091b913",
+    "summary": "Trả về từng kết quả mã hóa RFID cho máy chủ, cho phép phần mềm phân biệt các thẻ tốt với các nhãn bị vô hiệu."
+  },
+  "^RW": {
+    "hash": "cd769095",
+    "summary": "Đặt công suất đọc và ghi RFID khi hiệu chuẩn không tạo ra giá trị có thể sử dụng được.",
+    "reference": {
+      "hash": "eee83762",
+      "params": [
+        {
+          "meaning": "đọc mức năng lượng",
+          "values": "0 đến 30, hoặc H cao, M trung bình, L thấp",
+          "default": "cài đặt máy in"
+        },
+        {
+          "meaning": "ghi mức năng lượng",
+          "values": "0 đến 30, hoặc H cao, M trung bình, L thấp",
+          "default": "cài đặt máy in"
+        },
+        {
+          "meaning": "lựa chọn phần tử anten",
+          "values": "Lưới dành riêng cho máy in, A1 đến F4",
+          "default": "cài đặt máy in"
+        }
+      ]
+    }
+  },
+  "^RL": {
+    "hash": "5296a877",
+    "summary": "Khóa bộ nhớ thẻ RFID, có thể đảo ngược hoặc vĩnh viễn, để ngăn chặn việc ghi sau này.",
+    "reference": {
+      "hash": "219f8eab",
+      "params": [
+        {
+          "meaning": "tắt trạng thái khóa mật khẩu",
+          "values": "Mở khóa U, khóa L, mở khóa vĩnh viễn O, khóa P vĩnh viễn"
+        },
+        {
+          "meaning": "truy cập trạng thái khóa mật khẩu",
+          "values": "Mở khóa U, khóa L, mở khóa vĩnh viễn O, khóa P vĩnh viễn"
+        },
+        {
+          "meaning": "Trạng thái khóa ngân hàng bộ nhớ EPC",
+          "values": "Mở khóa U, khóa L, mở khóa vĩnh viễn O, khóa P vĩnh viễn"
+        },
+        {
+          "meaning": "trạng thái khóa ngân hàng bộ nhớ người dùng",
+          "values": "Mở khóa U, khóa L, mở khóa vĩnh viễn O, khóa P vĩnh viễn"
+        }
+      ]
+    }
+  },
+  "^HR": {
+    "hash": "4b742e7c",
+    "summary": "Chạy hiệu chuẩn RFID và trả về cài đặt vị trí, ăng-ten và nguồn cho máy chủ.",
+    "reference": {
+      "hash": "cbaa1895",
+      "params": [
+        {
+          "meaning": "văn bản trước bảng kết quả",
+          "values": "bất kỳ chuỗi nào dưới 65 ký tự",
+          "default": "bắt đầu"
+        },
+        {
+          "meaning": "văn bản sau bảng kết quả",
+          "values": "bất kỳ chuỗi nào dưới 65 ký tự",
+          "default": "kết thúc"
+        },
+        {
+          "meaning": "vị trí bắt đầu hiệu chuẩn",
+          "values": "F0 tới Fxxx chuyển tiếp, B0 đến B30 quay lại",
+          "default": "cài đặt máy in"
+        },
+        {
+          "meaning": "vị trí kết thúc hiệu chuẩn",
+          "values": "F0 tới Fxxx chuyển tiếp, B0 đến B30 quay lại, A tự động",
+          "default": "cài đặt máy in"
+        },
+        {
+          "meaning": "ăng-ten và chọn nguồn tự động hoặc thủ công",
+          "values": "A automatic, M manual",
+          "default": "A"
+        },
+        {
+          "meaning": "bắt đầu phạm vi công suất đọc ghi",
+          "values": "0 đến 30",
+          "default": "0"
+        },
+        {
+          "meaning": "kết thúc dải công suất đọc ghi",
+          "values": "0 đến 30",
+          "default": "công suất tối đa"
+        },
+        {
+          "meaning": "bắt đầu phạm vi ăng-ten",
+          "values": "phụ thuộc vào mô hình, thường là A1",
+          "default": "A1"
+        },
+        {
+          "meaning": "cuối dải anten",
+          "values": "phụ thuộc vào mô hình, lên đến E4",
+          "default": "cài đặt máy in"
+        }
+      ]
+    }
+  },
+  "^HL": {
+    "hash": "6d5b0917",
+    "summary": "Trả về nhật ký hoạt động RFID, bao gồm vị trí, ăng-ten, mức công suất và kết quả."
+  },
+  "^NB": {
+    "hash": "193460c2",
+    "summary": "Chọn xem máy in có kiểm tra máy chủ in có dây trong khi khởi động hay không.",
+    "reference": {
+      "hash": "5502f293",
+      "params": [
+        {
+          "meaning": "kiểm tra máy chủ in có dây khi khởi động",
+          "values": "Kiểm tra C, S bỏ qua",
+          "default": "S"
+        }
+      ]
+    }
+  },
+  "^NC": {
+    "hash": "c6c1871a",
+    "summary": "Chọn thiết bị mạng chính, có dây hoặc không dây.",
+    "reference": {
+      "hash": "8fd615de",
+      "params": [
+        {
+          "meaning": "thiết bị mạng chính",
+          "values": "1 sơ cấp có dây, 2 sơ cấp không dây",
+          "default": "1"
+        }
+      ]
+    }
+  },
+  "~NC": {
+    "hash": "c7cd746c",
+    "summary": "Đánh địa chỉ một máy in trên đường dây đa điểm RS-485 cũ theo ID mạng.",
+    "reference": {
+      "hash": "0b522f70",
+      "params": [
+        {
+          "meaning": "ID mạng máy in tới địa chỉ",
+          "values": "001 đến 999",
+          "default": "000 không có"
+        }
+      ]
+    }
+  },
+  "^NI": {
+    "hash": "9aba9688",
+    "summary": "Gán ID mạng được sử dụng để đánh địa chỉ máy in trên đường dây đa điểm RS-485 cũ.",
+    "reference": {
+      "hash": "fffe906a",
+      "params": [
+        {
+          "meaning": "ID mạng được gán cho máy in",
+          "values": "001 đến 999",
+          "default": "000 không có"
+        }
+      ]
+    }
+  },
+  "^NN": {
+    "hash": "39fe7d3a",
+    "summary": "Đặt chuỗi nhận dạng và cộng đồng SNMP cho máy in.",
+    "reference": {
+      "hash": "770a45b2",
+      "params": [
+        {
+          "meaning": "Tên hệ thống SNMP",
+          "values": "tối đa 17 ký tự"
+        },
+        {
+          "meaning": "Liên hệ hệ thống SNMP",
+          "values": "tối đa 50 ký tự"
+        },
+        {
+          "meaning": "Vị trí hệ thống SNMP",
+          "values": "tối đa 50 ký tự"
+        },
+        {
+          "meaning": "SNMP lấy tên cộng đồng",
+          "values": "tối đa 19 ký tự",
+          "default": "công khai"
+        },
+        {
+          "meaning": "SNMP đặt tên cộng đồng",
+          "values": "tối đa 19 ký tự",
+          "default": "công khai"
+        },
+        {
+          "meaning": "Tên cộng đồng bẫy SNMP",
+          "values": "tối đa 20 ký tự",
+          "default": "công khai"
+        }
+      ]
+    }
+  },
+  "^NP": {
+    "hash": "3ed49c57",
+    "summary": "Chọn xem cài đặt mạng tại thời điểm khởi động đến từ máy in hay máy chủ in đính kèm.",
+    "reference": {
+      "hash": "f30ea072",
+      "params": [
+        {
+          "meaning": "nguồn chính cho cài đặt khởi động",
+          "values": "Máy in P, máy chủ in M",
+          "default": "P"
+        }
+      ]
+    }
+  },
+  "~NR": {
+    "hash": "0851302e",
+    "summary": "Chuyển tất cả các máy in trên dòng multidrop cũ sang chế độ nhận trong suốt."
+  },
+  "^NT": {
+    "hash": "e3b92a35",
+    "summary": "Định cấu hình cài đặt miền và máy chủ SMTP cho cảnh báo qua email của máy chủ in.",
+    "reference": {
+      "hash": "42dd3fdc",
+      "params": [
+        {
+          "meaning": "Địa chỉ máy chủ SMTP",
+          "values": "Địa chỉ IPv4"
+        },
+        {
+          "meaning": "tên miền máy chủ in",
+          "values": "tên miền"
+        }
+      ]
+    }
+  },
+  "~NT": {
+    "hash": "de5ea89e",
+    "summary": "Chuyển máy in đa điểm cũ có địa chỉ sang chế độ nhận trong suốt."
+  },
+  "^NW": {
+    "hash": "5d240db5",
+    "summary": "Đặt khoảng thời gian một địa chỉ IP được xác thực có thể truy cập các trang web của máy in trước khi xác thực lại.",
+    "reference": {
+      "hash": "5f44828e",
+      "params": [
+        {
+          "meaning": "hết thời gian xác thực trang web",
+          "values": "0 đến 255 phút",
+          "default": "5"
+        }
+      ]
+    }
+  },
+  "^KC": {
+    "hash": "26bd4700",
+    "summary": "Đặt biểu mẫu và giá trị định danh máy khách DHCP cho máy chủ in.",
+    "reference": {
+      "hash": "6ebfc852",
+      "params": [
+        {
+          "meaning": "chế độ nhận dạng khách hàng",
+          "values": "0 bị vô hiệu hóa, 1 địa chỉ MAC, 2 ASCII, 3 HEX",
+          "default": "0"
+        },
+        {
+          "meaning": "thiết bị mà mã định danh áp dụng cho",
+          "values": "0 tất cả, 1 không dây, 2 có dây bên ngoài, 3 có dây bên trong",
+          "default": "1"
+        },
+        {
+          "meaning": "tiền tố định danh",
+          "values": "11 ký tự ASCII hoặc 22 ký tự hex"
+        },
+        {
+          "meaning": "hậu tố định danh",
+          "values": "lên tới 60 ASCII hoặc 120 ký tự hex"
+        }
+      ]
+    }
+  },
+  "^ND": {
+    "hash": "a1c35169",
+    "summary": "Định cấu hình địa chỉ IP, mặt nạ mạng con và cổng cho giao diện mạng máy in.",
+    "reference": {
+      "hash": "21a22736",
+      "params": [
+        {
+          "meaning": "thiết bị đang được sửa đổi",
+          "values": "1 có dây bên ngoài, 2 có dây bên trong, 3 không dây"
+        },
+        {
+          "meaning": "Phương pháp phân giải IP",
+          "values": "A tất cả, B BOOTP, C DHCP và BOOTP, D DHCP, G chỉ thu thập, R RARP, P vĩnh viễn",
+          "default": "A"
+        },
+        {
+          "meaning": "địa chỉ IP",
+          "values": "Địa chỉ IPv4"
+        },
+        {
+          "meaning": "mặt nạ mạng con",
+          "values": "Mặt nạ mạng con IPv4"
+        },
+        {
+          "meaning": "cổng mặc định",
+          "values": "Địa chỉ IPv4"
+        },
+        {
+          "meaning": "Địa chỉ máy chủ WINS",
+          "values": "Địa chỉ IPv4"
+        },
+        {
+          "meaning": "kiểm tra thời gian chờ kết nối",
+          "values": "Y yes, N no",
+          "default": "Y"
+        },
+        {
+          "meaning": "giá trị thời gian chờ kết nối",
+          "values": "0 đến 9999 giây",
+          "default": "300"
+        },
+        {
+          "meaning": "Khoảng thời gian phát sóng ARP",
+          "values": "0 đến 30 phút",
+          "default": "0 không có"
+        },
+        {
+          "meaning": "số cổng thô cơ sở",
+          "values": "1 tới 65535",
+          "default": "9100"
+        }
+      ]
+    }
+  },
+  "^NS": {
+    "hash": "fc79ac31",
+    "summary": "Định cấu hình cài đặt IP máy chủ in có dây, thời gian chờ và cổng thô cho chương trình cơ sở cũ hơn.",
+    "reference": {
+      "hash": "2953005f",
+      "params": [
+        {
+          "meaning": "Phương pháp phân giải IP",
+          "values": "A tất cả, B BOOTP, C DHCP và BOOTP, D DHCP, G chỉ thu thập, R RARP, P vĩnh viễn",
+          "default": "A"
+        },
+        {
+          "meaning": "địa chỉ IP",
+          "values": "Địa chỉ IPv4"
+        },
+        {
+          "meaning": "mặt nạ mạng con",
+          "values": "Mặt nạ mạng con IPv4"
+        },
+        {
+          "meaning": "cổng mặc định",
+          "values": "Địa chỉ IPv4"
+        },
+        {
+          "meaning": "Địa chỉ máy chủ WINS",
+          "values": "Địa chỉ IPv4"
+        },
+        {
+          "meaning": "kiểm tra thời gian chờ kết nối",
+          "values": "Y yes, N no",
+          "default": "Y"
+        },
+        {
+          "meaning": "giá trị thời gian chờ kết nối",
+          "values": "0 đến 9999 giây",
+          "default": "300"
+        },
+        {
+          "meaning": "Khoảng thời gian phát sóng ARP",
+          "values": "0 đến 30 phút",
+          "default": "0 không có"
+        },
+        {
+          "meaning": "số cổng thô cơ sở",
+          "values": "1 tới 65535",
+          "default": "9100"
+        }
+      ]
+    }
+  },
+  "^WA": {
+    "hash": "f99f03e7",
+    "summary": "Chọn ăng-ten thu và phát cho đài không dây.",
+    "reference": {
+      "hash": "b3bd5f36",
+      "params": [
+        {
+          "meaning": "nhận ăng-ten",
+          "values": "D đa dạng, L trái, R phải",
+          "default": "D"
+        },
+        {
+          "meaning": "anten phát",
+          "values": "D đa dạng, L trái, R phải",
+          "default": "D"
+        }
+      ]
+    }
+  },
+  "^WE": {
+    "hash": "25d26998",
+    "summary": "Định cấu hình tài liệu chính và bảo mật WEP lỗi thời cho chương trình cơ sở không dây cũ hơn.",
+    "reference": {
+      "hash": "6d4f4827",
+      "params": [
+        {
+          "meaning": "chế độ mã hóa",
+          "values": "OFF none, 40 40-bit, 128 128-bit",
+          "default": "OFF"
+        },
+        {
+          "meaning": "chỉ số khóa mã hóa",
+          "values": "1 đến 4",
+          "default": "1"
+        },
+        {
+          "meaning": "kiểu xác thực",
+          "values": "O open system, S shared key",
+          "default": "O"
+        },
+        {
+          "meaning": "định dạng lưu trữ khóa mã hóa",
+          "values": "H lục giác, chuỗi S",
+          "default": "H"
+        },
+        {
+          "meaning": "khóa mã hóa 1",
+          "values": "cặp hex hoặc chuỗi chữ và số"
+        },
+        {
+          "meaning": "khóa mã hóa 2",
+          "values": "cặp hex hoặc chuỗi chữ và số"
+        },
+        {
+          "meaning": "khóa mã hóa 3",
+          "values": "cặp hex hoặc chuỗi chữ và số"
+        },
+        {
+          "meaning": "khóa mã hóa 4",
+          "values": "cặp hex hoặc chuỗi chữ và số"
+        }
+      ]
+    }
+  },
+  "^WL": {
+    "hash": "e6ff25b4",
+    "summary": "Định cấu hình xác thực Cisco LEAP lỗi thời cho chương trình cơ sở không dây cũ hơn.",
+    "reference": {
+      "hash": "21993ff5",
+      "params": [
+        {
+          "meaning": "Chế độ LEAP",
+          "values": "OFF, ON",
+          "default": "OFF"
+        },
+        {
+          "meaning": "tên người dùng",
+          "values": "1 đến 32 ký tự",
+          "default": "người dùng"
+        },
+        {
+          "meaning": "mật khẩu",
+          "values": "1 đến 32 ký tự",
+          "default": "mật khẩu"
+        }
+      ]
+    }
+  },
+  "^WP": {
+    "hash": "d5dd34db",
+    "summary": "Đặt mật khẩu cho cài đặt không dây trên bảng điều khiển máy in.",
+    "reference": {
+      "hash": "07867798",
+      "params": [
+        {
+          "meaning": "mật khẩu không dây cũ",
+          "values": "0000 đến 9999",
+          "default": "0000"
+        },
+        {
+          "meaning": "mật khẩu không dây mới",
+          "values": "0000 đến 9999",
+          "default": "0000"
+        }
+      ]
+    }
+  },
+  "^WR": {
+    "hash": "05fd2fa2",
+    "summary": "Định cấu hình tốc độ dữ liệu 802.11b và truyền tải năng lượng trên các máy chủ in không dây cũ hơn.",
+    "reference": {
+      "hash": "2b8cba42",
+      "params": [
+        {
+          "meaning": "Tốc độ truyền 1 Mb/giây",
+          "values": "Y bật, N tắt"
+        },
+        {
+          "meaning": "Tốc độ truyền 2 Mb/giây",
+          "values": "Y bật, N tắt"
+        },
+        {
+          "meaning": "5.5 Mb per second transmit rate",
+          "values": "Y bật, N tắt"
+        },
+        {
+          "meaning": "Tốc độ truyền 11 Mb/giây",
+          "values": "Y bật, N tắt"
+        },
+        {
+          "meaning": "truyền tải điện",
+          "values": "1, 5, 20, 30, 50, 100"
+        }
+      ]
+    }
+  },
+  "^WS": {
+    "hash": "ee8de274",
+    "summary": "Định cấu hình tên mạng không dây, chế độ radio, độ dài lời mở đầu và hành vi duy trì.",
+    "reference": {
+      "hash": "2d24be79",
+      "params": [
+        {
+          "meaning": "giá trị ESSID",
+          "values": "tối đa 32 ký tự",
+          "default": "125"
+        },
+        {
+          "meaning": "chế độ hoạt động",
+          "values": "I infrastructure, A adhoc",
+          "default": "I"
+        },
+        {
+          "meaning": "độ dài lời mở đầu của thẻ radio",
+          "values": "L dài, S ngắn",
+          "default": "L"
+        },
+        {
+          "meaning": "kích hoạt xung không dây",
+          "values": "0 bị vô hiệu hóa, 1 được kích hoạt",
+          "default": "1"
+        },
+        {
+          "meaning": "khoảng xung không dây",
+          "values": "5 đến 300 giây",
+          "default": "15"
+        },
+        {
+          "meaning": "mặt nạ kênh",
+          "values": "4 chữ số hex có tiền tố 0x",
+          "default": "0x7FF"
+        },
+        {
+          "meaning": "chế độ quốc tế",
+          "values": "0 bị vô hiệu hóa, 1 được kích hoạt",
+          "default": "0"
+        }
+      ]
+    }
+  },
+  "^WX": {
+    "hash": "80bedceb",
+    "summary": "Định cấu hình chế độ bảo mật không dây, khóa và thông tin xác thực trong một lệnh.",
+    "reference": {
+      "hash": "a5b89256",
+      "params": [
+        {
+          "meaning": "mã loại bảo mật",
+          "values": "01 không, 02 WEP 40, 03 WEP 128, 04 đến 08 loại EAP, 09 WPA PSK, 10 đến 14 WPA EAP, 15 Kerberos",
+          "default": "01"
+        },
+        {
+          "meaning": "Chỉ mục khóa mã hóa WEP",
+          "values": "1 đến 4",
+          "default": "1"
+        },
+        {
+          "meaning": "Loại xác thực WEP",
+          "values": "O open system, S shared key",
+          "default": "O"
+        },
+        {
+          "meaning": "Định dạng lưu trữ khóa WEP",
+          "values": "H lục giác, chuỗi S",
+          "default": "S"
+        },
+        {
+          "meaning": "Khóa mã hóa WEP 1",
+          "values": "cặp hex hoặc chuỗi chữ và số"
+        },
+        {
+          "meaning": "Khóa mã hóa WEP 2",
+          "values": "cặp hex hoặc chuỗi chữ và số"
+        },
+        {
+          "meaning": "Khóa mã hóa WEP 3",
+          "values": "cặp hex hoặc chuỗi chữ và số"
+        },
+        {
+          "meaning": "Khóa mã hóa WEP 4",
+          "values": "cặp hex hoặc chuỗi chữ và số"
+        },
+        {
+          "meaning": "ID người dùng cho loại bảo mật",
+          "values": "bất kỳ chuỗi nào",
+          "default": "người dùng"
+        },
+        {
+          "meaning": "mật khẩu cho loại bảo mật",
+          "values": "bất kỳ chuỗi nào",
+          "default": "mật khẩu"
+        },
+        {
+          "meaning": "mật khẩu khóa riêng tùy chọn",
+          "values": "bất kỳ chuỗi nào"
+        },
+        {
+          "meaning": "Vương quốc Kerberos",
+          "values": "bất kỳ chuỗi nào",
+          "default": "hạt nhân"
+        },
+        {
+          "meaning": "Trung tâm phân phối khóa Kerberos",
+          "values": "bất kỳ chuỗi nào",
+          "default": "krbtgt"
+        },
+        {
+          "meaning": "giá trị khóa chia sẻ trước",
+          "values": "tối thiểu 64 chữ số hex"
+        }
+      ]
+    }
+  },
+  "~WL": {
+    "hash": "a70658c1",
+    "summary": "In nhãn cấu hình mạng khi máy in ở trạng thái rảnh."
+  },
+  "~WR": {
+    "hash": "cfda76bd",
+    "summary": "Khởi động lại card vô tuyến không dây và máy chủ in, khiến radio kết nối lại mạng."
+  }
+}

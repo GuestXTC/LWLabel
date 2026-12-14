@@ -1,0 +1,12 @@
+{
+  "id": "honeywell-pc42t",
+  "vendor": "Honeywell",
+  "match": { "driverPattern": "Honeywell*PC42*", "queuePattern": "*PC42*" },
+  "pdl": ["zpl", "epl"],
+  "dpi": [203],
+  "maxWidthMm": 108,
+  "features": { "cutter": true, "peeler": false, "blackMark": true, "rfid": false },
+  "port": { "raw": 9100, "usb": true },
+  "rawPassthrough": true,
+  "notes": "桌面级；ZPL/EPL 兼容"
+}

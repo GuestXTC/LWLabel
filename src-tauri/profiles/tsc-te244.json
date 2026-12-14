@@ -1,0 +1,12 @@
+{
+  "id": "tsc-te244",
+  "vendor": "TSC",
+  "match": { "driverPattern": "TSC*TE244*", "queuePattern": "*TE244*" },
+  "pdl": ["tspl"],
+  "dpi": [203, 300],
+  "maxWidthMm": 108,
+  "features": { "cutter": true, "peeler": false, "blackMark": true, "rfid": false },
+  "port": { "raw": 9100, "usb": true },
+  "rawPassthrough": true,
+  "notes": "TSPL 指令集；BITMAP 直发走 RAW"
+}

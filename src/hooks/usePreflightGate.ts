@@ -1,0 +1,81 @@
+import { useCallback } from "react";
+import { serializeDesign } from "@zplab/core/lib/designFile";
+import { useLabelStore } from "../store/labelStore";
+import { runPreflight, type PreflightReport } from "../lib/preflightApi";
+import { currentServerBase } from "../lib/serverEndpoint";
+import { isDesktopShell } from "../lib/platform";
+import { resolvePrinterProfile } from "../lib/printChannel";
+import { runLocalPreflight, rowValuesFor, type LocalPreflightPrinter } from "../lib/localPreflight";
+
+/** Why the gate let the press go or stopped it. `skipped` is only a local
+ *  fallback that itself failed; printing must never be bricked by the checker. */
+export type PreflightOutcome =
+  | { status: "ok"; report: PreflightReport }
+  | { status: "warn"; report: PreflightReport }
+  | { status: "blocked"; report: PreflightReport }
+  | { status: "skipped" }
+  | { status: "failed" };
+
+/** A report with only warnings still deserves the dialog: the operator gets
+ *  to see it and decide, instead of the warning dying in a console log. */
+function outcomeOf(report: PreflightReport): PreflightOutcome {
+  if (!report.ok) return { status: "blocked", report };
+  if (report.warnings.length > 0) return { status: "warn", report };
+  return { status: "ok", report };
+}
+
+/** The row about to print: the mapped dataset row when one is loaded, else
+ *  each variable's stored default. Mapping by variable id, not by guessing
+ *  that the column header repeats the variable name. */
+function rowValues(state: ReturnType<typeof useLabelStore.getState>): Record<string, string> {
+  const row = state.dataset?.rows[state.dataset.activeRowIndex];
+  return rowValuesFor(state, row);
+}
+
+/** Resolve the selected Windows queue against the device table for its head
+ *  density. A queue with no profile still gets checked; the dpi comparison is
+ *  simply omitted rather than guessed. */
+async function printerContext(): Promise<LocalPreflightPrinter | undefined> {
+  const target = useLabelStore.getState().printTarget;
+  if (!isDesktopShell || !target.localPrinter) return undefined;
+  const queue = target.localPrinter;
+  try {
+    const resolution = await resolvePrinterProfile(queue, target.profileId || undefined);
+    const profile = resolution.profile;
+    if (!profile) return { id: queue, transport: target.transport };
+    const features = Object.entries(profile.features)
+      .filter(([, on]) => on)
+      .map(([name]) => name);
+    return { id: profile.id, dpi: profile.dpi[0], features, transport: target.transport };
+  } catch {
+    return { id: queue, transport: target.transport };
+  }
+}
+
+/** Runs the pre-press check against the canvas as it stands now. The server
+ *  is authoritative when present; desktop installs run the same rules locally
+ *  instead of skipping the check. A checker fault never blocks a print. */
+export function usePreflightGate(): () => Promise<PreflightOutcome> {
+  return useCallback(async () => {
+    const state = useLabelStore.getState();
+    const printer = await printerContext();
+    const designFile = JSON.parse(
+      serializeDesign(state.label, state.pages, state.variables, state.columnMapping, state.dataSourceRef, state.printForm),
+    ) as unknown;
+    if (currentServerBase() !== undefined) {
+      const result = await runPreflight({
+        designFile,
+        data: rowValues(state),
+        printer: printer && { ...printer, features: printer.features ? [...printer.features] : undefined },
+      });
+      if (result.kind === "ok") {
+        return outcomeOf(result.value);
+      }
+    }
+    try {
+      return outcomeOf(runLocalPreflight(state, printer));
+    } catch {
+      return { status: "failed" };
+    }
+  }, []);
+}

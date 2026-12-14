@@ -1,0 +1,62 @@
+# https://docs.github.com/code-security/dependabot/dependabot-version-updates/configuration-options-for-the-dependabot.yml-file
+version: 2
+updates:
+  # npm / pnpm dependencies (auto-detected via pnpm-lock.yaml)
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 10
+    commit-message:
+      prefix: chore
+      include: scope
+    groups:
+      # Bundle non-major updates so we don't get a flood of PRs
+      minor-and-patch:
+        update-types:
+          - minor
+          - patch
+
+  # Rust dependencies of the desktop shell
+  - package-ecosystem: cargo
+    directory: /src-tauri
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: chore
+      include: scope
+    groups:
+      minor-and-patch:
+        update-types:
+          - minor
+          - patch
+    ignore:
+      # windows-sys jumped 0.61 -> 0.101 (new versioning scheme). In 0.101 the
+      # JobObjects functions are gated behind Win32_Security, so the bump needs
+      # a manual feature-list fix in Cargo.toml instead of an automatic PR.
+      - dependency-name: windows-sys
+        update-types: ["version-update:semver-major"]
+
+  # GitHub Actions used in .github/workflows/
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: chore
+      include: scope
+
+  # Base images of the Docker web build
+  - package-ecosystem: docker
+    directory: /
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: chore
+      include: scope
+    ignore:
+      # Node 25 dropped corepack, which the Dockerfile relies on.
+      - dependency-name: node
+        update-types: ["version-update:semver-major"]

@@ -1,0 +1,72 @@
+/**
+ * Strings for the first-run welcome card. en / 简 / 繁 with English fallback,
+ * same precedent as canvasMenuStrings.
+ */
+interface Tri {
+  en: string;
+  'zh-hans': string;
+  'zh-hant': string;
+}
+
+const S = {
+  title: { en: 'Start from something', 'zh-hans': '从一个起点开始', 'zh-hant': '從一個起點開始' },
+  subtitle: {
+    en: 'The canvas is empty. Pick a starting point, or drop an object from the library on the left.',
+    'zh-hans': '画布还是空的。选一个起点，或从左边的素材库拖一个对象进来。',
+    'zh-hant': '畫布還是空的。選一個起點，或從左邊的素材庫拖一個物件進來。',
+  },
+  emptyTitle: { en: 'No label open', 'zh-hans': '未打开标签', 'zh-hant': '未開啟標籤' },
+  emptySubtitle: {
+    en: 'Create a blank label or open an existing design to start editing.',
+    'zh-hans': '新建一个空白标签，或打开已有设计开始编辑。',
+    'zh-hant': '新建一個空白標籤，或開啟已有設計開始編輯。',
+  },
+  newBlank: { en: 'New blank label', 'zh-hans': '新建空白标签', 'zh-hant': '新建空白標籤' },
+  newBlankHint: {
+    en: 'Start from the default label size.',
+    'zh-hans': '从默认标签尺寸开始。',
+    'zh-hant': '從預設標籤尺寸開始。',
+  },
+  templates: { en: 'Browse templates', 'zh-hans': '浏览模板', 'zh-hant': '瀏覽範本' },
+  templatesHint: {
+    en: 'Ready-made layouts for shipping, retail, food and more.',
+    'zh-hans': '物流、零售、食品等现成版式。',
+    'zh-hant': '物流、零售、食品等現成版式。',
+  },
+  openFile: { en: 'Open a design', 'zh-hans': '打开设计文件', 'zh-hant': '開啟設計檔案' },
+  openFileHint: {
+    en: 'Continue with a .prn or saved LWLabel design.',
+    'zh-hans': '继续编辑 .prn 或已保存的设计。',
+    'zh-hant': '繼續編輯 .prn 或已儲存的設計。',
+  },
+  importZpl: { en: 'Import ZPL', 'zh-hans': '导入 ZPL', 'zh-hant': '匯入 ZPL' },
+  importZplHint: {
+    en: 'Paste ZPL from another tool and keep editing.',
+    'zh-hans': '把别的工具产出的 ZPL 粘进来继续改。',
+    'zh-hant': '把別的工具產出的 ZPL 貼進來繼續改。',
+  },
+  printer: { en: 'Connect a printer', 'zh-hans': '连接打印机', 'zh-hant': '連接印表機' },
+  printerHint: {
+    en: 'Pick a driver or a network printer before printing.',
+    'zh-hans': '打印前先选驱动或网络打印机。',
+    'zh-hant': '列印前先選驅動或網路印表機。',
+  },
+  shortcuts: { en: 'Keyboard shortcuts', 'zh-hans': '快捷键', 'zh-hant': '快速鍵' },
+  shortcutsHint: {
+    en: 'Every command has a key, and you can rebind them.',
+    'zh-hans': '每个命令都有键位，也可以自己改。',
+    'zh-hant': '每個命令都有鍵位，也可以自己改。',
+  },
+  dismiss: { en: 'Hide this panel', 'zh-hans': '不再显示', 'zh-hant': '不再顯示' },
+} satisfies Record<string, Tri>;
+
+export type WelcomeStrings = Record<keyof typeof S, string>;
+
+const pick = (entry: Tri, locale: string): string =>
+  locale === 'zh-hans' ? entry['zh-hans'] : locale === 'zh-hant' ? entry['zh-hant'] : entry.en;
+
+export function welcomeStrings(locale: string): WelcomeStrings {
+  const out = {} as WelcomeStrings;
+  for (const key of Object.keys(S) as (keyof typeof S)[]) out[key] = pick(S[key], locale);
+  return out;
+}

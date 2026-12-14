@@ -1,0 +1,12 @@
+{
+  "id": "zebra-zt411",
+  "vendor": "Zebra",
+  "match": { "usbVid": "0A5F", "driverPattern": "ZDesigner*ZT411*", "queuePattern": "*ZT411*" },
+  "pdl": ["zpl"],
+  "dpi": [203, 300, 600],
+  "maxWidthMm": 104,
+  "features": { "cutter": true, "peeler": true, "blackMark": true, "rfid": false },
+  "port": { "raw": 9100, "usb": true },
+  "rawPassthrough": true,
+  "notes": "工业机型；切刀与剥离器可选"
+}

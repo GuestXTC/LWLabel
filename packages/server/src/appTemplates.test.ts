@@ -1,0 +1,116 @@
+import { beforeEach, describe, expect, it } from "vitest";
+import { designFile } from "@zplab/headless/testing";
+import { createApp } from "./app.js";
+import { openDb } from "./db.js";
+
+const TOKEN = "test-token";
+let app: ReturnType<typeof createApp>;
+
+beforeEach(() => {
+  app = createApp({ token: TOKEN, version: "test", printers: new Map(), db: openDb(":memory:") });
+});
+
+const auth = { authorization: `Bearer ${TOKEN}` };
+
+async function call(method: string, path: string, body?: unknown, headers: Record<string, string> = auth) {
+  const res = await app.request(`/api/v1${path}`, {
+    method,
+    headers: body === undefined ? headers : { ...headers, "content-type": "application/json" },
+    body: body === undefined ? undefined : JSON.stringify(body),
+  });
+  return { status: res.status, json: (await res.json()) as Record<string, unknown> };
+}
+
+const create = (name = "箱贴 A", folder = "/箱贴") => call("POST", "/templates", { name, folder, designFile });
+
+describe("template routes", () => {
+  it("creates a template and answers with its head version", async () => {
+    const { status, json } = await create();
+    expect(status).toBe(200);
+    expect(json).toMatchObject({ name: "箱贴 A", folder: "/箱贴", status: "draft", currentVersion: 1, dpi: 203 });
+    expect(typeof json.id).toBe("string");
+  });
+
+  it("rejects an unknown field instead of ignoring it", async () => {
+    const { status, json } = await call("POST", "/templates", { name: "x", designFile, draft: true });
+    expect(status).toBe(400);
+    expect(JSON.stringify(json)).toMatch(/draft/);
+  });
+
+  it("lists newest first and hides archived templates", async () => {
+    const a = await create("A");
+    await create("B");
+    await call("DELETE", `/templates/${a.json.id as string}`);
+    const { json } = await call("GET", "/templates");
+    expect((json.templates as { name: string }[]).map((t) => t.name)).toEqual(["B"]);
+  });
+
+  it("searches by name and filters by folder", async () => {
+    await create("箱贴 A", "/箱贴");
+    await create("货架签", "/货架");
+    expect(((await call("GET", "/templates?q=%E7%AE%B1")).json.templates as { name: string }[]).map((t) => t.name)).toEqual([
+      "箱贴 A",
+    ]);
+    expect(((await call("GET", "/templates?folder=%2F%E8%B4%A7%E6%9E%B6")).json.templates as unknown[]).length).toBe(1);
+  });
+
+  it("returns the current body on detail", async () => {
+    const { json } = await create();
+    const detail = await call("GET", `/templates/${json.id as string}`);
+    expect(detail.status).toBe(200);
+    const current = detail.json.current as { version: number; designFile: { label: { widthMm: number } } };
+    expect(current.version).toBe(1);
+    expect(current.designFile.label.widthMm).toBe(100);
+  });
+
+  it("renames and moves with PATCH", async () => {
+    const { json } = await create();
+    const patched = await call("PATCH", `/templates/${json.id as string}`, { name: "箱贴 B", folder: "/外箱" });
+    expect(patched.json).toMatchObject({ name: "箱贴 B", folder: "/外箱" });
+  });
+
+  it("appends a version and reads any version back", async () => {
+    const { json } = await create();
+    const id = json.id as string;
+    const taller = { ...designFile, label: { ...designFile.label, heightMm: 70 } };
+    const added = await call("POST", `/templates/${id}/versions`, { designFile: taller, note: "加高" });
+    expect(added.json).toMatchObject({ version: 2, note: "加高" });
+
+    const first = await call("GET", `/templates/${id}/versions/1`);
+    expect((first.json.designFile as { label: { heightMm: number } }).label.heightMm).toBe(50);
+    const list = await call("GET", `/templates/${id}/versions`);
+    expect((list.json.versions as { version: number }[]).map((v) => v.version)).toEqual([2, 1]);
+  });
+
+  it("rolls back to an old body as a new head", async () => {
+    const { json } = await create();
+    const id = json.id as string;
+    await call("POST", `/templates/${id}/versions`, {
+      designFile: { ...designFile, label: { ...designFile.label, widthMm: 80 } },
+    });
+    const rolled = await call("POST", `/templates/${id}/rollback/1`);
+    expect(rolled.json).toMatchObject({ version: 3, note: "rollback of v1" });
+    const detail = await call("GET", `/templates/${id}`);
+    expect((detail.json.template as { widthMm: number }).widthMm).toBe(100);
+  });
+
+  it("publishes a draft", async () => {
+    const { json } = await create();
+    const published = await call("POST", `/templates/${json.id as string}/publish`);
+    expect(published.json.status).toBe("approved");
+  });
+
+  it("answers 404 for an unknown id and 409 for a version on an archived template", async () => {
+    expect((await call("GET", "/templates/missing")).status).toBe(404);
+    const { json } = await create();
+    const id = json.id as string;
+    await call("DELETE", `/templates/${id}`);
+    const refused = await call("POST", `/templates/${id}/versions`, { designFile });
+    expect(refused.status).toBe(409);
+  });
+
+  it("keeps the token gate in front of every template route", async () => {
+    expect((await call("GET", "/templates", undefined, {})).status).toBe(401);
+    expect((await call("POST", "/templates", { name: "x", designFile }, {})).status).toBe(401);
+  });
+});
