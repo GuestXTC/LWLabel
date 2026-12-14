@@ -97,7 +97,14 @@ tauri-plugin-opener = "2"
 tauri-plugin-dialog = "2"
 tauri-plugin-fs = "2"
 # 双击 .zpl 时若程序已在运行，把路径转发给已有窗口，而不是再开一个实例。
-tauri-plugin-single-instance = "2"
+# 本地补丁：第二实例不再调用 cleanup_before_exit（Windows 上会 panic=abort）。
+# 见 vendor/tauri-plugin-single-instance/src/platform_impl/windows.rs。
+tauri-plugin-single-instance = "2.5.5"
+
+# Windows 第二实例退出会触发 panic=abort（0xC0000409），补丁版只在
+# 转发参数后直接 exit(0)，不再清空仍在使用的窗口/WebView 资源表。
+[patch.crates-io]
+tauri-plugin-single-instance = { path = "vendor/tauri-plugin-single-instance" }
 
 # Bundle-size profile from the official Tauri size guide.
 [profile.release]
