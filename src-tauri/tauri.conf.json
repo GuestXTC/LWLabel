@@ -1,0 +1,104 @@
+{
+  "$schema": "../node_modules/@tauri-apps/cli/config.schema.json",
+  "productName": "LWLabel",
+  "version": "../package.json",
+  "mainBinaryName": "LWLabel",
+  "identifier": "de.u8array.zplab",
+  "build": {
+    "frontendDist": "../dist",
+    "devUrl": "http://localhost:5173",
+    "beforeDevCommand": "pnpm dev",
+    "beforeBuildCommand": "pnpm build && pnpm --filter @zplab/mcp-server build:sea"
+  },
+  "app": {
+    "windows": [
+      {
+        "label": "main",
+        "title": "LWLabel",
+        "width": 1280,
+        "height": 832,
+        "minWidth": 900,
+        "minHeight": 600,
+        "decorations": false
+      }
+    ],
+    "security": {
+      "csp": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' ipc: http://ipc.localhost http://127.0.0.1:*; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'",
+      "devCsp": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' ipc: http://ipc.localhost http://127.0.0.1:* http://localhost:5173 ws://localhost:5173; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'"
+    }
+  },
+  "plugins": {
+    "updater": {
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDREN0E3MDQyOENBRkQ3NkQKUldSdDE2K01RbkI2VFg2aGVRMlBTNlRJQkxCV0owUHpyQmlxMG5jTnB2WkYrRXNiZzF3WmtsU2QK",
+      "endpoints": [
+        "https://github.com/GuestXTC/LWLabel/releases/latest/download/latest.json"
+      ]
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": ["nsis", "app", "dmg", "appimage", "deb", "rpm"],
+    "externalBin": ["binaries/zplab-mcp"],
+    "resources": ["resources/fonts/*"],
+    "fileAssociations": [
+      {
+        "ext": ["prn"],
+        "name": "LWLabel.Design",
+        "description": "LWLabel 标签设计文件",
+        "role": "Editor",
+        "mimeType": "application/x-zplab"
+      }
+    ],
+    "createUpdaterArtifacts": true,
+    "publisher": "GuestXTC",
+    "copyright": "© 2026 u8array（原版 ZPLab）· 定制修改 © 2026 GuestXTC",
+    "license": "MIT",
+    "homepage": "https://gitee.com/GuestXTC/all-zplab-printer-versions",
+    "category": "Productivity",
+    "shortDescription": "LWLabel 标签设计器",
+    "longDescription": "支持所有标签打印机的可视化标签设计器（ZPL / TSPL / 系统驱动），支持表格对象，所见即所印。",
+    "macOS": {
+      "signingIdentity": "-",
+      "entitlements": "entitlements.plist"
+    },
+    "windows": {
+      "webviewInstallMode": { "type": "embedBootstrapper", "silent": true },
+      "nsis": {
+        "installMode": "currentUser",
+        "languages": ["SimpChinese", "English"],
+        "displayLanguageSelector": true,
+        "installerIcon": "icons/icon.ico",
+        "uninstallerIcon": "icons/icon.ico"
+      }
+    },
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.icns",
+      "icons/icon.ico"
+    ],
+    "linux": {
+      "appimage": {
+        "files": {
+          "/usr/share/metainfo/de.u8array.zplab.metainfo.xml": "packaging/linux/de.u8array.zplab.metainfo.xml"
+        }
+      },
+      "deb": {
+        "files": {
+          "/usr/lib/udev/rules.d/70-zplab.rules": "packaging/udev/70-zplab.rules",
+          "/usr/share/metainfo/de.u8array.zplab.metainfo.xml": "packaging/linux/de.u8array.zplab.metainfo.xml"
+        },
+        "postInstallScript": "packaging/linux/postinst"
+      },
+      "rpm": {
+        "files": {
+          "/usr/lib/udev/rules.d/70-zplab.rules": "packaging/udev/70-zplab.rules",
+          "/usr/share/metainfo/de.u8array.zplab.metainfo.xml": "packaging/linux/de.u8array.zplab.metainfo.xml"
+        },
+        "postInstallScript": "packaging/linux/postinst"
+      }
+    }
+  }
+}
+

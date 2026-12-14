@@ -1,0 +1,569 @@
+@import "tailwindcss";
+
+/* PrintLab ZPL Bold: derivative of Roboto Condensed (Apache 2.0) whose
+   per-glyph advance widths and vertical scale were adjusted to match
+   Zebra firmware's CG Triumvirate Condensed Bold layout. Family
+   renamed per the Apache trademark clause. See
+   src/assets/fonts/NOTICE.md for the full attribution. */
+@font-face {
+  font-family: 'PrintLab ZPL';
+  src: url('./assets/fonts/PrintLabZPL-Bold.woff2') format('woff2'),
+       url('./assets/fonts/PrintLabZPL-Bold.ttf') format('truetype');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* OCR-B by Matthew Skala (2011, 2021); ISO 1073-2 reference Labelary
+   renders the EAN/UPC HRI in. See src/assets/fonts/OCRB-NOTICE.md. */
+@font-face {
+  font-family: 'OCRB';
+  src: url('./assets/fonts/OCRB.ttf') format('truetype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* Bitstream Vera Sans Mono (Bitstream, 2003); matches Labelary's Font A
+   for generic 1D HRI (Code 128 / 39 / 2of5). See
+   src/assets/fonts/VeraMono-NOTICE.md. */
+@font-face {
+  font-family: 'Vera Mono';
+  src: url('./assets/fonts/VeraMono.ttf') format('truetype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* Vera Mono derivative with a Zebra-matched dash; ZPL device fonts A/C/D/F/G.
+   See src/assets/fonts/PrintLabMono-NOTICE.md. */
+@font-face {
+  font-family: 'PrintLab Mono';
+  src: url('./assets/fonts/PrintLabMono.ttf') format('truetype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* Bold weight of Bitstream Vera Sans Mono; ZPL device font B.
+   Own family so callers select it without a font-weight toggle. */
+@font-face {
+  font-family: 'Vera Mono Bold';
+  src: url('./assets/fonts/VeraMono-Bold.ttf') format('truetype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* OCR-A by Matthew Skala (from R. B. Wales' METAFONT); ZPL device font H.
+   See src/assets/fonts/OCRA-NOTICE.md. */
+@font-face {
+  font-family: 'OCRA';
+  src: url('./assets/fonts/OCRA.ttf') format('truetype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@theme {
+  --color-bg:        #141414;
+  --color-surface:   #1f1f1f;
+  --color-surface-2: #282828;
+  --color-border:    #333333;
+  --color-border-2:  #404040;
+  --color-text:      #e2e2e2;
+  --color-muted:     #8f8f8f;
+  --color-accent:    #f59e0b;
+  --color-accent-dim:#78490a;
+  /* Secondary highlight, e.g. clock-token markers in the content
+     editor, distinct from accent so the editor can colour-code
+     marker families without collision. */
+  --color-info:      #67c8e0;
+  /* Variable (^FN) token chips: indigo keeps them distinct from the
+     amber accent (used for UI focus) and the cyan clock tokens. */
+  --color-indigo:    #8b9cf5;
+  --color-indigo-dim:#2e3566;
+  /* Validation: amber = warning (truncation, soft mismatch), red =
+     error (missing required, unresolvable marker), green = ok (valid,
+     verified). Kept distinct from accent so the user can scan severity. */
+  --color-warning:   #f59e0b;
+  --color-error:     #ef4444;
+  --color-ok:        #5fbf6a;
+  /* ZPL syntax highlight: field-data payload (^FD), the actual printed
+     content. Green reads as "literal/string" and stays clear of the
+     amber commands and cyan numeric params. */
+  --color-string:    #6a9955;
+  /* Layers-tree connector lines: very faint so the tree structure reads
+     without competing with content. */
+  --color-guide:     rgba(255, 255, 255, 0.16);
+  /* One hue per reference parameter so a syntax letter and its block pair up. Six
+     cover the longest documented command without a repeat and avoid the amber accent. */
+  --color-slot-1:    #54bcd4;
+  --color-slot-2:    #ef8d9c;
+  --color-slot-3:    #5fc98a;
+  --color-slot-4:    #c88ae8;
+  --color-slot-5:    #c3cc5c;
+  --color-slot-6:    #8fa8f5;
+
+  --font-sans: 'Geist Variable', 'Geist', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'Geist Mono Variable', 'Geist Mono', ui-monospace, monospace;
+}
+
+/* Light palette — 现代工作台：冷灰地面 + 白色浮起面板 + 柔和阴影，唯一强调色是靛紫。
+   层级 = 三层底色（ground / panel / chrome）＋两道阴影，不再用通铺白。 */
+:root[data-theme="light"] {
+  --color-bg:        #e8eaee;  /* 工作区地面：比面板冷、比纸片深 */
+  --color-surface:   #ffffff;  /* 面板 / 工具带 */
+  --color-surface-2: #f6f7f9;  /* chrome：次级表面、输入底 */
+  --color-border:    #e2e4e9;  /* hairline */
+  --color-border-2:  #ccd0d8;
+  --color-text:      #101114;  /* ink，非纯黑 */
+  --color-muted:     #5f636d;  /* secondary，AA 达标 */
+  --color-accent:    #5b5bd6;  /* Iris：唯一强调色，饱和度 60% */
+  --color-accent-dim:#eeeffc;  /* 选中/悬停底 */
+  --color-info:      #3f6fe0;
+  --color-indigo:    #5b5bd6;
+  --color-indigo-dim:#f1f2f6;
+  --color-warning:   #a16207;
+  --color-error:     #b91c1c;
+  --color-ok:        #15803d;
+  --color-string:    #3f6212;
+  --color-guide:     rgba(16, 17, 20, 0.12);
+  --color-slot-1:    #5b5bd6;
+  --color-slot-2:    #b91c1c;
+  --color-slot-3:    #15803d;
+  --color-slot-4:    #6d28d9;
+  --color-slot-5:    #854d0e;
+  --color-slot-6:    #3f3f46;
+}
+
+/* ── 二次开发：现代工作台 ─────────────────────────────────────
+   1) 半径 6（控件）/ 10（面板）/ 12（对话框）；
+   2) 两道阴影：panel（贴地）与 float（浮层），都很轻，只有层次不炫技；
+   3) 面板从地面浮起，面板之间用 8px 间隙而不是通栏分隔线。 */
+:root {
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 10px;
+  --radius-xl: 12px;
+  --shadow-panel: 0 1px 2px rgba(16, 17, 20, 0.04), 0 8px 24px -12px rgba(16, 17, 20, 0.12);
+  --shadow-float: 0 2px 6px rgba(16, 17, 20, 0.06), 0 12px 32px -12px rgba(16, 17, 20, 0.18);
+}
+
+html, body {
+  background-image: none;
+  -webkit-font-smoothing: antialiased;
+  letter-spacing: -0.011em;
+}
+
+/* 顶部两层：白工具带 + 浅灰身份条，1px 线收边，不带模糊。 */
+.apple-nav {
+  background: var(--color-surface);
+}
+.apple-pill {
+  background: var(--color-accent);
+  color: #fff;
+  border-radius: var(--radius-sm);
+  box-shadow: 0 1px 2px rgba(16, 17, 20, 0.12);
+  transition: background 120ms ease, transform 80ms ease;
+}
+.apple-pill:hover { background: #4a4ac6; }
+.apple-pill:active { transform: translateY(1px); box-shadow: none; }
+
+.apple-tab-rail { background: var(--color-bg); }
+
+/* 地面上浮起的面板：三层底色 + 一道轻阴影，圆角 10。 */
+.ui-panel {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-panel);
+  overflow: hidden;
+}
+
+/* 浮在画布上的控件（缩放条）：白 + 两道轻阴影。 */
+.apple-float {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-float);
+}
+
+/* 圆角阶梯：控件 6 / 卡片 8 / 面板 10。 */
+.rounded-md { border-radius: 8px; }
+.rounded-lg { border-radius: 10px; }
+.shadow-sm, .shadow, .shadow-md, .shadow-lg, .shadow-xl { box-shadow: none; }
+
+/* 字号阶梯（整体放大一档，2K/4K 屏上不费眼）：11 / 12 / 13 / 14 / 15。 */
+.text-\[9px\]  { font-size: 11px !important; line-height: 1.5 !important; }
+.text-\[10px\] { font-size: 12px !important; line-height: 1.45 !important; }
+.text-\[11px\] { font-size: 13px !important; line-height: 1.45 !important; }
+.text-xs       { font-size: 13px !important; line-height: 1.45 !important; }
+.text-sm       { font-size: 14px !important; line-height: 1.4 !important; }
+.text-base     { font-size: 15px !important; }
+
+/* 小号等宽文本在浅色底上偏细，略加字重更清晰。 */
+.font-mono { font-weight: 450; }
+
+/* 字距只对拉丁字母有意义：中日文的表单标签套 tracking 会把每个汉字拆开，
+   标签又松又长。界面语言是 CJK 时一律归零，其它语言保持原样。 */
+:lang(zh) .tracking-wider,
+:lang(zh) .tracking-widest,
+:lang(ja) .tracking-wider,
+:lang(ja) .tracking-widest,
+:lang(ko) .tracking-wider,
+:lang(ko) .tracking-widest {
+  letter-spacing: normal;
+}
+
+/* 输入框、下拉与次要按钮在白色面板上留一点厚度。 */
+input, textarea, select { font-size: inherit; }
+
+/* 高端感细节：细滚动条、克制的选中色、输入框与按钮的焦点环。 */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-border-2) transparent;
+}
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-thumb {
+  background: var(--color-border-2);
+  border-radius: 999px;
+  border: 3px solid transparent;
+  background-clip: content-box;
+}
+::selection { background: var(--color-accent); color: #fff; }
+
+input:not([type='checkbox']):not([type='radio']),
+textarea {
+  background: var(--color-surface);
+  border-radius: var(--radius-md);
+}
+
+input:not([type='checkbox']):not([type='radio']):focus,
+textarea:focus {
+  outline: 2px solid color-mix(in srgb, var(--color-accent) 22%, transparent);
+  outline-offset: 1px;
+}
+
+/* 设置对话框的表单区比停靠面板宽裕，控件整体放大一档：输入 15px、留白更高。 */
+.ps-form input:not([type='checkbox']):not([type='radio']) {
+  padding: 9px 12px;
+  font-size: 15px;
+}
+.ps-form label {
+  font-size: 13px !important;
+}
+.ps-form input[type='checkbox'] {
+  width: 18px;
+  height: 18px;
+}
+
+/* 对话框统一抬高一层，浅色底上才立得住。 */
+.shadow-2xl { box-shadow: 0 24px 60px -20px rgba(16, 24, 40, 0.35), 0 8px 20px -12px rgba(16, 24, 40, 0.18); }
+
+/* 对话框遮罩：浅色下是冷灰半透明，深色下要更重，否则白面板和地面糊成一片。 */
+.dialog-backdrop { background: rgba(15, 17, 22, 0.45); }
+:root[data-theme="dark"] .dialog-backdrop { background: rgba(0, 0, 0, 0.62); }
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html, body, #root {
+  height: 100%;
+  margin: 0;
+  font-family: var(--font-sans);
+  background: var(--color-bg);
+  color: var(--color-text);
+}
+
+/* ── 手机布局 ──────────────────────────────────────────────
+   只在窄屏/触屏上由 MobileLayout 使用；桌面三栏一条规则都不改。
+   尺寸按手指来：可点区域 44px 起，顶栏/底栏各 56px，底栏让出安全区。 */
+.m-app {
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+  overflow: hidden;
+  background: var(--color-bg);
+  color: var(--color-text);
+}
+
+.m-topbar {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 0 6px;
+  padding-top: env(safe-area-inset-top);
+  background: var(--color-surface);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.m-icon-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  flex: 0 0 auto;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--color-text);
+  transition: background 120ms ease;
+}
+.m-icon-btn:active { background: var(--color-accent-dim); }
+.m-icon-btn[disabled] { opacity: 0.28; }
+
+.m-title {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  line-height: 1.15;
+  padding: 0 4px;
+}
+.m-title strong {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 15px;
+  font-weight: 600;
+}
+.m-title span {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 11px;
+  color: var(--color-muted);
+  font-family: var(--font-mono);
+}
+
+/* 画布占满剩余高度。两指缩放要接管手势，所以这里禁用浏览器的默认触摸行为。 */
+.m-canvas {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+}
+.m-canvas [role="region"] { touch-action: none; }
+
+.m-tabbar {
+  display: flex;
+  align-items: stretch;
+  background: var(--color-surface);
+  border-top: 1px solid var(--color-border);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+/* 组件面板的触屏「＋」：桌面布局里完全不占位，只有手机浮层内才露出来。 */
+.pal-add { display: none; }
+
+.m-tab {
+  position: relative;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  height: 56px;
+  border: 0;
+  background: transparent;
+  color: var(--color-muted);
+  font-size: 11px;
+}
+.m-tab svg { width: 22px; height: 22px; }
+.m-tab[data-active="true"] { color: var(--color-accent); }
+.m-tab:active { background: var(--color-surface-2); }
+
+.m-tab-badge {
+  position: absolute;
+  top: 6px;
+  left: 50%;
+  margin-left: 6px;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: var(--color-accent);
+  color: #fff;
+  font-size: 10px;
+  font-style: normal;
+  line-height: 16px;
+  text-align: center;
+}
+
+/* 手机浮层里的组件行：右上角一枚 40px 触控区的「＋」，点一下就放到画布中央。 */
+.m-sheet .pal-add {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--color-muted);
+  font-size: 18px;
+  line-height: 1;
+}
+.m-sheet .pal-add:active {
+  background: var(--color-surface-2);
+  color: var(--color-accent);
+}
+
+.m-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  background: rgba(16, 17, 20, 0.42);
+  animation: m-fade 140ms ease;
+}
+
+.m-sheet {
+  display: flex;
+  flex-direction: column;
+  height: 56dvh;
+  background: var(--color-surface);
+  border-radius: 14px 14px 0 0;
+  box-shadow: var(--shadow-float);
+  padding-bottom: env(safe-area-inset-bottom);
+  animation: m-rise 200ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.m-sheet--tall { height: 78dvh; }
+.m-sheet--auto { height: auto; max-height: 82dvh; }
+
+.m-sheet-grip {
+  width: 36px;
+  height: 4px;
+  margin: 8px auto 0;
+  border-radius: 2px;
+  background: var(--color-border-2);
+  flex: 0 0 auto;
+}
+
+.m-sheet-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 6px 0 16px;
+  flex: 0 0 auto;
+  border-bottom: 1px solid var(--color-border);
+}
+.m-sheet-title {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.m-sheet-body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+/* 复用桌面面板：把它们的固定宽度、外框、阴影全部让给浮层本身。 */
+.m-sheet-body > aside { width: 100%; border: 0; border-radius: 0; box-shadow: none; }
+.m-sheet-body .ui-panel { border: 0; border-radius: 0; box-shadow: none; background: transparent; }
+
+.m-menu { overflow-y: auto; -webkit-overflow-scrolling: touch; }
+.m-menu-sep {
+  height: 8px;
+  background: var(--color-bg);
+  border-top: 1px solid var(--color-border);
+  border-bottom: 1px solid var(--color-border);
+}
+.m-menu-item {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  padding: 15px 18px;
+  border: 0;
+  background: transparent;
+  color: var(--color-text);
+  font-size: 15px;
+  text-align: left;
+}
+.m-menu-item:active { background: var(--color-accent-dim); }
+.m-menu-item[disabled] { opacity: 0.35; }
+.m-menu-icon { display: flex; width: 18px; height: 18px; flex: 0 0 auto; }
+.m-menu-icon svg { width: 18px; height: 18px; }
+.m-menu-label { flex: 1; min-width: 0; }
+
+@keyframes m-rise {
+  from { transform: translateY(14px); opacity: 0.7; }
+  to { transform: none; opacity: 1; }
+}
+@keyframes m-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* 手机上没有第二栏可看，浮层里的滚动不要带动整页。 */
+@media (max-width: 780px) {
+  /* 输出对话框：手机宽度下左列（打印方式）与右列（信息/预览）改成上下堆叠，
+     否则 390px 里右边那列只剩一条缝。桌面宽度下这两条规则不生效。 */
+  .output-body { flex-direction: column; }
+  .output-body .output-left { width: auto; }
+
+  html, body { overscroll-behavior: none; }
+}
+
+/* The sheet these rules dress is built in printSheet.ts. */
+/* Off the screen rather than hidden, because the sheet stands in the page and must never flash into
+   view. */
+.print-sheet {
+  position: fixed;
+  left: -10000px;
+  top: 0;
+}
+
+@media print {
+  /* Page margin stays 0 so the browser has no band to draw its own header/footer in
+     (打印出来上下那几行"日期/ZPLab/页码"就是它们). The inkjet's printable inset moves to
+     the sheet's padding instead: same 10mm 落纸位置, but no browser furniture. */
+  @page {
+    margin: 0;
+  }
+
+  /* The page takes its ground from the root element, so the app's own must be reset there. */
+  html.printing-label,
+  html.printing-label body {
+    background: #fff;
+    color: #000;
+  }
+
+  html.printing-label body > *:not(.print-sheet) {
+    display: none !important;
+  }
+
+  html.printing-label .print-sheet {
+    position: static;
+    /* Was the @page margin; keeps 标签顶离纸边 10mm，喷墨机头不进的那几毫米不吞字。 */
+    padding: 10mm;
+  }
+
+  /* A 100x150 label is taller than a sheet, and without the cap its foot lands on a second page.
+     Block, because an inline image adds the baseline gap below it and spills that page anyway. */
+  .print-sheet img {
+    display: block;
+    max-width: 100%;
+    max-height: 245mm;
+  }
+}

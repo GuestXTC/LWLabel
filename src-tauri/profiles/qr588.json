@@ -1,0 +1,12 @@
+{
+  "id": "qr588",
+  "vendor": "QR",
+  "match": { "driverPattern": "*QR-588*", "queuePattern": "*QR-588*" },
+  "pdl": ["tspl"],
+  "dpi": [203],
+  "maxWidthMm": 72,
+  "features": { "cutter": false, "peeler": false, "blackMark": false, "rfid": false },
+  "port": { "raw": 9100, "usb": true },
+  "rawPassthrough": true,
+  "notes": "50X40 / 100X70 标签；TSPL，USB 直连"
+}

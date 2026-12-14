@@ -1,0 +1,12 @@
+{
+  "id": "brother-ql800",
+  "vendor": "Brother",
+  "match": { "usbVid": "04F9", "driverPattern": "Brother*QL-800*", "queuePattern": "*QL-800*" },
+  "pdl": ["raster"],
+  "dpi": [300],
+  "maxWidthMm": 62,
+  "features": { "cutter": true, "peeler": false, "blackMark": false, "rfid": false },
+  "port": { "raw": 9100, "usb": true },
+  "rawPassthrough": false,
+  "notes": "光栅机型：无 ZPL/TSPL，走系统位图（GDI）"
+}

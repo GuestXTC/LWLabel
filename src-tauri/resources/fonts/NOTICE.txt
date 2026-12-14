@@ -1,0 +1,33 @@
+LWLabel 内置字体说明
+==========================
+
+本目录下的字体随软件一起分发，全部允许商用与再分发；文件已按标签常用字符集
+（ASCII + 常用标点 + GB2312 全部汉字）子集化，并统一转换为 TrueType(glyf) 轮廓，
+以便通过 ZPL ~DY 上传到打印机。
+
+思源黑体 / 思源宋体 (Noto Sans SC / Noto Serif SC)
+  作者：Adobe / Google
+  许可：SIL Open Font License 1.1
+  来源：https://github.com/notofonts/noto-cjk
+
+未来荧黑 (Glow Sans SC)
+  作者：Celestial Phineas 等
+  许可：SIL Open Font License 1.1
+  来源：https://github.com/welai/glow-sans
+
+得意黑 (Smiley Sans)
+  作者：atelier-anchor
+  许可：SIL Open Font License 1.1
+  来源：https://github.com/atelier-anchor/smiley-sans
+
+霞鹜文楷 (LXGW WenKai)
+  作者：LXGW
+  许可：SIL Open Font License 1.1
+  来源：https://github.com/lxgw/LxgwWenKai
+
+更纱黑体 (Sarasa Gothic, Mono SC)
+  作者：Belleve Invis
+  许可：SIL Open Font License 1.1
+  来源：https://github.com/be5invis/Sarasa-Gothic
+
+SIL OFL 1.1 全文：https://scripts.sil.org/OFL

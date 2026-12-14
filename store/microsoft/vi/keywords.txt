@@ -1,0 +1,7 @@
+trình soạn ZPL
+thiết kế nhãn
+tạo nhãn
+tạo mã vạch
+máy in nhãn
+máy in nhiệt
+mã vạch GS1

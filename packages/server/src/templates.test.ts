@@ -1,0 +1,144 @@
+import { beforeEach, describe, expect, it } from "vitest";
+import type { DesignFileJson } from "@zplab/headless";
+import { designFile, demoLabel } from "@zplab/headless/testing";
+import { openDb, type Db } from "./db.js";
+import {
+  addVersion,
+  archiveTemplate,
+  createTemplate,
+  getTemplate,
+  getTemplateWithCurrent,
+  getVersion,
+  listTemplates,
+  listVersions,
+  publishTemplate,
+  rollback,
+  TemplateError,
+  updateTemplate,
+} from "./templates.js";
+
+let db: Db;
+
+beforeEach(() => {
+  db = openDb(":memory:");
+});
+
+const sheet = designFile as unknown as DesignFileJson;
+
+const seed = () => createTemplate(db, { name: "箱贴 A", folder: "/箱贴", designFile: sheet });
+
+describe("createTemplate", () => {
+  it("stores the label size and the resolution from the design", () => {
+    const template = seed();
+    expect(template).toMatchObject({
+      name: "箱贴 A",
+      folder: "/箱贴",
+      widthMm: 100,
+      heightMm: 50,
+      dpi: 203,
+      status: "draft",
+      currentVersion: 1,
+    });
+  });
+
+  it("writes version 1 with a digest of the stored JSON", () => {
+    const template = seed();
+    const versions = listVersions(db, template.id);
+    expect(versions).toHaveLength(1);
+    expect(versions[0]).toMatchObject({ templateId: template.id, version: 1, note: null, author: null });
+    expect(versions[0]?.sha256).toMatch(/^[0-9a-f]{64}$/);
+  });
+
+  it("reads a 300 dpi label from its dpmm", () => {
+    const dense = { ...demoLabel, label: { widthMm: 60, heightMm: 40, dpmm: 12 } } as unknown as DesignFileJson;
+    const template = createTemplate(db, { name: "高精", designFile: dense });
+    expect(template.dpi).toBe(305);
+  });
+});
+
+describe("listTemplates", () => {
+  it("leaves archived templates off the shelf", () => {
+    const kept = seed();
+    const gone = createTemplate(db, { name: "旧版", designFile: sheet });
+    archiveTemplate(db, gone.id);
+    expect(listTemplates(db).map((t) => t.id)).toEqual([kept.id]);
+    expect(listTemplates(db, { status: "archived" }).map((t) => t.id)).toEqual([gone.id]);
+  });
+
+  it("filters by folder and by name fragment", () => {
+    const box = seed();
+    const shelf = createTemplate(db, { name: "货架签", folder: "/货架", designFile: sheet });
+    expect(listTemplates(db, { folder: "/货架" }).map((t) => t.id)).toEqual([shelf.id]);
+    expect(listTemplates(db, { q: "箱" }).map((t) => t.id)).toEqual([box.id]);
+  });
+
+  it("treats % and _ in the query as text", () => {
+    seed();
+    createTemplate(db, { name: "100% 纯棉", designFile: sheet });
+    expect(listTemplates(db, { q: "100% 纯棉" }).map((t) => t.name)).toEqual(["100% 纯棉"]);
+  });
+});
+
+describe("versions", () => {
+  it("appends the next version and moves the head", () => {
+    const template = seed();
+    const edited = { ...sheet, label: { ...sheet.label, heightMm: 70 } } as DesignFileJson;
+    const version = addVersion(db, template.id, { designFile: edited, note: "加高", author: "hiliu" });
+    expect(version).toMatchObject({ version: 2, note: "加高", author: "hiliu" });
+    expect(getTemplate(db, template.id).currentVersion).toBe(2);
+    expect(getTemplateWithCurrent(db, template.id).current.designFile.label.heightMm).toBe(70);
+  });
+
+  it("keeps every version readable and numbered down the list", () => {
+    const template = seed();
+    addVersion(db, template.id, { designFile: sheet });
+    addVersion(db, template.id, { designFile: sheet });
+    expect(listVersions(db, template.id).map((v) => v.version)).toEqual([3, 2, 1]);
+    expect(getVersion(db, template.id, 1).designFile.label.widthMm).toBe(100);
+  });
+
+  it("rolls back by copying the old body verbatim into a new head", () => {
+    const template = seed();
+    const edited = { ...sheet, label: { ...sheet.label, widthMm: 80 } } as DesignFileJson;
+    addVersion(db, template.id, { designFile: edited });
+    const first = listVersions(db, template.id).find((v) => v.version === 1);
+
+    const rolled = rollback(db, template.id, 1);
+    expect(rolled.version).toBe(3);
+    expect(rolled.note).toBe("rollback of v1");
+    expect(getTemplate(db, template.id).currentVersion).toBe(3);
+    // Same body bytes, so the same digest.
+    expect(rolled.sha256).toBe(first?.sha256);
+    expect(getTemplateWithCurrent(db, template.id).template.widthMm).toBe(100);
+  });
+
+  it("refuses new versions once archived", () => {
+    const template = seed();
+    archiveTemplate(db, template.id);
+    expect(() => addVersion(db, template.id, { designFile: sheet })).toThrow(TemplateError);
+    expect(() => rollback(db, template.id, 1)).toThrow(/archived/);
+  });
+
+  it("answers not_found for an unknown template or version", () => {
+    const template = seed();
+    expect(() => getVersion(db, template.id, 9)).toThrow(/no version 9/);
+    expect(() => getTemplate(db, "missing")).toThrow(/no template with id missing/);
+  });
+});
+
+describe("template metadata", () => {
+  it("renames and moves a template", () => {
+    const template = seed();
+    const moved = updateTemplate(db, template.id, { name: "箱贴 B", folder: "/外箱" });
+    expect(moved).toMatchObject({ name: "箱贴 B", folder: "/外箱" });
+  });
+
+  it("publishes a draft once and refuses an archived template", () => {
+    const template = seed();
+    expect(publishTemplate(db, template.id).status).toBe("approved");
+    expect(publishTemplate(db, template.id).status).toBe("approved");
+    const gone = archiveTemplate(db, template.id);
+    expect(gone.status).toBe("archived");
+    expect(() => publishTemplate(db, template.id)).toThrow(/archived/);
+  });
+});

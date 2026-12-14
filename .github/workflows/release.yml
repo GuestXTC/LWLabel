@@ -1,0 +1,152 @@
+name: Release
+
+# 本仓库（Windows 标签设计器）的发布流程：只出 Windows NSIS 安装包，
+# 直接发布成正式 Release，让 releases/latest/download/latest.json 立即可用
+# ——应用内更新读的就是这个地址。
+#
+# 与上游 ZPLab 的差异：上游要出 macOS/Ubuntu/msix/server/web 五套资产，
+# 本仓库只发 Windows；因此去掉了 matrix、msix、server-binaries、upload-web-dist
+# 这几个 job，保留它真正需要的「门禁 → Windows 构建 → 发布」。
+#
+# 只在手动 dispatch 时运行。目标 ref 决定版本号：
+#   从 main dispatch → 按 package.json 的版本新建 tag 并发布
+#   从已有 tag dispatch（gh workflow run release.yml --ref v0.10.2）
+#                  → 复用该 tag 发布，适合代码已打 tag 但还没发 Release 的情况
+on:
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 只构建不发布（产物留在 Actions artifacts）
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+
+jobs:
+  gates:
+    uses: ./.github/workflows/gates.yml
+    with:
+      upload-dist: false
+
+  build:
+    needs: gates
+    runs-on: windows-latest
+    permissions:
+      contents: write
+    env:
+      VERSION: ${{ needs.gates.outputs.version }}
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: pnpm/action-setup@v6
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: swatinem/rust-cache@v2
+        with:
+          workspaces: './src-tauri -> target'
+
+      - run: pnpm install --frozen-lockfile
+
+      # 1) 两个版本号必须同步，否则安装包的 FileVersion 与 tag 对不上。
+      # 2) 同号只能发布一次：Release 已存在就直接失败，逼着先升版本号。
+      # 3) tag 已存在但还没有 Release 时复用该 tag，但要求它正好指向本次构建的
+      #    提交，免得出现「tag 停在旧提交、资产来自新提交」。
+      - name: version and tag guard
+        shell: bash
+        run: |
+          set -euo pipefail
+          CARGO=$(sed -n 's/^version = "\(.*\)"/\1/p' src-tauri/Cargo.toml | head -n1)
+          echo "package.json=$VERSION Cargo.toml=$CARGO"
+          [ "$CARGO" = "$VERSION" ] || { echo "::error::Cargo.toml 的版本与 package.json 不一致"; exit 1; }
+
+          TAG="v$VERSION"
+          if gh api "repos/$GITHUB_REPOSITORY/releases/tags/$TAG" > /dev/null 2>&1; then
+            echo "::error::$TAG 已经发布过，同号不重复发；请先升版本号"
+            exit 1
+          fi
+
+          if gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$TAG" > /dev/null 2>&1; then
+            read -r TYPE SHA <<< "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$TAG" --jq '.object.type + " " + .object.sha')"
+            # 附注标签指向 tag 对象，还要再解一层才是提交。
+            if [ "$TYPE" = "tag" ]; then
+              SHA=$(gh api "repos/$GITHUB_REPOSITORY/git/tags/$SHA" --jq .object.sha)
+            fi
+            if [ "$SHA" != "$GITHUB_SHA" ]; then
+              if [ "${{ inputs.dry_run }}" = "true" ]; then
+                # 空跑只验工作流本身，不发布，所以允许 tag 停在别的提交上。
+                echo "::warning::$TAG 指向 $SHA，与本次构建的 $GITHUB_SHA 不同（dry run 放行）"
+              else
+                echo "::error::$TAG 指向 $SHA，不是本次构建的 $GITHUB_SHA；请从 tag 触发，或先删掉这个未发布的 tag"
+                exit 1
+              fi
+            fi
+            echo "TAG_EXISTS=1" >> "$GITHUB_ENV"
+            echo "复用已有 tag $TAG（尚无 Release）"
+          else
+            echo "TAG_EXISTS=0" >> "$GITHUB_ENV"
+            echo "将新建 tag $TAG"
+          fi
+
+      # 这里产出的 .sig 签的是**未做 Authenticode 签名**的 exe，与本地出包口径一致。
+      # 将来接入 SignPath 后必须在返回已签名 exe 之后用同一把 minisign 私钥重签，
+      # 详见 docs/code-signing.md 第 3 节。
+      - name: build nsis
+        run: pnpm tauri build --bundles nsis
+        env:
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+
+      - name: stage assets
+        shell: bash
+        run: |
+          set -euo pipefail
+          SRC="src-tauri/target/release/bundle/nsis"
+          STAGE="$RUNNER_TEMP/release"
+          mkdir -p "$STAGE"
+          EXE="LWLabel_${VERSION}_x64-setup.exe"
+          cp "$SRC/LWLabel_${VERSION}_x64-setup.exe" "$STAGE/$EXE"
+          cp "$SRC/LWLabel_${VERSION}_x64-setup.exe.sig" "$STAGE/$EXE.sig"
+          # 发布说明优先取 docs/release-notes-v<版本>.md，没写才退回本次提交信息。
+          NOTES="docs/release-notes-v${VERSION}.md"
+          if [ -f "$NOTES" ]; then cp "$NOTES" "$STAGE/notes.md"; else git log -1 --pretty=%B > "$STAGE/notes.md"; fi
+          node scripts/make-latest-json.mjs \
+            "$VERSION" "$STAGE/$EXE.sig" "$EXE" "$STAGE/notes.md" "$STAGE/latest.json"
+          ls -l "$STAGE"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: nsis-${{ env.VERSION }}
+          path: ${{ runner.temp }}/release/*
+          if-no-files-found: error
+
+      # 正式发布（非 draft、非 prerelease）：只有这样 releases/latest 才会指到新版本。
+      - name: publish release
+        if: inputs.dry_run == false
+        shell: bash
+        run: |
+          set -euo pipefail
+          STAGE="$RUNNER_TEMP/release"
+          if [ "$TAG_EXISTS" = "1" ]; then
+            TARGET=(--verify-tag)
+          else
+            TARGET=(--target "$GITHUB_SHA")
+          fi
+          gh release create "v$VERSION" \
+            --repo "$GITHUB_REPOSITORY" \
+            "${TARGET[@]}" \
+            --title "LWLabel v$VERSION" \
+            --notes-file "$STAGE/notes.md" \
+            "$STAGE/LWLabel_${VERSION}_x64-setup.exe" \
+            "$STAGE/LWLabel_${VERSION}_x64-setup.exe.sig" \
+            "$STAGE/latest.json"

@@ -1,0 +1,12 @@
+Lớp, đường dẫn căn chỉnh, bộ đếm sê-ri, hình ảnh và ký hiệu đồ họa
+28 loại mã vạch, gồm Code 128, GS1-128, EAN/UPC, QR Code, Data Matrix và PDF417
+Trình tạo nội dung cho GS1, QR Code, Data Matrix và Aztec
+Thiết kế nhiều trang
+Phông chữ TrueType tùy chỉnh
+Nhập và sửa ZPL kèm tra cứu lệnh
+In hàng loạt từ CSV, Excel, SQLite, PostgreSQL và MySQL
+In qua mạng và qua hàng đợi in
+Xuất ra PDF hoặc hình ảnh
+Cài đặt máy in theo từng nhãn hoặc dạng tập lệnh thiết lập
+37 ngôn ngữ giao diện, giao diện sáng và tối
+Máy chủ MCP cho trợ lý AI

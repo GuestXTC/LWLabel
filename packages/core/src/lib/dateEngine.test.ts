@@ -1,0 +1,58 @@
+import { describe, expect, it } from "vitest";
+import {
+  addDate,
+  dateWholeDiff,
+  dayOfYear,
+  formatDateValue,
+  isoWeek,
+  parseDateValue,
+  toCanonical,
+  weekdayNumber,
+} from "./dateEngine";
+
+describe("parseDateValue", () => {
+  it("parses explicit patterns and rejects overflow/non-matching values", () => {
+    expect(parseDateValue("20260105", "yyyyMMdd")?.getDate()).toBe(5);
+    expect(parseDateValue("2026-02-05", "yyyy.MM.dd")).toBeNull();
+    expect(parseDateValue("20260230", "yyyyMMdd")).toBeNull();
+  });
+
+  it("parses loose canonical, slash, compact and US conventions", () => {
+    expect(parseDateValue("2026-01-05 10:20:30")?.getHours()).toBe(10);
+    expect(parseDateValue("2026/1/5")?.getMonth()).toBe(0);
+    expect(parseDateValue("20260105")?.getFullYear()).toBe(2026);
+    expect(parseDateValue("01/05/2026")?.getMonth()).toBe(0);
+    expect(parseDateValue("nope")).toBeNull();
+  });
+});
+
+describe("addDate", () => {
+  it("clamps month arithmetic on short months and handles leap years", () => {
+    expect(formatDateValue(addDate(new Date(2026, 0, 31), 1, "month"), "yyyy-MM-dd")).toBe("2026-02-28");
+    expect(formatDateValue(addDate(new Date(2024, 0, 31), 1, "month"), "yyyy-MM-dd")).toBe("2024-02-29");
+    expect(formatDateValue(addDate(new Date(2026, 11, 31), 1, "day"), "yyyy-MM-dd")).toBe("2027-01-01");
+  });
+});
+
+describe("dateWholeDiff", () => {
+  it("counts calendar days and months, negative when reversed", () => {
+    expect(dateWholeDiff(new Date(2026, 0, 5), new Date(2026, 0, 8), "day")).toBe(3);
+    expect(dateWholeDiff(new Date(2026, 0, 8), new Date(2026, 0, 5), "day")).toBe(-3);
+    expect(dateWholeDiff(new Date(2026, 0, 5), new Date(2026, 3, 5), "month")).toBe(3);
+  });
+});
+
+describe("calendar parts", () => {
+  it("computes day of year, ISO week and weekday", () => {
+    const d = new Date(2026, 0, 5);
+    expect(dayOfYear(d)).toBe(5);
+    expect(weekdayNumber(d)).toBe(1);
+    expect(isoWeek(d)).toBe(2);
+    // ISO week 1 of 2026 starts on Monday Dec 29 2025.
+    expect(isoWeek(new Date(2025, 11, 29))).toBe(1);
+  });
+
+  it("round-trips through the canonical transport", () => {
+    expect(toCanonical(new Date(2026, 0, 5, 1, 2, 3))).toBe("2026-01-05 01:02:03");
+  });
+});

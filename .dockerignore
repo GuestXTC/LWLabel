@@ -1,0 +1,13 @@
+.git
+node_modules
+**/node_modules
+dist
+**/dist-sea
+src-tauri/target
+src-tauri/gen
+coverage
+playwright-report
+test-results
+*.local.*
+.env
+.env.*

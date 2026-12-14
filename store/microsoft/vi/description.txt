@@ -1,0 +1,5 @@
+LWLabel là trình thiết kế nhãn và trình soạn ZPL mã nguồn mở, miễn phí cho máy in tương thích ZPL. Nhãn có thể được in hoặc xuất ra tệp ZPL, PDF hay hình ảnh.
+
+Khung vẽ hiển thị nhãn trực tiếp. Bản xem trước thay thế có thể do máy in mạng dựng, hoặc khi bạn đồng ý, do dịch vụ bên thứ ba Labelary dựng.
+
+Không cần tài khoản. LWLabel dùng giấy phép MIT.

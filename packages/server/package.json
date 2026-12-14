@@ -1,0 +1,24 @@
+{
+  "name": "@zplab/server",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "start": "tsx src/index.ts",
+    "build:bundle": "node ../../scripts/sea/build.mjs --name zplab-server --bundle-only",
+    "build:sea": "node ../../scripts/sea/build.mjs --name zplab-server",
+    "smoke:sea": "node scripts/smoke-sea.mjs"
+  },
+  "dependencies": {
+    "@hono/node-server": "^2.1.11",
+    "@hono/zod-openapi": "^1.6.3",
+    "@zplab/core": "workspace:*",
+    "@zplab/headless": "workspace:*",
+    "hono": "^4.13.19",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "tsx": "^4.23.15",
+    "vitest": "^5.1.1"
+  }
+}

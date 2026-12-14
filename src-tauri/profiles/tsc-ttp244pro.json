@@ -1,0 +1,12 @@
+{
+  "id": "tsc-ttp244pro",
+  "vendor": "TSC",
+  "match": { "driverPattern": "TSC*TTP-244*", "queuePattern": "*TTP-244*" },
+  "pdl": ["tspl"],
+  "dpi": [203],
+  "maxWidthMm": 104,
+  "features": { "cutter": true, "peeler": false, "blackMark": true, "rfid": false },
+  "port": { "raw": 9100, "usb": true },
+  "rawPassthrough": true,
+  "notes": "经典 TSPL 机型；仅 203dpi"
+}

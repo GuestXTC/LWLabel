@@ -1,0 +1,12 @@
+{
+  "id": "xprinter-xp365b",
+  "vendor": "Xprinter",
+  "match": { "driverPattern": "Xprinter*XP-365*", "queuePattern": "*XP-365*" },
+  "pdl": ["tspl"],
+  "dpi": [203],
+  "maxWidthMm": 76,
+  "features": { "cutter": false, "peeler": false, "blackMark": true, "rfid": false },
+  "port": { "raw": 9100, "usb": true },
+  "rawPassthrough": true,
+  "notes": "TSPL；桌面小机型"
+}

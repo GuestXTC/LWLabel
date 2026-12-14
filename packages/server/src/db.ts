@@ -1,0 +1,116 @@
+import { mkdirSync } from "node:fs";
+import { dirname } from "node:path";
+import { DatabaseSync } from "node:sqlite";
+
+/** One applied-once schema step, run in order inside a transaction. */
+interface Migration {
+  readonly version: number;
+  readonly sql: string;
+}
+
+/**
+ * The library and print-log schema. Inline rather than a .sql sibling because the
+ * SEA build ships one file and cannot read next to it.
+ */
+const migrations: readonly Migration[] = [
+  {
+    version: 1,
+    sql: `
+CREATE TABLE templates (
+  id            TEXT PRIMARY KEY,
+  name          TEXT NOT NULL,
+  folder        TEXT NOT NULL DEFAULT '/',
+  width_mm      REAL NOT NULL,
+  height_mm     REAL NOT NULL,
+  dpi           INTEGER NOT NULL DEFAULT 203,
+  status        TEXT NOT NULL DEFAULT 'draft',
+  current_ver   INTEGER NOT NULL DEFAULT 1,
+  created_at    TEXT NOT NULL,
+  updated_at    TEXT NOT NULL
+);
+CREATE INDEX templates_folder ON templates (folder);
+
+CREATE TABLE template_versions (
+  id            TEXT PRIMARY KEY,
+  template_id   TEXT NOT NULL REFERENCES templates (id) ON DELETE CASCADE,
+  version       INTEGER NOT NULL,
+  design_json   TEXT NOT NULL,
+  note          TEXT,
+  author        TEXT,
+  sha256        TEXT NOT NULL,
+  created_at    TEXT NOT NULL,
+  UNIQUE (template_id, version)
+);
+CREATE INDEX template_versions_template ON template_versions (template_id, version);
+
+CREATE TABLE print_jobs (
+  id            TEXT PRIMARY KEY,
+  template_id   TEXT,
+  template_ver  INTEGER,
+  printer_id    TEXT NOT NULL,
+  channel       TEXT NOT NULL,
+  payload       TEXT NOT NULL,
+  data_snapshot TEXT,
+  copies        INTEGER NOT NULL DEFAULT 1,
+  status        TEXT NOT NULL,
+  error         TEXT,
+  operator      TEXT,
+  reprint_of    TEXT,
+  created_at    TEXT NOT NULL,
+  finished_at   TEXT
+);
+CREATE INDEX print_jobs_created ON print_jobs (created_at);
+CREATE INDEX print_jobs_printer ON print_jobs (printer_id, status);
+
+CREATE TABLE printers_cfg (
+  id            TEXT PRIMARY KEY,
+  name          TEXT NOT NULL,
+  profile_id    TEXT,
+  channel       TEXT NOT NULL DEFAULT 'auto',
+  host          TEXT,
+  port          INTEGER DEFAULT 9100,
+  driver_name   TEXT,
+  created_at    TEXT NOT NULL
+);
+`,
+  },
+];
+
+/** The open handle; every store module takes one of these. */
+export type Db = DatabaseSync;
+
+const isMemory = (file: string) => file === ":memory:" || file.startsWith("file::memory:");
+
+/** Opens (creating if needed) a database and brings its schema up to date. */
+export function openDb(file: string): Db {
+  if (!isMemory(file)) mkdirSync(dirname(file), { recursive: true });
+  const db = new DatabaseSync(file);
+  // Off by default in SQLite; template_versions needs the cascade.
+  db.exec("PRAGMA foreign_keys = ON");
+  // WAL is a no-op for an in-memory database, so skip the pointless pragma there.
+  if (!isMemory(file)) db.exec("PRAGMA journal_mode = WAL");
+  migrate(db);
+  return db;
+}
+
+function migrate(db: Db): void {
+  db.exec("CREATE TABLE IF NOT EXISTS schema_migrations (version INTEGER PRIMARY KEY, applied_at TEXT NOT NULL)");
+  const applied = new Set(
+    (db.prepare("SELECT version FROM schema_migrations").all() as { version: number }[]).map((row) => row.version),
+  );
+  for (const migration of migrations) {
+    if (applied.has(migration.version)) continue;
+    db.exec("BEGIN");
+    try {
+      db.exec(migration.sql);
+      db.prepare("INSERT INTO schema_migrations (version, applied_at) VALUES (?, ?)").run(
+        migration.version,
+        new Date().toISOString(),
+      );
+      db.exec("COMMIT");
+    } catch (err) {
+      db.exec("ROLLBACK");
+      throw err;
+    }
+  }
+}

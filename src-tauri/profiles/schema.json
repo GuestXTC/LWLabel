@@ -1,0 +1,57 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://labelxtcforge.local/profiles/schema.json",
+  "title": "LWLabel printer profile",
+  "description": "One device capability table entry: how a printer is recognized, what page description languages it takes, and what the chassis can do.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "vendor", "match", "pdl", "dpi", "maxWidthMm", "features", "port", "rawPassthrough"],
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+$",
+      "description": "Stable slug; the manual override and print log refer to it."
+    },
+    "vendor": { "type": "string", "minLength": 1 },
+    "match": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "usbVid": { "type": "string", "pattern": "^[0-9A-Fa-f]{4}$", "description": "Four hex digits, no 0x." },
+        "usbPid": { "type": "string", "pattern": "^[0-9A-Fa-f]{4}$" },
+        "driverPattern": { "type": "string", "description": "Case-insensitive wildcard over the Windows driver name; * and ? are wildcards." },
+        "queuePattern": { "type": "string", "description": "Case-insensitive wildcard over the spooler queue name." }
+      }
+    },
+    "pdl": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "enum": ["zpl", "tspl", "epl", "cpcl", "raster"] },
+      "description": "Page description languages the device understands. raster means bitmap-only."
+    },
+    "dpi": { "type": "array", "minItems": 1, "items": { "enum": [203, 300, 406, 600] } },
+    "maxWidthMm": { "type": "number", "exclusiveMinimum": 0 },
+    "features": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["cutter", "peeler", "blackMark", "rfid"],
+      "properties": {
+        "cutter": { "type": "boolean" },
+        "peeler": { "type": "boolean" },
+        "blackMark": { "type": "boolean" },
+        "rfid": { "type": "boolean" }
+      }
+    },
+    "port": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["raw", "usb"],
+      "properties": {
+        "raw": { "type": "integer", "minimum": 0, "description": "TCP RAW port; 0 when the device has no network." },
+        "usb": { "type": "boolean" }
+      }
+    },
+    "rawPassthrough": { "type": "boolean", "description": "True when the vendor driver passes RAW bytes untouched." },
+    "notes": { "type": "string" }
+  }
+}
