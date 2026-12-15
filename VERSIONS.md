@@ -7,13 +7,15 @@
 | 渠道 | 地址 |
 | --- | --- |
 | GitHub Releases | <https://github.com/GuestXTC/LWLabel/releases/latest> |
-| 当前版本直链 | <https://github.com/GuestXTC/LWLabel/releases/download/v0.0.4/LWLabel_0.0.4_x64-setup.exe> |
+| 当前版本直链 | <https://github.com/GuestXTC/LWLabel/releases/download/v0.0.5/LWLabel_0.0.5_x64-setup.exe> |
+| 更新清单 | <https://github.com/GuestXTC/LWLabel/releases/latest/download/latest.json> |
 | Gitee 仓库 | <https://gitee.com/GuestXTC/LWLabel> |
 
 ## 当前版本
 
 | 版本 | 安装包 | 主要变更 |
 | --- | --- | --- |
+| 0.0.5（0.05） | `LWLabel_0.0.5_x64-setup.exe` | Release 附带 `latest.json` + `.sig`，应用内自动更新打通；因旧私钥缺失，生成新密钥对并替换 updater 公钥 |
 | 0.0.4（0.04） | `LWLabel_0.0.4_x64-setup.exe` | 仅构建流水线：Docker 镜像改到 `ghcr.io/guestxtc/*`，修复 release 时推送上游命名空间被拒；应用行为与 0.0.3 相同 |
 | 0.0.3（0.03） | `LWLabel_0.0.3_x64-setup.exe` | 设计文件默认保存格式改为 `.lw`；`.prn` 作为可选的同内容另存；打开仍支持 `.ddl` / `.xtc` / `.zpl` / `.prn`；安装包注册 `.lw` 关联 |
 | 0.0.2（0.02） | `LWLabel_0.0.2_x64-setup.exe` | 版本标签支持 0.02 起的递增（`0.0.N → 0.NN`）；沿用 0.0.1 的闪退修复与全部打印/导入能力 |
