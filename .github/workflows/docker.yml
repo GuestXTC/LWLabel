@@ -29,9 +29,9 @@ jobs:
       matrix:
         include:
           - target: web
-            image: ghcr.io/u8array/zplab
+            image: ghcr.io/guestxtc/zplab
           - target: server
-            image: ghcr.io/u8array/zplab-server
+            image: ghcr.io/guestxtc/zplab-server
     runs-on: ubuntu-latest
     permissions:
       contents: read
