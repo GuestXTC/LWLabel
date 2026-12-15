@@ -60,7 +60,7 @@ function Browser({ t, onClose }: { t: ReturnType<typeof starterStrings>; onClose
       file.dataSource,
       file.printForm,
     );
-    openDocument(`${t.name(starter.id)}.prn`, openLabelFileText, text);
+    openDocument(`${t.name(starter.id)}.lw`, openLabelFileText, text);
     setOpen(false);
   };
 

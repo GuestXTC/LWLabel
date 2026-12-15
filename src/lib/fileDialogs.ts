@@ -12,24 +12,25 @@ export interface FileFilter {
   mimeType: string;
 }
 
-// .prn 是本应用的默认设计文件扩展名（装包时注册关联，双击即打开）：内容是设计 JSON。
-// .json 留作可选格式；打开时也接受旧的 .zpl 设计文件（按内容判断，不靠扩展名）。
-export const DESIGN_FILTER: FileFilter = { name: 'LWLabel 设计文件', extensions: ['prn'], mimeType: 'application/x-zplab' };
+// .lw 是本应用的默认设计文件扩展名（装包时注册关联，双击即打开）：内容是设计 JSON。
+// .prn 保留为可选的另存格式，写出的字节与 .lw 完全一致，方便继续喂给旧流程。
+// .json 留作可选格式；打开时也接受旧的 .prn / .zpl 设计文件（按内容判断，不靠扩展名）。
+export const DESIGN_FILTER: FileFilter = { name: 'LWLabel 设计文件 (.lw)', extensions: ['lw'], mimeType: 'application/x-lwlabel' };
 export const DESIGN_JSON_FILTER: FileFilter = { name: 'JSON', extensions: ['json'], mimeType: 'application/json' };
 // 旧版 LabelGuestXTC 的工程 JSON。只存 .xtc：.ddl 仍可打开，但不再从本应用写回
 // （XML 里的属性一改就可能被旧打印机驱动读不懂，写坏别人的源文件不如不写）。
 export const XTC_FILTER: FileFilter = { name: '旧版 XTC 标签 (.xtc)', extensions: ['xtc'], mimeType: 'application/x-ddl' };
-export const DESIGN_SAVE_FILTERS: [FileFilter, ...FileFilter[]] = [DESIGN_FILTER, XTC_FILTER];
-/** 打开设计文件：本应用的 .prn、旧 .zpl 与 .json，以及 .ddl / .xtc 标签文件。 */
+// Zebra tools and print spoolers expect the same bytes under a .prn name.
+export const PRN_FILTER: FileFilter = { name: 'PRN', extensions: ['prn'], mimeType: 'text/plain' };
+export const DESIGN_SAVE_FILTERS: [FileFilter, ...FileFilter[]] = [DESIGN_FILTER, PRN_FILTER, XTC_FILTER];
+/** 打开设计文件：本应用的 .lw、旧 .prn/.zpl/.json，以及 .ddl / .xtc 标签文件。 */
 export const DESIGN_OPEN_FILTER: FileFilter = {
   name: 'LWLabel 设计文件',
-  extensions: ['prn', 'zpl', 'json', 'ddl', 'xtc'],
-  mimeType: 'application/x-zplab',
+  extensions: ['lw', 'prn', 'zpl', 'json', 'ddl', 'xtc'],
+  mimeType: 'application/x-lwlabel',
 };
 export const CSV_FILTER: FileFilter = { name: 'CSV', extensions: ['csv'], mimeType: 'text/csv' };
 export const ZPL_FILTER: FileFilter = { name: 'ZPL', extensions: ['zpl'], mimeType: 'text/plain' };
-// Zebra tools and print spoolers expect the same bytes under a .prn name.
-export const PRN_FILTER: FileFilter = { name: 'PRN', extensions: ['prn'], mimeType: 'text/plain' };
 export const PNG_FILTER: FileFilter = { name: 'PNG', extensions: ['png'], mimeType: 'image/png' };
 export const SVG_FILTER: FileFilter = { name: 'SVG', extensions: ['svg'], mimeType: 'image/svg+xml' };
 export const PDF_FILTER: FileFilter = { name: 'PDF', extensions: ['pdf'], mimeType: 'application/pdf' };
@@ -128,7 +129,7 @@ export function saveTextFile(text: string, opts: SaveOptions): Promise<boolean> 
 
 /** 「另存为」：走原生对话框，返回用户实际选定的路径（取消为 null）。
  *  保存设计时要靠它把文件名记回标签页，所以不能只回一个布尔。
- *  `text` 也可以给一个按最终路径生成内容的函数——.prn/.json 写设计 JSON，
+ *  `text` 也可以给一个按最终路径生成内容的函数——.lw/.prn/.json 写设计 JSON，
  *  .xtc/.ddl 写同一套旧版 XML，只有用户选完格式才知道该写哪一种。 */
 export async function saveTextFileAs(text: string | ((path: string) => string), opts: SaveOptions): Promise<string | null> {
   if (!isDesktopShell) {
@@ -148,7 +149,7 @@ export async function saveTextFileAs(text: string | ((path: string) => string), 
 function pickExtension(filename: string, filters: readonly FileFilter[]): string {
   const own = /\.([a-z0-9]+)$/i.exec(filename)?.[1]?.toLowerCase();
   if (own && filters.some((f) => f.extensions.includes(own))) return own;
-  return filters[0]?.extensions[0] ?? 'prn';
+  return filters[0]?.extensions[0] ?? 'lw';
 }
 
 function resolveText(text: string | ((path: string) => string), path: string): string {

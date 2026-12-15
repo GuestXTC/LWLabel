@@ -42,11 +42,18 @@
     "resources": ["resources/fonts/*"],
     "fileAssociations": [
       {
-        "ext": ["prn"],
+        "ext": ["lw"],
         "name": "LWLabel.Design",
         "description": "LWLabel 标签设计文件",
         "role": "Editor",
-        "mimeType": "application/x-zplab"
+        "mimeType": "application/x-lwlabel"
+      },
+      {
+        "ext": ["prn"],
+        "name": "LWLabel.LegacyPrn",
+        "description": "LWLabel 设计文件（旧 .prn 扩展名）",
+        "role": "Editor",
+        "mimeType": "application/x-lwlabel"
       }
     ],
     "createUpdaterArtifacts": true,

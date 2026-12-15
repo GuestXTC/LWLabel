@@ -39,19 +39,20 @@ describe("saveTextFile on the desktop", () => {
 
 describe("acceptAttr", () => {
   it("lists the extensions and each mime type once", () => {
-    expect(acceptAttr(DESIGN_OPEN_FILTER)).toBe(".prn,.zpl,.json,.ddl,.xtc,application/x-zplab");
+    expect(acceptAttr(DESIGN_OPEN_FILTER)).toBe(".lw,.prn,.zpl,.json,.ddl,.xtc,application/x-lwlabel");
     expect(acceptAttr(...ZPL_SAVE_FILTERS)).toBe(".zpl,.prn,text/plain");
   });
 });
 
 describe("design save filters", () => {
-  it("offers .prn first and only .xtc as the alternative", async () => {
-    save.mockResolvedValue("C:\\out\\label.prn");
-    expect(await saveTextFile("{}", { filename: "label.prn", filters: DESIGN_SAVE_FILTERS })).toBe(true);
+  it("offers .lw first, .prn as the same-content alternative, then .xtc", async () => {
+    save.mockResolvedValue("C:\\out\\label.lw");
+    expect(await saveTextFile("{}", { filename: "label.lw", filters: DESIGN_SAVE_FILTERS })).toBe(true);
     expect(save).toHaveBeenCalledWith({
-      defaultPath: "label.prn",
+      defaultPath: "label.lw",
       filters: [
-        { name: "LWLabel 设计文件", extensions: ["prn"] },
+        { name: "LWLabel 设计文件 (.lw)", extensions: ["lw"] },
+        { name: "PRN", extensions: ["prn"] },
         { name: "旧版 XTC 标签 (.xtc)", extensions: ["xtc"] },
       ],
     });

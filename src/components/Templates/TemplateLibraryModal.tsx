@@ -140,7 +140,7 @@ function Drawer({ t, onClose }: { t: TemplateStrings; onClose: () => void }) {
   const openTemplate = async (row: TemplateSummary) => {
     const detail = await run(() => api.getTemplate(row.id));
     if (!detail) return;
-    openDocument(`${row.name}.prn`, openLabelFileText, JSON.stringify(detail.current.designFile));
+    openDocument(`${row.name}.lw`, openLabelFileText, JSON.stringify(detail.current.designFile));
     // Opening a template links the canvas to the version it just loaded, so the
     // sync line starts out honest ("up to date") instead of unlinked.
     setCloudLink({

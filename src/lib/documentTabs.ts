@@ -15,7 +15,7 @@ export interface DocumentTab {
   name: string;
   /** 最近一次保存到磁盘的完整路径；没有就是「还没落过盘」。 */
   path?: string;
-  /** 该文档的设计 JSON（与 .prn 文件内容一致）。 */
+  /** 该文档的设计 JSON（与 .lw / .prn 文件内容一致）。 */
   design: string;
   /** 首次载入/切换过程中不算修改。 */
   dirty: boolean;
@@ -65,7 +65,7 @@ const newId = () => `doc-${(seq += 1)}`;
  *  不会因为 id 先加了一位而让首个标签从 2 开始。 */
 function nextBlankTab(): { id: string; name: string } {
   seq += 1;
-  return { id: `doc-${seq}`, name: `${docTabsStrings(useLabelStore.getState().locale).untitled}-${seq}.prn` };
+  return { id: `doc-${seq}`, name: `${docTabsStrings(useLabelStore.getState().locale).untitled}-${seq}.lw` };
 }
 
 /** A cloud link belongs to one document; every document swap drops it. Callers
@@ -258,10 +258,10 @@ export function activeDocument(): DocumentTab | null {
   return tabs.find((t) => t.id === activeId) ?? null;
 }
 
-/** 保存对话框的默认文件名：沿用标签名，把后缀统一成 .prn（本应用默认格式）。 */
+/** 保存对话框的默认文件名：沿用标签名，把后缀统一成 .lw（本应用默认格式）。 */
 export function suggestSaveName(name: string): string {
-  const base = name.replace(/\.(prn|zpl|json)$/i, '');
-  return `${base}.prn`;
+  const base = name.replace(/\.(lw|prn|zpl|json)$/i, '');
+  return `${base}.lw`;
 }
 
 /** 保存落盘后把真实文件名与路径写回标签，避免下次再猜名字。 */

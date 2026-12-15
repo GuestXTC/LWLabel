@@ -28,7 +28,7 @@ async function listenForOpen(cb: (path: string) => void): Promise<() => void> {
 }
 
 /**
- * 双击 .prn/.json 打开本程序时，文件路径通过命令行参数（首次启动）或
+ * 双击 .lw/.prn/.json 打开本程序时，文件路径通过命令行参数（首次启动）或
  * single-instance 的 open-design-file 事件（程序已在运行）传进来。读盘走 Rust
  * 的 read_design_file（绕开 fs 插件作用域），内容交给 openLabelFileText 按内容分流：
  * JSON 设计文件直接载入，裸 ZPL 指令文本直接导入。
@@ -42,10 +42,10 @@ export function useOpenDesignFromOs(): void {
     const openPath = async (path: string) => {
       try {
         const text = await readDesign(path);
-        // 只有「本应用自己存的 .prn/.zpl 设计」才记路径，保存时才能原位覆盖；
+        // 只有「本应用自己存的 .lw/.prn/.zpl 设计」才记路径，保存时才能原位覆盖；
         // 打开裸 ZPL 时不能记，否则保存会把内容写成 JSON。
         const remember =
-          /\.(prn|zpl)$/i.test(path) && classifyLabelFile(text) === 'design' ? path : undefined;
+          /\.(lw|prn|zpl)$/i.test(path) && classifyLabelFile(text) === 'design' ? path : undefined;
         openDocument(basename(path), openLabelFileText, text, remember);
       } catch {
         useLabelStore.getState().setUserError(designFileErrors.parse_error);
