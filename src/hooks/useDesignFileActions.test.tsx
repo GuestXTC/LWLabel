@@ -54,6 +54,6 @@ describe("useDesignFileActions", () => {
     result.current.handleSave();
     await waitFor(() => expect(saveTextFileAs).toHaveBeenCalled());
     expect(seen.filename).toBe(active?.name);
-    expect(seen.filename?.endsWith(".prn")).toBe(true);
+    expect(seen.filename?.endsWith(".lw")).toBe(true);
   });
 });

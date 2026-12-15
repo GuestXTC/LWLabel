@@ -26,17 +26,17 @@ LWLabel 是一个可视化标签设计器，同时也是一个 ZPL 编辑器。�
 
 ## 安装包下载
 
-当前版本 **0.0.2（0.02）**（Windows x64，NSIS 安装程序）：
+当前版本 **0.0.3（0.03）**（Windows x64，NSIS 安装程序）：
 
 - GitHub Releases（推荐）：<https://github.com/GuestXTC/LWLabel/releases/latest>
-- 直链：<https://github.com/GuestXTC/LWLabel/releases/download/v0.0.2/LWLabel_0.0.2_x64-setup.exe>
+- 直链：<https://github.com/GuestXTC/LWLabel/releases/download/v0.0.3/LWLabel_0.0.3_x64-setup.exe>
 - Gitee 仓库：<https://gitee.com/GuestXTC/LWLabel>（发行版页，包以 GitHub Releases 为准）
 
 版本说明见 [`VERSIONS.md`](VERSIONS.md)。版本号每次提交加 0.01（0.01 → 0.02 → 0.03……），界面显示取末位。
 
 ```powershell
 # 静默安装（覆盖升级）
-.\LWLabel_0.0.2_x64-setup.exe /S
+.\LWLabel_0.0.3_x64-setup.exe /S
 ```
 
 首次运行若被 SmartScreen 拦截，点「更多信息 → 仍要运行」即可（当前发布的安装包尚未做代码签名）。
@@ -93,9 +93,9 @@ Windows 安装包由 SignPath Foundation 提供免费代码签名。只有在本
 
 ### 5. 保存设计
 
-**文件 → 保存设计** 写一个 `.prn`（内容是设计 JSON），包含导入的源和编辑器设置：分组、对象名、锁定与可见性、导出排除项、变量绑定。打开时按内容判断，旧版存下的 `.zpl` / `.json` 设计也能直接打开，`.ddl` / `.xtc` 同样按内容识别后导入。
+**文件 → 保存设计** 默认写一个 `.lw`（内容是设计 JSON），也可以在同一对话框里选 `.prn`——两者字节完全一致，只是扩展名不同。文件包含导入的源和编辑器设置：分组、对象名、锁定与可见性、导出排除项、变量绑定。打开时按内容判断，旧的 `.prn` / `.zpl` / `.json` 设计也能直接打开，`.ddl` / `.xtc` 同样按内容识别后导入。
 
-> 除 `.prn` / `.zpl` / `.json` / `.ddl` / `.xtc` 之外不再支持其它格式；要加别的格式，直接用豆包或 DeepSeek 这类工具说清楚需求让它加即可。
+> 打开支持 `.ddl` / `.xtc` / `.zpl` / `.prn`（以及旧的 `.json`）；保存默认 `.lw`，可选 `.prn`（同内容）或 `.xtc`（旧版工程）。除这些之外不再支持其它格式。
 > JSON同源的标签软件如下，理论上AI都可以适配
 > 
 >
@@ -161,7 +161,7 @@ pnpm exec vitest run
 本仓库是 **二次开发版**，请把下面的关系说清楚，避免把改动算到原作者头上：
 
 - **上游项目**：ZPLab，作者 u8array，MIT 协议。原始版权声明保留在 [`LICENSE`](LICENSE)（`Copyright (c) 2026 u8array`），本仓库未修改该文件。
-- **本定制版的改动**：打印链路重做（内置 TSPL 直发、系统原字体打印）、表格独立对象与手写 Canvas 绘制、界面按驰腾重排、新增 `.ddl` / `.xtc` 导入（转 ZPL 后走既有导入管线）、设计文件默认扩展名改为 `.prn` 等，均由本定制版作者完成，**不是上游作者的成果**。
+- **本定制版的改动**：打印链路重做（内置 TSPL 直发、系统原字体打印）、表格独立对象与手写 Canvas 绘制、界面按驰腾重排、新增 `.ddl` / `.xtc` 导入（转 ZPL 后走既有导入管线）、设计文件默认扩展名先改为 `.prn`、0.0.3 起改为 `.lw`（`.prn` 仍可另存，内容一致）等，均由本定制版作者完成，**不是上游作者的成果**。
 - **分发要求**：按 MIT 协议，再分发时须同时保留 `LICENSE` 与上述版权声明；对外介绍时请写「基于开源项目 ZPLab（MIT）二次开发」。
 - **商标**：Zebra 是 Zebra Technologies Corp. 的商标，本项目与其无隶属、无背书关系；其它商标归各自所有者。
 

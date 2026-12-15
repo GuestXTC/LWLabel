@@ -45,7 +45,8 @@ export function useDesignFileActions() {
     // 否则保存完没有标签可回写路径，下次又会退回「未命名」。
     ensureActiveDocument();
     const data = serializeDesign(label, pages, variables, columnMapping, dataSourceRef, printForm);
-    // 只写两种：.xtc（旧 LabelGuestXTC 工程 JSON）和 .prn（本应用设计 JSON）。
+    // 只写三种：.lw（本应用设计 JSON，默认）、.prn（与 .lw 同内容，可选另存）
+    // 和 .xtc（旧 LabelGuestXTC 工程 JSON）。
     // .ddl 仍能打开，但不回写——XML 里改了属性可能让旧驱动读不懂别人的源文件。
     let skipped = 0;
     const contentFor = (path: string): string => {
@@ -74,9 +75,9 @@ export function useDesignFileActions() {
             // 退回「另存为」让用户换个可写的位置，而不是直接报失败。
           }
         }
-        // 从 .ddl/.json 打开的标签没有可覆盖的保存格式：默认名换回 .prn，
+        // 从 .ddl/.json 打开的标签没有可覆盖的保存格式：默认名换回 .lw，
         // 免得对话框带着一个本应用不写的扩展名。
-        const fallbackName = suggestSaveName(tab?.name ?? "未命名.prn").replace(/\.(ddl|json)$/i, ".prn");
+        const fallbackName = suggestSaveName(tab?.name ?? "未命名.lw").replace(/\.(ddl|json)$/i, ".lw");
         const path = await saveTextFileAs(contentFor, {
           filename: fallbackName,
           filters: DESIGN_SAVE_FILTERS,

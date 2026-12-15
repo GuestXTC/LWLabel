@@ -35,9 +35,9 @@ const S = {
   },
   openFile: { en: 'Open a design', 'zh-hans': '打开设计文件', 'zh-hant': '開啟設計檔案' },
   openFileHint: {
-    en: 'Continue with a .prn or saved LWLabel design.',
-    'zh-hans': '继续编辑 .prn 或已保存的设计。',
-    'zh-hant': '繼續編輯 .prn 或已儲存的設計。',
+    en: 'Continue with a .lw, .prn or saved LWLabel design.',
+    'zh-hans': '继续编辑 .lw、.prn 或已保存的设计。',
+    'zh-hant': '繼續編輯 .lw、.prn 或已儲存的設計。',
   },
   importZpl: { en: 'Import ZPL', 'zh-hans': '导入 ZPL', 'zh-hant': '匯入 ZPL' },
   importZplHint: {

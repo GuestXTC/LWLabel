@@ -19,7 +19,7 @@ export interface PreflightReport {
 }
 
 export interface PreflightInput {
-  /** The saved design, the same JSON a .prn save writes. */
+  /** The saved design, the same JSON a .lw (or .prn) save writes. */
   designFile: unknown;
   /** Values of the row about to print, keyed by variable name. */
   data?: Record<string, string>;

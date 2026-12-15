@@ -42,7 +42,7 @@ describe('documentTabs', () => {
   it('registers the canvas as the first tab only when asked', () => {
     expect(state().tabs).toHaveLength(1);
     // 空白文档名跟着界面语言走（en: Untitled / 中文: 未命名），首份是 -1 而不是 -2
-    expect(activeTab()?.name).toMatch(/^(未命名|Untitled)-1\.prn$/);
+    expect(activeTab()?.name).toMatch(/^(未命名|Untitled)-1\.lw$/);
     expect(activeTab()?.dirty).toBe(false);
   });
 
@@ -53,11 +53,11 @@ describe('documentTabs', () => {
     expect(shouldShowCanvas(1, true)).toBe(true);
   });
 
-  // 保存时默认文件名沿用标签名，不再写死成 label.zpl。
-  it('suggests the tab name as the save filename, normalized to .prn', () => {
-    expect(suggestSaveName('未命名-2.zpl')).toBe('未命名-2.prn');
-    expect(suggestSaveName('58x40-YY-5060-PP OPP5850.json')).toBe('58x40-YY-5060-PP OPP5850.prn');
-    expect(suggestSaveName('旧设计.json')).toBe('旧设计.prn');
+  // 保存时默认文件名沿用标签名，统一成新的默认格式 .lw。
+  it('suggests the tab name as the save filename, normalized to .lw', () => {
+    expect(suggestSaveName('未命名-2.zpl')).toBe('未命名-2.lw');
+    expect(suggestSaveName('58x40-YY-5060-PP OPP5850.prn')).toBe('58x40-YY-5060-PP OPP5850.lw');
+    expect(suggestSaveName('旧设计.json')).toBe('旧设计.lw');
   });
 
   it('writes the saved filename and path back onto the tab', () => {
@@ -169,7 +169,7 @@ describe('documentTabs', () => {
     newDocument();
     expect(state().tabs).toHaveLength(1);
     expect(activeTab()?.dirty).toBe(false);
-    expect(activeTab()?.name).toMatch(/^(未命名|Untitled)-\d+\.prn$/);
+    expect(activeTab()?.name).toMatch(/^(未命名|Untitled)-\d+\.lw$/);
   });
 
   // The same latch keeps the outgoing document clean: 「新建」 was marking the

@@ -11,7 +11,7 @@ import { isXtcDoc, xtcDocToZpl } from './xtcDoc';
 export type LabelFileKind = 'design' | 'zpl' | 'ddl' | 'xtc' | 'unknown';
 
 /**
- * 本应用存出来的是 JSON 设计文件（默认扩展名 .prn）；别人给的原始 ZPL 指令文本；
+ * 本应用存出来的是 JSON 设计文件（默认扩展名 .lw，.prn 同内容）；别人给的原始 ZPL 指令文本；
  * `.ddl` 标签文件（XML）；以及旧 LabelGuestXTC 的 .xtc（JSON 工程）。
  * 按内容判断，不靠扩展名，所有入口（打开 / 双击 / 已运行转发）都走这里。
  */
