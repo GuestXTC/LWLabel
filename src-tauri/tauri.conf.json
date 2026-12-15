@@ -29,7 +29,7 @@
   },
   "plugins": {
     "updater": {
-      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDREN0E3MDQyOENBRkQ3NkQKUldSdDE2K01RbkI2VFg2aGVRMlBTNlRJQkxCV0owUHpyQmlxMG5jTnB2WkYrRXNiZzF3WmtsU2QK",
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDdEMjBENDQ4Nzg4QkNDN0QKUldSOXpJdDRTTlFnZmJ2UDJVQmNsNUJoYUh6cWdLZ0JWcjNSQm51a0RETkI0Q0syWm5VV3Q5d0UK",
       "endpoints": [
         "https://github.com/GuestXTC/LWLabel/releases/latest/download/latest.json"
       ]
