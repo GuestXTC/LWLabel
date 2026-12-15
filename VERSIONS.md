@@ -7,13 +7,14 @@
 | 渠道 | 地址 |
 | --- | --- |
 | GitHub Releases | <https://github.com/GuestXTC/LWLabel/releases/latest> |
-| 当前版本直链 | <https://github.com/GuestXTC/LWLabel/releases/download/v0.0.3/LWLabel_0.0.3_x64-setup.exe> |
+| 当前版本直链 | <https://github.com/GuestXTC/LWLabel/releases/download/v0.0.4/LWLabel_0.0.4_x64-setup.exe> |
 | Gitee 仓库 | <https://gitee.com/GuestXTC/LWLabel> |
 
 ## 当前版本
 
 | 版本 | 安装包 | 主要变更 |
 | --- | --- | --- |
+| 0.0.4（0.04） | `LWLabel_0.0.4_x64-setup.exe` | 仅构建流水线：Docker 镜像改到 `ghcr.io/guestxtc/*`，修复 release 时推送上游命名空间被拒；应用行为与 0.0.3 相同 |
 | 0.0.3（0.03） | `LWLabel_0.0.3_x64-setup.exe` | 设计文件默认保存格式改为 `.lw`；`.prn` 作为可选的同内容另存；打开仍支持 `.ddl` / `.xtc` / `.zpl` / `.prn`；安装包注册 `.lw` 关联 |
 | 0.0.2（0.02） | `LWLabel_0.0.2_x64-setup.exe` | 版本标签支持 0.02 起的递增（`0.0.N → 0.NN`）；沿用 0.0.1 的闪退修复与全部打印/导入能力 |
 | 0.0.1（0.01） | `LWLabel_0.0.1_x64-setup.exe` | 全新品牌 LWLabel；版本重置；37 种界面语言同步改名；保留 0.12.46 的全部打印与导入修复；修复重复启动时第二实例闪退（`0xC0000409`） |
@@ -24,7 +25,7 @@
 
 ```powershell
 # 覆盖升级，静默安装
-.\LWLabel_0.0.3_x64-setup.exe /S
+.\LWLabel_0.0.4_x64-setup.exe /S
 ```
 
 首次运行若被 SmartScreen 拦截，点「更多信息 → 仍要运行」（安装包未做代码签名）。
