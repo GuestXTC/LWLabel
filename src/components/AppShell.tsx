@@ -140,14 +140,14 @@ export function AppShell() {
   const sourceEditDirty = useLabelStore(selectSourceEditDirty);
   const renderer = useLabelStore(selectEffectivePreviewProvider);
   const pageCount = useLabelStore((s) => s.pages.length);
-  const appUpdate = useLabelStore((s) => s.appUpdate);
-  const installAppUpdate = useLabelStore((s) => s.installAppUpdate);
-  const relaunchApp = useLabelStore((s) => s.relaunchApp);
+  const checkForAppUpdate = useLabelStore((s) => s.checkForAppUpdate);
   const quitApp = useLabelStore((s) => s.quitApp);
-  const dismissAppUpdate = useLabelStore((s) => s.dismissAppUpdate);
 
-  // Updates are checked only when the user asks for one (version badge or the
-  // settings tab): the editor never talks to the update endpoint on its own.
+  // 启动后静默查一次更新：顶部只在有新版本时显示一行「有更新」文字，
+  // 点击去 GitHub Releases 下载；无更新/检查失败都不在界面上打扰。
+  useEffect(() => {
+    void checkForAppUpdate();
+  }, [checkForAppUpdate]);
 
   // Bridge the theme preference to <html data-theme> so the CSS variables in
   // index.css pick it up.
@@ -350,44 +350,6 @@ export function AppShell() {
           >
             {autosaveText.discard}
           </button>
-        </div>
-      )}
-      {(appUpdate.phase === "available" || appUpdate.phase === "installing" || appUpdate.phase === "installed" || appUpdate.phase === "error") && (
-        <div className="shrink-0 flex items-center gap-3 px-4 py-2 bg-accent-dim border-b border-border font-mono text-[10px] text-text">
-          <span className="flex-1">
-            {appUpdate.phase === "error"
-              ? formatTemplate(t.app.updateErrorFmt, { error: appUpdate.message })
-              : appUpdate.phase === "installing"
-                ? t.app.updateInstalling
-                : appUpdate.phase === "installed"
-                  ? t.app.updateInstalled
-                  : formatTemplate(t.app.updateAvailableFmt, { version: appUpdate.version })}
-          </span>
-          {appUpdate.phase === "available" && (
-            <button
-              onClick={() => void installAppUpdate()}
-              className="shrink-0 px-2 py-0.5 rounded bg-accent text-bg hover:opacity-90 transition-opacity"
-            >
-              {t.app.updateInstall}
-            </button>
-          )}
-          {appUpdate.phase === "installed" && (
-            <button
-              onClick={() => void relaunchApp()}
-              className="shrink-0 px-2 py-0.5 rounded bg-accent text-bg hover:opacity-90 transition-opacity"
-            >
-              {t.app.updateRestart}
-            </button>
-          )}
-          {appUpdate.phase !== "installing" && (
-            <button
-              onClick={dismissAppUpdate}
-              className="text-muted hover:text-text transition-colors"
-              aria-label={t.app.dismiss}
-            >
-              <XMarkIcon className="w-3.5 h-3.5" />
-            </button>
-          )}
         </div>
       )}
       {replacedDesign && (
@@ -748,7 +710,6 @@ export function AppShell() {
         onImport={openZplImport}
         onExport={handleDownload}
         onPrint={openOutput}
-        onPreview={openOutput}
         onUndo={() => undo()}
         onRedo={() => redo()}
         canUndo={canUndo}

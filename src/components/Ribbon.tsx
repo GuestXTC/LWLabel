@@ -7,8 +7,6 @@ import {
   ArrowDownTrayIcon,
   TableCellsIcon,
   PrinterIcon,
-  EyeIcon,
-  ArrowPathIcon,
   CursorArrowRaysIcon,
 } from "@heroicons/react/24/outline";
 import { TableDialog } from "./Table/TableDialog";
@@ -17,7 +15,7 @@ import { findObjectById, isGroup } from "@zplab/core/types/Group";
 import { useLabelStore } from "../store/labelStore";
 import { useChrome } from "../hooks/useChrome";
 import { formatTemplate } from "../lib/formatTemplate";
-import { formatVersionLabel } from "../lib/appVersion";
+import { openExternal, RELEASES_URL } from "../lib/openExternal";
 
 export interface RibbonActions {
   onNew: () => void;
@@ -26,8 +24,6 @@ export interface RibbonActions {
   /** 旧接口保留：导入/导出仍在“文件”菜单里，不在工具条上重复。 */
   onImport?: () => void;
   onExport?: () => void;
-  /** 打印预览：打开输出面板（与打印同源，图标不同）。 */
-  onPreview?: () => void;
   onPrint: () => void;
   onUndo: () => void;
   onRedo: () => void;
@@ -122,72 +118,22 @@ function QuickProps() {
   );
 }
 
-/** 右上角的版本号（原来打印按钮的位置）：平时只显示版本，绝不自动联网；
- *  点一下才手动查更新，查到新版本就地变成「有新版本 vX」的高亮按钮，
- *  点它直接下载安装并重启。 */
-function VersionBadge() {
+/** 有更新时只在右上角显示一行文字，点击前往 GitHub Releases 下载；
+ *  没更新/检查中/检查失败都不占位，完全静默。 */
+function UpdateHint() {
   const c = useChrome();
   const appUpdate = useLabelStore((s) => s.appUpdate);
-  const checkForAppUpdate = useLabelStore((s) => s.checkForAppUpdate);
-  const installAppUpdate = useLabelStore((s) => s.installAppUpdate);
-  const relaunchApp = useLabelStore((s) => s.relaunchApp);
-
-  const base = `flex h-[52px] flex-col items-center justify-center gap-1 rounded px-2 transition-colors ${
-    appUpdate.phase === "available" || appUpdate.phase === "installed"
-      ? "text-accent hover:bg-accent-dim"
-      : "text-muted hover:bg-surface-2 hover:text-text"
-  }`;
-
-  const label =
-    appUpdate.phase === "checking"
-      ? c.updChecking
-      : appUpdate.phase === "installing"
-        ? c.updInstalling
-        : appUpdate.phase === "installed"
-          ? c.updRestart
-          : appUpdate.phase === "available"
-            ? formatTemplate(c.updNewFmt, { version: appUpdate.version ?? "" })
-            : appUpdate.phase === "error"
-              ? c.updFailed
-              : appUpdate.phase === "upToDate"
-                ? c.updLatest
-                : `v${formatVersionLabel(__APP_VERSION__)}`;
-
-  const hint =
-    appUpdate.phase === "available"
-      ? formatTemplate(c.hintAvailableFmt, { version: appUpdate.version ?? "" })
-      : appUpdate.phase === "installed"
-        ? c.hintInstalled
-        : appUpdate.phase === "error"
-          ? formatTemplate(c.hintErrorFmt, { error: appUpdate.message ?? "" })
-          : appUpdate.phase === "checking"
-            ? c.hintChecking
-            : c.hintIdle;
-
-  const busy =
-    appUpdate.phase === "checking" || appUpdate.phase === "installing";
-  const hasUpdate = appUpdate.phase === "available" || appUpdate.phase === "installed";
-
+  if (appUpdate.phase !== "available") return null;
+  const hint = formatTemplate(c.hintAvailableFmt, { version: appUpdate.version ?? "" });
   return (
     <button
       type="button"
       title={hint}
       aria-label={hint}
-      disabled={busy}
-      onClick={() => {
-        if (appUpdate.phase === "available") void installAppUpdate();
-        else if (appUpdate.phase === "installed") void relaunchApp();
-        else void checkForAppUpdate();
-      }}
-      className={`${base} disabled:cursor-progress`}
+      onClick={() => openExternal(RELEASES_URL)}
+      className="whitespace-nowrap rounded px-2 py-1 text-[12px] leading-none text-accent transition-colors hover:bg-accent-dim hover:underline"
     >
-      <span className="relative flex h-[22px] w-[22px] items-center justify-center">
-        <ArrowPathIcon className={`h-[20px] w-[20px] ${busy ? "animate-spin" : ""}`} />
-        {hasUpdate && (
-          <span className="absolute -right-1 -top-0.5 h-2 w-2 rounded-full bg-accent ring-2 ring-surface" />
-        )}
-      </span>
-      <span className="whitespace-nowrap font-mono text-[11px] leading-none">{label}</span>
+      {c.updAvailable}
     </button>
   );
 }
@@ -234,8 +180,7 @@ export function Ribbon(actions: RibbonActions) {
           {actions.documentMeta && (
             <span className="mr-2 font-mono text-[11px] text-muted">{actions.documentMeta}</span>
           )}
-          <BigButton icon={EyeIcon} label={c.printPreview} onClick={actions.onPreview ?? actions.onPrint} />
-          <VersionBadge />
+          <UpdateHint />
         </div>
       </div>
 

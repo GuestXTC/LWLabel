@@ -82,6 +82,7 @@ export interface ChromeStrings {
   noneSelected: string;
 
   // version badge
+  updAvailable: string;
   updChecking: string;
   updInstalling: string;
   updRestart: string;
@@ -192,10 +193,11 @@ const en: ChromeStrings = {
   updChecking: 'Checking…',
   updInstalling: 'Updating…',
   updRestart: 'Restart to apply',
+  updAvailable: 'Update available',
   updNewFmt: 'New version {version}',
   updFailed: 'Check failed',
   updLatest: 'Up to date',
-  hintAvailableFmt: 'Version {version} is available — click to update',
+  hintAvailableFmt: 'Version {version} is available — click to download from GitHub',
   hintInstalled: 'The update is downloaded — click to restart and install',
   hintErrorFmt: 'Update check failed: {error} (click to retry)',
   hintChecking: 'Checking for updates',
@@ -289,10 +291,11 @@ const zhHans: ChromeStrings = {
   updChecking: '检查中…',
   updInstalling: '更新中…',
   updRestart: '重启生效',
+  updAvailable: '有更新',
   updNewFmt: '新版本 {version}',
   updFailed: '检查失败',
   updLatest: '已是最新',
-  hintAvailableFmt: '发现新版本 {version}，点击立即更新',
+  hintAvailableFmt: '发现新版本 {version}，点击前往 GitHub 下载',
   hintInstalled: '更新已下载，点击重启完成安装',
   hintErrorFmt: '检查更新失败：{error}（点击重试）',
   hintChecking: '正在检查更新',
@@ -386,10 +389,11 @@ const zhHant: ChromeStrings = {
   updChecking: '檢查中…',
   updInstalling: '更新中…',
   updRestart: '重新啟動生效',
+  updAvailable: '有更新',
   updNewFmt: '新版本 {version}',
   updFailed: '檢查失敗',
   updLatest: '已是最新',
-  hintAvailableFmt: '發現新版本 {version}，點擊立即更新',
+  hintAvailableFmt: '發現新版本 {version}，點擊前往 GitHub 下載',
   hintInstalled: '更新已下載，點擊重新啟動完成安裝',
   hintErrorFmt: '檢查更新失敗：{error}（點擊重試）',
   hintChecking: '正在檢查更新',
@@ -483,6 +487,7 @@ const ja: ChromeStrings = {
   updChecking: '確認中…',
   updInstalling: '更新中…',
   updRestart: '再起動で反映',
+  updAvailable: '更新あり',
   updNewFmt: '新バージョン {version}',
   updFailed: '確認に失敗',
   updLatest: '最新です',
@@ -580,6 +585,7 @@ const ko: ChromeStrings = {
   updChecking: '확인 중…',
   updInstalling: '업데이트 중…',
   updRestart: '재시작하면 적용',
+  updAvailable: '업데이트 있음',
   updNewFmt: '새 버전 {version}',
   updFailed: '확인 실패',
   updLatest: '최신 버전',
