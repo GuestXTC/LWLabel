@@ -848,101 +848,6 @@ function LabelConfigPanel({
         {/* 并排标签数：一排多张的衬纸应用，画布按栏画、每栏读自己那条记录。 */}
         <AcrossFields label={label} unit={unit} onUpdate={onUpdate} />
 
-        {/* 背景：整标底色，深色打印成实心块，可关闭打印仅作画布参考。 */}
-        <div className="flex flex-col gap-2 rounded-md border border-border bg-bg p-2.5">
-          <p className="shrink-0 whitespace-nowrap text-sm text-text">{bg.background}</p>
-          <p className="text-xs text-muted">{bg.backgroundHint}</p>
-          <div className="flex items-center gap-2">
-            <input
-              type="color"
-              className="h-8 w-10 shrink-0 cursor-pointer rounded border border-border bg-white"
-              value={label.backgroundColor ?? '#ffffff'}
-              disabled={locked}
-              onChange={(e) => onUpdate({ backgroundColor: e.target.value })}
-            />
-            <span className="text-xs text-muted">{bg.pickColor}</span>
-            {label.backgroundColor && (
-              <button
-                type="button"
-                className="ml-auto shrink-0 rounded px-2 py-1 text-xs text-muted hover:bg-hover hover:text-text"
-                disabled={locked}
-                onClick={() => onUpdate({ backgroundColor: undefined })}
-              >
-                {bg.clear}
-              </button>
-            )}
-          </div>
-          {label.backgroundColor && (
-            <label className="flex shrink-0 items-center gap-2 whitespace-nowrap text-sm text-text">
-              <input
-                type="checkbox"
-                className="accent-accent"
-                checked={label.backgroundPrint !== false}
-                disabled={locked}
-                onChange={(e) => onUpdate({ backgroundPrint: e.target.checked || undefined })}
-              />
-              {bg.printBackground}
-            </label>
-          )}
-        </div>
-
-        {/* 默认图形样式：新建 box/line/shape 继承线宽与颜色。 */}
-        <div className="flex flex-col gap-2 rounded-md border border-border bg-bg p-2.5">
-          <p className="shrink-0 whitespace-nowrap text-sm text-text">{ds.defaultStyles}</p>
-          <p className="text-xs text-muted">{ds.defaultStylesHint}</p>
-          <div className="flex items-center gap-2">
-            <input
-              type="number"
-              min={1}
-              className={`${inputCls} w-20`}
-              aria-label={ds.thickness}
-              value={label.defaultStyles?.lineThicknessDots ?? ''}
-              disabled={locked}
-              onChange={(e) => {
-                const n = Number(e.target.value);
-                const prev = label.defaultStyles ?? {};
-                onUpdate({
-                  defaultStyles: { ...prev, lineThicknessDots: Number.isFinite(n) && n > 0 ? Math.round(n) : undefined },
-                });
-              }}
-            />
-            <span className="text-xs text-muted">{ds.thickness}</span>
-          </div>
-          <div className="flex items-center gap-2">
-            <div className="w-20">
-              <Select<string>
-                value={label.defaultStyles?.shapeColor ?? ''}
-                aria-label={ds.color}
-                disabled={locked}
-                onChange={(value) => {
-                  const prev = label.defaultStyles ?? {};
-                  onUpdate({
-                    defaultStyles: { ...prev, shapeColor: value === 'B' || value === 'W' ? value : undefined },
-                  });
-                }}
-                groups={[{
-                  options: [
-                    { value: '', label: '—' },
-                    { value: 'B', label: ds.black },
-                    { value: 'W', label: ds.white },
-                  ],
-                }]}
-              />
-            </div>
-            <span className="text-xs text-muted">{ds.color}</span>
-            {hasDefaultStyles(label.defaultStyles) && (
-              <button
-                type="button"
-                className="ml-auto shrink-0 rounded px-2 py-1 text-xs text-muted hover:bg-hover hover:text-text"
-                disabled={locked}
-                onClick={() => onUpdate({ defaultStyles: undefined })}
-              >
-                {ds.reset}
-              </button>
-            )}
-          </div>
-        </div>
-
         <div className="flex flex-col gap-1">
           <label className={labelCls}>{t.label.dpmm}</label>
           <Select<number>
@@ -1059,6 +964,101 @@ function LabelConfigPanel({
             scope="design"
           />
         </SectionCard>
+
+        {/* 背景：整标底色，深色打印成实心块，可关闭打印仅作画布参考。 */}
+        <div className="flex flex-col gap-2 rounded-md border border-border bg-bg p-2.5">
+          <p className="shrink-0 whitespace-nowrap text-sm text-text">{bg.background}</p>
+          <p className="text-xs text-muted">{bg.backgroundHint}</p>
+          <div className="flex items-center gap-2">
+            <input
+              type="color"
+              className="h-8 w-10 shrink-0 cursor-pointer rounded border border-border bg-white"
+              value={label.backgroundColor ?? '#ffffff'}
+              disabled={locked}
+              onChange={(e) => onUpdate({ backgroundColor: e.target.value })}
+            />
+            <span className="text-xs text-muted">{bg.pickColor}</span>
+            {label.backgroundColor && (
+              <button
+                type="button"
+                className="ml-auto shrink-0 rounded px-2 py-1 text-xs text-muted hover:bg-hover hover:text-text"
+                disabled={locked}
+                onClick={() => onUpdate({ backgroundColor: undefined })}
+              >
+                {bg.clear}
+              </button>
+            )}
+          </div>
+          {label.backgroundColor && (
+            <label className="flex shrink-0 items-center gap-2 whitespace-nowrap text-sm text-text">
+              <input
+                type="checkbox"
+                className="accent-accent"
+                checked={label.backgroundPrint !== false}
+                disabled={locked}
+                onChange={(e) => onUpdate({ backgroundPrint: e.target.checked || undefined })}
+              />
+              {bg.printBackground}
+            </label>
+          )}
+        </div>
+
+        {/* 默认图形样式：新建 box/line/shape 继承线宽与颜色。 */}
+        <div className="flex flex-col gap-2 rounded-md border border-border bg-bg p-2.5">
+          <p className="shrink-0 whitespace-nowrap text-sm text-text">{ds.defaultStyles}</p>
+          <p className="text-xs text-muted">{ds.defaultStylesHint}</p>
+          <div className="flex items-center gap-2">
+            <input
+              type="number"
+              min={1}
+              className={`${inputCls} w-20`}
+              aria-label={ds.thickness}
+              value={label.defaultStyles?.lineThicknessDots ?? ''}
+              disabled={locked}
+              onChange={(e) => {
+                const n = Number(e.target.value);
+                const prev = label.defaultStyles ?? {};
+                onUpdate({
+                  defaultStyles: { ...prev, lineThicknessDots: Number.isFinite(n) && n > 0 ? Math.round(n) : undefined },
+                });
+              }}
+            />
+            <span className="text-xs text-muted">{ds.thickness}</span>
+          </div>
+          <div className="flex items-center gap-2">
+            <div className="w-20">
+              <Select<string>
+                value={label.defaultStyles?.shapeColor ?? ''}
+                aria-label={ds.color}
+                disabled={locked}
+                onChange={(value) => {
+                  const prev = label.defaultStyles ?? {};
+                  onUpdate({
+                    defaultStyles: { ...prev, shapeColor: value === 'B' || value === 'W' ? value : undefined },
+                  });
+                }}
+                groups={[{
+                  options: [
+                    { value: '', label: '—' },
+                    { value: 'B', label: ds.black },
+                    { value: 'W', label: ds.white },
+                  ],
+                }]}
+              />
+            </div>
+            <span className="text-xs text-muted">{ds.color}</span>
+            {hasDefaultStyles(label.defaultStyles) && (
+              <button
+                type="button"
+                className="ml-auto shrink-0 rounded px-2 py-1 text-xs text-muted hover:bg-hover hover:text-text"
+                disabled={locked}
+                onClick={() => onUpdate({ defaultStyles: undefined })}
+              >
+                {ds.reset}
+              </button>
+            )}
+          </div>
+        </div>
       </div>
     </div>
   );

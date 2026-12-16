@@ -61,11 +61,12 @@ pub async fn print_gdi_bitmap(
     let bytes = bits.len();
     let target = printer.clone();
     let started = std::time::Instant::now();
-    let outcome =
-      tauri::async_runtime::spawn_blocking(move || imp::draw(&target, &bits, width, height, copies))
-        .await
-        .map_err(|e| e.to_string())
-        .and_then(|r| r);
+    let outcome = tauri::async_runtime::spawn_blocking(move || {
+      imp::draw(&target, &bits, width, height, copies)
+    })
+    .await
+    .map_err(|e| e.to_string())
+    .and_then(|r| r);
     crate::print_log::append(&crate::print_log::PrintLogEntry {
       ts: now_ms(),
       transport: "local-gdi".to_string(),
@@ -192,7 +193,13 @@ mod imp {
       .collect()
   }
 
-  pub fn draw(printer: &str, bits: &[u8], width: u32, height: u32, copies: usize) -> Result<(), String> {
+  pub fn draw(
+    printer: &str,
+    bits: &[u8],
+    width: u32,
+    height: u32,
+    copies: usize,
+  ) -> Result<(), String> {
     debug_assert_eq!(bits.len(), bitmap_len(width, height));
     let driver = wide("WINSPOOL");
     let device = wide(printer);
