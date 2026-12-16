@@ -63,7 +63,9 @@ export function tsplFromMono(raster: MonoRaster, opts: TsplOptions): Uint8Array 
     `DENSITY ${density}`,
     `CLS`,
   ].map((line) => `${line}\r\n`).join("");
-  const footer = `PRINT ${copies},1\r\n`;
+  // TSPL 的 PRINT m,n：m 是「序列号套数」，n 是「每套份数」。重复打同一张要用 n（驰腾手册：
+  // PRINT 1,20 = 同一内容 20 张）；写成 PRINT 份数,1 在 QR-588 这类机器上只出一张。
+  const footer = `PRINT 1,${copies}\r\n`;
 
   const headBytes = enc.encode(header);
   const tailBytes = enc.encode(footer);

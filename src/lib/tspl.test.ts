@@ -33,7 +33,7 @@ describe("tspl", () => {
     expect(raw.startsWith("SIZE 50 mm,40 mm\r\n")).toBe(true);
     expect(raw).toContain("GAP 2 mm,0 mm");
     expect(raw).toContain("BITMAP 0,0,1,3,0,");
-    expect(raw.trimEnd().endsWith("PRINT 3,1")).toBe(true);
+    expect(raw.trimEnd().endsWith("PRINT 1,3")).toBe(true);
     // 数据段是二进制：0x80/0x0f/0xff 取反成 0x7f/0xf0/0x00，不是 "800fff" 这种 hex 文本。
     expect(Array.from(bitmap(bytes, 1, 3, 0))).toEqual([0x7f, 0xf0, 0x00]);
   });

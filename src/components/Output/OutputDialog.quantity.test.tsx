@@ -178,7 +178,7 @@ describe("the print quantity in the output dialog", () => {
     expect(field.value).toBe("2");
     typeQuantity(field, "5");
 
-    // TSPL 直发把份数写进 PRINT n,1；这里核对取到的仍是设计里的这一份，而不是另存一个 UI 值。
+    // TSPL 直发把份数写进 PRINT 1,n；这里核对取到的仍是设计里的这一份，而不是另存一个 UI 值。
     expect(useLabelStore.getState().label.printQuantity).toBe(5);
   });
 });

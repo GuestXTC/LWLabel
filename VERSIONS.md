@@ -7,7 +7,7 @@
 | 渠道 | 地址 |
 | --- | --- |
 | GitHub Releases | <https://github.com/GuestXTC/LWLabel/releases/latest> |
-| 当前版本直链 | <https://github.com/GuestXTC/LWLabel/releases/download/v0.0.5/LWLabel_0.0.5_x64-setup.exe> |
+| 当前版本直链 | <https://github.com/GuestXTC/LWLabel/releases/download/v0.0.6/LWLabel_0.0.6_x64-setup.exe> |
 | 更新清单 | <https://github.com/GuestXTC/LWLabel/releases/latest/download/latest.json> |
 | Gitee 仓库 | <https://gitee.com/GuestXTC/LWLabel> |
 
@@ -15,6 +15,7 @@
 
 | 版本 | 安装包 | 主要变更 |
 | --- | --- | --- |
+| 0.0.6（0.06） | `LWLabel_0.0.6_x64-setup.exe` | 修复 TSPL 直发 `PRINT 1,n` 份数参数顺序错误导致的「打多张只出一张」；GDI 通道按份数循环出页；ZPL `^PQ` 不变 |
 | 0.0.5（0.05） | `LWLabel_0.0.5_x64-setup.exe` | Release 附带 `latest.json` + `.sig`，应用内自动更新打通；因旧私钥缺失，生成新密钥对并替换 updater 公钥 |
 | 0.0.4（0.04） | `LWLabel_0.0.4_x64-setup.exe` | 仅构建流水线：Docker 镜像改到 `ghcr.io/guestxtc/*`，修复 release 时推送上游命名空间被拒；应用行为与 0.0.3 相同 |
 | 0.0.3（0.03） | `LWLabel_0.0.3_x64-setup.exe` | 设计文件默认保存格式改为 `.lw`；`.prn` 作为可选的同内容另存；打开仍支持 `.ddl` / `.xtc` / `.zpl` / `.prn`；安装包注册 `.lw` 关联 |
@@ -27,7 +28,7 @@
 
 ```powershell
 # 覆盖升级，静默安装
-.\LWLabel_0.0.4_x64-setup.exe /S
+.\LWLabel_0.0.6_x64-setup.exe /S
 ```
 
 首次运行若被 SmartScreen 拦截，点「更多信息 → 仍要运行」（安装包未做代码签名）。
