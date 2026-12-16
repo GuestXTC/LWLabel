@@ -31,6 +31,16 @@ function nodeCenter(page: Page, type: 'Text' | 'Image', text?: string) {
   }, { type, text });
 }
 
+function canvasHasText(page: Page, text: string) {
+  return page.locator('.konvajs-content').evaluate((canvas, wanted) => {
+    interface Node {
+      text?: () => string;
+    }
+    const stage = (window as unknown as { Konva?: { stages: { find: (type: string) => Node[] }[] } }).Konva?.stages[0];
+    return stage?.find('Text').some((n) => n.text?.() === wanted) ?? false;
+  }, text);
+}
+
 for (const collapsed of [false, true]) {
   test(`typing immediately after a text drop works with Properties ${collapsed ? 'collapsed' : 'open'}`, async ({ page }) => {
     await page.addInitScript((closed) => localStorage.setItem('zpl-panel-right', closed ? '1' : '0'), collapsed);
@@ -38,28 +48,25 @@ for (const collapsed of [false, true]) {
     if (!collapsed) await page.getByRole('searchbox').fill('text');
     await dropOnCanvas(page, 'Text');
 
-    const editor = page.getByRole('textbox', { name: 'Type text or insert a variable…' });
-    const hasCaret = await editor.evaluate(async (field) => {
-      await new Promise(requestAnimationFrame);
-      const selection = window.getSelection();
-      return selection?.isCollapsed === true && field.contains(selection.anchorNode);
-    });
-    expect(hasCaret).toBe(true);
-    await page.keyboard.press('g');
-    const properties = page.getByRole('tab', { name: 'Properties' });
-    await expect(properties).toHaveAttribute('aria-selected', 'true');
+    // Text drops open the in-place editor directly on the label.
+    const editor = page.getByRole('textbox', { name: 'Edit text' });
     await expect(editor).toBeFocused();
-    await expect(editor).toHaveText('g');
+    await page.keyboard.press('g');
+    await expect(editor).toHaveValue('g');
     await editor.pressSequentially('Sr 123x');
     await page.keyboard.press('Backspace');
     await page.keyboard.insertText('€');
-    await expect(editor).toHaveText('gSr 123€');
+    await expect(editor).toHaveValue('gSr 123€');
+
+    await page.keyboard.press('Enter');
+    await expect(editor).toBeHidden();
 
     await page.getByRole('region', { name: 'Label', exact: true }).focus();
     await page.keyboard.press('Enter');
     await expect(editor).toBeFocused();
+    await page.keyboard.press('Enter');
 
-    await page.getByRole('button', { name: 'Expand', exact: true }).click();
+    await page.getByRole('region', { name: 'ZPL' }).getByRole('button', { name: 'Expand' }).click();
     const output = page.getByRole('region', { name: 'ZPL' }).getByRole('textbox');
     await expect(output).toContainText('^FDgSr 123');
   });
@@ -95,19 +102,20 @@ test('a serial text drop selects its start value', async ({ page }) => {
   await openBlankLabel(page);
   await page.getByRole('searchbox').fill('serial');
   await dropOnCanvas(page, 'Serial');
-  const seed = page.getByRole('textbox', { name: 'Start value' });
+  const seed = page.getByRole('textbox', { name: 'Edit text' });
   await expect(seed).toBeFocused();
+  await expect(seed).toHaveValue('001');
   // Outlasts the window the drop shield in LabelCanvas covers.
   await page.waitForTimeout(100);
-  expect(await seed.evaluate((input: HTMLInputElement) => [input.selectionStart, input.selectionEnd])).toEqual([0, 3]);
+  expect(await seed.evaluate((field: HTMLTextAreaElement) => [field.selectionStart, field.selectionEnd])).toEqual([0, 3]);
 });
 
-test('Enter opens the content field while the ZPL panel is expanded', async ({ page }) => {
+test('Enter opens the in-place editor while the ZPL panel is expanded', async ({ page }) => {
   await openBlankLabel(page);
   await dropOnCanvas(page, 'Text');
-  const editor = page.getByRole('textbox', { name: 'Type text or insert a variable…' });
+  const editor = page.getByRole('textbox', { name: 'Edit text' });
   await expect(editor).toBeFocused();
-  await page.getByRole('button', { name: 'Expand', exact: true }).click();
+  await page.getByRole('region', { name: 'ZPL' }).getByRole('button', { name: 'Expand' }).click();
   await expect(page.getByRole('listbox')).toBeVisible();
   await page.getByRole('region', { name: 'Label', exact: true }).focus();
   await page.keyboard.press('Enter');
@@ -117,16 +125,18 @@ test('Enter opens the content field while the ZPL panel is expanded', async ({ p
 test('Enter stays with an open context menu', async ({ page }) => {
   await openBlankLabel(page);
   await dropOnCanvas(page, 'Text');
-  const editor = page.getByRole('textbox', { name: 'Type text or insert a variable…' });
+  const editor = page.getByRole('textbox', { name: 'Edit text' });
   await expect(editor).toBeFocused();
   await page.keyboard.type('Hello');
+  await expect(editor).toHaveValue('Hello');
+  await page.keyboard.press('Enter');
+  await expect(editor).toBeHidden();
   const point = await nodeCenter(page, 'Text', 'Hello');
   await page.getByRole('region', { name: 'Label', exact: true }).focus();
   await page.mouse.click(point.x, point.y, { button: 'right' });
   await expect(page.getByRole('menu')).toBeVisible();
   await page.keyboard.press('Enter');
-  await expect(editor).toBeVisible();
-  await expect(editor).not.toBeFocused();
+  await expect(editor).toBeHidden();
 });
 
 test('a right-click straight after a click opens only the context menu', async ({ page }) => {
@@ -144,9 +154,10 @@ test('a right-click straight after a click opens only the context menu', async (
 test('a selected text field leaves the menu and canvas keys available', async ({ page }) => {
   await openBlankLabel(page);
   await dropOnCanvas(page, 'Text');
-  const editor = page.getByRole('textbox', { name: 'Type text or insert a variable…' });
+  const editor = page.getByRole('textbox', { name: 'Edit text' });
   await expect(editor).toBeFocused();
   await page.keyboard.type('Hello');
+  await expect(editor).toHaveValue('Hello');
 
   // The rotation picker exists twice — the text formatting toolbar and the
   // Properties panel — so pin the toolbar copy.
@@ -163,7 +174,8 @@ test('a selected text field leaves the menu and canvas keys available', async ({
   await page.keyboard.press('ArrowUp');
   await page.keyboard.press('Space');
   await expect(rotation).toHaveText('90°');
-  await expect(editor).toHaveText('Hello');
+  await expect(editor).toBeHidden();
+  expect(await canvasHasText(page, 'Hello')).toBe(true);
 
   await page.getByRole('button', { name: 'File', exact: true }).click();
   await expect(page.getByRole('menu')).toBeFocused();
@@ -186,9 +198,9 @@ test('a selected text field leaves the menu and canvas keys available', async ({
   await page.keyboard.down('Space');
   await expect(canvas).toHaveCSS('cursor', 'grab');
   await page.keyboard.up('Space');
-  await expect(editor).toHaveText('Hello');
+  expect(await canvasHasText(page, 'Hello')).toBe(true);
   await page.keyboard.press('Backspace');
-  await expect(editor).toBeHidden();
+  await expect.poll(() => canvasHasText(page, 'Hello')).toBe(false);
 });
 
 test('double-click and Enter preserve an imported field binding', async ({ page }) => {
@@ -201,16 +213,20 @@ test('double-click and Enter preserve an imported field binding', async ({ page 
   await expect(dialog).toBeHidden();
 
   const point = await nodeCenter(page, 'Text', 'John Doe');
-  const editor = page.getByRole('textbox', { name: 'Type text or insert a variable…' });
+  const editor = page.getByRole('textbox', { name: 'Edit text' });
   await page.mouse.dblclick(point.x, point.y);
   await expect(editor).toBeFocused();
+  await expect(editor).toHaveValue('«field_1»');
+  await page.keyboard.press('Escape');
+  await expect(editor).toBeHidden();
   await page.mouse.click(point.x, point.y);
   await expect(page.getByRole('region', { name: 'Label', exact: true })).toBeFocused();
   await page.keyboard.press('g');
   await page.keyboard.press('Enter');
   await expect(editor).toBeFocused();
+  await expect(editor).toHaveValue('«field_1»');
 
-  await page.getByRole('button', { name: 'Expand', exact: true }).click();
+  await page.getByRole('region', { name: 'ZPL' }).getByRole('button', { name: 'Expand' }).click();
   const output = page.getByRole('region', { name: 'ZPL' }).getByRole('textbox');
   await expect(output).toContainText('^FN1^FDJohn Doe^FS');
 });
