@@ -60,7 +60,7 @@
     "publisher": "GuestXTC",
     "copyright": "© 2026 u8array（原版 ZPLab）· 定制修改 © 2026 GuestXTC",
     "license": "MIT",
-    "homepage": "https://gitee.com/GuestXTC/all-zplab-printer-versions",
+    "homepage": "https://github.com/GuestXTC/LWLabel",
     "category": "Productivity",
     "shortDescription": "LWLabel 标签设计器",
     "longDescription": "支持所有标签打印机的可视化标签设计器（ZPL / TSPL / 系统驱动），支持表格对象，所见即所印。",
