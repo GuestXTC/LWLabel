@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
-import { render, screen, fireEvent, cleanup } from "@testing-library/react";
+import { render, screen, fireEvent, cleanup, waitFor } from "@testing-library/react";
 
 // 真 Select 基于 react-aria，在 jsdom 里初始化 focus 事件会崩，这里换成原生 select。
 vi.mock("../ui/Select", () => ({
@@ -18,6 +18,19 @@ vi.mock("../ui/Select", () => ({
     </select>
   ),
 }));
+
+import type * as SystemFontPickModule from "../../lib/systemFontPick";
+// 内置字体 + 本机系统字体各一条：系统字体分组里的字体要能像内置字体一样被选中。
+const BUNDLED_FONT = { family: "Noto Sans SC", style: "Regular", path: "C:\\App\\fonts\\NotoSansSC-Regular.ttf", file_name: "NotoSansSC-Regular.ttf", bytes: 1000, restricted: false, variable: false, bundled: true };
+const SYSTEM_FONT = { family: "Microsoft YaHei", style: "Regular", path: "C:\\Windows\\Fonts\\msyh.ttc", file_name: "msyh.ttc", bytes: 1000, restricted: false, variable: false, bundled: false };
+vi.mock("../../lib/systemFonts", () => ({
+  listSystemFonts: vi.fn(async () => [BUNDLED_FONT, SYSTEM_FONT]),
+  readSystemFont: vi.fn(async () => new Uint8Array([0, 1, 0, 0])),
+}));
+vi.mock("../../lib/systemFontPick", async (importOriginal) => {
+  const actual = await importOriginal<typeof SystemFontPickModule>();
+  return { ...actual, loadSystemFont: vi.fn(async () => undefined) };
+});
 import { useLabelStore } from "../../store/labelStore";
 import { DEFAULT_CANVAS_SETTINGS } from "../../store/slices/uiSlice";
 import { TextToolbar } from "./TextToolbar";
@@ -84,5 +97,23 @@ describe("TextToolbar", () => {
     render(<TextToolbar />);
     expect(screen.getByRole("toolbar").getAttribute("aria-label")).toBe("Text formatting");
     expect(screen.getByLabelText("Text height")).toBeTruthy();
+  });
+
+  it("选中「系统字体」分组里的本机字体后写到选中文字上", async () => {
+    useLabelStore.setState({ selectedIds: ["a"] });
+    render(<TextToolbar />);
+    const fontSelect = screen.getAllByRole("combobox")[0] as HTMLSelectElement;
+    await waitFor(() => {
+      expect([...fontSelect.options].map((o) => o.value)).toContain(`sys:${SYSTEM_FONT.path}`);
+    });
+
+    fireEvent.change(fontSelect, { target: { value: `sys:${SYSTEM_FONT.path}` } });
+
+    await waitFor(() => {
+      expect(propsOf("a").printerFontName).toBe("msyh.ttc");
+    });
+    expect(propsOf("a").fontId).toBeUndefined();
+    // 选完后下拉仍显示这项系统字体，而不是退回文件名或空白。
+    expect(fontSelect.value).toBe(`sys:${SYSTEM_FONT.path}`);
   });
 });

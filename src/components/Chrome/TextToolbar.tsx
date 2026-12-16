@@ -13,7 +13,7 @@ import { Select } from "../ui/Select";
 import { useT } from "../../hooks/useT";
 import { useChrome } from "../../hooks/useChrome";
 import { formatTemplate } from "../../lib/formatTemplate";
-import { useSystemDirectoryFontGroup } from "../../hooks/useSystemDirectoryFontGroup";
+import { useSystemDirectoryFonts } from "../../hooks/useSystemDirectoryFontGroup";
 import { dotsToUnit, unitToMm, unitLabel } from "@zplab/core/lib/units";
 import { effectiveDpmm } from "@zplab/core/types/LabelConfig";
 import {
@@ -78,6 +78,9 @@ export function TextToolbar() {
   useEffect(() => {
     void curatedSystemFonts().then(setSysFonts);
   }, []);
+  // 「系统字体」分组里的本机字体也要参与解析：下拉值和原件里都靠 sys: 前缀 + 字体路径识别。
+  const { fonts: dirFonts, group: systemDirGroup } = useSystemDirectoryFonts();
+  const allSysFonts = useMemo(() => [...sysFonts, ...dirFonts], [sysFonts, dirFonts]);
 
   const disabled = texts.length === 0;
 
@@ -85,7 +88,7 @@ export function TextToolbar() {
     const p = o.props;
     if (p.fontId) return p.fontId;
     const name = p.printerFontName;
-    const hit = name ? sysFonts.find((f) => f.file_name.toLowerCase() === name.toLowerCase()) : undefined;
+    const hit = name ? allSysFonts.find((f) => f.file_name.toLowerCase() === name.toLowerCase()) : undefined;
     if (hit) return systemFontValue(hit);
     return name ? `file:${name}` : "";
   });
@@ -98,7 +101,6 @@ export function TextToolbar() {
     fontValue.startsWith("file:")
       ? [{ options: [{ value: fontValue, label: fontValue.slice(5) }] }]
       : [];
-  const systemDirGroup = useSystemDirectoryFontGroup();
 
   const heightValue = common(texts.map((o) => o.props.fontHeight));
   const boldValue = common(texts.map((o) => !!o.props.bold)) ?? false;
@@ -121,7 +123,7 @@ export function TextToolbar() {
 
   const applyFont = (v: string) => {
     if (v.startsWith(SYSTEM_FONT_PREFIX)) {
-      const font = parseSystemFontValue(v, sysFonts);
+      const font = parseSystemFontValue(v, allSysFonts);
       if (!font) return;
       void loadSystemFont(font)
         .catch(() => undefined)

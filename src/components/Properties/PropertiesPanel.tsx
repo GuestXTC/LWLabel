@@ -1,4 +1,4 @@
-import { useId, useState, useEffect, type RefObject } from "react";
+import { useId, useState, useEffect, useMemo, type RefObject } from "react";
 import { Cog6ToothIcon, InformationCircleIcon, FolderPlusIcon } from "@heroicons/react/16/solid";
 import { useLabelStore, useCurrentObjects, currentPageLabel, selectEditorFrozen } from "../../store/labelStore";
 import type { LabelCanvasHandle } from "../Canvas/LabelCanvas";
@@ -28,7 +28,7 @@ import type { Unit } from "@zplab/core/lib/units";
 import { useT } from "../../hooks/useT";
 import { useChrome } from "../../hooks/useChrome";
 import { formatTemplate } from "../../lib/formatTemplate";
-import { useSystemDirectoryFontGroup } from "../../hooks/useSystemDirectoryFontGroup";
+import { useSystemDirectoryFonts } from "../../hooks/useSystemDirectoryFontGroup";
 import { SectionCard, StaticSectionCard } from "./SectionCard";
 import { UnitNumberInput } from "./UnitNumberInput";
 import { FieldLabel } from "./ZplCmd";
@@ -690,10 +690,12 @@ function LabelConfigPanel({
     s.pages.forEach((page) => walk(page.objects));
     return mixed ? '' : seen ?? '';
   });
+  // 「系统字体」分组里的本机字体也参与解析，否则选了会被当成未知值直接丢掉。
+  const { fonts: dirFonts, group: systemDirGroup } = useSystemDirectoryFonts();
+  const allSysFonts = useMemo(() => [...sysFonts, ...dirFonts], [sysFonts, dirFonts]);
   const sysMatch = unifiedKey.startsWith('file:')
-    ? sysFonts.find((f) => f.file_name.toLowerCase() === unifiedKey.slice(5).toLowerCase())
+    ? allSysFonts.find((f) => f.file_name.toLowerCase() === unifiedKey.slice(5).toLowerCase())
     : undefined;
-  const systemDirGroup = useSystemDirectoryFontGroup();
   const primaryGroup = fontPrimaryGroup(t.label.defaultFontIdNone, sysFonts);
   const unifiedValue = sysMatch
     ? systemFontValue(sysMatch)
@@ -716,7 +718,7 @@ function LabelConfigPanel({
   );
   const applyFontEverywhere = (v: string) => {
     if (v.startsWith(SYSTEM_FONT_PREFIX)) {
-      const font = parseSystemFontValue(v, sysFonts);
+      const font = parseSystemFontValue(v, allSysFonts);
       if (!font) return;
       const assign = () => setAllTextFonts({ printerFontName: font.file_name });
       void loadSystemFont(font).then(assign).catch(assign);

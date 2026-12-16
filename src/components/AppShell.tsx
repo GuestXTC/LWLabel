@@ -72,6 +72,7 @@ import { mmToUnit } from "@zplab/core/lib/units";
 import { localeOptions } from "../locales";
 import { useT } from "../hooks/useT";
 import { useAutosaveRecovery } from "../hooks/useAutosaveRecovery";
+import { useEnsureSystemFonts } from "../hooks/useEnsureSystemFonts";
 import { autosaveStrings } from "../locales/autosaveStrings";
 import { useChrome } from "../hooks/useChrome";
 import { kbd } from "../lib/kbd";
@@ -128,6 +129,8 @@ export function AppShell() {
   const setLocale = useLabelStore((s) => s.setLocale);
   // Crash-recovery snapshot of the previous run, offered once at startup.
   const autosave = useAutosaveRecovery();
+  // 设计里引用的本机系统字体（如微软雅黑）在重启后按需重新载入，画布才不会退回默认字体。
+  useEnsureSystemFonts();
   const autosaveText = autosaveStrings(locale);
   const userError = useLabelStore((s) => s.userError);
   const clearUserError = useLabelStore((s) => s.clearUserError);
