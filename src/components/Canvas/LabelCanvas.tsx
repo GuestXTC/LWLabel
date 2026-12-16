@@ -43,6 +43,7 @@ import { safeAreaRectsDots } from "../../lib/safeArea";
 import { measuredBoundsMap, subscribeMeasuredBounds, getMeasuredSnapshot } from "../../lib/measuredBoundsCache";
 import { isEditableTarget, isModalOpen } from "../../lib/dom";
 import { KonvaObject } from "./KonvaObject";
+import { InlineTextEditor } from "./InlineTextEditor";
 import { cellAt, mergeAt, mergeCells, splitCell, tableSize } from "../../lib/tableLayout";
 import type { TableProps } from "@zplab/core/registry/table";
 import { PreflightOverlay } from "./PreflightOverlay";
@@ -56,6 +57,7 @@ import { Ruler, RULER_SIZE, type RulerProps } from "./Ruler";
 import { BADGE_ROW_PX, SelectionGuideLines, SelectionGuides, type SelectionGuidesHandle } from "./SelectionGuides";
 import { SHAPE_PRIMITIVE_TYPES } from "@zplab/core/registry";
 import type { LeafObject } from "@zplab/core/registry";
+import type { TextProps } from "@zplab/core/registry/text";
 import { isImageRotatable, type ImageProps } from "@zplab/core/registry/image";
 import { convertPositionType } from "../../lib/positionConvert";
 import { addableGroupsFor, symbologyGroupsFor } from "../Palette/paletteGroups";
@@ -262,6 +264,8 @@ export const LabelCanvas = forwardRef<LabelCanvasHandle, Props>(function LabelCa
   // commits on drag-end), so the store-derived off-label outline would freeze at
   // the start position. Hide it during the drag; it recomputes correctly on drop.
   const [isDragging, setIsDragging] = useState(false);
+  // 正在画布上就地编辑的文字对象 id（双击文字进入，直接改内容）。
+  const [inlineEditId, setInlineEditId] = useState<string | null>(null);
 
   // Bypasses @dnd-kit scroll-adjusted delta; palette scroll momentum
   // would otherwise offset touch-device drops.
@@ -428,7 +432,17 @@ export const LabelCanvas = forwardRef<LabelCanvasHandle, Props>(function LabelCa
   const hasDeletable = canDeleteSelection(objects, selectedIds);
 
   const openEditor = (id: string) => {
-    if (!useLabelStore.getState().openContentEditor(id)) return false;
+    const st = useLabelStore.getState();
+    if (selectEditorFrozen(st)) return false;
+    const objs = currentObjects(st);
+    const obj = findObjectById(objs, id);
+    // 文字对象：双击（或选中后回车、刚拖入文字）直接在标签上就地编辑。
+    if (obj && !isGroup(obj) && obj.type === "text" && !obj.locked && !hasLockedAncestor(objs, id)) {
+      st.selectObjects([id]);
+      setInlineEditId(id);
+      return true;
+    }
+    if (!st.openContentEditor(id)) return false;
     onOpenProperties();
     return true;
   };
@@ -796,6 +810,24 @@ export const LabelCanvas = forwardRef<LabelCanvasHandle, Props>(function LabelCa
   useLayoutEffect(() => {
     frameRef.current = { toFramePx, frameCtx, visibleLeafById, dotRatio };
   });
+  // 画布就地编辑：找到当前正在编辑的文字对象及其屏幕框（随缩放/平移/视图旋转更新）。
+  const inlineEditLeaf = (() => {
+    if (!inlineEditId || editorFrozen) return null;
+    const node = findObjectById(objects, inlineEditId);
+    if (!node || isGroup(node) || node.type !== "text" || node.locked || hasLockedAncestor(objects, inlineEditId)) {
+      return null;
+    }
+    return node;
+  })();
+  const inlineEditRect = inlineEditLeaf ? toFramePx(objectBoundsDots(inlineEditLeaf, frameCtx)) : null;
+  const commitInlineEdit = (id: string, content: string) => {
+    const objs = currentObjects(useLabelStore.getState());
+    const node = findObjectById(objs, id);
+    if (node && !isGroup(node) && node.type === "text" && (node.props.content ?? "") !== content) {
+      updateObjects([{ id, changes: { props: { ...node.props, content } } }]);
+    }
+    setInlineEditId(null);
+  };
   // Frame Rect is multi-only, but the box bases also drive the action bar on a
   // single drag, so compute them for any selection.
   const hasSelection = visibleSelIds.length > 0;
@@ -2297,6 +2329,19 @@ export const LabelCanvas = forwardRef<LabelCanvasHandle, Props>(function LabelCa
             )}
           </Layer>
         </Stage>
+      )}
+      {inlineEditLeaf && inlineEditRect && (
+        <InlineTextEditor
+          key={inlineEditLeaf.id}
+          obj={inlineEditLeaf as LeafObject & { type: "text"; props: TextProps }}
+          rect={inlineEditRect}
+          scale={scale}
+          dpmm={effDpmm}
+          viewRotation={viewRotation}
+          viewCenter={{ x: labelCenterX, y: labelCenterY }}
+          onCommit={(content) => commitInlineEdit(inlineEditLeaf.id, content)}
+          onCancel={() => setInlineEditId(null)}
+        />
       )}
       {editedLine && (
         <RulerGuideInput
