@@ -1,20 +1,20 @@
 // @vitest-environment jsdom
 import { describe, it, expect, afterEach, vi, beforeEach } from "vitest";
-import { renderHook, cleanup, waitFor } from "@testing-library/react";
+import { renderHook, cleanup, waitFor, fireEvent } from "@testing-library/react";
 import { useDesignFileActions } from "./useDesignFileActions";
-import { ensureActiveDocument, getDocuments, markSaved, newDocument } from "../lib/documentTabs";
+import { activeDocument, ensureActiveDocument, getDocuments, markSaved, newDocument, renameActive } from "../lib/documentTabs";
 import { useLabelStore } from "../store/labelStore";
 import { DEFAULT_PRINT_TARGET } from "../lib/printTarget";
 
 const { seen, saveTextFileAs, writeTextFileAt } = vi.hoisted(() => {
-  const seen: { filename?: string; text?: string } = {};
+  const seen: { filename?: string; text?: string; path?: string | null } = {};
   return {
     seen,
-    // 用户在对话框里取消：返回 null，标签名与路径都不该被改动。
+    // 默认用户在对话框里取消：返回 null，标签名与路径都不该被改动。
     saveTextFileAs: vi.fn(async (text: string | ((path: string) => string), opts: { filename: string }) => {
       seen.filename = opts.filename;
-      seen.text = typeof text === "function" ? text("C:\\out\\label.lw") : text;
-      return null;
+      seen.text = typeof text === "function" ? text(seen.path ?? "C:\\out\\label.lw") : text;
+      return seen.path ?? null;
     }),
     writeTextFileAt: vi.fn(async () => {
       // 原位覆盖由第二个用例覆盖，这里只为 mock 提供可调用的实现。
@@ -40,6 +40,7 @@ beforeEach(() => {
   writeTextFileAt.mockClear();
   seen.filename = undefined;
   seen.text = undefined;
+  seen.path = null;
   useLabelStore.setState({ printTarget: DEFAULT_PRINT_TARGET });
   ensureActiveDocument();
   markSaved();
@@ -77,5 +78,29 @@ describe("useDesignFileActions", () => {
     result.current.handleSave();
     await waitFor(() => expect(saveTextFileAs).toHaveBeenCalled());
     expect("printer" in (JSON.parse(seen.text ?? "{}") as object)).toBe(false);
+  });
+
+  it("Save As writes a copy without retargeting the active tab", async () => {
+    renameActive("Original.lw", "C:\\out\\Original.lw");
+    markSaved();
+    seen.path = "C:\\out\\Copy.lw";
+    const { result } = renderHook(() => useDesignFileActions());
+    result.current.handleSaveAs();
+    await waitFor(() => expect(saveTextFileAs).toHaveBeenCalled());
+    expect(seen.filename).toBe("Original.lw");
+    expect((JSON.parse(seen.text ?? "{}") as { schemaVersion?: number }).schemaVersion).toBeTypeOf("number");
+    expect(activeDocument()?.name).toBe("Original.lw");
+    expect(activeDocument()?.path).toBe("C:\\out\\Original.lw");
+  });
+
+  it("binds Ctrl+Shift+S to Save As and Ctrl+S to Save", async () => {
+    const { result } = renderHook(() => useDesignFileActions());
+    fireEvent.keyDown(window, { code: "KeyS", key: "s", ctrlKey: true, shiftKey: true });
+    await waitFor(() => expect(saveTextFileAs).toHaveBeenCalledTimes(1));
+    renameActive("Saved.lw", "C:\\out\\Saved.lw");
+    markSaved();
+    fireEvent.keyDown(window, { code: "KeyS", key: "s", ctrlKey: true });
+    await waitFor(() => expect(writeTextFileAt).toHaveBeenCalledWith("C:\\out\\Saved.lw", expect.any(String)));
+    expect(result.current.handleSaveAs).toBeTypeOf("function");
   });
 });

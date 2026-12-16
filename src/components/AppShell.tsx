@@ -99,6 +99,7 @@ const MENU_ICONS: Partial<Record<MenuItemId, ComponentType<SVGProps<SVGSVGElemen
   exportBatch: ArrowDownTrayIcon,
   openDesign: FolderOpenIcon,
   saveDesign: DocumentArrowDownIcon,
+  saveDesignAs: DocumentArrowDownIcon,
   importCsv: TableCellsIcon,
   connectData: TableCellsIcon,
   output: PrinterIcon,
@@ -186,7 +187,7 @@ export function AppShell() {
   useMcpBridge();
   // 双击 .prn 打开（首次启动带参数 / 已运行时由单实例事件转发）。
   useOpenDesignFromOs();
-  const { handleNew, handleSave, handleOpen, handleLoad, loadInputRef } = useDesignFileActions();
+  const { handleNew, handleSave, handleSaveAs, handleOpen, handleLoad, loadInputRef } = useDesignFileActions();
   const {
     csvInputRef,
     handleCsvImport,
@@ -270,6 +271,7 @@ export function AppShell() {
     exportBatch: handleExportBatch,
     openDesign: handleOpen,
     saveDesign: handleSave,
+    saveDesignAs: handleSaveAs,
     templateLibrary: () => setTemplateLibraryOpen(true),
     printJobs: () => setPrintJobsOpen(true),
     importCsv: openCsvPicker,
@@ -690,6 +692,7 @@ export function AppShell() {
             onNew={handleNew}
             onOpen={handleOpen}
             onSave={handleSave}
+            onSaveAs={handleSaveAs}
             onTemplateLibrary={() => setTemplateLibraryOpen(true)}
             onStarterLibrary={() => setStarterLibraryOpen(true)}
             starterLibraryLabel={t.app.starterLibrary}

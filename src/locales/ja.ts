@@ -1166,6 +1166,7 @@ const ja = {
     deletePageConfirm: '現在のページを削除しますか?',
     openDesign: 'デザインを開く',
     saveDesign: 'デザインを保存',
+    saveDesignAs: '名前を付けて保存…',
     propertiesTab: 'プロパティ',
     layersTab: 'レイヤー',
     fontsTab: 'フォント',

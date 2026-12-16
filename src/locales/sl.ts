@@ -1166,6 +1166,7 @@ const sl = {
     deletePageConfirm: 'Izbrišem trenutno stran?',
     openDesign: 'Odpri dizajn',
     saveDesign: 'Shrani dizajn',
+    saveDesignAs: 'Shrani kot…',
     propertiesTab: 'Lastnosti',
     layersTab: 'Plasti',
     fontsTab: 'Pisave',

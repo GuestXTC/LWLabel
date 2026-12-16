@@ -1166,6 +1166,7 @@ const lt = {
     deletePageConfirm: 'Ištrinti dabartinį puslapį?',
     openDesign: 'Atidaryti dizainą',
     saveDesign: 'Išsaugoti dizainą',
+    saveDesignAs: 'Išsaugoti kaip…',
     propertiesTab: 'Savybės',
     layersTab: 'Sluoksniai',
     fontsTab: 'Šriftai',

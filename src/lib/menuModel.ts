@@ -19,6 +19,7 @@ export type MenuItemId =
   | 'exportBatch'
   | 'openDesign'
   | 'saveDesign'
+  | 'saveDesignAs'
   | 'templateLibrary'
   | 'printJobs'
   | 'importCsv'
@@ -100,6 +101,7 @@ export function buildMenuModel(t: Translations, f: MenuFlags): MenuModel {
     [
       { id: 'openDesign', label: t.app.openDesign, enabled: live },
       { id: 'saveDesign', label: t.app.saveDesign, enabled: f.documentEmits && live },
+      { id: 'saveDesignAs', label: t.app.saveDesignAs, enabled: f.documentEmits && live },
       { id: 'templateLibrary', label: t.app.templateLibrary, enabled: true },
       { id: 'printJobs', label: t.app.printJobs, enabled: true },
       f.connectDataWizard

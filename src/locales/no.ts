@@ -1166,6 +1166,7 @@ const no = {
     deletePageConfirm: 'Slette gjeldende side?',
     openDesign: 'Åpne design',
     saveDesign: 'Lagre design',
+    saveDesignAs: 'Lagre som…',
     propertiesTab: 'Egenskaper',
     layersTab: 'Lag',
     fontsTab: 'Skrifter',

@@ -1166,6 +1166,7 @@ const zhHans = {
     deletePageConfirm: '删除当前页面？',
     openDesign: '打开设计',
     saveDesign: '保存设计',
+    saveDesignAs: '另存为…',
     propertiesTab: '属性',
     layersTab: '图层',
     fontsTab: '字体',

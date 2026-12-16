@@ -1166,6 +1166,7 @@ const ar = {
     deletePageConfirm: 'حذف الصفحة الحالية؟',
     openDesign: 'فتح تصميم',
     saveDesign: 'حفظ تصميم',
+    saveDesignAs: 'حفظ باسم…',
     propertiesTab: 'الخصائص',
     layersTab: 'الطبقات',
     fontsTab: 'الخطوط',

@@ -1166,6 +1166,7 @@ const bg = {
     deletePageConfirm: 'Изтриване на текущата страница?',
     openDesign: 'Отвори дизайн',
     saveDesign: 'Запази дизайн',
+    saveDesignAs: 'Запази като…',
     propertiesTab: 'Свойства',
     layersTab: 'Слоеве',
     fontsTab: 'Шрифтове',

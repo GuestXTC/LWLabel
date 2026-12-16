@@ -1166,6 +1166,7 @@ const fa = {
     deletePageConfirm: 'صفحه فعلی حذف شود؟',
     openDesign: 'باز کردن طرح',
     saveDesign: 'ذخیره طرح',
+    saveDesignAs: 'ذخیره به‌عنوان…',
     propertiesTab: 'ویژگی‌ها',
     layersTab: 'لایه‌ها',
     fontsTab: 'فونت‌ها',

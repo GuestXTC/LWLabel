@@ -1166,6 +1166,7 @@ const sk = {
     deletePageConfirm: 'Odstrániť aktuálnu stránku?',
     openDesign: 'Otvoriť návrh',
     saveDesign: 'Uložiť návrh',
+    saveDesignAs: 'Uložiť ako…',
     propertiesTab: 'Vlastnosti',
     layersTab: 'Vrstvy',
     fontsTab: 'Písma',

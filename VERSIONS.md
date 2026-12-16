@@ -7,7 +7,7 @@
 | 渠道 | 地址 |
 | --- | --- |
 | GitHub Releases | <https://github.com/GuestXTC/LWLabel/releases/latest> |
-| 当前版本直链 | <https://github.com/GuestXTC/LWLabel/releases/download/v0.0.12/LWLabel_0.0.12_x64-setup.exe> |
+| 当前版本直链 | <https://github.com/GuestXTC/LWLabel/releases/download/v0.0.13/LWLabel_0.0.13_x64-setup.exe> |
 | 更新清单 | <https://github.com/GuestXTC/LWLabel/releases/latest/download/latest.json> |
 | Gitee 仓库 | <https://gitee.com/GuestXTC/LWLabel> |
 
@@ -15,6 +15,7 @@
 
 | 版本 | 安装包 | 主要变更 |
 | --- | --- | --- |
+| 0.0.13（0.13） | `LWLabel_0.0.13_x64-setup.exe` | 新增「文件 → 另存为…」（Ctrl+Shift+S）：总是弹出保存对话框保存一份副本，当前标签仍指向原文件；同时补上 Ctrl+S 保存快捷键；37 种语言同步 |
 | 0.0.12（0.12） | `LWLabel_0.0.12_x64-setup.exe` | .lw 保存所选打印机连接；打开时自动恢复，网络/服务器/浏览器打印直连恢复，本机系统队列与 USB 先校验，找不到则保留当前选择并弹出黄色提示；多文档标签页各记各的打印机 |
 | 0.0.11（0.11） | `LWLabel_0.0.11_x64-setup.exe` | 双击标签上的文字直接就地编辑（回车/失焦提交，Esc 取消，多行 Ctrl+回车提交）；非文字对象仍打开右侧属性面板 |
 | 0.0.10（0.10） | `LWLabel_0.0.10_x64-setup.exe` | 去掉顶部右上角打印预览按钮与版本号徽章；启动静默查更新，有新版本只显示「有更新」文字，点击到 GitHub Releases 下载 |

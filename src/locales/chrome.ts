@@ -48,6 +48,7 @@ export interface ChromeStrings {
   newDesign: string;
   openDesign: string;
   saveDesign: string;
+  saveDesignAs: string;
   importZpl: string;
   exportZpl: string;
   showGrid: string;
@@ -160,6 +161,7 @@ const en: ChromeStrings = {
   newDesign: 'New',
   openDesign: 'Open design',
   saveDesign: 'Save design',
+  saveDesignAs: 'Save as…',
   importZpl: 'Import ZPL',
   exportZpl: 'Export ZPL',
   showGrid: 'Show grid',
@@ -258,6 +260,7 @@ const zhHans: ChromeStrings = {
   newDesign: '新建',
   openDesign: '打开设计',
   saveDesign: '保存设计',
+  saveDesignAs: '另存为…',
   importZpl: '导入 ZPL',
   exportZpl: '导出 ZPL',
   showGrid: '显示网格',
@@ -356,6 +359,7 @@ const zhHant: ChromeStrings = {
   newDesign: '新增',
   openDesign: '開啟設計',
   saveDesign: '儲存設計',
+  saveDesignAs: '另存為…',
   importZpl: '匯入 ZPL',
   exportZpl: '匯出 ZPL',
   showGrid: '顯示格線',
@@ -454,6 +458,7 @@ const ja: ChromeStrings = {
   newDesign: '新規作成',
   openDesign: 'デザインを開く',
   saveDesign: 'デザインを保存',
+  saveDesignAs: '名前を付けて保存…',
   importZpl: 'ZPL を読み込む',
   exportZpl: 'ZPL を書き出す',
   showGrid: 'グリッドを表示',
@@ -552,6 +557,7 @@ const ko: ChromeStrings = {
   newDesign: '새로 만들기',
   openDesign: '디자인 열기',
   saveDesign: '디자인 저장',
+  saveDesignAs: '다른 이름으로 저장…',
   importZpl: 'ZPL 가져오기',
   exportZpl: 'ZPL 내보내기',
   showGrid: '격자 표시',

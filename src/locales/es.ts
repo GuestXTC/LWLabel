@@ -1166,6 +1166,7 @@ const es = {
     deletePageConfirm: '¿Eliminar la página actual?',
     openDesign: 'Abrir diseño',
     saveDesign: 'Guardar diseño',
+    saveDesignAs: 'Guardar como…',
     propertiesTab: 'Propiedades',
     layersTab: 'Capas',
     fontsTab: 'Fuentes',

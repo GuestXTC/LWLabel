@@ -1166,6 +1166,7 @@ const nl = {
     deletePageConfirm: 'Huidige pagina verwijderen?',
     openDesign: 'Ontwerp openen',
     saveDesign: 'Ontwerp opslaan',
+    saveDesignAs: 'Opslaan als…',
     propertiesTab: 'Eigenschappen',
     layersTab: 'Lagen',
     fontsTab: 'Lettertypen',

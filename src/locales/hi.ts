@@ -1161,6 +1161,7 @@ const hi = {
     deletePageConfirm: 'वर्तमान पृष्ठ हटाएँ?',
     openDesign: 'खुला डिज़ाइन',
     saveDesign: 'डिज़ाइन सहेजें',
+    saveDesignAs: 'इस रूप में सहेजें…',
     propertiesTab: 'गुण',
     layersTab: 'परतें',
     fontsTab: 'फ़ॉन्ट्स',

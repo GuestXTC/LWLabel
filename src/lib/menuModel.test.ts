@@ -26,7 +26,7 @@ describe("buildMenuModel", () => {
     const m = buildMenuModel(en, FLAGS);
     expect(ids(m)).toEqual([
       "new", "addPage", "importZpl", "settings", "exportZpl", "output",
-      "openDesign", "saveDesign", "templateLibrary", "printJobs", "importCsv",
+      "openDesign", "saveDesign", "saveDesignAs", "templateLibrary", "printJobs", "importCsv",
     ]);
     expect(m.file).toHaveLength(4);
   });
@@ -40,7 +40,7 @@ describe("buildMenuModel", () => {
 
   it("gates export, save and the output entry on documentEmits", () => {
     const m = buildMenuModel(en, { ...FLAGS, hasObjects: false, documentEmits: false });
-    for (const id of ["exportZpl", "saveDesign", "output"]) {
+    for (const id of ["exportZpl", "saveDesign", "saveDesignAs", "output"]) {
       expect(byId(m, id)?.enabled).toBe(false);
     }
     expect(byId(m, "new")?.enabled).toBe(true);
@@ -48,13 +48,14 @@ describe("buildMenuModel", () => {
     const emits = buildMenuModel(en, { ...FLAGS, hasObjects: false, documentEmits: true });
     expect(byId(emits, "exportZpl")?.enabled).toBe(true);
     expect(byId(emits, "saveDesign")?.enabled).toBe(true);
+    expect(byId(emits, "saveDesignAs")?.enabled).toBe(true);
     // The dialog decides what the entry leads to, so the entry itself only asks whether anything emits.
     expect(byId(emits, "output")?.enabled).toBe(true);
   });
 
   it("disables document-replacing and emitting entries during a source-edit session", () => {
     const m = buildMenuModel(en, { ...FLAGS, sourceEditing: true, editorFrozen: true });
-    for (const id of ["new", "addPage", "importZpl", "openDesign", "saveDesign", "importCsv", "exportZpl", "output"]) {
+    for (const id of ["new", "addPage", "importZpl", "openDesign", "saveDesign", "saveDesignAs", "importCsv", "exportZpl", "output"]) {
       expect(byId(m, id)?.enabled, id).toBe(false);
     }
     expect(byId(m, "settings")?.enabled).toBe(true);
@@ -63,7 +64,7 @@ describe("buildMenuModel", () => {
   it("disables add page under a preview and keeps the other entries working", () => {
     const m = buildMenuModel(en, { ...FLAGS, editorFrozen: true });
     expect(byId(m, "addPage")?.enabled).toBe(false);
-    for (const id of ["new", "importZpl", "settings", "exportZpl", "output", "openDesign", "saveDesign", "importCsv"]) {
+    for (const id of ["new", "importZpl", "settings", "exportZpl", "output", "openDesign", "saveDesign", "saveDesignAs", "importCsv"]) {
       expect(byId(m, id)?.enabled, id).toBe(true);
     }
   });
@@ -99,7 +100,7 @@ describe("buildMenuModel", () => {
     expect(byId(desktop, "importCsv")).toBeUndefined();
     expect(byId(desktop, "connectData")).toBeDefined();
     // Replaces the CSV slot (after saveDesign, the template library and the print log), not an extra entry.
-    expect(ids(desktop).indexOf("connectData")).toBe(ids(desktop).indexOf("saveDesign") + 3);
+    expect(ids(desktop).indexOf("connectData")).toBe(ids(desktop).indexOf("saveDesign") + 4);
   });
 
   it("appends the quit section only on desktop", () => {

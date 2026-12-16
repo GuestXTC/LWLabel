@@ -1166,6 +1166,7 @@ const pt = {
     deletePageConfirm: 'Eliminar a página atual?',
     openDesign: 'Abrir design',
     saveDesign: 'Salvar design',
+    saveDesignAs: 'Guardar como…',
     propertiesTab: 'Propriedades',
     layersTab: 'Camadas',
     fontsTab: 'Fontes',

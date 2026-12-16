@@ -1166,6 +1166,7 @@ const sv = {
     deletePageConfirm: 'Ta bort aktuell sida?',
     openDesign: 'Öppna design',
     saveDesign: 'Spara design',
+    saveDesignAs: 'Spara som…',
     propertiesTab: 'Egenskaper',
     layersTab: 'Lager',
     fontsTab: 'Typsnitt',

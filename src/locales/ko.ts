@@ -1166,6 +1166,7 @@ const ko = {
     deletePageConfirm: '현재 페이지를 삭제하시겠습니까?',
     openDesign: '디자인 열기',
     saveDesign: '디자인 저장',
+    saveDesignAs: '다른 이름으로 저장…',
     propertiesTab: '속성',
     layersTab: '레이어',
     fontsTab: '글꼴',
