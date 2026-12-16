@@ -1105,6 +1105,8 @@ const hu = {
     dismiss: 'Bezárás',
     updateInstalled: 'Frissítés telepítve. Az alkalmazáshoz indítsa újra.',
     updateRestart: 'Újraindítás most',
+    printerMissingFmt: 'A fájlban mentett nyomtató nem található ezen a gépen: {name}. Válasszon nyomtatót kézzel.',
+
     replacedByAgentFmt: 'Egy ügynök lecserélte a címkét. Az előző objektumai: {n}',
     restoreReplaced: 'Előző címke visszaállítása',
     restoredFromAgentFmt: 'Az előző címke visszatért. Objektumok az ügynök tervében: {n}',

@@ -1105,6 +1105,8 @@ const de = {
     dismiss: 'Schließen',
     updateInstalled: 'Update installiert. Neustart zum Anwenden.',
     updateRestart: 'Jetzt neu starten',
+    printerMissingFmt: 'Der in dieser Datei gespeicherte Drucker wurde auf diesem Rechner nicht gefunden: {name}. Bitte wählen Sie einen Drucker manuell aus.',
+
     replacedByAgentFmt: 'Ein Agent hat das Etikett ersetzt. Objekte im vorherigen: {n}',
     restoreReplaced: 'Vorheriges Etikett wiederherstellen',
     restoredFromAgentFmt: 'Das vorherige Etikett ist zurück. Objekte im Design des Agenten: {n}',

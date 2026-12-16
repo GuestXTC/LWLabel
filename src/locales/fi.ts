@@ -1105,6 +1105,8 @@ const fi = {
     dismiss: 'Sulje',
     updateInstalled: 'Päivitys asennettu. Ota käyttöön käynnistämällä uudelleen.',
     updateRestart: 'Käynnistä uudelleen nyt',
+    printerMissingFmt: 'Tähän tiedostoon tallennettua tulostinta ei löytynyt tältä tietokoneelta: {name}. Valitse tulostin manuaalisesti.',
+
     replacedByAgentFmt: 'Agentti korvasi tarran. Objekteja edellisessä: {n}',
     restoreReplaced: 'Palauta edellinen tarra',
     restoredFromAgentFmt: 'Edellinen tarra on palautettu. Objekteja agentin suunnittelussa: {n}',

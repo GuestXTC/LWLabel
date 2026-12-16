@@ -1105,6 +1105,8 @@ const lt = {
     dismiss: 'Uždaryti',
     updateInstalled: 'Atnaujinimas įdiegtas. Paleiskite iš naujo, kad pritaikytumėte.',
     updateRestart: 'Paleisti iš naujo dabar',
+    printerMissingFmt: 'Šiame faile išsaugotas spausdintuvas šiame kompiuteryje nerastas: {name}. Pasirinkite spausdintuvą rankiniu būdu.',
+
     replacedByAgentFmt: 'Agentas pakeitė etiketę. Objektai ankstesnėje: {n}',
     restoreReplaced: 'Atkurti ankstesnę etiketę',
     restoredFromAgentFmt: 'Ankstesnė etiketė grąžinta. Objektai agento dizaine: {n}',

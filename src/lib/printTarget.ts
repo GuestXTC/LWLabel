@@ -1,7 +1,7 @@
 import type { PreviewProvider } from "../store/slices/uiSlice";
-import type { LocalChannel } from "./printChannel";
+import type { PrinterBinding } from "@zplab/core/types/PrinterBinding";
 
-export type PrintTransport = "network" | "browserprint" | "local" | "usb" | "server";
+export type PrintTransport = PrinterBinding["transport"];
 
 /** A way out of the output dialog. The system dialog hands a rendered label to the operating system, so it
  *  binds no device and answers nothing. */
@@ -16,20 +16,8 @@ export type QueryTarget =
 export const queryTargetKey = (target: QueryTarget): string => (target.kind === "network" ? `net:${target.host}:${target.port}` : `${target.kind}:${target.id}`);
 
 /** Where labels go: the way to send and the device bound per way. A printer query uses the same way when
- *  it is bidirectional and the network address otherwise. */
-export interface PrintTarget {
-  transport: PrintTransport;
-  host: string;
-  port: number;
-  usbId: string;
-  browserPrintUid: string;
-  localPrinter: string;
-  serverPrinter: string;
-  /** How a Windows queue is driven: the profile table decides unless overridden. */
-  localChannel: LocalChannel;
-  /** A device profile id; empty means match the queue against the table. */
-  profileId: string;
-}
+ *  it is bidirectional and the network address otherwise. Same shape as the `.lw` printer binding. */
+export type PrintTarget = PrinterBinding;
 
 /** What the build reaches a printer through: the raw channels of the desktop shell or the LWLabel server. */
 export interface PrintReach {

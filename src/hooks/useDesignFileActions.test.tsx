@@ -3,14 +3,17 @@ import { describe, it, expect, afterEach, vi, beforeEach } from "vitest";
 import { renderHook, cleanup, waitFor } from "@testing-library/react";
 import { useDesignFileActions } from "./useDesignFileActions";
 import { ensureActiveDocument, getDocuments, markSaved, newDocument } from "../lib/documentTabs";
+import { useLabelStore } from "../store/labelStore";
+import { DEFAULT_PRINT_TARGET } from "../lib/printTarget";
 
 const { seen, saveTextFileAs, writeTextFileAt } = vi.hoisted(() => {
-  const seen: { filename?: string } = {};
+  const seen: { filename?: string; text?: string } = {};
   return {
     seen,
     // 用户在对话框里取消：返回 null，标签名与路径都不该被改动。
-    saveTextFileAs: vi.fn(async (_text: string, opts: { filename: string }) => {
+    saveTextFileAs: vi.fn(async (text: string | ((path: string) => string), opts: { filename: string }) => {
       seen.filename = opts.filename;
+      seen.text = typeof text === "function" ? text("C:\\out\\label.lw") : text;
       return null;
     }),
     writeTextFileAt: vi.fn(async () => {
@@ -36,6 +39,8 @@ beforeEach(() => {
   saveTextFileAs.mockClear();
   writeTextFileAt.mockClear();
   seen.filename = undefined;
+  seen.text = undefined;
+  useLabelStore.setState({ printTarget: DEFAULT_PRINT_TARGET });
   ensureActiveDocument();
   markSaved();
 });
@@ -55,5 +60,22 @@ describe("useDesignFileActions", () => {
     await waitFor(() => expect(saveTextFileAs).toHaveBeenCalled());
     expect(seen.filename).toBe(active?.name);
     expect(seen.filename?.endsWith(".lw")).toBe(true);
+  });
+
+  it("writes the selected printer into the saved .lw", async () => {
+    const target = { ...DEFAULT_PRINT_TARGET, transport: "local" as const, localPrinter: "Zebra ZD230", localChannel: "raw" as const };
+    useLabelStore.setState({ printTarget: target });
+    const { result } = renderHook(() => useDesignFileActions());
+    result.current.handleSave();
+    await waitFor(() => expect(saveTextFileAs).toHaveBeenCalled());
+    const saved = JSON.parse(seen.text ?? "{}") as { printer?: unknown };
+    expect(saved.printer).toEqual(target);
+  });
+
+  it("omits the printer field when no printer is bound", async () => {
+    const { result } = renderHook(() => useDesignFileActions());
+    result.current.handleSave();
+    await waitFor(() => expect(saveTextFileAs).toHaveBeenCalled());
+    expect("printer" in (JSON.parse(seen.text ?? "{}") as object)).toBe(false);
   });
 });

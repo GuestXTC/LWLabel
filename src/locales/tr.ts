@@ -1105,6 +1105,8 @@ const tr = {
     dismiss: 'Kapat',
     updateInstalled: 'Güncelleme yüklendi. Uygulamak için yeniden başlatın.',
     updateRestart: 'Şimdi yeniden başlat',
+    printerMissingFmt: 'Bu dosyada kayıtlı yazıcı bu bilgisayarda bulunamadı: {name}. Lütfen yazıcıyı elle seçin.',
+
     replacedByAgentFmt: 'Bir ajan etiketi değiştirdi. Öncekindeki nesneler: {n}',
     restoreReplaced: 'Önceki etiketi geri yükle',
     restoredFromAgentFmt: 'Önceki etiket geri döndü. Ajanın tasarımındaki nesneler: {n}',

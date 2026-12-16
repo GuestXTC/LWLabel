@@ -1099,6 +1099,8 @@ const ca = {
     dismiss: 'Descarta',
     updateInstalled: 'Actualització instal·lada. Reinicia per aplicar-la.',
     updateRestart: 'Reinicia ara',
+    printerMissingFmt: 'La impressora desada en aquest fitxer no s’ha trobat en aquest equip: {name}. Trieu una impressora manualment.',
+
     replacedByAgentFmt: 'Un agent ha substituït l’etiqueta. Objectes de l’anterior: {n}',
     restoreReplaced: 'Restaura l’etiqueta anterior',
     restoredFromAgentFmt: 'S’ha restaurat l’etiqueta anterior. Objectes del disseny de l’agent: {n}',

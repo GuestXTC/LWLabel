@@ -1105,6 +1105,8 @@ const he = {
     dismiss: 'סגור',
     updateInstalled: 'העדכון הותקן. הפעל מחדש כדי להחיל.',
     updateRestart: 'הפעל מחדש כעת',
+    printerMissingFmt: 'המדפסת השמורה בקובץ זה לא נמצאה במחשב זה: {name}. נא לבחור מדפסת ידנית.',
+
     replacedByAgentFmt: 'סוכן החליף את התווית. אובייקטים בקודמת: {n}',
     restoreReplaced: 'שחזר תווית קודמת',
     restoredFromAgentFmt: 'התווית הקודמת חזרה. אובייקטים בעיצוב הסוכן: {n}',

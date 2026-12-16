@@ -1105,6 +1105,8 @@ const fr = {
     dismiss: 'Fermer',
     updateInstalled: 'Mise à jour installée. Redémarrez pour appliquer.',
     updateRestart: 'Redémarrer maintenant',
+    printerMissingFmt: 'L’imprimante enregistrée dans ce fichier est introuvable sur cet ordinateur : {name}. Veuillez choisir une imprimante manuellement.',
+
     replacedByAgentFmt: "Un agent a remplacé l'étiquette. Objets dans la précédente : {n}",
     restoreReplaced: "Restaurer l'étiquette précédente",
     restoredFromAgentFmt: "L'étiquette précédente est de retour. Objets dans la création de l'agent : {n}",

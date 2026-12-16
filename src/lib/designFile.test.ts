@@ -6,6 +6,7 @@ import { importZplText } from '@zplab/core/lib/zplImportService';
 import type { LabelObject } from '@zplab/core/types/Group';
 import type { Variable } from '@zplab/core/types/Variable';
 import type { PrintFormDefinition } from '@zplab/core/types/PrintForm';
+import type { PrinterBinding } from '@zplab/core/types/PrinterBinding';
 
 const SAMPLE_OBJECTS: LabelObject[] = [
   {
@@ -88,6 +89,50 @@ describe('serializeDesign', () => {
     const onDisk = JSON.parse(json) as Record<string, unknown>;
     expect(onDisk.csvMapping).toEqual({ bindings: { v1: 'sku' }, headerSnapshot: ['sku'] });
     expect('columnMapping' in onDisk).toBe(false);
+  });
+
+  it('round-trips a printer binding and omits it when null', () => {
+    const binding: PrinterBinding = {
+      transport: 'local',
+      host: '',
+      port: 9100,
+      usbId: '',
+      browserPrintUid: '',
+      localPrinter: 'ZDesigner ZD230-203dpi ZPL',
+      serverPrinter: '',
+      localChannel: 'raw',
+      profileId: 'zd230',
+    };
+    const withPrinter = serializeDesign(
+      { widthMm: 100, heightMm: 60, dpmm: 8 },
+      [{ objects: SAMPLE_OBJECTS }],
+      [],
+      null,
+      null,
+      null,
+      binding,
+    );
+    expect((JSON.parse(withPrinter) as { printer: PrinterBinding }).printer).toEqual(binding);
+    const parsed = parseDesignFile(withPrinter);
+    expect(parsed.ok && parsed.value.printer).toEqual(binding);
+
+    const without = serializeDesign(
+      { widthMm: 100, heightMm: 60, dpmm: 8 },
+      [{ objects: SAMPLE_OBJECTS }],
+    );
+    expect('printer' in (JSON.parse(without) as object)).toBe(false);
+    const parsedWithout = parseDesignFile(without);
+    expect(parsedWithout.ok && parsedWithout.value.printer).toBeNull();
+  });
+
+  it('drops a malformed printer binding instead of rejecting the design', () => {
+    const json = serializeDesign({ widthMm: 100, heightMm: 60, dpmm: 8 }, [
+      { objects: SAMPLE_OBJECTS },
+    ]);
+    const mangled = { ...(JSON.parse(json) as object), printer: { transport: 'network' } };
+    const parsed = parseDesignFile(JSON.stringify(mangled));
+    expect(parsed.ok).toBe(true);
+    expect(parsed.ok && parsed.value.printer).toBeNull();
   });
 });
 

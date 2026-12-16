@@ -1105,6 +1105,8 @@ const ro = {
     dismiss: 'Închide',
     updateInstalled: 'Actualizare instalată. Repornește pentru a aplica.',
     updateRestart: 'Repornește acum',
+    printerMissingFmt: 'Imprimanta salvată în acest fișier nu a fost găsită pe acest calculator: {name}. Alegeți o imprimantă manual.',
+
     replacedByAgentFmt: 'Un agent a înlocuit eticheta. Obiecte în cea anterioară: {n}',
     restoreReplaced: 'Restabilește etichetă anterioară',
     restoredFromAgentFmt: 'Eticheta anterioară a revenit. Obiecte în designul agentului: {n}',

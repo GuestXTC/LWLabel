@@ -93,6 +93,9 @@ export const createLabelConfigSlice: StateCreator<LabelState, [], [], LabelConfi
   },
 
   loadDesign: (label, pages, variables, columnMapping, dataSource, printForm) => {
+    // Stop any pending printer binding check from the displaced design and
+    // clear its notice; loadDesignText re-applies the new file's binding after.
+    get().applyDesignPrinter(null);
     // A document replacement supersedes any active preview; exit it and load,
     // rather than no-op under the lock (which silently dropped File>Open and
     // MCP open-draft pushes, error already cleared, with no feedback).
@@ -116,6 +119,7 @@ export const createLabelConfigSlice: StateCreator<LabelState, [], [], LabelConfi
       dataset: null,
       dataSourceRef: dataSource ?? null,
       printForm: printForm ?? null,
+      printerNotice: null,
       runtimeAnswers: null,
       // Replacing the document supersedes any in-flight dataset fetch.
       datasetFetchToken: get().datasetFetchToken + 1,
@@ -147,6 +151,9 @@ export const createLabelConfigSlice: StateCreator<LabelState, [], [], LabelConfi
       result.value.dataSource,
       result.value.printForm,
     );
+    // Restore the printer saved with the file (old .lw files have none and
+    // keep the current selection). Local/USB checks are async and prompt when missing.
+    get().applyDesignPrinter(result.value.printer ?? null);
     return true;
   },
 

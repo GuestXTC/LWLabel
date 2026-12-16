@@ -1105,6 +1105,8 @@ const hr = {
     dismiss: 'Zatvori',
     updateInstalled: 'Nadogradnja instalirana. Ponovno pokrenite za primjenu.',
     updateRestart: 'Ponovno pokreni sada',
+    printerMissingFmt: 'Pisač spremljen u ovoj datoteci nije pronađen na ovom računalu: {name}. Ručno odaberite pisač.',
+
     replacedByAgentFmt: 'Agent je zamijenio naljepnicu. Objekti u prethodnoj: {n}',
     restoreReplaced: 'Vrati prethodnu naljepnicu',
     restoredFromAgentFmt: 'Prethodna naljepnica je vraćena. Objekti u dizajnu agenta: {n}',

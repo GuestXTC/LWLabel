@@ -1105,6 +1105,8 @@ const nl = {
     dismiss: 'Sluiten',
     updateInstalled: 'Update geïnstalleerd. Opnieuw opstarten om toe te passen.',
     updateRestart: 'Nu opnieuw opstarten',
+    printerMissingFmt: 'De in dit bestand opgeslagen printer is niet gevonden op deze computer: {name}. Kies handmatig een printer.',
+
     replacedByAgentFmt: 'Een agent heeft het label vervangen. Objecten in het vorige: {n}',
     restoreReplaced: 'Vorig label herstellen',
     restoredFromAgentFmt: 'Het vorige label is terug. Objecten in het ontwerp van de agent: {n}',

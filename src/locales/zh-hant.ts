@@ -1105,6 +1105,8 @@ const zhHant = {
     dismiss: '關閉',
     updateInstalled: '更新已安裝。重新啟動以套用。',
     updateRestart: '立即重新啟動',
+    printerMissingFmt: '此檔案儲存的印表機在本機未找到：{name}，請手動選擇印表機',
+
     replacedByAgentFmt: 'AI 代理取代了標籤。先前標籤中的物件：{n}',
     restoreReplaced: '還原先前的標籤',
     restoredFromAgentFmt: '先前的標籤已還原。AI 代理設計中的物件：{n}',

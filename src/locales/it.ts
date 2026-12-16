@@ -1105,6 +1105,8 @@ const it = {
     dismiss: 'Chiudi',
     updateInstalled: 'Aggiornamento installato. Riavvia per applicare.',
     updateRestart: 'Riavvia ora',
+    printerMissingFmt: 'La stampante salvata in questo file non è stata trovata su questo computer: {name}. Seleziona una stampante manualmente.',
+
     replacedByAgentFmt: "Un agente ha sostituito l'etichetta. Oggetti nella precedente: {n}",
     restoreReplaced: 'Ripristina etichetta precedente',
     restoredFromAgentFmt: "L'etichetta precedente è tornata. Oggetti nel design dell'agente: {n}",

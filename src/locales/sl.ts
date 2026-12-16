@@ -1105,6 +1105,8 @@ const sl = {
     dismiss: 'Zapri',
     updateInstalled: 'Posodobitev nameščena. Znova zaženite za uporabo.',
     updateRestart: 'Znova zaženi zdaj',
+    printerMissingFmt: 'Tiskalnik, shranjen v tej datoteki, ni bil najden na tem računalniku: {name}. Ročno izberite tiskalnik.',
+
     replacedByAgentFmt: 'Agent je zamenjal nalepko. Predmeti v prejšnji: {n}',
     restoreReplaced: 'Obnovi prejšnjo nalepko',
     restoredFromAgentFmt: 'Prejšnja nalepka je nazaj. Predmeti v zasnovi agenta: {n}',
