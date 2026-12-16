@@ -1166,6 +1166,7 @@ const lv = {
     deletePageConfirm: 'Dzēst pašreizējo lapu?',
     openDesign: 'Atvērt dizainu',
     saveDesign: 'Saglabāt dizainu',
+    saveDesignAs: 'Saglabāt kā…',
     propertiesTab: 'Īpašības',
     layersTab: 'Slāņi',
     fontsTab: 'Fonti',

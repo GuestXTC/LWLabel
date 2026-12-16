@@ -1,10 +1,11 @@
-import { useRef } from "react";
+import { useEffect, useRef } from "react";
 import { useLabelStore } from "../store/labelStore";
 import { serializeDesign, designFileErrors } from "@zplab/core/lib/designFile";
 import { printerBindingForSave } from "../lib/printerBinding";
 import { readFileAsText } from "../lib/readFile";
 import { openLabelFileText } from "../lib/openLabelFile";
 import { exportXtcDoc } from "../lib/xtcDoc";
+import { isModalOpen } from "../lib/dom";
 import {
   basename,
   pickFileText,
@@ -95,6 +96,50 @@ export function useDesignFileActions() {
     })();
   };
 
+  // 另存为（副本）：总是弹出保存对话框，把当前设计写到新位置；
+  // 当前标签仍指向原文件（名称、路径、已修改状态都不动）。
+  const handleSaveAs = () => {
+    ensureActiveDocument();
+    const data = serializeDesign(label, pages, variables, columnMapping, dataSourceRef, printForm, printerBindingForSave(printTarget));
+    let skipped = 0;
+    const contentFor = (path: string): string => {
+      if (/\.xtc$/i.test(path)) {
+        const out = exportXtcDoc(label, pages, basename(path).replace(/\.xtc$/i, ""));
+        skipped = out.skipped;
+        return out.json;
+      }
+      return data;
+    };
+    const tab = activeDocument();
+    const fallbackName = suggestSaveName(tab?.name ?? "未命名.lw");
+    void (async () => {
+      try {
+        const path = await saveTextFileAs(contentFor, {
+          filename: fallbackName,
+          filters: DESIGN_SAVE_FILTERS,
+        });
+        if (!path) return;
+        if (skipped) setUserError(`已另存为副本，但有 ${skipped} 个对象（图片等）写不进 .xtc`);
+        else clearUserError();
+      } catch (e) {
+        setUserError(`${saveErrorMessage} ${e instanceof Error ? e.message : String(e)}`);
+      }
+    })();
+  };
+
+  // Ctrl+S 保存、Ctrl+Shift+S 另存为副本；弹窗打开时不抢键。
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (!(e.metaKey || e.ctrlKey) || e.altKey || isModalOpen()) return;
+      if (e.code !== "KeyS" && e.key.toLowerCase() !== "s") return;
+      e.preventDefault();
+      if (e.shiftKey) handleSaveAs();
+      else handleSave();
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  });
+
   // No clear here: a cancelled pick must leave any existing error in place;
   // loadDesignText clears on a successful load instead.
   const handleOpen = () => {
@@ -122,5 +167,5 @@ export function useDesignFileActions() {
     openDocument(file.name, openLabelFileText, text);
   };
 
-  return { handleNew, handleSave, handleOpen, handleLoad, loadInputRef };
+  return { handleNew, handleSave, handleSaveAs, handleOpen, handleLoad, loadInputRef };
 }

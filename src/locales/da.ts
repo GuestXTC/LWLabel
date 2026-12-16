@@ -1166,6 +1166,7 @@ const da = {
     deletePageConfirm: 'Slet den aktuelle side?',
     openDesign: 'Åbn design',
     saveDesign: 'Gem design',
+    saveDesignAs: 'Gem som…',
     propertiesTab: 'Egenskaber',
     layersTab: 'Lag',
     fontsTab: 'Skrifttyper',

@@ -1161,6 +1161,7 @@ const ru = {
     deletePageConfirm: 'Удалить текущую страницу?',
     openDesign: 'Открыть дизайн',
     saveDesign: 'Сохранить дизайн',
+    saveDesignAs: 'Сохранить как…',
     propertiesTab: 'Свойства',
     layersTab: 'Слои',
     fontsTab: 'Шрифты',

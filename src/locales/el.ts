@@ -1166,6 +1166,7 @@ const el = {
     deletePageConfirm: 'Διαγραφή της τρέχουσας σελίδας;',
     openDesign: 'Άνοιγμα σχεδίου',
     saveDesign: 'Αποθήκευση σχεδίου',
+    saveDesignAs: 'Αποθήκευση ως…',
     propertiesTab: 'Ιδιότητες',
     layersTab: 'Επίπεδα',
     fontsTab: 'Γραμματοσειρές',

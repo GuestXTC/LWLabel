@@ -1161,6 +1161,7 @@ const bn = {
     deletePageConfirm: 'বর্তমান পৃষ্ঠাটি মুছবেন?',
     openDesign: 'খোলা নকশা',
     saveDesign: 'নকশা সংরক্ষণ করুন',
+    saveDesignAs: 'এই নামে সংরক্ষণ করুন…',
     propertiesTab: 'বৈশিষ্ট্য',
     layersTab: 'স্তর',
     fontsTab: 'হরফ',

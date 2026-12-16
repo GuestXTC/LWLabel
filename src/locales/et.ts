@@ -1166,6 +1166,7 @@ const et = {
     deletePageConfirm: 'Kustuta praegune leht?',
     openDesign: 'Ava kujundus',
     saveDesign: 'Salvesta kujundus',
+    saveDesignAs: 'Salvesta nimega…',
     propertiesTab: 'Omadused',
     layersTab: 'Kihid',
     fontsTab: 'Fondid',

@@ -1161,6 +1161,7 @@ const vi = {
     deletePageConfirm: 'Xóa trang hiện tại?',
     openDesign: 'Thiết kế mở',
     saveDesign: 'Lưu thiết kế',
+    saveDesignAs: 'Lưu thành…',
     propertiesTab: 'Thuộc tính',
     layersTab: 'Lớp',
     fontsTab: 'Phông chữ',

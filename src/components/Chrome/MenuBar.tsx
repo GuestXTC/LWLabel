@@ -31,6 +31,7 @@ export interface MenuBarProps {
   onNew: () => void;
   onOpen: () => void;
   onSave: () => void;
+  onSaveAs: () => void;
   onTemplateLibrary: () => void;
   onStarterLibrary: () => void;
   onPrintJobs: () => void;
@@ -95,6 +96,7 @@ export function MenuBar(p: MenuBarProps) {
             <DropdownItem icon={DocumentPlusIcon} onClick={p.onNew}>{c.newDesign}</DropdownItem>
             <DropdownItem icon={FolderOpenIcon} onClick={p.onOpen}>{c.openDesign}</DropdownItem>
             <DropdownItem icon={ArrowDownTrayIcon} onClick={p.onSave}>{c.saveDesign}</DropdownItem>
+            <DropdownItem icon={DocumentArrowDownIcon} onClick={p.onSaveAs}>{c.saveDesignAs}</DropdownItem>
             <DropdownItem icon={RectangleGroupIcon} onClick={p.onTemplateLibrary}>{p.templateLibraryLabel}</DropdownItem>
             <DropdownItem icon={SquaresPlusIcon} onClick={p.onStarterLibrary}>{p.starterLibraryLabel}</DropdownItem>
             <DropdownItem icon={ClipboardDocumentListIcon} onClick={p.onPrintJobs}>{p.printJobsLabel}</DropdownItem>

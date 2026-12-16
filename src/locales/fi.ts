@@ -1166,6 +1166,7 @@ const fi = {
     deletePageConfirm: 'Poistetaanko nykyinen sivu?',
     openDesign: 'Avaa rakenne',
     saveDesign: 'Tallenna rakenne',
+    saveDesignAs: 'Tallenna nimellä…',
     propertiesTab: 'Ominaisuudet',
     layersTab: 'Tasot',
     fontsTab: 'Fontit',

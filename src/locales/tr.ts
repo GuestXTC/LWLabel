@@ -1166,6 +1166,7 @@ const tr = {
     deletePageConfirm: 'Geçerli sayfa silinsin mi?',
     openDesign: 'Tasarım Aç',
     saveDesign: 'Tasarım Kaydet',
+    saveDesignAs: 'Farklı kaydet…',
     propertiesTab: 'Özellikler',
     layersTab: 'Katmanlar',
     fontsTab: 'Yazı Tipleri',

@@ -1160,6 +1160,7 @@ const ca = {
     deletePageConfirm: 'Vols eliminar la pàgina actual?',
     openDesign: 'Obre un disseny',
     saveDesign: 'Desa el disseny',
+    saveDesignAs: 'Desa com a…',
     propertiesTab: 'Propietats',
     layersTab: 'Capes',
     fontsTab: 'Tipus de lletra',

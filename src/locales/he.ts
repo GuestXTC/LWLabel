@@ -1166,6 +1166,7 @@ const he = {
     deletePageConfirm: 'למחוק את הדף הנוכחי?',
     openDesign: 'פתח עיצוב',
     saveDesign: 'שמור עיצוב',
+    saveDesignAs: 'שמור בשם…',
     propertiesTab: 'מאפיינים',
     layersTab: 'שכבות',
     fontsTab: 'גופנים',

@@ -1166,6 +1166,7 @@ const hu = {
     deletePageConfirm: 'Törli az aktuális oldalt?',
     openDesign: 'Terv megnyitása',
     saveDesign: 'Terv mentése',
+    saveDesignAs: 'Mentés másként…',
     propertiesTab: 'Tulajdonságok',
     layersTab: 'Rétegek',
     fontsTab: 'Betűtípusok',

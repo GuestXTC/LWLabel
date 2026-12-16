@@ -1166,6 +1166,7 @@ const hr = {
     deletePageConfirm: 'Izbrisati trenutnu stranicu?',
     openDesign: 'Otvori dizajn',
     saveDesign: 'Spremi dizajn',
+    saveDesignAs: 'Spremi kao…',
     propertiesTab: 'Svojstva',
     layersTab: 'Slojevi',
     fontsTab: 'Fontovi',

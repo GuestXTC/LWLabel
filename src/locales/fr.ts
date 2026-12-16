@@ -1166,6 +1166,7 @@ const fr = {
     deletePageConfirm: 'Supprimer la page actuelle ?',
     openDesign: 'Ouvrir le design',
     saveDesign: 'Enregistrer le design',
+    saveDesignAs: 'Enregistrer sous…',
     propertiesTab: 'Propriétés',
     layersTab: 'Calques',
     fontsTab: 'Polices',

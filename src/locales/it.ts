@@ -1166,6 +1166,7 @@ const it = {
     deletePageConfirm: 'Eliminare la pagina corrente?',
     openDesign: 'Apri design',
     saveDesign: 'Salva design',
+    saveDesignAs: 'Salva con nome…',
     propertiesTab: 'Proprietà',
     layersTab: 'Livelli',
     fontsTab: 'Caratteri',

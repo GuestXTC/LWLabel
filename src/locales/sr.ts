@@ -1166,6 +1166,7 @@ const sr = {
     deletePageConfirm: 'Обрисати тренутну страницу?',
     openDesign: 'Отвори дизајн',
     saveDesign: 'Сачувај дизајн',
+    saveDesignAs: 'Сачувај као…',
     propertiesTab: 'Својства',
     layersTab: 'Слојеви',
     fontsTab: 'Фонтови',

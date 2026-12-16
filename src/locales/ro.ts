@@ -1166,6 +1166,7 @@ const ro = {
     deletePageConfirm: 'Ștergeți pagina curentă?',
     openDesign: 'Deschide design',
     saveDesign: 'Salvează design',
+    saveDesignAs: 'Salvează ca…',
     propertiesTab: 'Proprietăți',
     layersTab: 'Straturi',
     fontsTab: 'Fonturi',

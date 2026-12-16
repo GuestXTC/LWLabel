@@ -1166,6 +1166,7 @@ const pl = {
     deletePageConfirm: 'Usunąć bieżącą stronę?',
     openDesign: 'Otwórz projekt',
     saveDesign: 'Zapisz projekt',
+    saveDesignAs: 'Zapisz jako…',
     propertiesTab: 'Właściwości',
     layersTab: 'Warstwy',
     fontsTab: 'Czcionki',
