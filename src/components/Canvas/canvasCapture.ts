@@ -74,18 +74,20 @@ async function capturePng(group: Konva.Group, paper: Konva.Rect | null, shot: ()
   }
 }
 
-/** The label as a PNG, cropped to the group bbox or to the paper at the given ratio. Null on failure. */
+/** The label as a PNG, cropped to the group bbox or, given the target dot grid, to the paper itself.
+ *  The ratio comes from the paper's own rect measured inside the print look: its decoration shadow is
+ *  switched off there, so neither the shadow bleed nor an active view rotation can skew the scale. */
 export function captureLabelBlob(
   group: Konva.Group,
   paper: Konva.Rect | null,
-  region?: { pixelRatio: number; dots: { width: number; height: number } },
+  dots?: { width: number; height: number },
 ): Promise<Blob | null> {
   return capturePng(group, paper, () => {
     // A bare ratio keeps a screen export crisp on high-dpi displays.
-    if (!region || !paper) return { pixelRatio: 2 };
+    if (!paper || !dots) return { pixelRatio: 2 };
     // The paper rect is the region, so off-label objects cannot widen the capture.
-    const { pixelRatio, dots } = region;
-    const rect = paper.getClientRect();
+    const rect = paper.getClientRect({ skipShadow: true, skipStroke: true });
+    const pixelRatio = rect.width > 0 ? dots.width / rect.width : 1;
     return regionShot({ x: rect.x, y: rect.y, width: dots.width / pixelRatio, height: dots.height / pixelRatio }, pixelRatio);
   });
 }

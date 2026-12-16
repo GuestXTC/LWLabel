@@ -7,7 +7,7 @@
 | 渠道 | 地址 |
 | --- | --- |
 | GitHub Releases | <https://github.com/GuestXTC/LWLabel/releases/latest> |
-| 当前版本直链 | <https://github.com/GuestXTC/LWLabel/releases/download/v0.0.7/LWLabel_0.0.7_x64-setup.exe> |
+| 当前版本直链 | <https://github.com/GuestXTC/LWLabel/releases/download/v0.0.8/LWLabel_0.0.8_x64-setup.exe> |
 | 更新清单 | <https://github.com/GuestXTC/LWLabel/releases/latest/download/latest.json> |
 | Gitee 仓库 | <https://gitee.com/GuestXTC/LWLabel> |
 
@@ -15,6 +15,7 @@
 
 | 版本 | 安装包 | 主要变更 |
 | --- | --- | --- |
+| 0.0.8（0.08） | `LWLabel_0.0.8_x64-setup.exe` | 修复打印内容相对标签纸偏小、右侧底部留白：抓取标签位图时误把白纸投影宽度算进像素比（TSPL 直发 / GDI / 系统打印位图同修） |
 | 0.0.7（0.07） | `LWLabel_0.0.7_x64-setup.exe` | 修复「系统字体」下拉选中本机字体无效；常用系统字体（微软雅黑/黑体/宋体/等线/楷体/仿宋/Arial 等）置顶；重启后自动重新载入设计引用的系统字体 |
 | 0.0.6（0.06） | `LWLabel_0.0.6_x64-setup.exe` | 修复 TSPL 直发 `PRINT 1,n` 份数参数顺序错误导致的「打多张只出一张」；GDI 通道按份数循环出页；ZPL `^PQ` 不变 |
 | 0.0.5（0.05） | `LWLabel_0.0.5_x64-setup.exe` | Release 附带 `latest.json` + `.sig`，应用内自动更新打通；因旧私钥缺失，生成新密钥对并替换 updater 公钥 |

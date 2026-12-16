@@ -1049,13 +1049,13 @@ export const LabelCanvas = forwardRef<LabelCanvasHandle, Props>(function LabelCa
           const group = rotationGroupRef.current;
           const paper = labelPaperRef.current;
           if (!group || !paper) return Promise.resolve(null);
-          // The region is the paper itself, so the ratio comes from the paper's
-          // stage width — never from dpmm/scale, which would crop a different
-          // area whenever the caller asks for another density (TSPL prints at
-          // 8 dpmm while the canvas may draw the label at 6).
-          const paperWidth = paper.getClientRect().width;
-          const pixelRatio = paperWidth > 0 ? dots.width / paperWidth : 1;
-          return captureLabelBlob(group, paper, { pixelRatio, dots });
+          // The region is the paper itself, measured inside the capture look
+          // (shadow off, rotation reset) — never from dpmm/scale, which would
+          // crop a different area whenever the caller asks for another density
+          // (TSPL prints at 8 dpmm while the canvas may draw the label at 6),
+          // and never from an outer getClientRect, whose decoration shadow
+          // would inflate the paper and shrink every printed dot.
+          return captureLabelBlob(group, paper, dots);
         },
         captureLabel: () => labelCapture(rotationGroupRef.current, labelPaperRef.current),
       };
