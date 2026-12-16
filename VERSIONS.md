@@ -7,7 +7,7 @@
 | 渠道 | 地址 |
 | --- | --- |
 | GitHub Releases | <https://github.com/GuestXTC/LWLabel/releases/latest> |
-| 当前版本直链 | <https://github.com/GuestXTC/LWLabel/releases/download/v0.0.10/LWLabel_0.0.10_x64-setup.exe> |
+| 当前版本直链 | <https://github.com/GuestXTC/LWLabel/releases/download/v0.0.11/LWLabel_0.0.11_x64-setup.exe> |
 | 更新清单 | <https://github.com/GuestXTC/LWLabel/releases/latest/download/latest.json> |
 | Gitee 仓库 | <https://gitee.com/GuestXTC/LWLabel> |
 
@@ -15,6 +15,7 @@
 
 | 版本 | 安装包 | 主要变更 |
 | --- | --- | --- |
+| 0.0.11（0.11） | `LWLabel_0.0.11_x64-setup.exe` | 双击标签上的文字直接就地编辑（回车/失焦提交，Esc 取消，多行 Ctrl+回车提交）；非文字对象仍打开右侧属性面板 |
 | 0.0.10（0.10） | `LWLabel_0.0.10_x64-setup.exe` | 去掉顶部右上角打印预览按钮与版本号徽章；启动静默查更新，有新版本只显示「有更新」文字，点击到 GitHub Releases 下载 |
 | 0.0.9（0.09） | `LWLabel_0.0.9_x64-setup.exe` | 修复 CI fmt 检查失败（gdi.rs 按 rustfmt 排版）；属性面板把「背景」「默认图形样式」移到最底部 |
 | 0.0.8（0.08） | `LWLabel_0.0.8_x64-setup.exe` | 修复打印内容相对标签纸偏小、右侧底部留白：抓取标签位图时误把白纸投影宽度算进像素比（TSPL 直发 / GDI / 系统打印位图同修） |
