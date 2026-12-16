@@ -60,10 +60,34 @@ describe('directorySystemFonts', () => {
     vi.mocked(listSystemFonts).mockResolvedValue([
       font('Noto Sans SC', 'Bold', 'NotoSansSC-Bold.ttf', true),
       font('Microsoft YaHei', 'Regular', 'msyh.ttc'),
-      font('Arial', 'Regular', 'arial.ttf'),
-      { ...font('Broken', 'Regular', 'broken.fon'), file_name: 'broken.fon' },
+      { ...font('Arial', 'Regular', 'arial.ttf') },
+      font('Broken', 'Regular', 'broken.fon'),
     ] as never);
     const got = await directorySystemFonts();
-    expect(got.map((f) => f.file_name)).toEqual(['arial.ttf', 'msyh.ttc']);
+    expect(got.map((f) => f.file_name)).toEqual(['msyh.ttc', 'arial.ttf']);
+  });
+
+  it('常用字族排在最上面，其余按字族名排在后面', async () => {
+    vi.mocked(listSystemFonts).mockResolvedValue([
+      font('ZCOOL XiaoWei', 'Regular', 'ZCOOLXiaoWei-Regular.ttf'),
+      font('SimSun', 'Regular', 'simsun.ttc'),
+      font('Alibaba PuHuiTi', 'Regular', 'AlibabaPuHuiTi.ttf'),
+      font('Arial', 'Bold', 'arialbd.ttf'),
+      font('Microsoft YaHei', 'Regular', 'msyh.ttc'),
+      font('Arial', 'Regular', 'arial.ttf'),
+      font('黑体', 'Regular', 'simhei.ttf'),
+      font('DengXian', 'Regular', 'Deng.ttf'),
+    ] as never);
+    const got = await directorySystemFonts();
+    expect(got.map((f) => f.family)).toEqual([
+      'Microsoft YaHei',
+      '黑体',
+      'SimSun',
+      'DengXian',
+      'Arial',
+      'Arial',
+      'Alibaba PuHuiTi',
+      'ZCOOL XiaoWei',
+    ]);
   });
 });

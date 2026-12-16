@@ -1,4 +1,4 @@
-import { MAX_FONT_BYTES, loadFontBytes } from '@zplab/core/lib/fontCache';
+import { MAX_FONT_BYTES, getFontFamily, hasFontBytes, loadFontBytes } from '@zplab/core/lib/fontCache';
 import { listSystemFonts, readSystemFont, type SystemFont } from './systemFonts';
 
 /** .ttc/.fon 里 .fon 前端载不进 FontFace；.ttc 由后端拆出第一个字面后就能用。 */
@@ -59,6 +59,34 @@ export function fontFamilyLabel(f: SystemFont): string {
   return style && style.toLowerCase() !== 'regular' ? `${f.family} ${style}` : f.family;
 }
 
+/** 家族名归一化：忽略大小写、空格和连字符，中文按原样比较。 */
+const norm = (s: string) => s.replace(/[\s\-_]/g, '').toLowerCase();
+
+/**
+ * 「系统字体」分组里排在最上面的常用字族，按日常使用频率排序。
+ * 字族名用英文/中文两套写法兜底（不同系统语言下 name 表命中的语言不同），
+ * 本机没装的自动跳过，其余字体仍按字族名排在后面。
+ */
+const COMMON_FAMILY_GROUPS: readonly (readonly string[])[] = [
+  ['Microsoft YaHei', '微软雅黑'],
+  ['SimHei', '黑体'],
+  ['SimSun', '宋体'],
+  ['DengXian', '等线'],
+  ['KaiTi', '楷体'],
+  ['FangSong', '仿宋'],
+  ['NSimSun', '新宋体'],
+  ['Arial'],
+  ['Times New Roman'],
+  ['Consolas'],
+  ['Calibri'],
+];
+const COMMON_RANK = new Map<string, number>();
+COMMON_FAMILY_GROUPS.forEach((names, rank) => {
+  for (const name of names) COMMON_RANK.set(norm(name), rank);
+});
+/** 常用字族取 0…N-1，其它字族统一排在最后（同档内保持字族名顺序）。 */
+const commonRank = (f: SystemFont): number => COMMON_RANK.get(norm(f.family)) ?? COMMON_FAMILY_GROUPS.length;
+
 /**
  * 本机 Windows Fonts 目录里可用的字体（排除随包内置的那批），
  * 字体下拉最下面单独一组，用来临时借用系统里已装的字体。
@@ -66,7 +94,7 @@ export function fontFamilyLabel(f: SystemFont): string {
  */
 export async function directorySystemFonts(): Promise<SystemFont[]> {
   const all = await usableSystemFonts();
-  return all.filter((f) => !f.bundled);
+  return all.filter((f) => !f.bundled).sort((a, b) => commonRank(a) - commonRank(b));
 }
 
 const FALLBACK_SYSTEM: readonly { family: string; file: string }[] = [
@@ -128,6 +156,39 @@ export async function loadSystemFont(font: SystemFont): Promise<void> {
   await loadFontBytes(bytes, font.file_name);
 }
 
+/** 同一个文件名的加载只跑一趟；成功后缓存列表，失败清掉以便下次重试。 */
+const systemFontLoads = new Map<string, Promise<void>>();
+let systemFontList: Promise<SystemFont[]> | null = null;
+
+/**
+ * 设计里引用了本机的系统字体（printerFontName 是字体文件名）时，重新从系统字体目录读进缓存。
+ * 中文字体动辄 10–25MB，localStorage 配额放不下，重启后只能靠这里按需补回来；
+ * 已缓存（用户上传的、内置的、本次会话里选过的）直接跳过。
+ */
+export function ensureSystemFontByName(fileName: string): Promise<void> {
+  if (!fileName) return Promise.resolve();
+  const key = fileName.toLowerCase();
+  const running = systemFontLoads.get(key);
+  if (running) return running;
+  if (hasFontBytes(fileName) && getFontFamily(fileName)) return Promise.resolve();
+  const job = (async () => {
+    try {
+      systemFontList ??= usableSystemFonts();
+      const all = await systemFontList;
+      const hit = all.find((f) => f.file_name.toLowerCase() === key);
+      if (!hit || hit.restricted) return;
+      const bytes = await readSystemFont(hit.path);
+      await loadFontBytes(bytes, hit.file_name);
+    } catch {
+      systemFontList = null;
+    } finally {
+      systemFontLoads.delete(key);
+    }
+  })();
+  systemFontLoads.set(key, job);
+  return job;
+}
+
 /** 打开模板时要同步挑字体（调用方不等异步），所以列表在启动时预取一份。 */
 let cache: SystemFont[] = [];
 
@@ -155,11 +216,7 @@ const CJK_FALLBACKS = [
   '宋体',
 ];
 
-/** 家族名归一化：忽略大小写、空格和连字符，中文按原样比较。 */
-const norm = (s: string) => s.replace(/[\s\-_]/g, '').toLowerCase();
-
-/**
- * ZPL 的 ^A 表达不了字族，导入后按系统字体挑一个顶上。
+/** ZPL 的 ^A 表达不了字族，导入后按系统字体挑一个顶上。
  * 这里挑一个本机可用的字体文件顶上去：先精确匹配字族，再按中文黑体的常见替代顺序。
  */
 export function findSystemFontFor(families: readonly string[]): SystemFont | undefined {

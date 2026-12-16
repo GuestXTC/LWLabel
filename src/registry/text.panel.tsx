@@ -1,7 +1,7 @@
-import { useState, useEffect } from "react";
+import { useMemo, useState, useEffect } from "react";
 import type { ObjectTypeUi } from "./panelTypes";
 import { useT } from "../hooks/useT";
-import { useSystemDirectoryFontGroup } from "../hooks/useSystemDirectoryFontGroup";
+import { useSystemDirectoryFonts } from "../hooks/useSystemDirectoryFontGroup";
 import { buttonCls, labelCls } from "../components/Properties/styles";
 import { useLabelStore } from "../store/labelStore";
 import { currentObjects, currentPageLabel } from "../store/labelStore.selectors";
@@ -44,14 +44,16 @@ export const textPanel: ObjectTypeUi<TextProps> = {
     );
 
     const fontGroups = fontSelectGroups(label, t, t.registry.text.useLabelDefault, undefined, p.fontId);
-    const systemDirGroup = useSystemDirectoryFontGroup();
+    const { fonts: dirFonts, group: systemDirGroup } = useSystemDirectoryFonts();
     // 本机（Windows）已安装字体：选中即把字节送进字体缓存，画布与 PDF 立刻用它渲染。
     const [sysFonts, setSysFonts] = useState<SystemFont[]>([]);
     useEffect(() => {
       void curatedSystemFonts().then(setSysFonts);
     }, []);
+    // 内置字体和「系统字体」分组里的本机字体放在一起解析：两组的 sys: 值都要认。
+    const allSysFonts = useMemo(() => [...sysFonts, ...dirFonts], [sysFonts, dirFonts]);
     const sysMatch = p.printerFontName
-      ? sysFonts.find((f) => f.file_name.toLowerCase() === (p.printerFontName as string).toLowerCase())
+      ? allSysFonts.find((f) => f.file_name.toLowerCase() === (p.printerFontName as string).toLowerCase())
       : undefined;
     const sysGroup = fontPrimaryGroup(t.registry.text.useLabelDefault, sysFonts);
     // 手动填的文件名不在系统列表里时也要能显示在触发器上。
@@ -85,7 +87,7 @@ export const textPanel: ObjectTypeUi<TextProps> = {
               groups={[...(sysFonts.length > 0 ? [sysGroup] : fontGroups.slice(0, 1)), ...fontGroups.slice(1), ...fileGroup, ...systemDirGroup]}
               onChange={(v) => {
                 if (v.startsWith(SYSTEM_FONT_PREFIX)) {
-                  const font = parseSystemFontValue(v, sysFonts);
+                  const font = parseSystemFontValue(v, allSysFonts);
                   if (!font) return;
                   void loadSystemFont(font)
                     .then(() => onChange({ fontId: undefined, printerFontName: font.file_name }))
