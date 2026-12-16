@@ -1,6 +1,6 @@
 [package]
 name = "zplab"
-version = "0.0.9"
+version = "0.0.10"
 description = "LWLabel desktop shell"
 authors = ["u8array"]
 license = "MIT"

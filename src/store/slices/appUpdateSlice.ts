@@ -20,11 +20,11 @@ export type AppUpdatePhase =
 
 export interface AppUpdateSlice {
   /** Session-only (not persisted, not undoable): single source for the
-   *  startup banner and the settings tab, so both surfaces agree and a
+   *  ribbon update hint and the settings tab, so both surfaces agree and a
    *  second install cannot start while one is in flight. */
   appUpdate: AppUpdatePhase;
-  /** User-initiated only — nothing runs at startup. Every check reports its
-   *  outcome, because the click that started it expects an answer. */
+  /** Checked silently once at startup (so the ribbon can show the text hint)
+   *  and on demand from the settings tab. */
   checkForAppUpdate: () => Promise<void>;
   installAppUpdate: () => Promise<void>;
   dismissAppUpdate: () => void;

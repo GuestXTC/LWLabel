@@ -24,7 +24,10 @@
     "fs:allow-write-file",
     {
       "identifier": "opener:allow-open-url",
-      "allow": [{ "url": "https://gitee.com/GuestXTC/all-zplab-printer-versions" }]
+      "allow": [
+        { "url": "https://gitee.com/GuestXTC/all-zplab-printer-versions" },
+        { "url": "https://github.com/GuestXTC/LWLabel/releases/latest" }
+      ]
     }
   ]
 }
