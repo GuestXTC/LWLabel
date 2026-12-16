@@ -119,7 +119,7 @@ export function OutputDialog({ zpl, source, facts, onClose, onPrintImage, onPrin
   useEffect(focusPrintForm, []);
   // 打印份数：Zebra 通道写进 ^PQ，一份 = 一张标签；系统打印交给操作系统的份数设置。
   // 召回格式和带 overlay 的页面按打印机里的字节打印，改 ^PQ 不会生效，这时不显示该字段。
-  // TSPL 队列例外：它不发送 ZPL，而是把整页画成位图后用 PRINT n,1 控制份数，所以照样可调。
+  // TSPL 队列例外：它不发送 ZPL，而是把整页画成位图后用 PRINT 1,n 控制份数，所以照样可调。
   const quantitySteersDesign = useLabelStore(designQuantitySteersSend);
   const localDevice = ways.devices.local.devices.find((d) => d.system_name === ways.devices.local.selectedId);
   const tsplLocal = ways.way === "local" && localDevice !== undefined && printerCommandSet(localDevice) === "tspl";
@@ -295,7 +295,7 @@ export function OutputDialog({ zpl, source, facts, onClose, onPrintImage, onPrin
                   <SegmentedStrip label={loc.wayHeading} segments={waySegments} current={ways.way} onPick={ways.choose} />
                 </div>
               </div>
-              {/* ZPL 通道把份数写成 ^PQ；TSPL 队列画位图后写 PRINT n,1；系统打印由操作系统的对话框问份数。 */}
+              {/* ZPL 通道把份数写成 ^PQ；TSPL 队列画位图后写 PRINT 1,n；系统打印由操作系统的对话框问份数。 */}
               {source === "label" && quantityApplies && query.labels > 0 && (
                 <div className="px-3 py-2.5 border-b border-border">
                   <PrintQuantityInput command={tsplLocal ? "PRINT" : "^PQ"} />

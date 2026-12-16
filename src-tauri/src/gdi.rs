@@ -43,6 +43,8 @@ pub async fn print_gdi_bitmap(
     return Err("no printer".to_string());
   }
   let origin = origin.unwrap_or_default().sanitized();
+  // 份数走这个通道时由这里展开成多页：驱动层按页收位图，一页就是一张标签。
+  let copies = origin.copies.unwrap_or(1).clamp(1, 9999) as usize;
   let bits = base64::engine::general_purpose::STANDARD
     .decode(bits_b64.as_bytes())
     .map_err(|e| format!("bad payload: {e}"))?;
@@ -60,7 +62,7 @@ pub async fn print_gdi_bitmap(
     let target = printer.clone();
     let started = std::time::Instant::now();
     let outcome =
-      tauri::async_runtime::spawn_blocking(move || imp::draw(&target, &bits, width, height))
+      tauri::async_runtime::spawn_blocking(move || imp::draw(&target, &bits, width, height, copies))
         .await
         .map_err(|e| e.to_string())
         .and_then(|r| r);
@@ -89,7 +91,7 @@ pub async fn print_gdi_bitmap(
   }
   #[cfg(not(windows))]
   {
-    let _ = (bits, dpi, origin);
+    let _ = (bits, dpi, origin, copies);
     Err("the GDI channel is Windows-only; use native or RAW".to_string())
   }
 }
@@ -190,7 +192,7 @@ mod imp {
       .collect()
   }
 
-  pub fn draw(printer: &str, bits: &[u8], width: u32, height: u32) -> Result<(), String> {
+  pub fn draw(printer: &str, bits: &[u8], width: u32, height: u32, copies: usize) -> Result<(), String> {
     debug_assert_eq!(bits.len(), bitmap_len(width, height));
     let driver = wide("WINSPOOL");
     let device = wide(printer);
@@ -275,47 +277,50 @@ mod imp {
         Err(format!("StartDoc failed for {printer}")),
       );
     }
-    let page = unsafe { StartPage(hdc) };
-    if page <= 0 {
-      return finish(
-        hdc,
-        true,
-        false,
-        Err(format!("StartPage failed for {printer}")),
-      );
-    }
-    let blit = unsafe {
-      StretchDIBits(
-        hdc,
-        0,
-        0,
-        width as i32,
-        height as i32,
-        0,
-        0,
-        width as i32,
-        height as i32,
-        bits.as_ptr() as *const c_void,
-        &bmi,
-        DIB_RGB_COLORS,
-        SRCCOPY,
-      )
-    };
-    if blit <= 0 {
-      return finish(
-        hdc,
-        true,
-        true,
-        Err(format!("StretchDIBits failed for {printer}")),
-      );
-    }
-    if unsafe { EndPage(hdc) } <= 0 {
-      return finish(
-        hdc,
-        true,
-        false,
-        Err(format!("EndPage failed for {printer}")),
-      );
+    // 份数 = 同一张位图重复 StartPage/EndPage，驱动据此出多张标签。
+    for _ in 0..copies.max(1) {
+      let page = unsafe { StartPage(hdc) };
+      if page <= 0 {
+        return finish(
+          hdc,
+          true,
+          false,
+          Err(format!("StartPage failed for {printer}")),
+        );
+      }
+      let blit = unsafe {
+        StretchDIBits(
+          hdc,
+          0,
+          0,
+          width as i32,
+          height as i32,
+          0,
+          0,
+          width as i32,
+          height as i32,
+          bits.as_ptr() as *const c_void,
+          &bmi,
+          DIB_RGB_COLORS,
+          SRCCOPY,
+        )
+      };
+      if blit <= 0 {
+        return finish(
+          hdc,
+          true,
+          true,
+          Err(format!("StretchDIBits failed for {printer}")),
+        );
+      }
+      if unsafe { EndPage(hdc) } <= 0 {
+        return finish(
+          hdc,
+          true,
+          false,
+          Err(format!("EndPage failed for {printer}")),
+        );
+      }
     }
     if unsafe { EndDoc(hdc) } <= 0 {
       return finish(
