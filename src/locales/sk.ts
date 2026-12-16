@@ -1105,6 +1105,8 @@ const sk = {
     dismiss: 'Zavrieť',
     updateInstalled: 'Aktualizácia nainštalovaná. Reštartujte na použitie.',
     updateRestart: 'Reštartovať teraz',
+    printerMissingFmt: 'Tlačiareň uložená v tomto súbore sa na tomto počítači nenašla: {name}. Vyberte tlačiareň ručne.',
+
     replacedByAgentFmt: 'Agent nahradil štítok. Objekty v predchádzajúcom: {n}',
     restoreReplaced: 'Obnoviť predchádzajúci štítok',
     restoredFromAgentFmt: 'Predchádzajúci štítok je späť. Objekty v návrhu agenta: {n}',

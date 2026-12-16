@@ -1105,6 +1105,8 @@ const no = {
     dismiss: 'Lukk',
     updateInstalled: 'Oppdatering installert. Start på nytt for å bruke.',
     updateRestart: 'Start på nytt nå',
+    printerMissingFmt: 'Skriveren som er lagret i denne filen ble ikke funnet på denne datamaskinen: {name}. Velg en skriver manuelt.',
+
     replacedByAgentFmt: 'En agent erstattet etiketten. Objekter i den forrige: {n}',
     restoreReplaced: 'Gjenopprett forrige etikett',
     restoredFromAgentFmt: 'Den forrige etiketten er tilbake. Objekter i agentens design: {n}',

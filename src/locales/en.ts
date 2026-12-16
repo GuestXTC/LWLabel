@@ -1105,6 +1105,8 @@ const en = {
     dismiss: 'Dismiss',
     updateInstalled: 'Update installed. Restart to apply.',
     updateRestart: 'Restart now',
+    printerMissingFmt: 'Printer saved in this file was not found on this machine: {name}. Please choose a printer manually.',
+
     replacedByAgentFmt: 'An agent replaced the label. Objects in the previous one: {n}',
     restoreReplaced: 'Restore previous label',
     restoredFromAgentFmt: "The previous label is back. Objects in the agent's design: {n}",

@@ -1105,6 +1105,8 @@ const lv = {
     dismiss: 'Aizvērt',
     updateInstalled: 'Atjauninājums instalēts. Restartējiet, lai lietotu.',
     updateRestart: 'Restartēt tagad',
+    printerMissingFmt: 'Šajā failā saglabātais printeris šajā datorā netika atrasts: {name}. Lūdzu, izvēlieties printeri manuāli.',
+
     replacedByAgentFmt: 'Aģents aizstāja etiķeti. Objekti iepriekšējā: {n}',
     restoreReplaced: 'Atjaunot iepriekšējo etiķeti',
     restoredFromAgentFmt: 'Iepriekšējā etiķete ir atgriezta. Objekti aģenta dizainā: {n}',

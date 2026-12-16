@@ -1105,6 +1105,8 @@ const da = {
     dismiss: 'Luk',
     updateInstalled: 'Opdatering installeret. Genstart for at anvende.',
     updateRestart: 'Genstart nu',
+    printerMissingFmt: 'Printeren, der er gemt i denne fil, blev ikke fundet på denne computer: {name}. Vælg en printer manuelt.',
+
     replacedByAgentFmt: 'En agent erstattede etiketten. Objekter i den forrige: {n}',
     restoreReplaced: 'Gendan forrige etiket',
     restoredFromAgentFmt: 'Den forrige etiket er tilbage. Objekter i agentens design: {n}',

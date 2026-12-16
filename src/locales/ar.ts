@@ -1105,6 +1105,8 @@ const ar = {
     dismiss: 'إغلاق',
     updateInstalled: 'تم تثبيت التحديث. أعد التشغيل للتطبيق.',
     updateRestart: 'أعد التشغيل الآن',
+    printerMissingFmt: 'الطابعة المحفوظة في هذا الملف غير موجودة على هذا الجهاز: {name}. يرجى اختيار طابعة يدويًا.',
+
     replacedByAgentFmt: 'استبدل وكيل الملصق. الكائنات في السابق: {n}',
     restoreReplaced: 'استعادة ملصق سابق',
     restoredFromAgentFmt: 'عاد الملصق السابق. الكائنات في تصميم الوكيل: {n}',

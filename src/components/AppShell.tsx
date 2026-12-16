@@ -134,6 +134,8 @@ export function AppShell() {
   const autosaveText = autosaveStrings(locale);
   const userError = useLabelStore((s) => s.userError);
   const clearUserError = useLabelStore((s) => s.clearUserError);
+  const printerNotice = useLabelStore((s) => s.printerNotice);
+  const dismissPrinterNotice = useLabelStore((s) => s.dismissPrinterNotice);
   const replacedDesign = useLabelStore((s) => s.replacedDesign);
   const restoreReplacedDesign = useLabelStore((s) => s.restoreReplacedDesign);
   const dismissReplacedDesign = useLabelStore((s) => s.dismissReplacedDesign);
@@ -349,6 +351,18 @@ export function AppShell() {
             className="shrink-0 px-2 py-0.5 rounded border border-border text-muted hover:text-text transition-colors"
           >
             {autosaveText.discard}
+          </button>
+        </div>
+      )}
+      {printerNotice && (
+        <div className="shrink-0 flex items-center gap-3 px-4 py-2 bg-warning/10 border-b border-warning/40 font-mono text-[10px] text-warning">
+          <span className="flex-1">{formatTemplate(t.app.printerMissingFmt, { name: printerNotice })}</span>
+          <button
+            onClick={dismissPrinterNotice}
+            className="text-warning/70 hover:text-warning transition-colors"
+            aria-label={t.app.dismiss}
+          >
+            <XMarkIcon className="w-3.5 h-3.5" />
           </button>
         </div>
       )}

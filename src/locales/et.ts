@@ -1105,6 +1105,8 @@ const et = {
     dismiss: 'Sulge',
     updateInstalled: 'Värskendus installitud. Taaskäivita rakendamiseks.',
     updateRestart: 'Taaskäivita kohe',
+    printerMissingFmt: 'Selles failis salvestatud printerit sellest arvutist ei leitud: {name}. Valige printer käsitsi.',
+
     replacedByAgentFmt: 'Agent asendas etiketi. Objekte eelmises: {n}',
     restoreReplaced: 'Taasta eelmine etikett',
     restoredFromAgentFmt: 'Eelmine etikett on tagasi. Objekte agendi kujunduses: {n}',

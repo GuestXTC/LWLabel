@@ -1100,6 +1100,8 @@ const vi = {
     dismiss: 'Loại bỏ',
     updateInstalled: 'Đã cài đặt bản cập nhật. Khởi động lại để áp dụng.',
     updateRestart: 'Khởi động lại ngay bây giờ',
+    printerMissingFmt: 'Máy in đã lưu trong tệp này không được tìm thấy trên máy này: {name}. Vui lòng chọn máy in thủ công.',
+
     replacedByAgentFmt: 'Một đại lý thay thế nhãn. Các đối tượng ở phần trước: {n}',
     restoreReplaced: 'Khôi phục nhãn trước đó',
     restoredFromAgentFmt: 'Nhãn trước đã trở lại. Số đối tượng trong thiết kế của agent: {n}',

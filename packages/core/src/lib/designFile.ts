@@ -11,6 +11,7 @@ import {
 } from "../types/Variable";
 import { dbSourceRefSchema, type DbSourceRef } from "../types/DataSource";
 import { printFormSchema, type PrintFormDefinition } from "../types/PrintForm";
+import { printerBindingSchema, type PrinterBinding } from "../types/PrinterBinding";
 import { sanitisePrintForm } from "./printForm";
 import type { LabelObject } from "../types/Group";
 import { pageHostCommands, withoutRepeat } from "../types/Group";
@@ -56,6 +57,9 @@ export interface DesignFile {
   dataSource: DbSourceRef | null;
   /** Optional print-time data entry form. */
   printForm: PrintFormDefinition | null;
+  /** Optional: the printer this design was last saved with. Absent when no
+   *  printer has been chosen or the file was written by an older build. */
+  printer?: PrinterBinding | null;
 }
 
 // Two distinct shapes share the base fields:
@@ -123,6 +127,8 @@ const designFileSchema = z.object({
   dataSource: dbSourceRefSchema.optional().catch(undefined),
   // A malformed form drops rather than rejecting the whole design.
   printForm: printFormSchema.optional().catch(undefined),
+  // Comfort metadata like dataSource: a malformed printer binding is dropped, not fatal.
+  printer: printerBindingSchema.optional().catch(undefined),
 });
 
 /** A design from another tool (or a pre-geometry file) can arrive without a
@@ -190,6 +196,7 @@ export function parseDesignFile(text: string): DesignFileResult {
       columnMapping: parsed.data.csvMapping ?? null,
       dataSource: parsed.data.dataSource ?? null,
       printForm: sanitisePrintForm(parsed.data.printForm ?? null, variables),
+      printer: parsed.data.printer ?? null,
     });
   }
 
@@ -309,6 +316,7 @@ interface SerializedDesign {
   csvMapping?: ColumnMapping;
   dataSource?: DbSourceRef;
   printForm?: PrintFormDefinition;
+  printer?: PrinterBinding;
 }
 
 export function serializeDesign(
@@ -318,6 +326,7 @@ export function serializeDesign(
   columnMapping: ColumnMapping | null = null,
   dataSource: DbSourceRef | null = null,
   printForm: PrintFormDefinition | null = null,
+  printer: PrinterBinding | null = null,
 ): string {
   const payload: SerializedDesign = {
     schemaVersion: CURRENT_DESIGN_SCHEMA_VERSION,
@@ -328,6 +337,7 @@ export function serializeDesign(
   if (columnMapping) payload.csvMapping = columnMapping;
   if (dataSource) payload.dataSource = dataSource;
   if (printForm && printForm.fields.length > 0) payload.printForm = printForm;
+  if (printer) payload.printer = printer;
   return JSON.stringify(payload, null, 2);
 }
 

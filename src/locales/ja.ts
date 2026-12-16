@@ -1105,6 +1105,8 @@ const ja = {
     dismiss: '閉じる',
     updateInstalled: 'アップデートをインストールしました。適用するには再起動してください。',
     updateRestart: '今すぐ再起動',
+    printerMissingFmt: 'このファイルに保存されたプリンターがこの PC に見つかりません：{name}。手動でプリンターを選択してください。',
+
     replacedByAgentFmt: 'エージェントがラベルを置き換えました。以前のラベルのオブジェクト: {n}',
     restoreReplaced: '以前のラベルを復元',
     restoredFromAgentFmt: '以前のラベルに戻りました。エージェントのデザインのオブジェクト: {n}',

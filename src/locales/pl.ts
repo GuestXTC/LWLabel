@@ -1105,6 +1105,8 @@ const pl = {
     dismiss: 'Zamknij',
     updateInstalled: 'Aktualizacja zainstalowana. Uruchom ponownie, aby zastosować.',
     updateRestart: 'Uruchom ponownie teraz',
+    printerMissingFmt: 'Drukarka zapisana w tym pliku nie została znaleziona na tym komputerze: {name}. Wybierz drukarkę ręcznie.',
+
     replacedByAgentFmt: 'Agent zastąpił etykietę. Obiekty w poprzedniej: {n}',
     restoreReplaced: 'Przywróć poprzednią etykietę',
     restoredFromAgentFmt: 'Poprzednia etykieta wróciła. Obiekty w projekcie agenta: {n}',

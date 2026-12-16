@@ -1,4 +1,5 @@
 import { serializeDesign, designFileErrors } from '@zplab/core/lib/designFile';
+import { printerBindingForSave } from './printerBinding';
 import { useLabelStore } from '../store/labelStore';
 import { docTabsStrings } from '../locales/docTabsStrings';
 
@@ -56,7 +57,7 @@ const emit = () => {
 
 const snapshot = (): string => {
   const s = useLabelStore.getState();
-  return serializeDesign(s.label, s.pages, s.variables, s.columnMapping, s.dataSourceRef, s.printForm);
+  return serializeDesign(s.label, s.pages, s.variables, s.columnMapping, s.dataSourceRef, s.printForm, printerBindingForSave(s.printTarget));
 };
 
 const newId = () => `doc-${(seq += 1)}`;

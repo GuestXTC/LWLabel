@@ -1105,6 +1105,8 @@ const zhHans = {
     dismiss: '关闭',
     updateInstalled: '更新已安装。重启以应用。',
     updateRestart: '立即重启',
+    printerMissingFmt: '该文件保存的打印机在本机未找到：{name}，请手动选择打印机',
+
     replacedByAgentFmt: 'AI 代理替换了标签。之前标签中的对象：{n}',
     restoreReplaced: '恢复之前的标签',
     restoredFromAgentFmt: '之前的标签已恢复。AI 代理设计中的对象：{n}',

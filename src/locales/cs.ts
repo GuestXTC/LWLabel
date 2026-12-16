@@ -1105,6 +1105,8 @@ const cs = {
     dismiss: 'Zavřít',
     updateInstalled: 'Aktualizace nainstalována. Restartujte pro použití.',
     updateRestart: 'Restartovat nyní',
+    printerMissingFmt: 'Tiskárna uložená v tomto souboru nebyla na tomto počítači nalezena: {name}. Vyberte tiskárnu ručně.',
+
     replacedByAgentFmt: 'Agent nahradil štítek. Objekty v předchozím: {n}',
     restoreReplaced: 'Obnovit předchozí štítek',
     restoredFromAgentFmt: 'Předchozí štítek je zpět. Objekty v návrhu agenta: {n}',

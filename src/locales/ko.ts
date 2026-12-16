@@ -1105,6 +1105,8 @@ const ko = {
     dismiss: '닫기',
     updateInstalled: '업데이트가 설치되었습니다. 적용하려면 재시작하세요.',
     updateRestart: '지금 재시작',
+    printerMissingFmt: '이 파일에 저장된 프린터를 이 컴퓨터에서 찾을 수 없습니다: {name}. 프린터를 직접 선택하세요.',
+
     replacedByAgentFmt: '에이전트가 라벨을 교체했습니다. 이전 라벨의 개체 수: {n}',
     restoreReplaced: '이전 라벨 복원',
     restoredFromAgentFmt: '이전 라벨로 돌아왔습니다. 에이전트 디자인의 개체 수: {n}',

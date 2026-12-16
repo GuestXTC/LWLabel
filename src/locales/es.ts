@@ -1105,6 +1105,8 @@ const es = {
     dismiss: 'Cerrar',
     updateInstalled: 'Actualización instalada. Reinicia para aplicar.',
     updateRestart: 'Reiniciar ahora',
+    printerMissingFmt: 'La impresora guardada en este archivo no se encontró en este equipo: {name}. Elige una impresora manualmente.',
+
     replacedByAgentFmt: 'Un agente reemplazó la etiqueta. Objetos en la anterior: {n}',
     restoreReplaced: 'Restaurar etiqueta anterior',
     restoredFromAgentFmt: 'La etiqueta anterior ha vuelto. Objetos en el diseño del agente: {n}',

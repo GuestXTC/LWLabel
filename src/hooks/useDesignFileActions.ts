@@ -1,6 +1,7 @@
 import { useRef } from "react";
 import { useLabelStore } from "../store/labelStore";
 import { serializeDesign, designFileErrors } from "@zplab/core/lib/designFile";
+import { printerBindingForSave } from "../lib/printerBinding";
 import { readFileAsText } from "../lib/readFile";
 import { openLabelFileText } from "../lib/openLabelFile";
 import { exportXtcDoc } from "../lib/xtcDoc";
@@ -31,6 +32,7 @@ export function useDesignFileActions() {
   const columnMapping = useLabelStore((s) => s.columnMapping);
   const dataSourceRef = useLabelStore((s) => s.dataSourceRef);
   const printForm = useLabelStore((s) => s.printForm);
+  const printTarget = useLabelStore((s) => s.printTarget);
   const setUserError = useLabelStore((s) => s.setUserError);
   const clearUserError = useLabelStore((s) => s.clearUserError);
   const loadInputRef = useRef<HTMLInputElement>(null);
@@ -44,7 +46,7 @@ export function useDesignFileActions() {
     // 启动后没动过任何东西就保存：先把当前画布登记成一个标签，
     // 否则保存完没有标签可回写路径，下次又会退回「未命名」。
     ensureActiveDocument();
-    const data = serializeDesign(label, pages, variables, columnMapping, dataSourceRef, printForm);
+    const data = serializeDesign(label, pages, variables, columnMapping, dataSourceRef, printForm, printerBindingForSave(printTarget));
     // 只写三种：.lw（本应用设计 JSON，默认）、.prn（与 .lw 同内容，可选另存）
     // 和 .xtc（旧 LabelGuestXTC 工程 JSON）。
     // .ddl 仍能打开，但不回写——XML 里改了属性可能让旧驱动读不懂别人的源文件。

@@ -1105,6 +1105,8 @@ const sv = {
     dismiss: 'Stäng',
     updateInstalled: 'Uppdatering installerad. Starta om för att tillämpa.',
     updateRestart: 'Starta om nu',
+    printerMissingFmt: 'Skrivaren som sparades i den här filen hittades inte på den här datorn: {name}. Välj en skrivare manuellt.',
+
     replacedByAgentFmt: 'En agent ersatte etiketten. Objekt i den förra: {n}',
     restoreReplaced: 'Återställ föregående etikett',
     restoredFromAgentFmt: 'Den föregående etiketten är tillbaka. Objekt i agentens design: {n}',
