@@ -7,7 +7,7 @@
 | 渠道 | 地址 |
 | --- | --- |
 | GitHub Releases | <https://github.com/GuestXTC/LWLabel/releases/latest> |
-| 当前版本直链 | <https://github.com/GuestXTC/LWLabel/releases/download/v0.0.14/LWLabel_0.0.14_x64-setup.exe> |
+| 当前版本直链 | <https://github.com/GuestXTC/LWLabel/releases/download/v0.0.15/LWLabel_0.0.15_x64-setup.exe> |
 | 更新清单 | <https://github.com/GuestXTC/LWLabel/releases/latest/download/latest.json> |
 | Gitee 仓库 | <https://gitee.com/GuestXTC/LWLabel> |
 
@@ -15,6 +15,7 @@
 
 | 版本 | 安装包 | 主要变更 |
 | --- | --- | --- |
+| 0.0.15（0.15） | `LWLabel_0.0.15_x64-setup.exe` | 补齐 `core:window:allow-start-dragging` 权限，修复 0.0.14 标题栏按住左键仍无法拖动窗口的问题 |
 | 0.0.14（0.14） | `LWLabel_0.0.14_x64-setup.exe` | 自绘标题栏空白处可按住左键拖动窗口（整行启用 Tauri deep 拖动区，按钮/标签点击不受影响），双击空白处最大化/还原 |
 | 0.0.13（0.13） | `LWLabel_0.0.13_x64-setup.exe` | 新增「文件 → 另存为…」（Ctrl+Shift+S）：总是弹出保存对话框保存一份副本，当前标签仍指向原文件；同时补上 Ctrl+S 保存快捷键；37 种语言同步 |
 | 0.0.12（0.12） | `LWLabel_0.0.12_x64-setup.exe` | .lw 保存所选打印机连接；打开时自动恢复，网络/服务器/浏览器打印直连恢复，本机系统队列与 USB 先校验，找不到则保留当前选择并弹出黄色提示；多文档标签页各记各的打印机 |
