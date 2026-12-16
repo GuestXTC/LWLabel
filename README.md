@@ -36,6 +36,8 @@ Release 同时附带 `latest.json` 与 `LWLabel_0.0.13_x64-setup.exe.sig`，应�
 
 版本说明见 [`VERSIONS.md`](VERSIONS.md)。版本号每次提交加 0.01（0.01 → 0.02 → 0.03……），界面显示取末位。
 
+**LWLabel标签软件交流qq群：69909136**
+
 ```powershell
 # 静默安装（覆盖升级）
 .\LWLabel_0.0.13_x64-setup.exe /S
