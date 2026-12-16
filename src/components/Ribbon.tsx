@@ -8,6 +8,7 @@ import {
   TableCellsIcon,
   PrinterIcon,
   CursorArrowRaysIcon,
+  SparklesIcon,
 } from "@heroicons/react/24/outline";
 import { TableDialog } from "./Table/TableDialog";
 import type { TableProps } from "@zplab/core/registry/table";
@@ -25,6 +26,7 @@ export interface RibbonActions {
   onImport?: () => void;
   onExport?: () => void;
   onPrint: () => void;
+  onAi?: () => void;
   onUndo: () => void;
   onRedo: () => void;
   canUndo: boolean;
@@ -161,6 +163,7 @@ export function Ribbon(actions: RibbonActions) {
         <BigButton icon={FolderOpenIcon} label={c.open} onClick={actions.onOpen} />
         <BigButton icon={ArrowDownTrayIcon} label={c.save} onClick={actions.onSave} />
         <BigButton icon={PrinterIcon} label={c.print} onClick={actions.onPrint} accent />
+        {actions.onAi && <BigButton icon={SparklesIcon} label="AI" onClick={actions.onAi} />}
         <Sep />
         <BigButton icon={ArrowUturnLeftIcon} label={c.undo} onClick={actions.onUndo} disabled={!actions.canUndo} />
         <BigButton icon={ArrowUturnRightIcon} label={c.redo} onClick={actions.onRedo} disabled={!actions.canRedo} />
