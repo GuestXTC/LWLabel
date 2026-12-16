@@ -31,16 +31,17 @@ export function TitleBar() {
   const win = getCurrentWindow();
 
   return (
-    // 注意：这里不能再给整行加 data-tauri-drag-region。Tauri 的拖动判定会命中
-    // 祖先节点，把最小化/最大化/关闭的点击当成拖窗口，按钮就完全没反应。
-    // 拖动只交给左边的图标+应用名那一块。
-    <div className="flex h-11 shrink-0 items-center gap-1 border-b border-border bg-surface-2 pl-2">
-      {/* 图标 + 名称：品牌位，也是拖动窗口的把手 */}
-      <div data-tauri-drag-region className="flex shrink-0 items-center gap-1.5 pr-2 select-none">
+    // 整行都可以按住左键拖动窗口（含标签右侧的空白区）；Tauri 的 `deep` 模式
+    // 会自动跳过按钮/标签等可点击元素，所以最小化、最大化、关闭、标签切换、
+    // 关闭标签和「+」新建都仍然正常点击，双击空白区则最大化/还原。
+    <div
+      data-tauri-drag-region="deep"
+      className="flex h-11 shrink-0 select-none items-center gap-1 border-b border-border bg-surface-2 pl-2"
+    >
+      {/* 图标 + 名称：品牌位 */}
+      <div className="flex shrink-0 items-center gap-1.5 pr-2">
         <img src="/logo-mark.png" alt="" className="h-4 w-auto" draggable={false} />
-        <span data-tauri-drag-region className="text-[12.5px] font-semibold text-text">
-          LWLabel
-        </span>
+        <span className="text-[12.5px] font-semibold text-text">LWLabel</span>
       </div>
 
       <div className="flex min-w-0 flex-1 items-center">
