@@ -1,8 +1,9 @@
 // @vitest-environment jsdom
 import { describe, it, expect, beforeAll, afterEach, vi } from "vitest";
 import { render, cleanup, act } from "@testing-library/react";
-import { Stage, Layer, Group } from "react-konva";
+import { Stage, Layer, Group, Rect } from "react-konva";
 import type Konva from "konva";
+import type { CanvasConfig } from "konva/lib/Node";
 import { KonvaObject } from "./KonvaObject";
 import { applyPrintLook, captureLabelBlob, captureRegionBlob } from "./canvasCapture";
 import { ObjectRegistry, type LeafType } from "@zplab/core/registry";
@@ -192,5 +193,47 @@ describe("a capture while the view shows markers", () => {
     await captureRegionBlob(group, null, rect, 1);
     expect([view, drawn, getMeasuredBounds("o-text")?.width]).toEqual([50, 20, 50]);
     unmount();
+  });
+});
+
+describe("a dot capture of the paper", () => {
+  it("measures the paper itself, not its decoration shadow", async () => {
+    let group: Konva.Group | null = null;
+    let paper: Konva.Rect | null = null;
+    render(
+      <Stage width={400} height={300}>
+        <Layer>
+          <Group ref={(n) => { group = n; }}>
+            <Rect
+              ref={(n) => { paper = n; }}
+              x={10}
+              y={9}
+              width={378}
+              height={264.6}
+              fill="white"
+              shadowColor="rgba(16,17,20,0.20)"
+              shadowBlur={34}
+              shadowOffsetX={0}
+              shadowOffsetY={10}
+            />
+          </Group>
+        </Layer>
+      </Stage>,
+    );
+    const g = group as unknown as Konva.Group;
+    const p = paper as unknown as Konva.Rect;
+    // The decoration shadow widens the node's outer bounds by 2 × blur.
+    expect(p.getClientRect().width).toBeCloseTo(378 + 68, 6);
+    let shot: CanvasConfig | undefined;
+    vi.spyOn(g, "toCanvas").mockImplementation((config) => {
+      shot = config;
+      return document.createElement("canvas");
+    });
+    await captureLabelBlob(g, p, { width: 1600, height: 1120 });
+    expect(shot?.pixelRatio).toBeCloseTo(1600 / 378, 6);
+    expect(shot?.x).toBeCloseTo(10, 6);
+    expect(shot?.y).toBeCloseTo(9, 6);
+    expect(shot?.width).toBeCloseTo(378, 6);
+    expect(shot?.height).toBeCloseTo(264.6, 6);
   });
 });
