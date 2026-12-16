@@ -3,7 +3,7 @@ import { isDesktopShell } from './platform';
 /** The project repository. Kept in sync with the opener capability allowlist in
  *  src-tauri/capabilities/default.json (opener:allow-open-url), which scopes the
  *  desktop opener to exactly this URL. */
-export const REPO_URL = 'https://gitee.com/GuestXTC/all-zplab-printer-versions';
+export const REPO_URL = 'https://github.com/GuestXTC/LWLabel';
 
 /** GitHub release downloads page. Kept in sync with the opener capability
  *  allowlist in src-tauri/capabilities/default.json (opener:allow-open-url). */
