@@ -1,3 +1,4 @@
+mod ai;
 mod credentials;
 mod dataset;
 mod db;
@@ -31,6 +32,8 @@ pub fn run(_: PgEnvCleared) {
       app.manage(grants);
       // The audit trail needs the config dir before any send runs.
       print_log::init(app.handle());
+      // AI provider schemes live in app config; API keys live in the OS keyring.
+      app.manage(ai::AiState::load(app.handle()));
       Ok(())
     })
     .invoke_handler(tauri::generate_handler![
@@ -67,6 +70,13 @@ pub fn run(_: PgEnvCleared) {
       credentials::credential_get,
       credentials::credential_set,
       credentials::credential_delete,
+      ai::ai_config_get,
+      ai::ai_config_save,
+      ai::ai_key_set,
+      ai::ai_key_delete,
+      ai::ai_test_connection,
+      ai::ai_chat_stream,
+      ai::ai_embed,
       mcp::mcp_start,
       mcp::mcp_stop,
       mcp::mcp_status,

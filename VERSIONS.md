@@ -7,7 +7,7 @@
 | 渠道 | 地址 |
 | --- | --- |
 | GitHub Releases | <https://github.com/GuestXTC/LWLabel/releases/latest> |
-| 当前版本直链 | <https://github.com/GuestXTC/LWLabel/releases/download/v0.0.16/LWLabel_0.0.16_x64-setup.exe> |
+| 当前版本直链 | <https://github.com/GuestXTC/LWLabel/releases/download/v0.0.17/LWLabel_0.0.17_x64-setup.exe> |
 | 更新清单 | <https://github.com/GuestXTC/LWLabel/releases/latest/download/latest.json> |
 | Gitee 仓库 | <https://gitee.com/GuestXTC/LWLabel> |
 
@@ -15,6 +15,7 @@
 
 | 版本 | 安装包 | 主要变更 |
 | --- | --- | --- |
+| 0.0.17（0.17） | `LWLabel_0.0.17_x64-setup.exe` | 新增内置 AI 助手：在线/本地 OpenAI 兼容方案、统一模板 JSON Schema 与结构化变更操作、越界/重叠/渲染校验与自动重试、人工编辑降级、字段映射、流式输出、自动回退、系统凭据库存 Key、独立向量方案与 token 估算 |
 | 0.0.16（0.16） | `LWLabel_0.0.16_x64-setup.exe` | 程序内 GitHub 链接、桌面端外部链接白名单与安装包主页地址全部改为 `github.com/GuestXTC/LWLabel`；因本机缺少原 updater 私钥，重新生成签名密钥并替换 updater 公钥（0.0.15 及更早版本需手动下载安装本版，之后可继续自动更新） |
 | 0.0.15（0.15） | `LWLabel_0.0.15_x64-setup.exe` | 补齐 `core:window:allow-start-dragging` 权限，修复 0.0.14 标题栏按住左键仍无法拖动窗口的问题 |
 | 0.0.14（0.14） | `LWLabel_0.0.14_x64-setup.exe` | 自绘标题栏空白处可按住左键拖动窗口（整行启用 Tauri deep 拖动区，按钮/标签点击不受影响），双击空白处最大化/还原 |

@@ -60,6 +60,7 @@ import { openExternal, REPO_URL } from "../lib/openExternal";
 import { PdfExportDialog } from "./Output/PdfExportDialog";
 import { usePdfExport } from "../hooks/usePdfExport";
 import { PrinterSettingsModal } from "./PrinterSettings/PrinterSettingsModal";
+import { AiAssistantModal } from "./Ai/AiAssistantModal";
 import { TemplateLibraryModal } from "./Templates/TemplateLibraryModal";
 import { StarterLibraryModal } from "./Templates/StarterLibraryModal";
 import { WelcomeCard } from "./Welcome/WelcomeCard";
@@ -242,6 +243,7 @@ export function AppShell() {
   const rightPanel = useCollapsiblePanel("zpl-panel-right");
   // 组件库面板：默认展开，标题栏右侧的箭头可随时收起，收起后左侧留一条窄条再点开。
   const [libraryOpen, setLibraryOpen] = useState(true);
+  const [aiOpen, setAiOpen] = useState(false);
   const setSidebarTab = useLabelStore((s) => s.setSidebarTab);
 
   // One menu model for both surfaces: the DOM dropdown in the web header, and the native OS menu on
@@ -472,6 +474,7 @@ export function AppShell() {
       <Gs1ContentModal />
       <ContentBuilderModal />
       <VariableBuilderModal />
+      {aiOpen && <AiAssistantModal onClose={() => setAiOpen(false)} />}
     </>
   );
 
@@ -727,6 +730,7 @@ export function AppShell() {
         onImport={openZplImport}
         onExport={handleDownload}
         onPrint={openOutput}
+        onAi={() => setAiOpen(true)}
         onUndo={() => undo()}
         onRedo={() => redo()}
         canUndo={canUndo}

@@ -1,6 +1,6 @@
 [package]
 name = "zplab"
-version = "0.0.16"
+version = "0.0.17"
 description = "LWLabel desktop shell"
 authors = ["u8array"]
 license = "MIT"
@@ -20,8 +20,10 @@ tauri = { version = "2.12.5", features = [] }
 serde_json = "1"
 serde = { version = "1", features = ["derive"] }
 tokio = { version = "1.54.1", features = ["net", "time", "io-util", "rt"] }
-# Preview proxy only (redirects disabled there); rustls to match sqlx.
-reqwest = { version = "0.12", default-features = false, features = ["rustls-tls"] }
+# Preview proxy and AI provider bridge; rustls to match sqlx.
+reqwest = { version = "0.12", default-features = false, features = ["rustls-tls", "stream", "json"] }
+# AI SSE stream parsing (reqwest bytes_stream).
+futures-util = "0.3"
 base64 = "0.23"
 # Stream a query's rows (db.rs) instead of fetch_all so a huge result is bounded
 # by a byte budget and errors instead of OOMing. Already transitive via sqlx;

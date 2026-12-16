@@ -23,16 +23,17 @@ LWLabel 是一个可视化标签设计器，同时也是一个 ZPL 编辑器。�
 - QR / Data Matrix / Aztec 内容构建器：网址、Wi-Fi、联系人、邮件、电话、短信、坐标，以及 QR 与 Data Matrix 上的 GS1 Digital Link。
 - 37 种界面语言，浅色 / 深色主题。
 - 桌面端内置 MCP 服务，可接本地 AI 助手。
+- **内置 AI 助手**：接入在线（DeepSeek、通义千问 DashScope 兼容模式、硅基流动、OpenRouter、Kimi、智谱、OpenAI 等）与本地（LM Studio、Ollama，OpenAI 兼容 `/v1`，只需改 Base URL）方案；模型只输出受约束的模板 JSON / 结构化变更操作 / 字段映射，经 LWLabel 的 Schema、越界与重叠检查、序列化和 ZPL 渲染校验后落到画布，修改可一步撤销；支持流式输出、自动回退备用方案、密钥存入系统凭据库、独立配置向量模型与 token 消耗估算。
 
 ## 安装包下载
 
-当前版本 **0.0.16（0.16）**（Windows x64，NSIS 安装程序）：
+当前版本 **0.0.17（0.17）**（Windows x64，NSIS 安装程序）：
 
 - GitHub Releases（推荐）：<https://github.com/GuestXTC/LWLabel/releases/latest>
-- 直链：<https://github.com/GuestXTC/LWLabel/releases/download/v0.0.16/LWLabel_0.0.16_x64-setup.exe>
+- 直链：<https://github.com/GuestXTC/LWLabel/releases/download/v0.0.17/LWLabel_0.0.17_x64-setup.exe>
 - Gitee 仓库：<https://gitee.com/GuestXTC/LWLabel>（发行版页，包以 GitHub Releases 为准）
 
-Release 同时附带 `latest.json` 与 `LWLabel_0.0.16_x64-setup.exe.sig`，应用内「检查更新」会读取 `releases/latest/download/latest.json` 并校验签名。
+Release 同时附带 `latest.json` 与 `LWLabel_0.0.17_x64-setup.exe.sig`，应用内「检查更新」会读取 `releases/latest/download/latest.json` 并校验签名。
 
 版本说明见 [`VERSIONS.md`](VERSIONS.md)。版本号每次提交加 0.01（0.01 → 0.02 → 0.03……），界面显示取末位。
 
@@ -40,7 +41,7 @@ Release 同时附带 `latest.json` 与 `LWLabel_0.0.16_x64-setup.exe.sig`，应�
 
 ```powershell
 # 静默安装（覆盖升级）
-.\LWLabel_0.0.16_x64-setup.exe /S
+.\LWLabel_0.0.17_x64-setup.exe /S
 ```
 
 首次运行若被 SmartScreen 拦截，点「更多信息 → 仍要运行」即可（当前发布的安装包尚未做代码签名）。
