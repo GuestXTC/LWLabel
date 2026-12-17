@@ -30,4 +30,25 @@ LWLabel 内置字体说明
   许可：SIL Open Font License 1.1
   来源：https://github.com/be5invis/Sarasa-Gothic
 
-SIL OFL 1.1 全文：https://scripts.sil.org/OFL
+资源圆体 (Resource Han Rounded CN)
+  作者：Cyano Hao（基于 Adobe Source Han Sans）
+  许可：SIL Open Font License 1.1
+  来源：https://github.com/CyanoHao/Resource-Han-Rounded
+
+霞鹜新晰黑 (LXGW Neo XiHei)
+  作者：LXGW（基于 IPAex Gothic）
+  许可：IPA Font License Agreement v1.0
+  来源：https://github.com/lxgw/LxgwNeoXiHei
+
+朱雀仿宋 (Zhuque Fangsong)
+  作者：璇玑造字 (TrionesType)
+  许可：SIL Open Font License 1.1
+  来源：https://github.com/TrionesType/zhuque
+
+站酷庆科黄油体 (ZCOOL QingKe HuangYou)
+  作者：站酷 (ZCOOL) / 庆科
+  许可：SIL Open Font License 1.1
+  来源：https://github.com/google/fonts/tree/main/ofl/zcoolqingkehuangyou
+
+SIL OFL 1.1 全文见同目录 OFL.txt；IPA Font License v1.0 全文见
+同目录 LICENSE-IPA-LXGWNeoXiHei.txt。

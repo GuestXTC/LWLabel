@@ -51,6 +51,10 @@ describe('curatedSystemFonts', () => {
 
   it('内置字体用中文名，其它用字族名', () => {
     expect(fontDisplayName(font('Noto Sans SC', 'Medium', 'NotoSansSC-Medium.ttf', true))).toBe('思源黑体 Medium');
+    expect(fontDisplayName(font('Resource Han Rounded CN', 'Bold', 'ResourceHanRoundedCN-Bold.ttf', true))).toBe('资源圆体 Bold');
+    expect(fontDisplayName(font('LXGW Neo XiHei', 'Regular', 'LXGWNeoXiHei-Regular.ttf', true))).toBe('霞鹜新晰黑 Regular');
+    expect(fontDisplayName(font('Zhuque Fangsong (technical preview)', 'Regular', 'ZhuqueFangsong-Regular.ttf', true))).toBe('朱雀仿宋 Regular');
+    expect(fontDisplayName(font('ZCOOL QingKe HuangYou', 'Regular', 'ZCOOLQingKeHuangYou-Regular.ttf', true))).toBe('站酷庆科黄油体');
     expect(fontDisplayName(font('Arial', 'Regular', 'arial.ttf'))).toBe('Arial');
   });
 });
