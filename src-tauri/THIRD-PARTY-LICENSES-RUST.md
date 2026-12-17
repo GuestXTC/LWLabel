@@ -5824,7 +5824,7 @@ SOFTWARE.
 
 Used by:
 
-- [zplab 0.0.20](https://github.com/u8array/ZPLab)
+- [zplab 0.0.21](https://github.com/u8array/ZPLab)
 - [tauri-plugin-single-instance 2.5.5](https://github.com/tauri-apps/plugins-workspace)
 - [block2 0.6.2](https://github.com/madsmtm/objc2)
 - [brotli-decompressor 6.0.1](https://github.com/dropbox/rust-brotli-decompressor)

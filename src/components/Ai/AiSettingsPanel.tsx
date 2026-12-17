@@ -27,6 +27,9 @@ export function AiSettingsPanel({ configView, strings: s, onSaved, onKeyStatusCh
   const [config, setConfig] = useState<AiConfig>(() => cloneConfig(configView.config));
   const [keyStatus, setKeyStatus] = useState<Record<string, boolean>>({ ...configView.keyStatus });
   const keyStatusRef = useRef<Record<string, boolean>>({ ...configView.keyStatus });
+  // Keys are deleted only after the config without the scheme has been saved;
+  // reloading or abandoning unsaved edits must leave saved keys intact.
+  const pendingKeyDeletesRef = useRef<Set<string>>(new Set());
   const commitKeyStatus = (next: Record<string, boolean>) => {
     keyStatusRef.current = next;
     setKeyStatus(next);
@@ -90,8 +93,8 @@ export function AiSettingsPanel({ configView, strings: s, onSaved, onKeyStatusCh
       setKeyInput("");
       setTestMessage(null);
     }
-    if (keyStatus[id]) {
-      void deleteAiKey(id).then(() => patchKeyStatus(id, false)).catch(() => undefined);
+    if (keyStatusRef.current[id]) {
+      pendingKeyDeletesRef.current.add(id);
     }
   };
 
@@ -101,6 +104,11 @@ export function AiSettingsPanel({ configView, strings: s, onSaved, onKeyStatusCh
     try {
       const next = normalizeConfig(config);
       const view = await saveAiConfig(next);
+      const pendingKeyDeletes = [...pendingKeyDeletesRef.current];
+      pendingKeyDeletesRef.current.clear();
+      if (pendingKeyDeletes.length > 0) {
+        await Promise.all(pendingKeyDeletes.map((id) => deleteAiKey(id).catch(() => undefined)));
+      }
       setConfig(cloneConfig(view.config));
       commitKeyStatus({ ...view.keyStatus });
       setDirty(false);
@@ -487,7 +495,14 @@ export function AiSettingsPanel({ configView, strings: s, onSaved, onKeyStatusCh
           <button
             type="button"
             onClick={() => {
-              setConfig(cloneConfig(configView.config));
+              const restored = cloneConfig(configView.config);
+              pendingKeyDeletesRef.current.clear();
+              setConfig(restored);
+              setSelectedId((cur) =>
+                restored.schemes.some((x) => x.id === cur) ? cur : (restored.schemes[0]?.id ?? null),
+              );
+              setKeyInput("");
+              setTestMessage(null);
               keyStatusRef.current = { ...configView.keyStatus };
               setKeyStatus({ ...configView.keyStatus });
               setDirty(false);

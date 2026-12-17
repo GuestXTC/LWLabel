@@ -62,21 +62,62 @@ export type AiValidation = { ok: true; result: ValidatedAiResult } | { ok: false
 export class AiJsonParseError extends Error {}
 
 /** Models wrap JSON in markdown fences or short prose; be liberal in what we accept. */
+function balancedJsonEnd(s: string, start: number): number {
+  const open = s[start];
+  const close = open === "{" ? "}" : "]";
+  let depth = 0;
+  let inString = false;
+  let escaped = false;
+  for (let i = start; i < s.length; i += 1) {
+    const ch = s[i];
+    if (inString) {
+      if (escaped) escaped = false;
+      else if (ch === "\\") escaped = true;
+      else if (ch === '"') inString = false;
+      continue;
+    }
+    if (ch === '"') inString = true;
+    else if (ch === open) depth += 1;
+    else if (ch === close) {
+      depth -= 1;
+      if (depth === 0) return i;
+    }
+  }
+  return -1;
+}
+
 export function parseModelJson(text: string): unknown {
   let s = text.replace(/^\uFEFF/, "").trim();
   const fence = s.match(/^```(?:json)?\s*([\s\S]*?)```\s*$/i);
   if (fence) s = (fence[1] ?? "").trim();
-  const start = s.indexOf("{");
-  const end = s.lastIndexOf("}");
-  if (start < 0 || end <= start) {
-    throw new AiJsonParseError(`响应里没有找到 JSON 对象（收到 ${text.trim().slice(0, 120) || "空内容"}）`);
-  }
-  const candidate = s.slice(start, end + 1);
   try {
-    return JSON.parse(candidate);
-  } catch (e) {
-    throw new AiJsonParseError(`JSON 解析失败：${e instanceof Error ? e.message : String(e)}`);
+    const whole = JSON.parse(s) as unknown;
+    if (whole !== null && typeof whole === "object") return whole;
+  } catch {
+    // fall through to scanning: the model may wrap JSON in explanation text
   }
+  // Scan balanced objects/arrays instead of slicing from the first "{" to the
+  // last "}": prose before or after the answer (e.g. "{占位符}") can contain
+  // braces. Pick the largest valid JSON object/array found.
+  let best: { length: number; value: unknown } | null = null;
+  for (let i = 0; i < s.length; i += 1) {
+    const ch = s[i];
+    if (ch !== "{" && ch !== "[") continue;
+    const end = balancedJsonEnd(s, i);
+    if (end < 0) continue;
+    const candidate = s.slice(i, end + 1);
+    try {
+      const value = JSON.parse(candidate) as unknown;
+      if (value !== null && typeof value === "object" && (!best || candidate.length >= best.length)) {
+        best = { length: candidate.length, value };
+      }
+      i = end;
+    } catch {
+      // Keep scanning from the next character so braces in prose are skipped.
+    }
+  }
+  if (best) return best.value;
+  throw new AiJsonParseError(`响应里没有找到 JSON 对象（收到 ${text.trim().slice(0, 120) || "空内容"}）`);
 }
 
 function sameValue(a: unknown, b: unknown): boolean {

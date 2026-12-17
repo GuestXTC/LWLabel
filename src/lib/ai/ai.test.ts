@@ -41,6 +41,18 @@ describe("AI JSON parsing & schema validation", () => {
     expect(() => parseModelJson("no json here")).toThrow();
   });
 
+  it("ignores braces in explanation text and finds the real JSON object", () => {
+    expect(parseModelJson('说明：输出字段 {占位符} 不是 JSON。\n```json\n{"a":1,"nested":{"b":2}}\n```\n完毕 {完}')).toEqual({
+      a: 1,
+      nested: { b: 2 },
+    });
+    expect(parseModelJson('先给个示例 {"x":1}，真正输出：{"schemaVersion":1,"elements":[]}')).toEqual({
+      schemaVersion: 1,
+      elements: [],
+    });
+    expect(parseModelJson('{"text":"字符串里有 } 和 { 也不影响"}')).toEqual({ text: "字符串里有 } 和 { 也不影响" });
+  });
+
   it("validates the generated schemas structurally", () => {
     const templateSchema = buildTemplateJsonSchema();
     expect(templateSchema).toHaveProperty("properties.elements.items.oneOf");

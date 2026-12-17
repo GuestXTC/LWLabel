@@ -103,6 +103,19 @@ export function AiAssistantModal({ onClose }: Props) {
     setTask(next);
     setChatError("");
     setApplyError("");
+    // Results and the manual-fix editor belong to the previous task. Hide them
+    // on task switch so stale JSON is never validated against the new task.
+    setLastRun(null);
+    setLog([]);
+    setManualText("");
+    setManualErrors([]);
+    setManualResult(null);
+    setRetryErrors([]);
+    setRetryAttempt(0);
+    setFallbackNote("");
+    setAttemptInfo(null);
+    setDraft("");
+    setApplied(null);
   };
 
   const handleSend = async () => {
@@ -219,7 +232,8 @@ export function AiAssistantModal({ onClose }: Props) {
   };
 
   const handleManualValidateApply = () => {
-    const v = validateManualJson(task, manualText);
+    const manualTask = lastRun?.task ?? task;
+    const v = validateManualJson(manualTask, manualText);
     if (!v.ok) {
       setManualErrors(v.errors);
       setManualResult(null);
@@ -247,7 +261,7 @@ export function AiAssistantModal({ onClose }: Props) {
   const placeholder =
     task === "create" ? s.placeholderCreate : task === "modify" ? s.placeholderModify : s.placeholderMap;
   const showManual =
-    lastRun !== null && !lastRun.ok && lastRun.errorKind === "validation" && !running;
+    lastRun !== null && !lastRun.ok && lastRun.errorKind === "validation" && lastRun.task === task && !running;
   const tokenText =
     lastRun && lastRun.attempts > 0
       ? aiFmt(s.tokenEstimate, {
