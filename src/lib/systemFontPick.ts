@@ -44,6 +44,11 @@ const CURATED_BUNDLED: readonly { file: string; label: string }[] = [
   { file: 'LXGWWenKai-Regular.ttf', label: '霞鹜文楷' },
   { file: 'SarasaMonoSC-Regular.ttf', label: '更纱黑体 Mono' },
   { file: 'SarasaMonoSC-Bold.ttf', label: '更纱黑体 Mono Bold' },
+  { file: 'ResourceHanRoundedCN-Regular.ttf', label: '资源圆体 Regular' },
+  { file: 'ResourceHanRoundedCN-Bold.ttf', label: '资源圆体 Bold' },
+  { file: 'LXGWNeoXiHei-Regular.ttf', label: '霞鹜新晰黑 Regular' },
+  { file: 'ZhuqueFangsong-Regular.ttf', label: '朱雀仿宋 Regular' },
+  { file: 'ZCOOLQingKeHuangYou-Regular.ttf', label: '站酷庆科黄油体' },
 ];
 
 const LABELS_BY_FILE = new Map(CURATED_BUNDLED.map((c) => [c.file.toLowerCase(), c.label]));
