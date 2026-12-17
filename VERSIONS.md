@@ -7,7 +7,7 @@
 | 渠道 | 地址 |
 | --- | --- |
 | GitHub Releases | <https://github.com/GuestXTC/LWLabel/releases/latest> |
-| 当前版本直链 | <https://github.com/GuestXTC/LWLabel/releases/download/v0.0.18/LWLabel_0.0.18_x64-setup.exe> |
+| 当前版本直链 | <https://github.com/GuestXTC/LWLabel/releases/download/v0.0.19/LWLabel_0.0.19_x64-setup.exe> |
 | 更新清单 | <https://github.com/GuestXTC/LWLabel/releases/latest/download/latest.json> |
 | Gitee 仓库 | <https://gitee.com/GuestXTC/LWLabel> |
 
@@ -15,6 +15,7 @@
 
 | 版本 | 安装包 | 主要变更 |
 | --- | --- | --- |
+| 0.0.19（0.19） | `LWLabel_0.0.19_x64-setup.exe` | 包含 0.0.18 的全部 7 项 AI 助手修复；因 0.0.16/0.0.17 的 updater 私钥无法取回，重新生成签名密钥并替换 updater 公钥（0.0.17 及更早版本需手动安装本版，之后可继续自动更新） |
 | 0.0.18（0.18） | `LWLabel_0.0.18_x64-setup.exe` | 修复 AI 助手 7 项高优先级问题：SSE 中文分片乱码、停止未取消后端流与旧流污染、AI Key 禁止经通用凭据 IPC 读写、已有重叠不再阻断修改且实心背景框可垫在文字下、新建设计时保留数据源并校验字段映射列、修改后不再残留未声明变量标记、对话连接测试改为真实探测模型 |
 | 0.0.17（0.17） | `LWLabel_0.0.17_x64-setup.exe` | 新增内置 AI 助手：在线/本地 OpenAI 兼容方案、统一模板 JSON Schema 与结构化变更操作、越界/重叠/渲染校验与自动重试、人工编辑降级、字段映射、流式输出、自动回退、系统凭据库存 Key、独立向量方案与 token 估算 |
 | 0.0.16（0.16） | `LWLabel_0.0.16_x64-setup.exe` | 程序内 GitHub 链接、桌面端外部链接白名单与安装包主页地址全部改为 `github.com/GuestXTC/LWLabel`；因本机缺少原 updater 私钥，重新生成签名密钥并替换 updater 公钥（0.0.15 及更早版本需手动下载安装本版，之后可继续自动更新） |
