@@ -7,7 +7,7 @@
 | 渠道 | 地址 |
 | --- | --- |
 | GitHub Releases | <https://github.com/GuestXTC/LWLabel/releases/latest> |
-| 当前版本直链 | <https://github.com/GuestXTC/LWLabel/releases/download/v0.0.20/LWLabel_0.0.20_x64-setup.exe> |
+| 当前版本直链 | <https://github.com/GuestXTC/LWLabel/releases/download/v0.0.21/LWLabel_0.0.21_x64-setup.exe> |
 | 更新清单 | <https://github.com/GuestXTC/LWLabel/releases/latest/download/latest.json> |
 | Gitee 仓库 | <https://gitee.com/GuestXTC/LWLabel> |
 
@@ -15,6 +15,7 @@
 
 | 版本 | 安装包 | 主要变更 |
 | --- | --- | --- |
+| 0.0.21（0.21） | `LWLabel_0.0.21_x64-setup.exe` | 修复 AI 助手 5 项问题：模型输出 JSON 解析忽略说明文字中的花括号、切换任务清理旧结果与人工编辑面板并按原任务校验、备用方案 ID 完整去重、删除方案时保存配置后才删 Key、Base URL 含 `/embeddings` 时正确拼接各端点 |
 | 0.0.20（0.20） | `LWLabel_0.0.20_x64-setup.exe` | 修复 AI 助手剩余 6 项问题：校验重试保留 schema 规则与上次输出、上下文截断保持合法 JSON、切换设置页保留未保存编辑并同步 Key 状态、字段映射拒绝重复映射、处理 SSE 错误帧、AI 新建设计不再继承旧覆盖项 |
 | 0.0.19（0.19） | `LWLabel_0.0.19_x64-setup.exe` | 包含 0.0.18 的全部 7 项 AI 助手修复；因 0.0.16/0.0.17 的 updater 私钥无法取回，重新生成签名密钥并替换 updater 公钥（0.0.17 及更早版本需手动安装本版，之后可继续自动更新） |
 | 0.0.18（0.18） | `LWLabel_0.0.18_x64-setup.exe` | 修复 AI 助手 7 项高优先级问题：SSE 中文分片乱码、停止未取消后端流与旧流污染、AI Key 禁止经通用凭据 IPC 读写、已有重叠不再阻断修改且实心背景框可垫在文字下、新建设计时保留数据源并校验字段映射列、修改后不再残留未声明变量标记、对话连接测试改为真实探测模型 |

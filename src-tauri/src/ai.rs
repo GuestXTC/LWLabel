@@ -274,7 +274,10 @@ fn sanitize_config(mut cfg: AiConfig) -> AiConfig {
     cfg.default_embedding_scheme_id = None;
   }
   cfg.fallback_scheme_ids.retain(|id| known.contains(id));
-  cfg.fallback_scheme_ids.dedup();
+  let mut seen_fallback = std::collections::HashSet::new();
+  cfg
+    .fallback_scheme_ids
+    .retain(|id| seen_fallback.insert(id.clone()));
   cfg.max_context_chars = cfg.max_context_chars.clamp(2_000, 200_000);
   cfg.max_retries = cfg.max_retries.min(3);
   cfg
@@ -284,7 +287,7 @@ fn normalize_base(base: &str) -> String {
   let mut b = base.trim().trim_end_matches('/').to_string();
   // Accept a pasted full endpoint as a convenience; the rest of the bridge
   // appends the endpoint paths itself.
-  for suffix in ["/chat/completions", "/completions"] {
+  for suffix in ["/chat/completions", "/completions", "/embeddings"] {
     if b.ends_with(suffix) {
       b.truncate(b.len() - suffix.len());
       break;
@@ -1268,6 +1271,22 @@ mod tests {
       chat_url("https://api.deepseek.com/v1/chat/completions"),
       "https://api.deepseek.com/v1/chat/completions"
     );
+    assert_eq!(
+      normalize_base("https://api.siliconflow.cn/v1/embeddings/"),
+      "https://api.siliconflow.cn/v1"
+    );
+    assert_eq!(
+      chat_url("https://api.siliconflow.cn/v1/embeddings"),
+      "https://api.siliconflow.cn/v1/chat/completions"
+    );
+    assert_eq!(
+      models_url("https://api.siliconflow.cn/v1/embeddings"),
+      "https://api.siliconflow.cn/v1/models"
+    );
+    assert_eq!(
+      embeddings_url("https://api.siliconflow.cn/v1/embeddings"),
+      "https://api.siliconflow.cn/v1/embeddings"
+    );
   }
 
   #[test]
@@ -1400,5 +1419,34 @@ mod tests {
     assert!(clean.default_chat_scheme_id.is_none());
     assert_eq!(clean.max_context_chars, 2_000);
     assert_eq!(clean.max_retries, 3);
+  }
+
+  #[test]
+  fn sanitize_dedupes_non_adjacent_fallback_ids() {
+    let cfg = AiConfig {
+      schemes: vec![
+        AiScheme {
+          id: "a".into(),
+          ..Default::default()
+        },
+        AiScheme {
+          id: "b".into(),
+          ..Default::default()
+        },
+      ],
+      fallback_scheme_ids: vec![
+        "a".into(),
+        "b".into(),
+        "a".into(),
+        "missing".into(),
+        "b".into(),
+      ],
+      ..Default::default()
+    };
+    let clean = sanitize_config(cfg);
+    assert_eq!(
+      clean.fallback_scheme_ids,
+      vec!["a".to_string(), "b".to_string()]
+    );
   }
 }
