@@ -78,6 +78,12 @@ export interface StreamChatResult {
   usage?: AiUsage | null;
 }
 
+function newRequestId(): string {
+  const c = globalThis.crypto;
+  if (c && typeof c.randomUUID === "function") return c.randomUUID();
+  return `ai-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
+}
+
 /** Call one scheme over the Rust SSE bridge. The channel gives us normalized
  *  deltas regardless of the provider's own SSE quirks. */
 export async function streamAiChat(
@@ -86,16 +92,24 @@ export async function streamAiChat(
   options: StreamChatOptions = {},
 ): Promise<StreamChatResult> {
   const { invoke, Channel } = await tauriCore();
+  const requestId = newRequestId();
   return new Promise<StreamChatResult>((resolve, reject) => {
     let content = "";
     let settled = false;
+    let removeAbort: (() => void) | null = null;
+    const cancelBackend = () => {
+      void invoke("ai_chat_cancel", { requestId }).catch(() => undefined);
+    };
     const finish = (fn: () => void) => {
       if (settled) return;
       settled = true;
+      removeAbort?.();
+      removeAbort = null;
       fn();
     };
     const channel = new Channel<AiStreamEvent>();
     channel.onmessage = (event) => {
+      if (settled) return;
       if (event.type === "delta") {
         content += event.content;
         options.onDelta?.(event.content);
@@ -110,13 +124,17 @@ export async function streamAiChat(
         finish(() => reject(new AiCallError("aborted", "已取消")));
         return;
       }
-      options.signal.addEventListener(
-        "abort",
-        () => finish(() => reject(new AiCallError("aborted", "已取消"))),
-        { once: true },
-      );
+      const onAbort = () => {
+        finish(() => reject(new AiCallError("aborted", "已取消")));
+        // Abort only settles the JS promise; tell Rust to drop the HTTP stream
+        // as well so the model stops generating (and billing).
+        cancelBackend();
+      };
+      options.signal.addEventListener("abort", onAbort, { once: true });
+      removeAbort = () => options.signal?.removeEventListener("abort", onAbort);
     }
     invoke("ai_chat_stream", {
+      requestId,
       schemeId,
       messages,
       schema: options.schema ?? null,

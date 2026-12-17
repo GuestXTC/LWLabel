@@ -28,10 +28,24 @@ export const createRestoreSlice: StateCreator<LabelState, [], [], RestoreSlice> 
 
   openPushedDesign: (designText) => {
     const { objects, text } = keepCurrent(get());
+    const prevDataset = get().dataset;
+    const prevSourceRef = get().dataSourceRef;
     const ok = get().loadDesignText(designText);
     if (!ok) return { ok, replacedObjects: 0, restorable: false };
-    // After the load: loadDesign clears the slot with the rest of the displaced document.
-    set({ replacedDesign: text === null ? null : { text, objects, source: 'agent' } });
+    const slot = text === null ? null : { text, objects, source: 'agent' as const };
+    if (prevDataset) {
+      // A pushed/AI-created design replaces the artwork, not the data the user
+      // loaded; keeping the rows lets its fieldMapping resolve immediately.
+      set((state) => ({
+        dataset: prevDataset,
+        dataSourceRef: prevSourceRef,
+        datasetFetchToken: state.datasetFetchToken + 1,
+        replacedDesign: slot,
+      }));
+    } else {
+      // After the load: loadDesign clears the slot with the rest of the displaced document.
+      set({ replacedDesign: slot });
+    }
     return { ok, replacedObjects: objects, restorable: text !== null };
   },
 
@@ -39,8 +53,21 @@ export const createRestoreSlice: StateCreator<LabelState, [], [], RestoreSlice> 
     const slot = get().replacedDesign;
     if (slot === null || selectSourceEditDirty(get())) return false;
     const { objects, text } = keepCurrent(get());
+    const prevDataset = get().dataset;
+    const prevSourceRef = get().dataSourceRef;
     if (!get().loadDesignText(slot.text)) return false;
-    set({ replacedDesign: text === null ? null : { text, objects, source: slot.source === 'agent' ? 'restore' : 'agent' } });
+    const nextSlot =
+      text === null ? null : { text, objects, source: slot.source === 'agent' ? ('restore' as const) : ('agent' as const) };
+    if (prevDataset) {
+      set((state) => ({
+        dataset: prevDataset,
+        dataSourceRef: prevSourceRef,
+        datasetFetchToken: state.datasetFetchToken + 1,
+        replacedDesign: nextSlot,
+      }));
+    } else {
+      set({ replacedDesign: nextSlot });
+    }
     return true;
   },
 

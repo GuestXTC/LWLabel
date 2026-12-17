@@ -86,4 +86,25 @@ describe("a pushed design keeps the one it displaced", () => {
     state().dismissReplacedDesign();
     expect(useLabelStore.temporal.getState().pastStates).toHaveLength(0);
   });
+
+  it("keeps the loaded dataset rows across a pushed design and its restore", () => {
+    const dataset = {
+      headers: ["SKU"],
+      rows: [["A-001"]],
+      source: {
+        kind: "csv" as const,
+        filename: "sku.csv",
+        importedAt: "2026-12-17T00:00:00.000Z",
+        encoding: "utf-8",
+        delimiter: ",",
+        rowCount: 1,
+      },
+      activeRowIndex: 0,
+    };
+    useLabelStore.setState({ dataset, dataSourceRef: null });
+    state().openPushedDesign(pushed("agent"));
+    expect(state().dataset).toEqual(dataset);
+    expect(state().restoreReplacedDesign()).toBe(true);
+    expect(state().dataset).toEqual(dataset);
+  });
 });

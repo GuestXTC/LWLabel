@@ -77,9 +77,9 @@ pub(crate) fn delete_password(name: &str) -> Result<(), CredError> {
 pub(crate) const RUST_ONLY_PREFIX: &str = "db-profile-";
 
 /// Credential-name prefixes the generic IPC may never read or write: the
-/// db-profile passwords and the host-bound Labelary key (`preview.rs`). Each
-/// is written only through its endpoint-binding command.
-const RUST_ONLY_PREFIXES: [&str; 2] = [RUST_ONLY_PREFIX, "preview-"];
+/// db-profile passwords, the host-bound Labelary key (`preview.rs`), and AI
+/// provider API keys (managed only through `ai_key_set` / `ai_key_delete`).
+const RUST_ONLY_PREFIXES: [&str; 3] = [RUST_ONLY_PREFIX, "preview-", "ai-provider-key-"];
 
 /// Windows Credential Manager matches target names case-insensitively, so the
 /// guard must too or `DB-PROFILE-x` slips past yet resolves the same secret.
@@ -165,5 +165,21 @@ mod tests {
       .block_on(credential_set("db-profile-p1".into(), "x".into()))
       .unwrap_err();
     assert!(err.contains("not writable"));
+  }
+
+  #[test]
+  fn ai_provider_keys_are_not_readable_or_writable_over_ipc() {
+    let rt = tokio::runtime::Builder::new_current_thread()
+      .enable_all()
+      .build()
+      .unwrap();
+    for name in ["ai-provider-key-deepseek-1", "AI-PROVIDER-KEY-deepseek-1"] {
+      let err = rt.block_on(credential_get(name.into())).unwrap_err();
+      assert!(err.contains("not readable"), "{err}");
+      let err = rt
+        .block_on(credential_set(name.into(), "sk-test".into()))
+        .unwrap_err();
+      assert!(err.contains("not writable"), "{err}");
+    }
   }
 }

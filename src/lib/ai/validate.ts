@@ -228,8 +228,24 @@ function checkMarkers(value: unknown, variableNames: ReadonlySet<string>, where:
   }
 }
 
-function isContainerBox(obj: { type: string; props: Record<string, unknown> }): boolean {
-  return obj.type === "box" && obj.props.filled !== true;
+/** Markers in the finished document that no final variable declares. */
+function unresolvedMarkerIssues(doc: DesignDoc): { key: string; message: string }[] {
+  const names = new Set(doc.variables.map((v) => v.name));
+  const issues: { key: string; message: string }[] = [];
+  doc.pages.forEach((page, pageIndex) => {
+    for (const leaf of getAllLeaves(page.objects)) {
+      const found = new Set<string>();
+      markerNamesIn(leaf.props, found);
+      for (const name of found) {
+        if (names.has(name)) continue;
+        issues.push({
+          key: `${pageIndex}\u0000${leaf.id}\u0000${name}`,
+          message: `元素 "${leaf.id}": 内容引用了未声明的变量 «${name}»，请先在 variables 中声明`,
+        });
+      }
+    }
+  });
+  return issues;
 }
 
 function boxContains(outer: { x: number; y: number; width: number; height: number }, inner: { x: number; y: number; width: number; height: number }): boolean {
@@ -237,19 +253,65 @@ function boxContains(outer: { x: number; y: number; width: number; height: numbe
   return outer.x <= inner.x + t && outer.y <= inner.y + t && outer.x + outer.width >= inner.x + inner.width - t && outer.y + outer.height >= inner.y + inner.height - t;
 }
 
+type LeafBox = ReturnType<typeof leafBoxesDots>[number];
+interface OverlapHit {
+  pageIndex: number;
+  a: string;
+  b: string;
+  width: number;
+  height: number;
+}
+
+function pageGeometry(doc: DesignDoc, pageIndex: number) {
+  const page = doc.pages[pageIndex];
+  if (!page) return null;
+  const pageLabel = pageLabelConfig(doc.label, page);
+  const widthDots = Math.round(pageLabel.widthMm * effectiveDpmm(pageLabel));
+  const heightDots = Math.round(pageLabel.heightMm * effectiveDpmm(pageLabel));
+  const leaves = getAllLeaves(page.objects);
+  const byId = new Map(leaves.map((l) => [l.id, l]));
+  const order = new Map(leaves.map((l, i) => [l.id, i]));
+  const boxes = leafBoxesDots(leaves, { label: pageLabel, variables: doc.variables });
+  return { widthDots, heightDots, byId, order, boxes };
+}
+
+function collectOverlaps(doc: DesignDoc, pageIndexes: number[]): OverlapHit[] {
+  const hits: OverlapHit[] = [];
+  for (const pageIndex of pageIndexes) {
+    const info = pageGeometry(doc, pageIndex);
+    if (!info) continue;
+    const { byId, order, boxes } = info;
+    const covers = (outer: LeafBox, inner: LeafBox): boolean => {
+      const obj = byId.get(outer.id);
+      if (!obj || obj.type !== "box" || !boxContains(outer.box, inner.box)) return false;
+      const filled = (obj as { props?: { filled?: unknown } }).props?.filled === true;
+      // An unfilled outline never hides what it contains; a filled box is
+      // opaque and only counts as a background when drawn below the element.
+      return !filled || (order.get(outer.id) ?? 0) < (order.get(inner.id) ?? -1);
+    };
+    const overlaps = computeOverlaps(boxes, 50, (a, b) => !(covers(a, b) || covers(b, a)));
+    for (const o of overlaps) {
+      hits.push({ pageIndex, a: o.a, b: o.b, width: o.width, height: o.height });
+    }
+  }
+  return hits;
+}
+
+function overlapPairKey(pageIndex: number, a: string, b: string): string {
+  const [first, second] = a < b ? [a, b] : [b, a];
+  return `${pageIndex}\u0000${first}\u0000${second}`;
+}
+
 /** Out-of-bounds and overlap checks on the pages actually touched. Intentional
- *  frames (an unfilled box fully containing another element) are not overlaps. */
-function geometryErrors(doc: DesignDoc, pageIndexes: number[]): string[] {
+ *  frames/backgrounds (a box fully containing another element) are not
+ *  overlaps. For modify, only overlaps not already present in `beforeDoc` are
+ *  reported, so pre-existing layered artwork does not block unrelated edits. */
+function geometryErrors(doc: DesignDoc, pageIndexes: number[], beforeDoc?: DesignDoc): string[] {
   const errors: string[] = [];
   for (const pageIndex of pageIndexes) {
-    const page = doc.pages[pageIndex];
-    if (!page) continue;
-    const pageLabel = pageLabelConfig(doc.label, page);
-    const widthDots = Math.round(pageLabel.widthMm * effectiveDpmm(pageLabel));
-    const heightDots = Math.round(pageLabel.heightMm * effectiveDpmm(pageLabel));
-    const leaves = getAllLeaves(page.objects);
-    const byId = new Map(leaves.map((l) => [l.id, l]));
-    const boxes = leafBoxesDots(leaves, { label: pageLabel, variables: doc.variables });
+    const info = pageGeometry(doc, pageIndex);
+    if (!info) continue;
+    const { widthDots, heightDots, byId, boxes } = info;
     for (const { id, box } of boxes) {
       const eps = 0.5;
       if (box.x < -eps || box.y < -eps || box.x + box.width > widthDots + eps || box.y + box.height > heightDots + eps) {
@@ -260,18 +322,17 @@ function geometryErrors(doc: DesignDoc, pageIndexes: number[]): string[] {
         );
       }
     }
-    const overlaps = computeOverlaps(boxes, 50, (a, b) => {
-      const oa = byId.get(a.id);
-      const ob = byId.get(b.id);
-      if (oa && isContainerBox(oa as never) && boxContains(a.box, b.box)) return false;
-      if (ob && isContainerBox(ob as never) && boxContains(b.box, a.box)) return false;
-      return true;
-    });
-    for (const o of overlaps.slice(0, 12)) {
-      errors.push(`元素 "${o.a}" 与 "${o.b}" 重叠约 ${Math.round(o.width)}×${Math.round(o.height)} dots，请调整位置或尺寸`);
-    }
-    if (overlaps.length > 12) errors.push(`……另有 ${overlaps.length - 12} 处重叠未列出`);
   }
+  const ignored = beforeDoc
+    ? new Set(collectOverlaps(beforeDoc, pageIndexes).map((o) => overlapPairKey(o.pageIndex, o.a, o.b)))
+    : new Set<string>();
+  const overlaps = collectOverlaps(doc, pageIndexes).filter(
+    (o) => !ignored.has(overlapPairKey(o.pageIndex, o.a, o.b)),
+  );
+  for (const o of overlaps.slice(0, 12)) {
+    errors.push(`元素 "${o.a}" 与 "${o.b}" 重叠约 ${Math.round(o.width)}×${Math.round(o.height)} dots，请调整位置或尺寸`);
+  }
+  if (overlaps.length > 12) errors.push(`……另有 ${overlaps.length - 12} 处重叠未列出`);
   return errors;
 }
 
@@ -475,6 +536,10 @@ function validateTemplateCreate(template: TemplateDocument, ctx: AiValidationCon
         errors.push(`fieldMapping 列 "${column}" 指向未声明的变量 "${name}"`);
         continue;
       }
+      if (ctx.datasetHeaders.length > 0 && !ctx.datasetHeaders.includes(column)) {
+        errors.push(`fieldMapping 列 "${column}" 不在当前数据源中；可用列：${ctx.datasetHeaders.join("、")}`);
+        continue;
+      }
       const variable = applied.doc.variables.find((v) => v.name === name);
       if (!variable) {
         errors.push(`fieldMapping 找不到变量 "${name}"`);
@@ -545,9 +610,18 @@ function validateModifyOps(raw: Record<string, unknown>, ctx: AiValidationContex
   const sizeIssue = designSizeIssue(applied.doc.pages);
   if (sizeIssue) return { ok: false, errors: [sizeIssue] };
 
+  // Variable renames/removals can strand markers written by an earlier op in
+  // the same batch; re-check the finished document, ignoring pre-existing
+  // unresolved markers that these ops did not introduce.
+  const beforeMarkerKeys = new Set(unresolvedMarkerIssues(before).map((i) => i.key));
+  const freshMarkers = unresolvedMarkerIssues(applied.doc).filter((i) => !beforeMarkerKeys.has(i.key));
+  for (const issue of freshMarkers.slice(0, 12)) errors.push(issue.message);
+  if (freshMarkers.length > 12) errors.push(`……另有 ${freshMarkers.length - 12} 处变量引用错误未列出`);
+  if (errors.length > 0) return { ok: false, errors };
+
   const touchedPages = new Set<number>([...applied.touched, ...applied.edited]);
   const pagesToCheck = [...touchedPages].filter((i) => i >= 0 && i < applied.doc.pages.length);
-  errors.push(...geometryErrors(applied.doc, pagesToCheck));
+  errors.push(...geometryErrors(applied.doc, pagesToCheck, before));
   if (errors.length > 0) return { ok: false, errors };
   const rendered = renderCheck(applied.doc);
   if (!rendered.ok) return { ok: false, errors: rendered.errors };
