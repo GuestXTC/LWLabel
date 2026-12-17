@@ -54,11 +54,11 @@ describe("runPreflight", () => {
     expect(report.errors).toEqual([]);
   });
 
-  it("blocks an object outside the printable area", () => {
+  it("does not warn for an object outside the printable area", () => {
     const report = runPreflight({ designFile: file([{ ...text("far", "X"), x: 900 }]) });
-    expect(report.ok).toBe(false);
-    expect(report.errors.map((e) => e.rule)).toContain("offLabel");
-    expect(report.errors.find((e) => e.rule === "offLabel")?.pageIndex).toBe(0);
+    expect(report.ok).toBe(true);
+    expect(report.errors).toEqual([]);
+    expect(report.warnings).toEqual([]);
   });
 
   it("expands a group instead of judging the container as an unknown type", () => {
@@ -69,11 +69,12 @@ describe("runPreflight", () => {
     expect(report.errors).toEqual([]);
   });
 
-  it("still checks a group child that hangs off the label", () => {
+  it("does not warn for a group child parked outside the label", () => {
     const report = runPreflight({
       designFile: file([{ id: "g", type: "group", x: 0, y: 0, rotation: 0, children: [{ ...text("far", "X"), x: 900 }] }]),
     });
-    expect(report.errors.find((e) => e.rule === "offLabel")?.objectId).toBe("far");
+    expect(report.ok).toBe(true);
+    expect(report.errors.some((e) => e.rule === "offLabel")).toBe(false);
   });
 
   it("survives a malformed group with no children array", () => {
@@ -187,7 +188,10 @@ describe("runPreflight", () => {
     const report = runPreflight({
       designFile: {
         label,
-        pages: [{ objects: [] }, { objects: [{ ...text("far", "X"), x: 900 }] }],
+        pages: [
+          { objects: [] },
+          { objects: [text("far", "WIDE CONTENT", { fontHeight: 60, blockWidth: 6 })] },
+        ],
       },
     });
     expect(report.errors[0]).toMatchObject({ objectId: "far", pageIndex: 1 });
@@ -198,21 +202,23 @@ describe("runPreflight", () => {
     expect(report.errors).toEqual([]);
   });
 
-  it("judges a squeezed barcode by the caller's measured footprint", () => {
+  it("uses the caller's measured barcode footprint", () => {
     const designFile: PreflightDesignFile = {
       label: { widthMm: 50, heightMm: 30, dpmm: 8 },
-      pages: [{ objects: [{ ...barcode("bc", "12345678"), x: 250, y: 50 }] }],
+      pages: [{ objects: [{ ...barcode("bc", "12345678"), x: 310, y: 50 }] }],
     };
+    // Default 300-dot box is off-label and ignored; the measured 80-dot box
+    // fits inside and exposes the insufficient 5-module quiet zone.
     const fallback = runPreflight({ designFile });
-    expect(fallback.ok).toBe(false);
-    expect(fallback.errors.some((e) => e.code === "offLabelClipped" && e.objectId === "bc")).toBe(true);
+    expect(fallback.ok).toBe(true);
+    expect(fallback.warnings).toEqual([]);
     const report = runPreflight({
       designFile,
       measured: {
-        bc: { width: 100, height: 90, uprightBarWDots: 100, uprightBarHDots: 80, barTopDots: 10 },
+        bc: { width: 80, height: 80, uprightBarWDots: 80, uprightBarHDots: 80 },
       },
     });
-    expect(report.ok).toBe(true);
-    expect(report.errors).toEqual([]);
+    expect(report.ok).toBe(false);
+    expect(report.errors.some((e) => e.code === "barcodeQuietZone" && e.objectId === "bc")).toBe(true);
   });
 });

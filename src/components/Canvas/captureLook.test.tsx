@@ -236,4 +236,43 @@ describe("a dot capture of the paper", () => {
     expect(shot?.width).toBeCloseTo(378, 6);
     expect(shot?.height).toBeCloseTo(264.6, 6);
   });
+
+  it("crops a no-dots preview capture to the paper as well", async () => {
+    let group: Konva.Group | null = null;
+    let paper: Konva.Rect | null = null;
+    render(
+      <Stage width={600} height={300}>
+        <Layer>
+          <Group ref={(n) => { group = n; }}>
+            <Rect
+              ref={(n) => { paper = n; }}
+              x={10}
+              y={9}
+              width={378}
+              height={264.6}
+              fill="white"
+              shadowColor="rgba(16,17,20,0.20)"
+              shadowBlur={34}
+              shadowOffsetY={10}
+            />
+            {/* A parked off-label object widens the group bbox past the paper. */}
+            <Rect x={430} y={40} width={140} height={140} fill="black" />
+          </Group>
+        </Layer>
+      </Stage>,
+    );
+    const g = group as unknown as Konva.Group;
+    const p = paper as unknown as Konva.Rect;
+    let shot: CanvasConfig | undefined;
+    vi.spyOn(g, "toCanvas").mockImplementation((config) => {
+      shot = config;
+      return document.createElement("canvas");
+    });
+    await captureLabelBlob(g, p);
+    expect(shot?.pixelRatio).toBe(2);
+    expect(shot?.x).toBeCloseTo(10, 6);
+    expect(shot?.y).toBeCloseTo(9, 6);
+    expect(shot?.width).toBeCloseTo(378, 6);
+    expect(shot?.height).toBeCloseTo(264.6, 6);
+  });
 });

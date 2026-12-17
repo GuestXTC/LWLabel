@@ -33,10 +33,11 @@ describe("runLocalPreflight", () => {
     expect(report.errors).toHaveLength(0);
   });
 
-  it("blocks an object hanging off the right edge", () => {
+  it("does not warn for an object hanging off the right edge", () => {
     const report = runLocalPreflight(state([{ objects: [text(999)] }]));
-    expect(report.ok).toBe(false);
-    expect(report.errors.some((i) => i.rule === "offLabel" && i.objectId === "t1")).toBe(true);
+    expect(report.ok).toBe(true);
+    expect(report.errors.some((i) => i.rule === "offLabel")).toBe(false);
+    expect(report.warnings.some((i) => i.rule === "offLabel")).toBe(false);
   });
 
   it("expands a group instead of judging the container as an unknown type", () => {
@@ -47,11 +48,12 @@ describe("runLocalPreflight", () => {
     expect(report.errors.some((i) => i.code === "unknownType")).toBe(false);
   });
 
-  it("still checks a group child that hangs off the label", () => {
+  it("does not warn for a group child parked outside the label", () => {
     const report = runLocalPreflight(state([{
       objects: [{ id: "g1", type: "group" as const, x: 0, y: 0, rotation: 0, children: [text(999)] }],
     }]));
-    expect(report.errors.some((i) => i.rule === "offLabel" && i.objectId === "t1")).toBe(true);
+    expect(report.ok).toBe(true);
+    expect(report.errors.some((i) => i.rule === "offLabel")).toBe(false);
   });
 
   it("ignores objects excluded from export", () => {
@@ -95,11 +97,11 @@ describe("runLocalPreflight", () => {
     expect(report.warnings.some((i) => i.rule === "dpiMismatch")).toBe(true);
   });
 
-  it("judges a squeezed barcode by its rendered footprint, not the default box", () => {
+  it("uses the rendered barcode footprint for quiet-zone checks", () => {
     const barcode = {
       id: "bc1",
       type: "code128" as const,
-      x: 250,
+      x: 310,
       y: 50,
       rotation: 0,
       props: {
@@ -113,19 +115,18 @@ describe("runLocalPreflight", () => {
       },
     };
     // 50×30 mm at 8 dpmm = 400×240 dots. The 300-dot registry default would
-    // spill past the right edge; the squeezed 100-dot render fits.
+    // spill past the right edge (and off-label is ignored); the squeezed
+    // 80-dot render leaves only 10 dots (5 modules) of quiet zone.
     const fallback = runLocalPreflight(state([{ objects: [barcode] }]));
-    expect(fallback.errors.some((i) => i.code === "offLabelClipped" && i.objectId === "bc1")).toBe(true);
+    expect(fallback.errors.some((i) => i.code === "barcodeQuietZone")).toBe(false);
     const measured = new Map([["bc1", {
-      width: 100,
-      height: 90,
-      uprightBarWDots: 100,
+      width: 80,
+      height: 80,
+      uprightBarWDots: 80,
       uprightBarHDots: 80,
-      barTopDots: 10,
     }]]);
     const report = runLocalPreflight(state([{ objects: [barcode] }]), undefined, measured);
-    expect(report.errors).toEqual([]);
-    expect(report.ok).toBe(true);
+    expect(report.errors.some((i) => i.code === "barcodeQuietZone" && i.objectId === "bc1")).toBe(true);
   });
 });
 

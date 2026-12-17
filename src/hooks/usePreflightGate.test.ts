@@ -51,12 +51,13 @@ describe("the pre-press gate", () => {
     expect(await run()).toMatchObject({ status: "ok" });
   });
 
-  it("blocks a design whose object is off the label", async () => {
+  it("does not block a design whose object is outside the label", async () => {
     useLabelStore.setState({ pages: [{ objects: [text(999)] }] });
     const outcome = await run();
-    expect(outcome.status).toBe("blocked");
-    if (outcome.status === "blocked") {
-      expect(outcome.report.errors.some((i) => i.rule === "offLabel")).toBe(true);
+    expect(outcome.status).toBe("ok");
+    if (outcome.status === "ok") {
+      expect(outcome.report.errors).toEqual([]);
+      expect(outcome.report.warnings.some((i) => i.rule === "offLabel")).toBe(false);
     }
   });
 
@@ -97,16 +98,32 @@ describe("the pre-press gate", () => {
   it("falls back to local rules when the server faults", async () => {
     env.base = "http://localhost:8080";
     api.runPreflight.mockResolvedValue({ kind: "error", message: "HTTP 500" });
-    useLabelStore.setState({ pages: [{ objects: [text(999)] }] });
+    useLabelStore.setState({
+      pages: [{ objects: [text(20, "«sn»")] }],
+      variables: [{ id: "v1", name: "sn", fnNumber: 1, defaultValue: "" }],
+    });
     const outcome = await run();
     expect(outcome.status).toBe("blocked");
+  });
+
+  it("ignores an older server's off-label findings", async () => {
+    env.base = "http://localhost:8080";
+    api.runPreflight.mockResolvedValue({
+      kind: "ok",
+      value: {
+        ok: false,
+        errors: [{ rule: "offLabel", code: "offLabelOutside", level: "error", message: "outside", objectId: "t1" }],
+        warnings: [],
+      },
+    });
+    expect((await run()).status).toBe("ok");
   });
 
   it("passes canvas-measured barcode footprints to the local check", async () => {
     useLabelStore.setState({
       label: { widthMm: 50, heightMm: 30, dpmm: 8 },
       pages: [{ objects: [{
-        id: "bc-gate", type: "code128", x: 250, y: 50, rotation: 0,
+        id: "bc-gate", type: "code128", x: 310, y: 50, rotation: 0,
         props: {
           content: "12345678", height: 80, moduleWidth: 2,
           printInterpretation: true, printInterpretationAbove: false,
@@ -114,9 +131,10 @@ describe("the pre-press gate", () => {
         },
       }] }],
     });
-    expect((await run()).status).toBe("blocked");
-    setMeasuredBounds("bc-gate", { width: 100, height: 90, uprightBarWDots: 100, uprightBarHDots: 80, barTopDots: 10 });
+    // Default 300-dot box spills over the edge; off-label is ignored.
     expect((await run()).status).toBe("ok");
+    setMeasuredBounds("bc-gate", { width: 80, height: 80, uprightBarWDots: 80, uprightBarHDots: 80 });
+    expect((await run()).status).toBe("blocked");
   });
 
   it("sends canvas-measured footprints to the server check", async () => {

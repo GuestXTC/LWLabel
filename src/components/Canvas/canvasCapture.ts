@@ -83,12 +83,21 @@ export function captureLabelBlob(
   dots?: { width: number; height: number },
 ): Promise<Blob | null> {
   return capturePng(group, paper, () => {
-    // A bare ratio keeps a screen export crisp on high-dpi displays.
-    if (!paper || !dots) return { pixelRatio: 2 };
+    // Screen previews and exports crop to the paper too, so parked off-label
+    // objects never leak into the preview or the image.
+    if (!paper) return { pixelRatio: 2 };
     // The paper rect is the region, so off-label objects cannot widen the capture.
     const rect = paper.getClientRect({ skipShadow: true, skipStroke: true });
+    const region = {
+      x: rect.x,
+      y: rect.y,
+      width: rect.width,
+      height: rect.height,
+    };
+    // A bare ratio keeps a screen export crisp on high-dpi displays.
+    if (!dots) return regionShot(region, 2);
     const pixelRatio = rect.width > 0 ? dots.width / rect.width : 1;
-    return regionShot({ x: rect.x, y: rect.y, width: dots.width / pixelRatio, height: dots.height / pixelRatio }, pixelRatio);
+    return regionShot({ ...region, width: dots.width / pixelRatio, height: dots.height / pixelRatio }, pixelRatio);
   });
 }
 
