@@ -76,6 +76,7 @@ pub fn run(_: PgEnvCleared) {
       ai::ai_key_delete,
       ai::ai_test_connection,
       ai::ai_chat_stream,
+      ai::ai_chat_cancel,
       ai::ai_embed,
       mcp::mcp_start,
       mcp::mcp_stop,

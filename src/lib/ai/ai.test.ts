@@ -111,6 +111,43 @@ describe("AI template / modify / mapping validation", () => {
     if (!r3.ok) expect(r3.errors.join("\n")).toMatch(/未声明的变量 «sku»/);
   });
 
+  it("allows a filled background box below text, but not one painted over it", () => {
+    const layered: TemplateDocument = {
+      ...validTemplate,
+      elements: [
+        { id: "bg", type: "box", x: 0, y: 0, props: { width: 640, height: 240, filled: true, color: "B" } },
+        { id: "title", type: "text", x: 16, y: 16, props: { content: "LWLabel 数据线", fontHeight: 30 } },
+        { id: "qr", type: "qrcode", x: 430, y: 20, props: { content: "https://example.com", magnification: 2 } },
+      ],
+      variables: [],
+      fieldMapping: {},
+    };
+    const below = validateAiOutput("create", JSON.stringify(layered), ctx());
+    expect(below.ok).toBe(true);
+
+    const over = validateAiOutput(
+      "create",
+      JSON.stringify({ ...layered, elements: [...layered.elements.slice(1), layered.elements[0]] }),
+      ctx(),
+    );
+    expect(over.ok).toBe(false);
+    if (!over.ok) expect(over.errors.join("\n")).toMatch(/重叠/);
+  });
+
+  it("checks create fieldMapping columns against the loaded dataset", () => {
+    const withData: AiValidationContext = { ...ctx(), datasetHeaders: ["SKU", "Price"] };
+    const ok = validateAiOutput("create", JSON.stringify(validTemplate), withData);
+    expect(ok.ok).toBe(true);
+
+    const bad = validateAiOutput(
+      "create",
+      JSON.stringify({ ...validTemplate, fieldMapping: { Nope: "sku" } }),
+      withData,
+    );
+    expect(bad.ok).toBe(false);
+    if (!bad.ok) expect(bad.errors.join("\n")).toContain("不在当前数据源中");
+  });
+
   it("validates modify ops against the current design and reports what changed", () => {
     const created = validateAiOutput("create", JSON.stringify(validTemplate), ctx());
     expect(created.ok).toBe(true);
@@ -152,6 +189,63 @@ describe("AI template / modify / mapping validation", () => {
       docCtx,
     );
     expect(missing.ok).toBe(false);
+  });
+
+  it("does not fail modify because of pre-existing overlaps, but rejects newly created ones", () => {
+    const created = validateAiOutput("create", JSON.stringify(validTemplate), ctx());
+    expect(created.ok).toBe(true);
+    if (!created.ok || created.result.kind !== "create") return;
+    const doc = created.result.doc;
+    const objects = [
+      ...(doc.pages[0]?.objects ?? []),
+      { ...doc.pages[0]?.objects[0], id: "overlay", x: 16, y: 16 },
+    ];
+    const ctxWithOverlap: AiValidationContext = {
+      ...ctx(),
+      doc: { ...doc, pages: [{ objects }] as never },
+    };
+    const moved = validateAiOutput(
+      "modify",
+      JSON.stringify({ schemaVersion: 1, task: "modify", ops: [{ op: "update", id: "qr", x: 436 }] }),
+      ctxWithOverlap,
+    );
+    expect(moved.ok).toBe(true);
+
+    const freshOverlap = validateAiOutput(
+      "modify",
+      JSON.stringify({ schemaVersion: 1, task: "modify", ops: [{ op: "update", id: "title", x: 430, y: 20 }] }),
+      ctxWithOverlap,
+    );
+    expect(freshOverlap.ok).toBe(false);
+    if (!freshOverlap.ok) expect(freshOverlap.errors.join("\n")).toMatch(/重叠/);
+  });
+
+  it("rejects modify ops that leave a removed variable marker in the final design", () => {
+    const tpl: TemplateDocument = {
+      schemaVersion: 1,
+      name: "批次签",
+      paper: { widthMm: 80, heightMm: 30, dpmm: 8 },
+      elements: [{ id: "title", type: "text", x: 16, y: 16, props: { content: "批次 «lot»", fontHeight: 30 } }],
+      variables: [{ name: "lot", defaultValue: "L1" }],
+    };
+    const created = validateAiOutput("create", JSON.stringify(tpl), ctx());
+    expect(created.ok).toBe(true);
+    if (!created.ok || created.result.kind !== "create") return;
+    const docCtx: AiValidationContext = { ...ctx(), doc: created.result.doc };
+    const res = validateAiOutput(
+      "modify",
+      JSON.stringify({
+        schemaVersion: 1,
+        task: "modify",
+        ops: [
+          { op: "removeVariable", name: "lot" },
+          { op: "update", id: "title", props: { content: "«lot»" } },
+        ],
+      }),
+      docCtx,
+    );
+    expect(res.ok).toBe(false);
+    if (!res.ok) expect(res.errors.join("\n")).toContain("未声明的变量 «lot»");
   });
 
   it("maps dataset columns to existing/new variables and rejects unknown columns", () => {

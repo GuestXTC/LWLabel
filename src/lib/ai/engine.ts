@@ -215,6 +215,7 @@ export function buildTaskPrompt(
           heightMm: ctx.doc.label.heightMm,
           dpmm: ctx.doc.label.dpmm,
         },
+        ...(ctx.datasetHeaders.length > 0 ? { datasetColumns: ctx.datasetHeaders } : {}),
         existingVariables: ctx.doc.variables.map((v) => v.name),
       },
       null,

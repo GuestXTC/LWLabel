@@ -12,11 +12,13 @@ use std::path::PathBuf;
 use std::sync::{Mutex, OnceLock};
 use std::time::{Duration, Instant};
 
+use futures_util::future::{select, Either};
 use futures_util::StreamExt;
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 use tauri::ipc::Channel;
 use tauri::{AppHandle, Manager, State};
+use tokio::sync::oneshot;
 use tokio::time::timeout;
 
 use crate::{credentials, transport::blocking};
@@ -109,6 +111,9 @@ pub struct AiConfigView {
 pub struct AiState {
   config: Mutex<AiConfig>,
   path: PathBuf,
+  /// Active `ai_chat_stream` requests by frontend request id; cancelling sends
+  /// on the oneshot so the in-flight HTTP stream is dropped and stops billing.
+  streams: Mutex<HashMap<String, oneshot::Sender<()>>>,
 }
 
 impl AiState {
@@ -126,6 +131,7 @@ impl AiState {
     Self {
       config: Mutex::new(config),
       path,
+      streams: Mutex::new(HashMap::new()),
     }
   }
 }
@@ -526,6 +532,19 @@ fn finish_reason_of(v: &Value) -> Option<String> {
     .map(|s| s.to_string())
 }
 
+/// Take every complete `\n`-terminated line out of the byte buffer, decoding
+/// only whole lines. Decoding per network chunk would split a multi-byte UTF-8
+/// character (common in Chinese content) across `from_utf8_lossy` calls and
+/// permanently corrupt it.
+fn drain_complete_lines(buffer: &mut Vec<u8>) -> Vec<String> {
+  let mut lines = Vec::new();
+  while let Some(pos) = buffer.iter().position(|b| *b == b'\n') {
+    let line: Vec<u8> = buffer.drain(..=pos).collect();
+    lines.push(String::from_utf8_lossy(&line).into_owned());
+  }
+  lines
+}
+
 /// Send one chat completion and normalize the response into events. Returns
 /// the first error without emitting it; the command emits Error once so the
 /// frontend has a single place to react (and fall back to another scheme).
@@ -630,7 +649,7 @@ async fn stream_chat(
   // Standard chat/completions SSE. Parse both `data: {...}` chunks and a
   // provider that silently returns a plain JSON completion on a 200.
   let mut stream = response.bytes_stream();
-  let mut buffer = String::new();
+  let mut buffer: Vec<u8> = Vec::new();
   let mut finish_reason: Option<String> = None;
   let mut usage: Option<AiUsage> = None;
   let mut saw_data = false;
@@ -697,10 +716,8 @@ async fn stream_chat(
       }
     };
     let bytes = next.map_err(|e| map_reqwest_error(&e))?;
-    buffer.push_str(&String::from_utf8_lossy(&bytes));
-    while let Some(pos) = buffer.find('\n') {
-      let line: String = buffer[..pos].to_string();
-      buffer.drain(..=pos);
+    buffer.extend_from_slice(&bytes);
+    for line in drain_complete_lines(&mut buffer) {
       process_line(
         &line,
         &mut finish_reason,
@@ -714,8 +731,8 @@ async fn stream_chat(
       }
     }
   }
-  if !done && !buffer.trim().is_empty() {
-    let last = buffer.clone();
+  if !done && !buffer.is_empty() {
+    let last = String::from_utf8_lossy(&buffer).into_owned();
     process_line(
       &last,
       &mut finish_reason,
@@ -727,7 +744,8 @@ async fn stream_chat(
   }
 
   if !saw_data && !sent_any_delta {
-    if let Ok(v) = serde_json::from_str::<Value>(&buffer) {
+    let tail = String::from_utf8_lossy(&buffer);
+    if let Ok(v) = serde_json::from_str::<Value>(&tail) {
       if let Some(content) = extract_content(&v) {
         if !content.is_empty() {
           let _ = on_event.send(AiStreamEvent::Delta { content });
@@ -739,13 +757,10 @@ async fn stream_chat(
       });
       return Ok(());
     }
-    if !buffer.trim().is_empty() {
+    if !tail.trim().is_empty() {
       return Err(CallError::new(
         "invalid_response",
-        format!(
-          "模型返回了无法识别的内容：{}",
-          extract_error_message(&buffer)
-        ),
+        format!("模型返回了无法识别的内容：{}", extract_error_message(&tail)),
       ));
     }
   }
@@ -924,8 +939,18 @@ pub async fn ai_test_connection(
     });
   }
 
-  // Chat schemes: prefer GET /models (cheap, also validates the key). Servers
-  // without a models endpoint fall back to a 1-token chat completion.
+  if scheme.chat_model.trim().is_empty() {
+    return Ok(AiTestResult {
+      ok: false,
+      latency_ms: started.elapsed().as_millis() as u64,
+      message: "该方案没有填写对话模型".to_string(),
+      models: vec![],
+    });
+  }
+
+  // Chat schemes: list models best-effort for display and key validation, then
+  // verify the configured model with a minimal non-streaming chat probe. A
+  // successful `/models` alone says nothing about whether `chat_model` exists.
   let mut models: Vec<String> = vec![];
   let models_req = apply_auth(
     http.get(models_url(&scheme.base_url)),
@@ -951,19 +976,7 @@ pub async fn ai_test_connection(
               .collect();
           }
         }
-        let message = if models.is_empty() {
-          "连接成功（服务可访问）".to_string()
-        } else {
-          format!("连接成功，可用模型 {} 个", models.len())
-        };
-        return Ok(AiTestResult {
-          ok: true,
-          latency_ms: started.elapsed().as_millis() as u64,
-          message,
-          models,
-        });
-      }
-      if status.as_u16() == 401 || status.as_u16() == 403 {
+      } else if status.as_u16() == 401 || status.as_u16() == 403 {
         let text = res.text().await.unwrap_or_default();
         let err = describe_http(status, None, &text);
         return Ok(AiTestResult {
@@ -973,7 +986,7 @@ pub async fn ai_test_connection(
           models: vec![],
         });
       }
-      // 404/405/500 on /models: fall through to a minimal chat probe.
+      // 404/405/500 on /models: the chat probe below is the authority.
     }
     Err(e) => {
       // A connection error will also fail the chat probe; report it now with
@@ -990,27 +1003,24 @@ pub async fn ai_test_connection(
     }
   }
 
-  if scheme.chat_model.trim().is_empty() {
-    return Ok(AiTestResult {
-      ok: false,
-      latency_ms: started.elapsed().as_millis() as u64,
-      message: "接口可访问，但该方案没有填写对话模型".to_string(),
-      models: vec![],
-    });
-  }
   let probe_messages = vec![AiMessage {
     role: "user".to_string(),
     content: "ping".to_string(),
   }];
+  let probe_scheme = AiScheme {
+    structured_output: "none".into(),
+    temperature: None,
+    ..scheme.clone()
+  };
+  // No max_tokens/temperature: the probe only checks that the chosen model
+  // accepts a normal chat request, including reasoning models that reject
+  // legacy sampling parameters.
   let body = build_chat_body(
-    &AiScheme {
-      structured_output: "none".into(),
-      ..scheme.clone()
-    },
+    &probe_scheme,
     &probe_messages,
     None,
-    Some(1),
-    Some(0.0),
+    None,
+    None,
     false,
     false,
   );
@@ -1030,7 +1040,7 @@ pub async fn ai_test_connection(
         ok: false,
         latency_ms: started.elapsed().as_millis() as u64,
         message: err.message,
-        models: vec![],
+        models,
       });
     }
   };
@@ -1042,20 +1052,31 @@ pub async fn ai_test_connection(
       ok: false,
       latency_ms: started.elapsed().as_millis() as u64,
       message: err.message,
-      models: vec![],
+      models,
     });
+  }
+  if let Ok(v) = serde_json::from_str::<Value>(&text) {
+    if v.get("error").is_some_and(|err| !err.is_null()) {
+      return Ok(AiTestResult {
+        ok: false,
+        latency_ms: started.elapsed().as_millis() as u64,
+        message: extract_error_message(&text),
+        models,
+      });
+    }
   }
   Ok(AiTestResult {
     ok: true,
     latency_ms: started.elapsed().as_millis() as u64,
-    message: format!("对话接口连接成功（模型 {}）", scheme.chat_model),
-    models: vec![],
+    message: format!("对话接口连接成功（模型 {}）", scheme.chat_model.trim()),
+    models,
   })
 }
 
 #[tauri::command]
 pub async fn ai_chat_stream(
   state: State<'_, AiState>,
+  request_id: String,
   scheme_id: String,
   messages: Vec<AiMessage>,
   schema: Option<Value>,
@@ -1063,28 +1084,62 @@ pub async fn ai_chat_stream(
   temperature: Option<f32>,
   on_event: Channel<AiStreamEvent>,
 ) -> Result<(), String> {
-  let scheme = get_scheme(&state, &scheme_id)?;
-  let key = read_key(&scheme_id).await?;
-  match stream_chat(
-    &scheme,
-    key.as_deref(),
-    &messages,
-    schema.as_ref(),
-    max_tokens,
-    temperature,
-    &on_event,
-  )
-  .await
+  let request_id = request_id.trim().to_string();
+  if request_id.is_empty() || request_id.len() > 128 {
+    return Err("AI 请求 ID 不合法".to_string());
+  }
+  let (cancel_tx, cancel_rx) = oneshot::channel::<()>();
   {
-    Ok(()) => Ok(()),
-    Err(err) => {
+    let mut streams = state
+      .streams
+      .lock()
+      .map_err(|_| "AI 流状态不可用".to_string())?;
+    streams.insert(request_id.clone(), cancel_tx);
+  }
+  let result = async {
+    let scheme = get_scheme(&state, &scheme_id)?;
+    let key = read_key(&scheme_id).await?;
+    let work = stream_chat(
+      &scheme,
+      key.as_deref(),
+      &messages,
+      schema.as_ref(),
+      max_tokens,
+      temperature,
+      &on_event,
+    );
+    // Dropping the stream future when the cancel signal arrives aborts the
+    // in-flight HTTP body, so a stopped generation stops consuming tokens.
+    let outcome = match select(Box::pin(work), cancel_rx).await {
+      Either::Left((res, _)) => Some(res),
+      Either::Right((Ok(()), _)) => None,
+      Either::Right((Err(_), work)) => Some(work.await),
+    };
+    if let Some(Err(err)) = outcome {
       let _ = on_event.send(AiStreamEvent::Error {
         code: err.code.to_string(),
         message: err.message,
       });
-      Ok(())
     }
+    Ok::<(), String>(())
   }
+  .await;
+  if let Ok(mut streams) = state.streams.lock() {
+    streams.remove(&request_id);
+  }
+  result
+}
+
+#[tauri::command]
+pub fn ai_chat_cancel(state: State<'_, AiState>, request_id: String) -> Result<bool, String> {
+  let mut streams = state
+    .streams
+    .lock()
+    .map_err(|_| "AI 流状态不可用".to_string())?;
+  let Some(tx) = streams.remove(request_id.trim()) else {
+    return Ok(false);
+  };
+  Ok(tx.send(()).is_ok())
 }
 
 #[tauri::command]
@@ -1264,6 +1319,21 @@ mod tests {
     );
     assert_eq!(e2.code, "rate_limited");
     assert!(e2.message.contains("12"));
+  }
+
+  #[test]
+  fn sse_line_buffer_preserves_utf8_split_across_network_chunks() {
+    let original = "data: {\"choices\":[{\"delta\":{\"content\":\"中文内容😀\"}}]}\n";
+    let bytes = original.as_bytes();
+    for split in 1..bytes.len() {
+      let mut buffer = Vec::new();
+      buffer.extend_from_slice(&bytes[..split]);
+      let mut lines = drain_complete_lines(&mut buffer);
+      buffer.extend_from_slice(&bytes[split..]);
+      lines.extend(drain_complete_lines(&mut buffer));
+      assert_eq!(lines, vec![original.to_string()], "split at byte {split}");
+      assert!(buffer.is_empty());
+    }
   }
 
   #[test]
