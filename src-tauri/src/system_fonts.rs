@@ -62,13 +62,23 @@ pub async fn list_system_fonts(
   Ok(fonts)
 }
 
-/// 内置字体目录：打包后是资源目录下的 `fonts/`，开发时退回源码树。
+/// 安装后的内置字体目录：NSIS 把 `resources/fonts/*` 放在安装目录的 `resources/fonts` 下；
+/// 某些打包/开发布局则直接是资源目录下的 `fonts/`。
+fn bundled_font_candidate(resource_dir: &Path) -> Option<PathBuf> {
+  [
+    resource_dir.join("resources").join("fonts"),
+    resource_dir.join("fonts"),
+  ]
+  .into_iter()
+  .find(|dir| dir.is_dir())
+}
+
+/// 内置字体目录：打包后优先找安装目录下的 `resources/fonts`（兼容 `fonts/`），开发时退回源码树。
 fn bundled_font_dir(app: &tauri::AppHandle) -> Option<PathBuf> {
   use tauri::Manager;
   if let Ok(dir) = app.path().resource_dir() {
-    let dir = dir.join("fonts");
-    if dir.is_dir() {
-      return Some(dir);
+    if let Some(fonts) = bundled_font_candidate(&dir) {
+      return Some(fonts);
     }
   }
   let dev = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("resources/fonts");
@@ -621,6 +631,28 @@ mod tests {
     ttc.extend(16u32.to_be_bytes());
     ttc.extend(shifted(face, 16));
     ttc
+  }
+
+  #[test]
+  fn finds_bundled_fonts_both_in_installer_resources_and_flat_layouts() {
+    let root = std::env::temp_dir().join(format!("zplab-bundled-fonts-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&root);
+
+    let installed_resources = root.join("installed").join("resources").join("fonts");
+    std::fs::create_dir_all(&installed_resources).unwrap();
+    assert_eq!(
+      bundled_font_candidate(&root.join("installed")),
+      Some(installed_resources)
+    );
+
+    let flat_fonts = root.join("flat").join("fonts");
+    std::fs::create_dir_all(&flat_fonts).unwrap();
+    assert_eq!(bundled_font_candidate(&root.join("flat")), Some(flat_fonts));
+
+    std::fs::create_dir_all(root.join("empty")).unwrap();
+    assert_eq!(bundled_font_candidate(&root.join("empty")), None);
+
+    std::fs::remove_dir_all(&root).unwrap();
   }
 
   #[test]

@@ -6225,7 +6225,7 @@ dependencies = [
 
 [[package]]
 name = "zplab"
-version = "0.0.24"
+version = "0.0.25"
 dependencies = [
  "base64 0.23.1",
  "calamine",
