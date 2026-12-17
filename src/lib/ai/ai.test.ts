@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { useLabelStore } from "../../store/labelStore";
-import { buildTaskPrompt, currentValidationContext, designSummaryForPrompt, estimateTokens } from "./engine";
+import { buildTaskPrompt, currentValidationContext, designSummaryForPrompt, estimateTokens, fitRetryMessages } from "./engine";
 import { buildModifyOpsJsonSchema, buildFieldMappingJsonSchema } from "./opsSchema";
 import { chatCandidateSchemes, createSchemeFromPreset, defaultAiConfig, providerPreset } from "./providers";
 import { buildTemplateJsonSchema, type TemplateDocument } from "./templateSchema";
@@ -248,6 +248,56 @@ describe("AI template / modify / mapping validation", () => {
     if (!res.ok) expect(res.errors.join("\n")).toContain("未声明的变量 «lot»");
   });
 
+  it("new design only keeps paper meta and does not inherit old design overrides", () => {
+    useLabelStore.setState({
+      label: {
+        widthMm: 100,
+        heightMm: 60,
+        dpmm: 8,
+        jmDensity: "B",
+        labelsAcross: { count: 3, gapMm: 2 },
+        printQuantity: 5,
+        pauseCount: 2,
+        backgroundColor: "#000000",
+      },
+    });
+    const res = validateAiOutput("create", JSON.stringify(validTemplate), ctx());
+    expect(res.ok).toBe(true);
+    if (!res.ok || res.result.kind !== "create") return;
+    expect(res.result.doc.label.widthMm).toBe(80);
+    expect(res.result.doc.label.heightMm).toBe(30);
+    expect(res.result.doc.label.dpmm).toBe(8);
+    expect(res.result.doc.label.jmDensity).toBeUndefined();
+    expect(res.result.doc.label.labelsAcross).toBeUndefined();
+    expect(res.result.doc.label.printQuantity).toBeUndefined();
+    expect(res.result.doc.label.backgroundColor).toBeUndefined();
+  });
+
+  it("rejects the same variable mapped to multiple columns", () => {
+    const created = validateAiOutput("create", JSON.stringify(validTemplate), ctx());
+    expect(created.ok).toBe(true);
+    if (!created.ok || created.result.kind !== "create") return;
+    const docCtx: AiValidationContext = {
+      ...ctx(),
+      doc: created.result.doc,
+      datasetHeaders: ["SKU", "Price"],
+    };
+    const res = validateAiOutput(
+      "map_fields",
+      JSON.stringify({
+        schemaVersion: 1,
+        task: "map_fields",
+        mappings: [
+          { variable: "sku", column: "SKU" },
+          { variable: "sku", column: "Price" },
+        ],
+      }),
+      docCtx,
+    );
+    expect(res.ok).toBe(false);
+    if (!res.ok) expect(res.errors.join("\n")).toContain("被重复映射");
+  });
+
   it("maps dataset columns to existing/new variables and rejects unknown columns", () => {
     const created = validateAiOutput("create", JSON.stringify(validTemplate), ctx());
     expect(created.ok).toBe(true);
@@ -305,7 +355,7 @@ describe("AI prompt context & provider selection", () => {
     expect(estimateTokens("abcdefgh")).toBe(2);
   });
 
-  it("trims large design context to maxContextChars", () => {
+  it("trims large design context to maxContextChars while keeping valid JSON", () => {
     const objects = Array.from({ length: 80 }, (_, i) => ({
       id: `txt_${i}`,
       type: "text" as const,
@@ -320,6 +370,37 @@ describe("AI prompt context & provider selection", () => {
     expect(system).toContain("已按上下文上限截断");
     expect(system.length).toBeLessThanOrEqual(4600);
     expect(designSummaryForPrompt(ctx()).length).toBeGreaterThan(4000);
+    const contextText = system.slice(system.indexOf("【当前上下文】\n") + "【当前上下文】\n".length);
+    const parsed = JSON.parse(contextText) as { _note?: string; page?: unknown; pages?: unknown[] };
+    expect(parsed._note).toContain("已按上下文上限截断");
+    expect(parsed.pages?.length).toBeGreaterThan(0);
+  });
+
+  it("retry trimming preserves schema rules and the last assistant output", () => {
+    const objects = Array.from({ length: 80 }, (_, i) => ({
+      id: `txt_${i}`,
+      type: "text" as const,
+      x: 10 + (i % 10) * 20,
+      y: 10 + Math.floor(i / 10) * 15,
+      props: { content: `很长很长的内容 ${"A".repeat(200)}`, fontHeight: 20 },
+    }));
+    useLabelStore.setState({ pages: [{ objects: objects as never }] });
+    const config = { ...defaultAiConfig(), maxContextChars: 3000 };
+    const built = buildTaskPrompt("modify", "把字号调大一点", ctx(), config);
+    const raw = '```json\n{"schemaVersion":1,"task":"modify","ops":[{"op":"update","id":"nope","x":9999}]}\n```';
+    const retry = fitRetryMessages(
+      built,
+      [
+        ...built.messages,
+        { role: "assistant", content: raw },
+        { role: "user", content: "上一次输出没有通过 LWLabel 校验，请修复后重新输出完整 JSON" },
+      ],
+      2000,
+    );
+    expect(retry.map((m) => m.role)).toEqual(["system", "user", "assistant", "user"]);
+    expect(retry[0]?.content.startsWith(built.taskPrompt)).toBe(true);
+    expect(retry[0]?.content).toContain("ops");
+    expect(retry[2]?.content).toBe('{"schemaVersion":1,"task":"modify","ops":[{"op":"update","id":"nope","x":9999}]}');
   });
 
   it("orders chat candidates with default then explicit fallback then opposite mode", () => {

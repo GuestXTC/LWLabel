@@ -13,6 +13,7 @@ import {
 } from "./templateSchema";
 import type { AiConfig, AiMessage, AiScheme, AiTaskKind, AiUsage } from "./types";
 import {
+  parseModelJson,
   validateAiOutput,
   type AiValidation,
   type AiValidationContext,
@@ -94,6 +95,102 @@ export function currentValidationContext(): AiValidationContext {
 function truncate(text: string, max: number): string {
   if (text.length <= max) return text;
   return `${text.slice(0, Math.max(0, max - 24))}\n…（已按上下文上限截断）`;
+}
+
+const CONTEXT_TRUNCATED_NOTE = "已按上下文上限截断";
+
+/** Shrink a JSON context object while keeping it valid JSON. Prefer dropping
+ *  array tails and shortening long strings over slicing the serialized text. */
+function fitJsonContext(value: unknown, maxChars: number): string {
+  const full = JSON.stringify(value, null, 1);
+  if (full.length <= maxChars) return full;
+  if (!value || typeof value !== "object" || Array.isArray(value)) {
+    return truncate(JSON.stringify(value), maxChars);
+  }
+  const obj = JSON.parse(JSON.stringify(value)) as Record<string, unknown>;
+  obj._note = CONTEXT_TRUNCATED_NOTE;
+  let out = JSON.stringify(obj);
+  if (out.length <= maxChars) return out;
+
+  const halveLargestArray = (): boolean => {
+    const holder: { array: unknown[] | null; parent: Record<string, unknown> | null } = {
+      array: null,
+      parent: null,
+    };
+    const walk = (node: unknown, parent: Record<string, unknown> | null): void => {
+      if (Array.isArray(node)) {
+        if (node.length > 1 && (!holder.array || node.length > holder.array.length)) {
+          holder.array = node;
+          holder.parent = parent;
+        }
+        for (const child of node) walk(child, null);
+      } else if (node && typeof node === "object") {
+        for (const child of Object.values(node)) walk(child, node as Record<string, unknown>);
+      }
+    };
+    walk(obj, null);
+    const array = holder.array;
+    if (!array) return false;
+    const drop = Math.max(1, Math.floor(array.length / 2));
+    array.splice(array.length - drop, drop);
+    if (holder.parent && typeof holder.parent.omitted === "number") {
+      holder.parent.omitted += drop;
+    }
+    return true;
+  };
+
+  const capStrings = (limit: number): boolean => {
+    let changed = false;
+    const walk = (node: unknown): void => {
+      if (Array.isArray(node)) {
+        for (let i = 0; i < node.length; i++) {
+          if (typeof node[i] === "string" && (node[i] as string).length > limit) {
+            node[i] = `${(node[i] as string).slice(0, limit)}…`;
+            changed = true;
+          } else walk(node[i]);
+        }
+      } else if (node && typeof node === "object") {
+        const record = node as Record<string, unknown>;
+        for (const key of Object.keys(record)) {
+          if (key === "_note") continue;
+          const v = record[key];
+          if (typeof v === "string" && v.length > limit) {
+            record[key] = `${v.slice(0, limit)}…`;
+            changed = true;
+          } else walk(v);
+        }
+      }
+    };
+    walk(obj);
+    return changed;
+  };
+
+  for (let guard = 0; guard < 80 && out.length > maxChars; guard++) {
+    if (!halveLargestArray()) break;
+    out = JSON.stringify(obj);
+  }
+  for (const limit of [120, 48, 20]) {
+    if (out.length <= maxChars) break;
+    if (capStrings(limit)) out = JSON.stringify(obj);
+  }
+  if (out.length <= maxChars) return out;
+
+  // Last resort: keep only top-level fields that fit alongside the marker.
+  const minimal: Record<string, unknown> = { _note: CONTEXT_TRUNCATED_NOTE };
+  for (const [key, v] of Object.entries(obj)) {
+    if (key === "_note") continue;
+    const candidate = { ...minimal, [key]: v };
+    if (JSON.stringify(candidate).length <= maxChars) minimal[key] = v;
+  }
+  return JSON.stringify(minimal);
+}
+
+function fitContextText(text: string, maxChars: number): string {
+  try {
+    return fitJsonContext(JSON.parse(text), maxChars);
+  } catch {
+    return truncate(text, maxChars);
+  }
 }
 
 function compactProps(props: Record<string, unknown>): Record<string, unknown> {
@@ -187,6 +284,8 @@ export interface BuiltPrompt {
   messages: AiMessage[];
   schema: object;
   promptChars: number;
+  /** Task rules + JSON schema only, without the appended context block. */
+  taskPrompt: string;
 }
 
 /** Build the system+user prompt for a task with the current design/dataset
@@ -233,11 +332,55 @@ export function buildTaskPrompt(
   const instructionBlock = `\n\n【用户指令】\n${instruction.trim()}`;
   const fixedChars = taskPrompt.length + instructionBlock.length + 80;
   const contextBudget = Math.max(500, limit - fixedChars);
-  const contextBlock = context ? `\n\n【当前上下文】\n${truncate(context, contextBudget)}` : "";
+  const contextBlock = context ? `\n\n【当前上下文】\n${fitContextText(context, contextBudget)}` : "";
   const system: AiMessage = { role: "system", content: taskPrompt + contextBlock };
   const user: AiMessage = { role: "user", content: instruction.trim() };
   const promptChars = system.content.length + user.content.length;
-  return { messages: [system, user], schema, promptChars };
+  return { messages: [system, user], schema, promptChars, taskPrompt };
+}
+
+const CONTEXT_BLOCK_MARKER = "\n\n【当前上下文】\n";
+
+function compactAssistantForRetry(raw: string): string {
+  try {
+    return JSON.stringify(parseModelJson(raw));
+  } catch {
+    return raw.trim();
+  }
+}
+
+/** Keep retry prompts on budget without cutting schema rules or dropping the
+ *  model's previous output: shrink only the context block, compact the last
+ *  assistant JSON, and keep the original user instruction + correction. */
+export function fitRetryMessages(built: BuiltPrompt, messages: AiMessage[], limit: number): AiMessage[] {
+  const totalChars = messages.reduce((n, m) => n + m.content.length, 0);
+  if (totalChars <= limit) return messages;
+  const system = messages[0];
+  const originalUser = messages[1];
+  const assistant = messages[messages.length - 2];
+  const correction = messages[messages.length - 1];
+  if (!system || !originalUser || !assistant || !correction || assistant.role !== "assistant") {
+    return messages;
+  }
+  const assistantContent = compactAssistantForRetry(assistant.content);
+  const baseSystem = built.taskPrompt;
+  const contextMarkerIndex = system.content.indexOf(CONTEXT_BLOCK_MARKER);
+  const rawContext =
+    contextMarkerIndex >= 0 ? system.content.slice(contextMarkerIndex + CONTEXT_BLOCK_MARKER.length) : "";
+  const fixedChars =
+    baseSystem.length + originalUser.content.length + assistantContent.length + correction.content.length;
+  const remaining = limit - fixedChars - CONTEXT_BLOCK_MARKER.length;
+  let systemContent = baseSystem;
+  if (rawContext && remaining >= 120) {
+    const fitted = fitContextText(rawContext, remaining);
+    if (fitted) systemContent = `${baseSystem}${CONTEXT_BLOCK_MARKER}${fitted}`;
+  }
+  return [
+    { ...system, content: systemContent },
+    originalUser,
+    { role: "assistant", content: assistantContent },
+    { ...correction },
+  ];
 }
 
 function isFallbackable(code: string): boolean {
@@ -403,32 +546,20 @@ export async function runAiTask(
     lastErrors = validation.errors;
     if (attempt > retriesAllowed) break;
     callbacks.onRetry?.(validation.errors, attempt);
-    messages = [
-      ...messages,
-      { role: "assistant", content: call.content },
-      {
-        role: "user",
-        content:
-          `上一次输出没有通过 LWLabel 校验，请修复以下问题后重新输出完整 JSON（只输出 JSON，不要解释）：\n` +
-          validation.errors.slice(0, 15).map((e, i) => `${i + 1}. ${e}`).join("\n"),
-      },
-    ];
-    const totalChars = messages.reduce((n, m) => n + m.content.length, 0);
-    if (totalChars > Math.max(2000, config.maxContextChars)) {
-      // Retry prompt would exceed budget: keep system+original user+last correction, trim old raw.
-      const system = messages[0];
-      const original = messages[1];
-      const correction = messages[messages.length - 1];
-      if (system && original && correction) {
-        messages = [system, original, correction].map((m) => ({
-          ...m,
+    messages = fitRetryMessages(
+      built,
+      [
+        ...messages,
+        { role: "assistant", content: call.content },
+        {
+          role: "user",
           content:
-            m.content.length > Math.floor(config.maxContextChars / (m === system ? 2 : 1))
-              ? truncate(m.content, Math.floor(config.maxContextChars / 2))
-              : m.content,
-        }));
-      }
-    }
+            `上一次输出没有通过 LWLabel 校验，请修复以下问题后重新输出完整 JSON（只输出 JSON，不要解释）：\n` +
+            validation.errors.slice(0, 15).map((e, i) => `${i + 1}. ${e}`).join("\n"),
+        },
+      ],
+      Math.max(2000, config.maxContextChars || 12000),
+    );
   }
   return baseFailure("validation", lastErrors, lastScheme);
 }

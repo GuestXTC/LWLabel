@@ -510,7 +510,6 @@ function validateTemplateCreate(template: TemplateDocument, ctx: AiValidationCon
   if (errors.length > 0) return { ok: false, errors };
 
   const newLabel: LabelConfig = {
-    ...base,
     widthMm: template.paper.widthMm,
     heightMm: template.paper.heightMm,
     dpmm,
@@ -653,14 +652,20 @@ function validateMapping(raw: Record<string, unknown>, ctx: AiValidationContext)
     newNames.add(nv.name);
   }
   const seenColumns = new Map<string, string>();
+  const seenVariables = new Map<string, string>();
   for (const m of mappings) {
     if (!headers.has(m.column)) errors.push(`数据列 "${m.column}" 不存在；可用列：${ctx.datasetHeaders.join("、")}`);
     if (!existingNames.has(m.variable) && !newNames.has(m.variable)) {
       errors.push(`映射引用了未声明的变量 "${m.variable}"，请放进 newVariables 或复用现有变量`);
     }
-    const prev = seenColumns.get(m.column);
-    if (prev && prev !== m.variable) errors.push(`数据列 "${m.column}" 同时映射给了多个变量（${prev} / ${m.variable}）`);
+    const prevColumn = seenColumns.get(m.column);
+    if (prevColumn && prevColumn !== m.variable) errors.push(`数据列 "${m.column}" 同时映射给了多个变量（${prevColumn} / ${m.variable}）`);
     seenColumns.set(m.column, m.variable);
+    const prevVariableColumn = seenVariables.get(m.variable);
+    if (prevVariableColumn !== undefined) {
+      errors.push(`变量 "${m.variable}" 被重复映射（${prevVariableColumn} / ${m.column}）`);
+    }
+    seenVariables.set(m.variable, m.column);
   }
   if (errors.length > 0) return { ok: false, errors };
 

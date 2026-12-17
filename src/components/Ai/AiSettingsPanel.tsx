@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { AI_PROVIDER_PRESETS, createSchemeFromPreset, providerPreset } from "../../lib/ai/providers";
 import type { AiConfig, AiConfigView, AiScheme, AiStructuredOutput } from "../../lib/ai/types";
 import { deleteAiKey, saveAiConfig, setAiKey, testAiConnection } from "../../lib/ai/api";
@@ -10,6 +10,7 @@ interface Props {
   configView: AiConfigView;
   strings: AiStrings;
   onSaved: (view: AiConfigView) => void;
+  onKeyStatusChange?: (keyStatus: Record<string, boolean>) => void;
 }
 
 function cloneConfig(c: AiConfig): AiConfig {
@@ -22,9 +23,18 @@ function normalizeConfig(c: AiConfig): AiConfig {
   return { ...c, maxContextChars, maxRetries };
 }
 
-export function AiSettingsPanel({ configView, strings: s, onSaved }: Props) {
+export function AiSettingsPanel({ configView, strings: s, onSaved, onKeyStatusChange }: Props) {
   const [config, setConfig] = useState<AiConfig>(() => cloneConfig(configView.config));
   const [keyStatus, setKeyStatus] = useState<Record<string, boolean>>({ ...configView.keyStatus });
+  const keyStatusRef = useRef<Record<string, boolean>>({ ...configView.keyStatus });
+  const commitKeyStatus = (next: Record<string, boolean>) => {
+    keyStatusRef.current = next;
+    setKeyStatus(next);
+    onKeyStatusChange?.(next);
+  };
+  const patchKeyStatus = (id: string, value: boolean) => {
+    commitKeyStatus({ ...keyStatusRef.current, [id]: value });
+  };
   const [dirty, setDirty] = useState(false);
   const [selectedId, setSelectedId] = useState<string | null>(configView.config.schemes[0]?.id ?? null);
   const [presetId, setPresetId] = useState<string>("deepseek");
@@ -81,7 +91,7 @@ export function AiSettingsPanel({ configView, strings: s, onSaved }: Props) {
       setTestMessage(null);
     }
     if (keyStatus[id]) {
-      void deleteAiKey(id).then(() => setKeyStatus((prev) => ({ ...prev, [id]: false }))).catch(() => undefined);
+      void deleteAiKey(id).then(() => patchKeyStatus(id, false)).catch(() => undefined);
     }
   };
 
@@ -92,7 +102,7 @@ export function AiSettingsPanel({ configView, strings: s, onSaved }: Props) {
       const next = normalizeConfig(config);
       const view = await saveAiConfig(next);
       setConfig(cloneConfig(view.config));
-      setKeyStatus({ ...view.keyStatus });
+      commitKeyStatus({ ...view.keyStatus });
       setDirty(false);
       setSaving(false);
       onSaved(view);
@@ -124,7 +134,7 @@ export function AiSettingsPanel({ configView, strings: s, onSaved }: Props) {
       // The backend stores keys per saved scheme id, so flush unsaved edits first.
       if (dirty) await persist(false);
       await setAiKey(scheme.id, keyInput.trim());
-      setKeyStatus((prev) => ({ ...prev, [scheme.id]: true }));
+      patchKeyStatus(scheme.id, true);
       setKeyInput("");
       setNotice(s.keySavedNote);
     } catch (e) {
@@ -136,7 +146,7 @@ export function AiSettingsPanel({ configView, strings: s, onSaved }: Props) {
     if (!scheme) return;
     try {
       await deleteAiKey(scheme.id);
-      setKeyStatus((prev) => ({ ...prev, [scheme.id]: false }));
+      patchKeyStatus(scheme.id, false);
       setKeyInput("");
       setNotice("");
     } catch (e) {
@@ -478,6 +488,7 @@ export function AiSettingsPanel({ configView, strings: s, onSaved }: Props) {
             type="button"
             onClick={() => {
               setConfig(cloneConfig(configView.config));
+              keyStatusRef.current = { ...configView.keyStatus };
               setKeyStatus({ ...configView.keyStatus });
               setDirty(false);
               setError("");
