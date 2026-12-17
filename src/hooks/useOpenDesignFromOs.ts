@@ -2,7 +2,7 @@ import { useEffect } from "react";
 import { designFileErrors } from "@zplab/core/lib/designFile";
 import { useLabelStore } from "../store/labelStore";
 import { isDesktopShell } from "../lib/platform";
-import { openLabelFileText, classifyLabelFile } from "../lib/openLabelFile";
+import { openLabelFileText, editableOpenedPath } from "../lib/openLabelFile";
 import { prefetchSystemFonts } from "../lib/systemFontPick";
 import { openDocument } from "../lib/documentTabs";
 import { basename } from "../lib/fileDialogs";
@@ -21,6 +21,11 @@ async function readStartupDesign(): Promise<string | null> {
   return invoke<string | null>("open_design_arg");
 }
 
+async function readPendingDesign(): Promise<string | null> {
+  const [{ invoke }] = await loadTauri();
+  return invoke<string | null>("open_design_ready");
+}
+
 async function listenForOpen(cb: (path: string) => void): Promise<() => void> {
   const [, { listen }] = await loadTauri();
   const unlisten = await listen<string>("open-design-file", (event) => cb(event.payload));
@@ -28,10 +33,10 @@ async function listenForOpen(cb: (path: string) => void): Promise<() => void> {
 }
 
 /**
- * 双击 .lw/.prn/.json 打开本程序时，文件路径通过命令行参数（首次启动）或
+ * 双击 .lw/.prn/.xtc/.ddl 等文件打开本程序时，文件路径通过命令行参数（首次启动）或
  * single-instance 的 open-design-file 事件（程序已在运行）传进来。读盘走 Rust
  * 的 read_design_file（绕开 fs 插件作用域），内容交给 openLabelFileText 按内容分流：
- * JSON 设计文件直接载入，裸 ZPL 指令文本直接导入。
+ * JSON 设计文件直接载入，旧 .xtc / .ddl 工程或裸 ZPL 指令文本走同一套导入校验。
  */
 export function useOpenDesignFromOs(): void {
   useEffect(() => {
@@ -42,10 +47,9 @@ export function useOpenDesignFromOs(): void {
     const openPath = async (path: string) => {
       try {
         const text = await readDesign(path);
-        // 只有「本应用自己存的 .lw/.prn/.zpl 设计」才记路径，保存时才能原位覆盖；
-        // 打开裸 ZPL 时不能记，否则保存会把内容写成 JSON。
-        const remember =
-          /\.(lw|prn|zpl)$/i.test(path) && classifyLabelFile(text) === 'design' ? path : undefined;
+        // 只有「本应用自己存的 .lw/.prn/.zpl 设计」和可回写的旧工程 .xtc 才记路径，
+        // 保存时才能原位覆盖；裸 ZPL / .ddl / .json 打开后保存走另存为。
+        const remember = editableOpenedPath(path, text);
         openDocument(basename(path), openLabelFileText, text, remember);
       } catch {
         useLabelStore.getState().setUserError(designFileErrors.parse_error);
@@ -54,13 +58,21 @@ export function useOpenDesignFromOs(): void {
 
     void (async () => {
       try {
+        // Register the second-instance listener before any slow startup work so a
+        // double-click while the app is still booting is not dropped.
+        const off = await listenForOpen((path) => void openPath(path));
+        if (disposed) {
+          off();
+          return;
+        }
+        unlisten = off;
         // 模板导入要同步挑字族替代字体，先把系统字体列表备好。
         await prefetchSystemFonts();
         const startup = await readStartupDesign();
         if (startup) await openPath(startup);
-        const off = await listenForOpen((path) => void openPath(path));
-        if (disposed) off();
-        else unlisten = off;
+        // 告知 Rust 前端监听已就绪，并取走启动期间暂存的第二个文件路径。
+        const pending = await readPendingDesign();
+        if (pending) await openPath(pending);
       } catch {
         // 没有 Tauri 运行时（例如浏览器里跑）就什么都不做。
       }

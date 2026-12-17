@@ -85,6 +85,7 @@ pub fn run(_: PgEnvCleared) {
       mcp::mcp_reply,
       updates::app_update_supported,
       os_open::open_design_arg,
+      os_open::open_design_ready,
       os_open::read_design_file
     ]);
   // On the builder, not in setup(): config windows exist before the setup
@@ -96,7 +97,10 @@ pub fn run(_: PgEnvCleared) {
     .plugin(tauri_plugin_single_instance::init(|app, argv, _cwd| {
       if let Some(path) = os_open::design_path_from_args(&argv) {
         use tauri::Emitter;
-        let _ = app.emit("open-design-file", path);
+        // 前端还没注册监听时先暂存，由 open_design_ready 取走；否则直接转发。
+        if let Some(ready_path) = os_open::deliver_or_queue(path) {
+          let _ = app.emit("open-design-file", ready_path);
+        }
         if let Some(window) = app.get_webview_window("main") {
           let _ = window.unminimize();
           let _ = window.set_focus();

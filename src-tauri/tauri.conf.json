@@ -54,6 +54,13 @@
         "description": "LWLabel 设计文件（旧 .prn 扩展名）",
         "role": "Editor",
         "mimeType": "application/x-lwlabel"
+      },
+      {
+        "ext": ["xtc"],
+        "name": "LWLabel.Xtc",
+        "description": "旧版 LabelGuestXTC 标签文件 (.xtc)",
+        "role": "Editor",
+        "mimeType": "application/x-lwlabel-xtc"
       }
     ],
     "createUpdaterArtifacts": true,
