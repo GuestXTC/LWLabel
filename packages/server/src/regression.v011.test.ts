@@ -167,9 +167,10 @@ describe("M3 打印前校验：六条规则", () => {
     expect(codes(r.json)).toEqual(["E:oversize/blockTooNarrow"]);
   });
 
-  it("blocks an object placed off the label", async () => {
+  it("ignores an object placed off the label", async () => {
     const r = await check(design([text({}, { x: 900 })]));
-    expect(codes(r.json)).toEqual(["E:offLabel/offLabelOutside"]);
+    expect(codes(r.json)).toEqual([]);
+    expect(r.json.ok).toBe(true);
   });
 
   it("blocks a barcode too small to scan and a bad check digit", async () => {

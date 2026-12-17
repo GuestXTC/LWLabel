@@ -20,9 +20,13 @@ export type PreflightOutcome =
 /** A report with only warnings still deserves the dialog: the operator gets
  *  to see it and decide, instead of the warning dying in a console log. */
 function outcomeOf(report: PreflightReport): PreflightOutcome {
-  if (!report.ok) return { status: "blocked", report };
-  if (report.warnings.length > 0) return { status: "warn", report };
-  return { status: "ok", report };
+  // Objects outside the label are clipped by the label at print time, so an
+  // older server's off-label findings are ignored too.
+  const errors = report.errors.filter((i) => i.rule !== "offLabel");
+  const warnings = report.warnings.filter((i) => i.rule !== "offLabel");
+  if (errors.length > 0) return { status: "blocked", report: { ...report, ok: false, errors, warnings } };
+  if (warnings.length > 0) return { status: "warn", report: { ...report, ok: true, errors, warnings } };
+  return { status: "ok", report: { ...report, ok: true, errors, warnings } };
 }
 
 /** The row about to print: the mapped dataset row when one is loaded, else

@@ -260,6 +260,9 @@ export function runLocalPreflight(
       ...(measured && measured.size > 0 ? { measured } : {}),
     };
     for (const finding of computePreflight(pageLeaves, ctx, "mm")) {
+      // Off-label objects are parked scratch content: the label edge clips
+      // them at print/preview time, so neither badge nor gate may warn.
+      if (finding.kind === "offLabelOutside" || finding.kind === "offLabelClipped") continue;
       issues.push(toIssue(finding, pageIndex));
     }
   }

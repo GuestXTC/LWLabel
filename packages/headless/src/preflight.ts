@@ -322,7 +322,11 @@ export function runPreflight(request: PreflightRequest): PreflightReport {
     variables: (file.variables ?? []) as unknown as ObjectBoundsCtx["variables"],
     ...(request.measured ? { measured: new Map(Object.entries(request.measured)) } : {}),
   };
-  const findings = computePreflight(leaves, ctx, "mm");
+  // Off-label content is clipped by the label at print/preview time, so it
+  // is not a gate finding; objects may be parked outside while editing.
+  const findings = computePreflight(leaves, ctx, "mm").filter(
+    (f) => f.kind !== "offLabelOutside" && f.kind !== "offLabelClipped",
+  );
 
   const issues: PreflightIssue[] = findings.map((finding) => toIssue(finding, pageOfObject.get(finding.objectId)));
   const seen = new Set(findings.map((f) => `${f.objectId}:${f.kind}`));

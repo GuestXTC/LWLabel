@@ -855,6 +855,9 @@ export const LabelCanvas = forwardRef<LabelCanvasHandle, Props>(function LabelCa
   // validates in real time.
   const preflightSuppressed = previewCoversCanvas || isDragging;
   const preflightLeaves = preflightSuppressed ? [] : exportableLeaves(objects);
+  // Objects parked outside the label are legitimate scratch space: the
+  // printer clips them and the preview crops to the paper, so they must not
+  // raise a preflight finding or outline.
   const preflightFindings = preflightSuppressed
     ? []
     : suppressPristineEmpty(
@@ -868,20 +871,7 @@ export const LabelCanvas = forwardRef<LabelCanvasHandle, Props>(function LabelCa
           }),
         ],
         pristineEmptyIds,
-      );
-  // Off-label marks pair each off-label finding with its on-screen bbox: a
-  // clipped object gets a solid amber outline, a fully-outside one a dashed red
-  // outline with a faint fill. Keyed on the off-label kind (not severity) so a
-  // future non-off-label finding won't borrow the off-label treatment. A hidden
-  // exported object has no on-canvas node (absent from visibleLeafById), so it
-  // gets a badge entry but no outline.
-  const outOfBoundsMarks = preflightFindings.flatMap((f) => {
-    if (f.kind !== "offLabelOutside" && f.kind !== "offLabelClipped") return [];
-    const leaf = visibleLeafById.get(f.objectId);
-    if (!leaf) return [];
-    const rect = toFramePx(objectBoundsDots(leaf, frameCtx));
-    return rect ? [{ id: f.objectId, kind: f.kind, rect }] : [];
-  });
+      ).filter((f) => f.kind !== "offLabelOutside" && f.kind !== "offLabelClipped");
   // Sub-outlines mark group members; per group, split visible leaves
   // movable/static (mirrors the main frame).
   const movableGroupRects: { x: number; y: number; width: number; height: number }[] = [];
@@ -1983,15 +1973,23 @@ export const LabelCanvas = forwardRef<LabelCanvasHandle, Props>(function LabelCa
               {previewCoversCanvas ? (
                 previewImg && (
                   <>
-                    <KImage
-                      image={previewImg}
-                      x={physicalLabelX}
-                      y={labelOffsetY}
-                      width={previewSize.width}
-                      height={previewSize.height}
-                      crop={printerLayout?.crop}
+                    <Group
                       listening={false}
-                    />
+                      clipX={physicalLabelX}
+                      clipY={labelOffsetY}
+                      clipWidth={physicalWidthPx}
+                      clipHeight={labelHeightPx}
+                    >
+                      <KImage
+                        image={previewImg}
+                        x={physicalLabelX}
+                        y={labelOffsetY}
+                        width={previewSize.width}
+                        height={previewSize.height}
+                        crop={printerLayout?.crop}
+                        listening={false}
+                      />
+                    </Group>
                     {hatchImg &&
                       printerLayout?.hatches.map((h) => (
                         <Rect
@@ -2062,39 +2060,6 @@ export const LabelCanvas = forwardRef<LabelCanvasHandle, Props>(function LabelCa
               )}
 
               {/* 表格的内部分隔线抓手画在 TableObject 里（它们是同一个对象），此处不再挂浮层 */}
-
-              {/* Off-label preflight, two severities: clipped = solid amber
-                  outline; fully outside = dashed red outline + faint red fill.
-                  Non-interactive chrome. */}
-              {outOfBoundsMarks.map((m) => {
-                const outside = m.kind === "offLabelOutside";
-                const color = outside ? colors.error : colors.accent;
-                return (
-                  <Group key={`oob-${m.id}`} listening={false}>
-                    {outside && (
-                      <Rect
-                        name={CAPTURE_CHROME}
-                        x={m.rect.x}
-                        y={m.rect.y}
-                        width={m.rect.width}
-                        height={m.rect.height}
-                        fill={color}
-                        opacity={0.1}
-                      />
-                    )}
-                    <Rect
-                      name={CAPTURE_CHROME}
-                      x={m.rect.x}
-                      y={m.rect.y}
-                      width={m.rect.width}
-                      height={m.rect.height}
-                      stroke={color}
-                      strokeWidth={1.5}
-                      dash={outside ? [6, 4] : undefined}
-                    />
-                  </Group>
-                );
-              })}
 
               {!editorFrozen && ghost && (
                 <Group opacity={0.5} listening={false}>
