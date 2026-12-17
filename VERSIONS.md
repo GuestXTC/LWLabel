@@ -7,7 +7,7 @@
 | 渠道 | 地址 |
 | --- | --- |
 | GitHub Releases | <https://github.com/GuestXTC/LWLabel/releases/latest> |
-| 当前版本直链 | <https://github.com/GuestXTC/LWLabel/releases/download/v0.0.24/LWLabel_0.0.24_x64-setup.exe> |
+| 当前版本直链 | <https://github.com/GuestXTC/LWLabel/releases/download/v0.0.25/LWLabel_0.0.25_x64-setup.exe> |
 | 更新清单 | <https://github.com/GuestXTC/LWLabel/releases/latest/download/latest.json> |
 | Gitee 仓库 | <https://gitee.com/GuestXTC/LWLabel> |
 
@@ -15,6 +15,7 @@
 
 | 版本 | 安装包 | 主要变更 |
 | --- | --- | --- |
+| 0.0.25（0.25） | `LWLabel_0.0.25_x64-setup.exe` | 修复安装版内置字体目录定位：优先读取 `resources/fonts`（兼容 `fonts/`），字体下拉重新显示随包分发的 OFL 开源字体，不再误回退到 5 个 Windows 系统字体 |
 | 0.0.24（0.24） | `LWLabel_0.0.24_x64-setup.exe` | 放在标签外的对象不再提示也不再阻止打印；打印按标签边界裁切，打印预览与图片导出同样裁剪到标签纸张内，不再显示外面的内容 |
 | 0.0.23（0.23） | `LWLabel_0.0.23_x64-setup.exe` | 修复打印前校验误判：缩窄/拉扁后的条码按画布实际渲染尺寸判断越界与一键修复，不再套用 300×120 默认包围盒；桌面本地校验与服务端 `/preflight` 均支持传入实测足迹 |
 | 0.0.22（0.22） | `LWLabel_0.0.22_x64-setup.exe` | 安装包注册 `.xtc` 文件关联，双击 `.xtc` 直接由 LWLabel 打开；修复文件对话框打开 `.lw/.prn/.xtc` 后未记住路径导致 Ctrl+S 不能原位保存、另存为默认名重复后缀（`.xtc.lw`）、启动瞬间双击文件路径可能丢失、Base URL 粘贴 `/models` 端点未规整 |
