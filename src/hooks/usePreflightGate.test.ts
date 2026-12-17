@@ -13,6 +13,7 @@ vi.mock("../lib/preflightApi", () => ({ runPreflight: api.runPreflight }));
 
 const { usePreflightGate } = await import("./usePreflightGate");
 const { useLabelStore } = await import("../store/labelStore");
+const { clearMeasuredBounds, setMeasuredBounds } = await import("../lib/measuredBoundsCache");
 
 const text = (x: number, content = "A") => ({
   id: "t1",
@@ -33,6 +34,8 @@ const run = async () => {
 beforeEach(() => {
   env.base = undefined;
   api.runPreflight.mockReset();
+  clearMeasuredBounds("bc-gate");
+  clearMeasuredBounds("bc-server");
   useLabelStore.setState({
     label: { widthMm: 50, heightMm: 30, dpmm: 8 },
     pages: [{ objects: [text(10)] }],
@@ -97,5 +100,32 @@ describe("the pre-press gate", () => {
     useLabelStore.setState({ pages: [{ objects: [text(999)] }] });
     const outcome = await run();
     expect(outcome.status).toBe("blocked");
+  });
+
+  it("passes canvas-measured barcode footprints to the local check", async () => {
+    useLabelStore.setState({
+      label: { widthMm: 50, heightMm: 30, dpmm: 8 },
+      pages: [{ objects: [{
+        id: "bc-gate", type: "code128", x: 250, y: 50, rotation: 0,
+        props: {
+          content: "12345678", height: 80, moduleWidth: 2,
+          printInterpretation: true, printInterpretationAbove: false,
+          checkDigit: false, rotation: "N",
+        },
+      }] }],
+    });
+    expect((await run()).status).toBe("blocked");
+    setMeasuredBounds("bc-gate", { width: 100, height: 90, uprightBarWDots: 100, uprightBarHDots: 80, barTopDots: 10 });
+    expect((await run()).status).toBe("ok");
+  });
+
+  it("sends canvas-measured footprints to the server check", async () => {
+    env.base = "http://localhost:8080";
+    setMeasuredBounds("bc-server", { width: 100, height: 80, uprightBarWDots: 100, uprightBarHDots: 80 });
+    api.runPreflight.mockResolvedValue({ kind: "ok", value: { ok: true, errors: [], warnings: [] } });
+    await run();
+    expect(api.runPreflight).toHaveBeenCalledWith(expect.objectContaining({
+      measured: { "bc-server": { width: 100, height: 80, uprightBarWDots: 100, uprightBarHDots: 80 } },
+    }));
   });
 });

@@ -39,6 +39,35 @@ describe("POST /preflight", () => {
     expect(body.errors[0]).toMatchObject({ rule: "offLabel", level: "error", objectId: "far", pageIndex: 0 });
   });
 
+  it("uses the caller's measured barcode footprint", async () => {
+    const barcode = {
+      id: "bc",
+      type: "code128",
+      x: 250,
+      y: 50,
+      rotation: 0,
+      props: {
+        content: "12345678",
+        height: 80,
+        moduleWidth: 2,
+        printInterpretation: true,
+        printInterpretationAbove: false,
+        checkDigit: false,
+        rotation: "N",
+      },
+    };
+    const label50 = { widthMm: 50, heightMm: 30, dpmm: 8 };
+    const measured = { bc: { width: 100, height: 90, uprightBarWDots: 100, uprightBarHDots: 80, barTopDots: 10 } };
+    const fallback = await post("/api/v1/preflight", { designFile: { label: label50, pages: [{ objects: [barcode] }] } });
+    expect((await fallback.json()).ok).toBe(false);
+    const fitted = await post("/api/v1/preflight", {
+      designFile: { label: label50, pages: [{ objects: [barcode] }] },
+      measured,
+    });
+    expect(fitted.status).toBe(200);
+    expect(await fitted.json()).toEqual({ ok: true, errors: [], warnings: [] });
+  });
+
   it("rejects an unknown top-level field", async () => {
     const r = await post("/api/v1/preflight", { designFile: { label, pages: [] }, nope: true });
     expect(r.status).toBe(400);

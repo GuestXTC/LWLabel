@@ -1,3 +1,4 @@
+import type { MeasuredFootprint } from "@zplab/core/lib/objectBounds";
 import { jsonInit, serverRequest, type ServerResult } from "./serverClient";
 
 /** One finding of the server-side gate, as `POST /preflight` returns it. */
@@ -24,6 +25,8 @@ export interface PreflightInput {
   /** Values of the row about to print, keyed by variable name. */
   data?: Record<string, string>;
   printer?: { id?: string; dpi?: number; features?: string[] };
+  /** Canvas-measured barcode/text footprints, keyed by object id. */
+  measured?: Readonly<Record<string, MeasuredFootprint>>;
 }
 
 export function runPreflight(input: PreflightInput): Promise<ServerResult<PreflightReport>> {

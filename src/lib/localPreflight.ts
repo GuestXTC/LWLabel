@@ -4,6 +4,7 @@ import { exportableLeaves, pageLabelConfig, type Page } from "@zplab/core/types/
 import { effectiveDpmm, type LabelConfig } from "@zplab/core/types/LabelConfig";
 import type { ColumnMapping, Variable } from "@zplab/core/types/Variable";
 import type { LeafObject } from "@zplab/core/registry/leafObject";
+import type { MeasuredFootprint } from "@zplab/core/lib/objectBounds";
 import type { PrintTransport } from "./printTarget";
 import type { PreflightIssue, PreflightReport } from "./preflightApi";
 
@@ -239,15 +240,25 @@ function cutterIssue(state: LocalPreflightState, printer: LocalPreflightPrinter 
   };
 }
 
-/** Desktop/web fallback for the server's `/preflight`: same rules, no HTTP. */
-export function runLocalPreflight(state: LocalPreflightState, printer?: LocalPreflightPrinter): PreflightReport {
+/** Desktop/web fallback for the server's `/preflight`: same rules, no HTTP.
+ *  `measured` carries the canvas's rendered footprints so a resized barcode is
+ *  judged by its real size instead of the registry default box. */
+export function runLocalPreflight(
+  state: LocalPreflightState,
+  printer?: LocalPreflightPrinter,
+  measured?: ReadonlyMap<string, MeasuredFootprint>,
+): PreflightReport {
   const placed = leavesOf(state);
   const issues: PreflightIssue[] = [];
 
   for (const [pageIndex, page] of state.pages.entries()) {
     const pageLeaves = placed.filter((p) => p.pageIndex === pageIndex).map((p) => p.leaf);
     if (pageLeaves.length === 0) continue;
-    const ctx = { label: pageLabelConfig(state.label, page), variables: state.variables };
+    const ctx = {
+      label: pageLabelConfig(state.label, page),
+      variables: state.variables,
+      ...(measured && measured.size > 0 ? { measured } : {}),
+    };
     for (const finding of computePreflight(pageLeaves, ctx, "mm")) {
       issues.push(toIssue(finding, pageIndex));
     }

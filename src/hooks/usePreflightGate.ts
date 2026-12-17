@@ -6,6 +6,7 @@ import { currentServerBase } from "../lib/serverEndpoint";
 import { isDesktopShell } from "../lib/platform";
 import { resolvePrinterProfile } from "../lib/printChannel";
 import { runLocalPreflight, rowValuesFor, type LocalPreflightPrinter } from "../lib/localPreflight";
+import { measuredBoundsMap } from "../lib/measuredBoundsCache";
 
 /** Why the gate let the press go or stopped it. `skipped` is only a local
  *  fallback that itself failed; printing must never be bricked by the checker. */
@@ -62,18 +63,22 @@ export function usePreflightGate(): () => Promise<PreflightOutcome> {
     const designFile = JSON.parse(
       serializeDesign(state.label, state.pages, state.variables, state.columnMapping, state.dataSourceRef, state.printForm),
     ) as unknown;
+    const measured = measuredBoundsMap();
+    const measuredRecord =
+      measured.size > 0 ? Object.fromEntries(measured) : undefined;
     if (currentServerBase() !== undefined) {
       const result = await runPreflight({
         designFile,
         data: rowValues(state),
         printer: printer && { ...printer, features: printer.features ? [...printer.features] : undefined },
+        ...(measuredRecord ? { measured: measuredRecord } : {}),
       });
       if (result.kind === "ok") {
         return outcomeOf(result.value);
       }
     }
     try {
-      return outcomeOf(runLocalPreflight(state, printer));
+      return outcomeOf(runLocalPreflight(state, printer, measured));
     } catch {
       return { status: "failed" };
     }

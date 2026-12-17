@@ -3,6 +3,7 @@ import { findObjectById } from "@zplab/core/types/Group";
 import { useLabelStore } from "../store/labelStore";
 import type { PreflightIssue, PreflightReport } from "./preflightApi";
 import { clampDelta, pageGeometry } from "./localPreflight";
+import { measuredBoundsMap } from "./measuredBoundsCache";
 
 /** Issues the one-click fix can resolve without guessing content. Currently
  *  off-label geometry: every other rule needs a human decision (what text,
@@ -46,7 +47,7 @@ export function applyAutoFixes(report: PreflightReport): number {
       if (!object) continue;
       const geometry = pageGeometry(current, pageIndex);
       if (!geometry) continue;
-      const ctx = { label: geometry.label, variables: current.variables };
+      const ctx = { label: geometry.label, variables: current.variables, measured: measuredBoundsMap() };
       const box = objectBoundsDots(object, ctx);
       const { dx, dy } = clampDelta(box, geometry.widthDots, geometry.heightDots);
       if (dx === 0 && dy === 0) continue;
