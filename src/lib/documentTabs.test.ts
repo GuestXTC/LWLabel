@@ -58,6 +58,8 @@ describe('documentTabs', () => {
     expect(suggestSaveName('未命名-2.zpl')).toBe('未命名-2.lw');
     expect(suggestSaveName('58x40-YY-5060-PP OPP5850.prn')).toBe('58x40-YY-5060-PP OPP5850.lw');
     expect(suggestSaveName('旧设计.json')).toBe('旧设计.lw');
+    expect(suggestSaveName('旧工程.xtc')).toBe('旧工程.lw');
+    expect(suggestSaveName('旧标签.ddl')).toBe('旧标签.lw');
   });
 
   it('writes the saved filename and path back onto the tab', () => {

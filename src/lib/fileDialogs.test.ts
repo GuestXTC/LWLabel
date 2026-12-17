@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import {
   saveTextFile,
+  pickFileText,
   acceptAttr,
   ZPL_SAVE_FILTERS,
   ZPL_FILTER,
@@ -9,13 +10,20 @@ import {
 } from "./fileDialogs";
 
 vi.mock("./platform", () => ({ isDesktopShell: true }));
-const { save, writeFile } = vi.hoisted(() => ({ save: vi.fn(), writeFile: vi.fn() }));
-vi.mock("@tauri-apps/plugin-dialog", () => ({ save }));
-vi.mock("@tauri-apps/plugin-fs", () => ({ writeFile }));
+const { save, open, writeFile, readTextFile } = vi.hoisted(() => ({
+  save: vi.fn(),
+  open: vi.fn(),
+  writeFile: vi.fn(),
+  readTextFile: vi.fn(),
+}));
+vi.mock("@tauri-apps/plugin-dialog", () => ({ save, open }));
+vi.mock("@tauri-apps/plugin-fs", () => ({ writeFile, readTextFile }));
 
 beforeEach(() => {
   save.mockReset();
+  open.mockReset();
   writeFile.mockReset();
+  readTextFile.mockReset();
 });
 
 describe("saveTextFile on the desktop", () => {
@@ -34,6 +42,19 @@ describe("saveTextFile on the desktop", () => {
     save.mockResolvedValue(null);
     expect(await saveTextFile("x", { filename: "label.zpl", filters: [ZPL_FILTER] })).toBe(false);
     expect(writeFile).not.toHaveBeenCalled();
+  });
+});
+
+describe("pickFileText on the desktop", () => {
+  it("keeps the picked path so opened files can be saved back in place", async () => {
+    open.mockResolvedValue("C:\\in\\旧工程.xtc");
+    readTextFile.mockResolvedValue('{"width":100,"height":60,"elements":[]}');
+    const picked = await pickFileText(DESIGN_OPEN_FILTER);
+    expect(picked).toEqual({
+      name: "旧工程.xtc",
+      path: "C:\\in\\旧工程.xtc",
+      text: '{"width":100,"height":60,"elements":[]}',
+    });
   });
 });
 

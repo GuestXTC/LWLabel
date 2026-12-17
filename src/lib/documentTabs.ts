@@ -261,7 +261,7 @@ export function activeDocument(): DocumentTab | null {
 
 /** 保存对话框的默认文件名：沿用标签名，把后缀统一成 .lw（本应用默认格式）。 */
 export function suggestSaveName(name: string): string {
-  const base = name.replace(/\.(lw|prn|zpl|json)$/i, '');
+  const base = name.replace(/\.(lw|prn|zpl|json|xtc|ddl)$/i, '');
   return `${base}.lw`;
 }
 

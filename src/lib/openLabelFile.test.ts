@@ -1,7 +1,10 @@
 // @vitest-environment jsdom
 import { beforeEach, describe, expect, it } from "vitest";
-import { classifyLabelFile, openLabelFileText } from "./openLabelFile";
+import { classifyLabelFile, editableOpenedPath, openLabelFileText } from "./openLabelFile";
 import { useLabelStore } from "../store/labelStore";
+
+const XTC_JSON = JSON.stringify({ width: 100, height: 60, elements: [] });
+const DESIGN_JSON = JSON.stringify({ schemaVersion: 1, pages: [] });
 
 beforeEach(() => {
   useLabelStore.getState().newDesign();
@@ -14,6 +17,24 @@ describe("classifyLabelFile", () => {
     expect(classifyLabelFile("^XA^FDx^FS^XZ")).toBe("zpl");
     expect(classifyLabelFile("hello world")).toBe("unknown");
     expect(classifyLabelFile("   ")).toBe("unknown");
+  });
+});
+
+describe("editableOpenedPath", () => {
+  it("remembers paths that saving can overwrite in place", () => {
+    expect(editableOpenedPath("C:\\in\\label.lw", DESIGN_JSON)).toBe("C:\\in\\label.lw");
+    expect(editableOpenedPath("C:\\in\\label.prn", DESIGN_JSON)).toBe("C:\\in\\label.prn");
+    expect(editableOpenedPath("C:\\in\\label.xtc", XTC_JSON)).toBe("C:\\in\\label.xtc");
+    expect(editableOpenedPath("C:\\in\\LABEL.XTC", XTC_JSON)).toBe("C:\\in\\LABEL.XTC");
+  });
+
+  it("does not remember read-only source formats or mismatched content", () => {
+    expect(editableOpenedPath("C:\\in\\label.ddl", "<DLabel/>")).toBeUndefined();
+    expect(editableOpenedPath("C:\\in\\label.zpl", "^XA^XZ")).toBeUndefined();
+    expect(editableOpenedPath("C:\\in\\label.json", DESIGN_JSON)).toBeUndefined();
+    expect(editableOpenedPath("C:\\in\\label.lw", XTC_JSON)).toBeUndefined();
+    expect(editableOpenedPath("C:\\in\\label.xtc", DESIGN_JSON)).toBeUndefined();
+    expect(editableOpenedPath(undefined, DESIGN_JSON)).toBeUndefined();
   });
 });
 

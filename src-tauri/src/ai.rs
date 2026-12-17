@@ -287,7 +287,12 @@ fn normalize_base(base: &str) -> String {
   let mut b = base.trim().trim_end_matches('/').to_string();
   // Accept a pasted full endpoint as a convenience; the rest of the bridge
   // appends the endpoint paths itself.
-  for suffix in ["/chat/completions", "/completions", "/embeddings"] {
+  for suffix in [
+    "/chat/completions",
+    "/completions",
+    "/embeddings",
+    "/models",
+  ] {
     if b.ends_with(suffix) {
       b.truncate(b.len() - suffix.len());
       break;
@@ -1286,6 +1291,14 @@ mod tests {
     assert_eq!(
       embeddings_url("https://api.siliconflow.cn/v1/embeddings"),
       "https://api.siliconflow.cn/v1/embeddings"
+    );
+    assert_eq!(
+      chat_url("https://api.siliconflow.cn/v1/models"),
+      "https://api.siliconflow.cn/v1/chat/completions"
+    );
+    assert_eq!(
+      models_url("https://api.siliconflow.cn/v1/models/"),
+      "https://api.siliconflow.cn/v1/models"
     );
   }
 

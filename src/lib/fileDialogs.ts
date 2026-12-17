@@ -81,19 +81,21 @@ export function pickViaMenu<T>(
 async function pickFile<T>(
   filter: FileFilter,
   read: (path: string) => Promise<T>,
-): Promise<{ name: string; value: T } | null> {
+): Promise<{ name: string; path: string; value: T } | null> {
   const { open } = await import('@tauri-apps/plugin-dialog');
   const path = await open({ multiple: false, directory: false, filters: nativeFilters([filter]) });
   if (!path) return null;
-  return { name: basename(path), value: await read(path) };
+  return { name: basename(path), path, value: await read(path) };
 }
 
-export async function pickFileText(filter: FileFilter): Promise<{ name: string; text: string } | null> {
+export async function pickFileText(
+  filter: FileFilter,
+): Promise<{ name: string; path: string; text: string } | null> {
   const picked = await pickFile(filter, async (path) => {
     const { readTextFile } = await import('@tauri-apps/plugin-fs');
     return readTextFile(path);
   });
-  return picked && { name: picked.name, text: picked.value };
+  return picked && { name: picked.name, path: picked.path, text: picked.value };
 }
 
 /** Pick a file and read raw bytes (callers that decode themselves, e.g. the

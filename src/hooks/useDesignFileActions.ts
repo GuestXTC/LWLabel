@@ -3,7 +3,7 @@ import { useLabelStore } from "../store/labelStore";
 import { serializeDesign, designFileErrors } from "@zplab/core/lib/designFile";
 import { printerBindingForSave } from "../lib/printerBinding";
 import { readFileAsText } from "../lib/readFile";
-import { openLabelFileText } from "../lib/openLabelFile";
+import { openLabelFileText, editableOpenedPath } from "../lib/openLabelFile";
 import { exportXtcDoc } from "../lib/xtcDoc";
 import { isModalOpen } from "../lib/dom";
 import {
@@ -146,7 +146,8 @@ export function useDesignFileActions() {
     pickViaMenu(
       loadInputRef,
       () => pickFileText(DESIGN_OPEN_FILTER),
-      (picked) => openDocument(picked.name, openLabelFileText, picked.text),
+      (picked) =>
+        openDocument(picked.name, openLabelFileText, picked.text, editableOpenedPath(picked.path, picked.text)),
       () => setUserError(designFileErrors.parse_error),
     );
   };

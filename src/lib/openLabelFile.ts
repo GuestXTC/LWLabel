@@ -32,6 +32,20 @@ export function classifyLabelFile(text: string): LabelFileKind {
   return 'unknown';
 }
 
+/**
+ * 双击/对话框打开后，哪些路径可以作为「原文件」记住，供 Ctrl+S 原位覆盖：
+ * 内容是本应用设计 JSON 的 .lw/.prn/.zpl，以及内容确实是旧工程的 .xtc。
+ * .ddl/.json 与裸 ZPL 不记路径，保存时走另存为，避免写坏别人的源文件或写错格式。
+ */
+export function editableOpenedPath(path: string | undefined, text: string): string | undefined {
+  if (!path) return undefined;
+  const ext = /\.([a-z0-9]+)$/i.exec(path)?.[1]?.toLowerCase();
+  const kind = classifyLabelFile(text);
+  if (kind === 'xtc' && ext === 'xtc') return path;
+  if (kind === 'design' && (ext === 'lw' || ext === 'prn' || ext === 'zpl')) return path;
+  return undefined;
+}
+
 /** 原始 ZPL 走导入管线，替换当前设计。`.ddl`/旧工程里的表格不写进 ZPL，
  *  在这里补成原生表格对象，落到第一页。 */
 function importAsZpl(zpl: string, dpmm: number, tables: DdlTableObject[] = []): void {
