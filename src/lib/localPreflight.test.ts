@@ -94,6 +94,39 @@ describe("runLocalPreflight", () => {
     expect(report.ok).toBe(true);
     expect(report.warnings.some((i) => i.rule === "dpiMismatch")).toBe(true);
   });
+
+  it("judges a squeezed barcode by its rendered footprint, not the default box", () => {
+    const barcode = {
+      id: "bc1",
+      type: "code128" as const,
+      x: 250,
+      y: 50,
+      rotation: 0,
+      props: {
+        content: "12345678",
+        height: 80,
+        moduleWidth: 2,
+        printInterpretation: true,
+        printInterpretationAbove: false,
+        checkDigit: false,
+        rotation: "N" as const,
+      },
+    };
+    // 50×30 mm at 8 dpmm = 400×240 dots. The 300-dot registry default would
+    // spill past the right edge; the squeezed 100-dot render fits.
+    const fallback = runLocalPreflight(state([{ objects: [barcode] }]));
+    expect(fallback.errors.some((i) => i.code === "offLabelClipped" && i.objectId === "bc1")).toBe(true);
+    const measured = new Map([["bc1", {
+      width: 100,
+      height: 90,
+      uprightBarWDots: 100,
+      uprightBarHDots: 80,
+      barTopDots: 10,
+    }]]);
+    const report = runLocalPreflight(state([{ objects: [barcode] }]), undefined, measured);
+    expect(report.errors).toEqual([]);
+    expect(report.ok).toBe(true);
+  });
 });
 
 describe("rowValuesFor", () => {

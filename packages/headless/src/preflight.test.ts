@@ -197,4 +197,22 @@ describe("runPreflight", () => {
     const report = runPreflight({ designFile: file([text("t1", "«sn»")], { variables: [{ name: "sn", defaultValue: "A-001" }] }) });
     expect(report.errors).toEqual([]);
   });
+
+  it("judges a squeezed barcode by the caller's measured footprint", () => {
+    const designFile: PreflightDesignFile = {
+      label: { widthMm: 50, heightMm: 30, dpmm: 8 },
+      pages: [{ objects: [{ ...barcode("bc", "12345678"), x: 250, y: 50 }] }],
+    };
+    const fallback = runPreflight({ designFile });
+    expect(fallback.ok).toBe(false);
+    expect(fallback.errors.some((e) => e.code === "offLabelClipped" && e.objectId === "bc")).toBe(true);
+    const report = runPreflight({
+      designFile,
+      measured: {
+        bc: { width: 100, height: 90, uprightBarWDots: 100, uprightBarHDots: 80, barTopDots: 10 },
+      },
+    });
+    expect(report.ok).toBe(true);
+    expect(report.errors).toEqual([]);
+  });
 });

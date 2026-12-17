@@ -630,12 +630,13 @@ export function createApp({ token, version, printers, db, corsOrigins = [...DEFA
   // Always 200: a failed check is the answer, not a request error. The desktop
   // gate reads `ok` and blocks the press on errors while showing warnings.
   app.openapi(routes.preflight, (c) => {
-    const { designFile, data, printer } = c.req.valid("json");
+    const { designFile, data, printer, measured } = c.req.valid("json");
     return c.json(
       runPreflight({
         designFile: designFile as PreflightDesignFile,
         ...(data === undefined ? {} : { data }),
         ...(printer === undefined ? {} : { printer }),
+        ...(measured === undefined ? {} : { measured }),
       }),
       200,
     );

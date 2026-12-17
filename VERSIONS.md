@@ -7,7 +7,7 @@
 | 渠道 | 地址 |
 | --- | --- |
 | GitHub Releases | <https://github.com/GuestXTC/LWLabel/releases/latest> |
-| 当前版本直链 | <https://github.com/GuestXTC/LWLabel/releases/download/v0.0.22/LWLabel_0.0.22_x64-setup.exe> |
+| 当前版本直链 | <https://github.com/GuestXTC/LWLabel/releases/download/v0.0.23/LWLabel_0.0.23_x64-setup.exe> |
 | 更新清单 | <https://github.com/GuestXTC/LWLabel/releases/latest/download/latest.json> |
 | Gitee 仓库 | <https://gitee.com/GuestXTC/LWLabel> |
 
@@ -15,6 +15,7 @@
 
 | 版本 | 安装包 | 主要变更 |
 | --- | --- | --- |
+| 0.0.23（0.23） | `LWLabel_0.0.23_x64-setup.exe` | 修复打印前校验误判：缩窄/拉扁后的条码按画布实际渲染尺寸判断越界与一键修复，不再套用 300×120 默认包围盒；桌面本地校验与服务端 `/preflight` 均支持传入实测足迹 |
 | 0.0.22（0.22） | `LWLabel_0.0.22_x64-setup.exe` | 安装包注册 `.xtc` 文件关联，双击 `.xtc` 直接由 LWLabel 打开；修复文件对话框打开 `.lw/.prn/.xtc` 后未记住路径导致 Ctrl+S 不能原位保存、另存为默认名重复后缀（`.xtc.lw`）、启动瞬间双击文件路径可能丢失、Base URL 粘贴 `/models` 端点未规整 |
 | 0.0.21（0.21） | `LWLabel_0.0.21_x64-setup.exe` | 修复 AI 助手 5 项问题：模型输出 JSON 解析忽略说明文字中的花括号、切换任务清理旧结果与人工编辑面板并按原任务校验、备用方案 ID 完整去重、删除方案时保存配置后才删 Key、Base URL 含 `/embeddings` 时正确拼接各端点 |
 | 0.0.20（0.20） | `LWLabel_0.0.20_x64-setup.exe` | 修复 AI 助手剩余 6 项问题：校验重试保留 schema 规则与上次输出、上下文截断保持合法 JSON、切换设置页保留未保存编辑并同步 Key 状态、字段映射拒绝重复映射、处理 SSE 错误帧、AI 新建设计不再继承旧覆盖项 |

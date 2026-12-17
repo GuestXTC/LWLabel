@@ -54,6 +54,15 @@ describe("the preflight client", () => {
     expect(await api.runPreflight({ designFile: {} })).toEqual({ kind: "unauthorized" });
   });
 
+  it("forwards measured footprints when present", async () => {
+    const fetchMock = vi.fn(async () => answer(REPORT));
+    vi.stubGlobal("fetch", fetchMock);
+    const measured = { bc: { width: 100, height: 80, uprightBarWDots: 100, uprightBarHDots: 80 } };
+    await api.runPreflight({ designFile: {}, measured });
+    const [, init] = fetchMock.mock.calls[0] as unknown as [string, RequestInit];
+    expect(JSON.parse(String(init.body)).measured).toEqual(measured);
+  });
+
   it("surfaces the tool error message", async () => {
     vi.stubGlobal("fetch", vi.fn(async () => answer({ errors: ["body over 16 MiB"] }, 413)));
     expect(await api.runPreflight({ designFile: {} })).toEqual({ kind: "error", message: "body over 16 MiB" });

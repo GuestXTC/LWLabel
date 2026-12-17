@@ -1,5 +1,5 @@
 import { z } from "zod";
-import type { ObjectBoundsCtx } from "@zplab/core/lib/objectBounds";
+import type { MeasuredFootprint, ObjectBoundsCtx } from "@zplab/core/lib/objectBounds";
 import { validateEanUpc, type EanUpcType } from "@zplab/core/lib/eanUpcValidate";
 import { computePreflight } from "@zplab/core/lib/preflight";
 import type { LeafObject } from "@zplab/core/registry/leafObject";
@@ -62,7 +62,20 @@ export interface PreflightRequest {
    *  the caller has no dataset loaded, so the required-field rule is skipped. */
   data?: Readonly<Record<string, string>>;
   printer?: PreflightPrinter;
+  /** Canvas-measured footprints (e.g. resized barcodes), keyed by object id. */
+  measured?: Readonly<Record<string, MeasuredFootprint>>;
 }
+
+const measuredFootprintSchema = z.object({
+  width: z.number(),
+  height: z.number(),
+  barHeightDots: z.number().optional(),
+  barLeftDots: z.number().optional(),
+  barTopDots: z.number().optional(),
+  uprightBarWDots: z.number().optional(),
+  uprightBarHDots: z.number().optional(),
+  sample: z.boolean().optional(),
+});
 
 /** Wire shape of the route; the design file stays open because the engine, not
  *  the schema, decides what a checkable design is. */
@@ -73,6 +86,10 @@ export const preflightBodyShape = {
     .object({ id: z.string().optional(), dpi: z.number().optional(), features: z.array(z.string()).optional() })
     .optional()
     .describe("The target device's dpi and capability tokens"),
+  measured: z
+    .record(z.string(), measuredFootprintSchema)
+    .optional()
+    .describe("Canvas-measured footprints keyed by object id"),
 };
 
 export const preflightIssueSchema = z.object({
@@ -303,6 +320,7 @@ export function runPreflight(request: PreflightRequest): PreflightReport {
     // mint keeps this out of the pinned-cast list.
     label: designAsPageLabel((file.label ?? {}) as LabelConfig),
     variables: (file.variables ?? []) as unknown as ObjectBoundsCtx["variables"],
+    ...(request.measured ? { measured: new Map(Object.entries(request.measured)) } : {}),
   };
   const findings = computePreflight(leaves, ctx, "mm");
 
