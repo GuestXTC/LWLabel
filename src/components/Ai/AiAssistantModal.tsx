@@ -309,21 +309,28 @@ export function AiAssistantModal({ onClose }: Props) {
         </div>
       </div>
 
-      {/* Body */}
-      {view === "settings" ? (
-        loadingConfig ? (
+      {/* Body: keep settings mounted so unsaved edits survive tab switches. */}
+      <div className={view === "settings" ? "flex min-h-0 flex-1 flex-col" : "hidden"}>
+        {loadingConfig ? (
           <div className="flex flex-1 items-center justify-center text-xs text-muted">…</div>
         ) : configView ? (
-          <AiSettingsPanel configView={configView} strings={s} onSaved={setConfigView} />
+          <AiSettingsPanel
+            configView={configView}
+            strings={s}
+            onSaved={setConfigView}
+            onKeyStatusChange={(keyStatus) =>
+              setConfigView((prev) => (prev ? { ...prev, keyStatus } : prev))
+            }
+          />
         ) : (
           <div className="flex flex-1 flex-col items-center justify-center gap-3 p-6 text-center">
             <p className="max-w-md text-xs leading-relaxed text-muted">
               {configError === s.desktopOnly || /桌面版|desktop/i.test(configError) ? s.desktopOnly : configError}
             </p>
           </div>
-        )
-      ) : (
-        <div className="flex min-h-0 flex-1 flex-col gap-2 p-3">
+        )}
+      </div>
+      <div className={view === "chat" ? "flex min-h-0 flex-1 flex-col gap-2 p-3" : "hidden"}>
           {/* Task selector */}
           <div className="flex shrink-0 flex-wrap items-center gap-1.5">
             {(
@@ -600,8 +607,7 @@ export function AiAssistantModal({ onClose }: Props) {
               </div>
             </div>
           </div>
-        </div>
-      )}
+      </div>
     </DialogShell>
   );
 }

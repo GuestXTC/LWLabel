@@ -545,6 +545,38 @@ fn drain_complete_lines(buffer: &mut Vec<u8>) -> Vec<String> {
   lines
 }
 
+fn sse_error_frame(v: &Value) -> Option<CallError> {
+  let err = v.get("error")?;
+  if err.is_null() {
+    return None;
+  }
+  let raw = serde_json::to_string(v).unwrap_or_default();
+  let message = err
+    .get("message")
+    .and_then(|m| m.as_str())
+    .map(|s| s.to_string())
+    .or_else(|| err.as_str().map(|s| s.to_string()))
+    .unwrap_or_else(|| extract_error_message(&raw));
+  let kind = err
+    .get("code")
+    .or_else(|| err.get("type"))
+    .and_then(|c| c.as_str())
+    .unwrap_or("")
+    .to_lowercase();
+  let code = if kind.contains("rate") || kind.contains("quota") || kind.contains("limit") {
+    "rate_limited"
+  } else if kind.contains("auth") || kind.contains("api_key") || kind.contains("permission") {
+    "unauthorized"
+  } else if kind.contains("timeout") {
+    "timeout"
+  } else if kind.contains("invalid") || kind.contains("bad_request") {
+    "bad_request"
+  } else {
+    "server_error"
+  };
+  Some(CallError::new(code, message))
+}
+
 /// Send one chat completion and normalize the response into events. Returns
 /// the first error without emitting it; the command emits Error once so the
 /// frontend has a single place to react (and fall back to another scheme).
@@ -661,37 +693,33 @@ async fn stream_chat(
                       usage: &mut Option<AiUsage>,
                       saw_data: &mut bool,
                       done: &mut bool,
-                      sent_any_delta: &mut bool| {
+                      sent_any_delta: &mut bool|
+   -> Result<(), CallError> {
     let line = raw.trim_end_matches('\r').trim();
     if line.is_empty()
       || line.starts_with(':')
       || line.starts_with("event:")
       || line.starts_with("id:")
     {
-      return;
+      return Ok(());
     }
     let Some(data) = line.strip_prefix("data:") else {
-      return;
+      return Ok(());
     };
     let data = data.trim();
     if data.is_empty() {
-      return;
+      return Ok(());
     }
     *saw_data = true;
     if data == "[DONE]" {
       *done = true;
-      return;
+      return Ok(());
     }
     let Ok(v) = serde_json::from_str::<Value>(data) else {
-      return;
+      return Ok(());
     };
-    if let Some(err) = v.get("error") {
-      if !err.is_null() {
-        // Error frames can arrive after headers; emit as an error message by
-        // stashing it in finish_reason's sentinel is ugly, so most providers
-        // never do this. Treat it as no content and let validation retry.
-        return;
-      }
+    if let Some(err) = sse_error_frame(&v) {
+      return Err(err);
     }
     if let Some(content) = extract_content(&v) {
       if !content.is_empty() {
@@ -705,6 +733,7 @@ async fn stream_chat(
     if let Some(u) = parse_usage(&v) {
       *usage = Some(u);
     }
+    Ok(())
   };
 
   while !done {
@@ -718,14 +747,16 @@ async fn stream_chat(
     let bytes = next.map_err(|e| map_reqwest_error(&e))?;
     buffer.extend_from_slice(&bytes);
     for line in drain_complete_lines(&mut buffer) {
-      process_line(
+      if let Err(err) = process_line(
         &line,
         &mut finish_reason,
         &mut usage,
         &mut saw_data,
         &mut done,
         &mut sent_any_delta,
-      );
+      ) {
+        return Err(err);
+      }
       if done {
         break;
       }
@@ -740,7 +771,7 @@ async fn stream_chat(
       &mut saw_data,
       &mut done,
       &mut sent_any_delta,
-    );
+    )?;
   }
 
   if !saw_data && !sent_any_delta {
@@ -1334,6 +1365,22 @@ mod tests {
       assert_eq!(lines, vec![original.to_string()], "split at byte {split}");
       assert!(buffer.is_empty());
     }
+  }
+
+  #[test]
+  fn detects_sse_error_frames() {
+    let rate = sse_error_frame(&json!({
+      "error": {"message": "rate limit exceeded", "code": "rate_limit_exceeded"}
+    }))
+    .expect("error frame");
+    assert_eq!(rate.code, "rate_limited");
+    assert!(rate.message.contains("rate limit"));
+    let auth =
+      sse_error_frame(&json!({"error": {"message": "bad key", "type": "authentication_error"}}))
+        .expect("error frame");
+    assert_eq!(auth.code, "unauthorized");
+    assert!(sse_error_frame(&json!({"choices": []})).is_none());
+    assert!(sse_error_frame(&json!({"error": null})).is_none());
   }
 
   #[test]
