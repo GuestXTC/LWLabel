@@ -21,39 +21,31 @@ export async function usableSystemFonts(): Promise<SystemFont[]> {
 
 /**
  * 下拉里只放随安装包分发的内置字体（`src-tauri/resources/fonts`），
- * 全部是 OFL 授权、可随软件分发的开源字体，按字族 + 字重固定排序。
+ * 全部是开源许可、可随软件分发的字体，按字族 + 字重固定排序。
  * 没找到内置字体时（开发环境缺资源）退回本机常见五种系统字体兜底。
  */
 const CURATED_BUNDLED: readonly { file: string; label: string }[] = [
-  { file: 'NotoSansSC-Thin.ttf', label: '思源黑体 Thin' },
-  { file: 'NotoSansSC-Light.ttf', label: '思源黑体 Light' },
-  { file: 'NotoSansSC-DemiLight.ttf', label: '思源黑体 DemiLight' },
-  { file: 'NotoSansSC-Regular.ttf', label: '思源黑体 Regular' },
-  { file: 'NotoSansSC-Medium.ttf', label: '思源黑体 Medium' },
-  { file: 'NotoSansSC-Bold.ttf', label: '思源黑体 Bold' },
-  { file: 'NotoSansSC-Black.ttf', label: '思源黑体 Black' },
-  { file: 'NotoSerifSC-Regular.ttf', label: '思源宋体 Regular' },
-  { file: 'NotoSerifSC-Medium.ttf', label: '思源宋体 Medium' },
-  { file: 'NotoSerifSC-SemiBold.ttf', label: '思源宋体 SemiBold' },
-  { file: 'NotoSerifSC-Bold.ttf', label: '思源宋体 Bold' },
-  { file: 'GlowSansSC-Normal-Light.ttf', label: '未来荧黑 Light' },
-  { file: 'GlowSansSC-Normal-Regular.ttf', label: '未来荧黑 Regular' },
-  { file: 'GlowSansSC-Normal-Medium.ttf', label: '未来荧黑 Medium' },
-  { file: 'GlowSansSC-Normal-Bold.ttf', label: '未来荧黑 Bold' },
-  { file: 'SmileySans-Oblique.ttf', label: '得意黑' },
-  { file: 'LXGWWenKai-Regular.ttf', label: '霞鹜文楷' },
-  { file: 'SarasaMonoSC-Regular.ttf', label: '更纱黑体 Mono' },
-  { file: 'SarasaMonoSC-Bold.ttf', label: '更纱黑体 Mono Bold' },
-  { file: 'ResourceHanRoundedCN-Regular.ttf', label: '资源圆体 Regular' },
-  { file: 'ResourceHanRoundedCN-Bold.ttf', label: '资源圆体 Bold' },
-  { file: 'LXGWNeoXiHei-Regular.ttf', label: '霞鹜新晰黑 Regular' },
-  { file: 'ZhuqueFangsong-Regular.ttf', label: '朱雀仿宋 Regular' },
-  { file: 'ZCOOLQingKeHuangYou-Regular.ttf', label: '站酷庆科黄油体' },
+  { file: 'NotoSansSC-Medium.ttf', label: 'Noto Sans SC Medium' },
+  { file: 'NotoSansSC-Bold.ttf', label: 'Noto Sans SC Bold' },
+  { file: 'NotoSansSC-Black.ttf', label: 'Noto Sans SC Black' },
+  { file: 'NotoSerifSC-Regular.ttf', label: 'Noto Serif SC Regular' },
+  { file: 'NotoSerifSC-Medium.ttf', label: 'Noto Serif SC Medium' },
+  { file: 'NotoSerifSC-SemiBold.ttf', label: 'Noto Serif SC SemiBold' },
+  { file: 'NotoSerifSC-Bold.ttf', label: 'Noto Serif SC Bold' },
+  { file: 'GlowSansSC-Normal-Medium.ttf', label: 'Glow Sans SC Medium' },
+  { file: 'GlowSansSC-Normal-Bold.ttf', label: 'Glow Sans SC Bold' },
+  { file: 'SarasaMonoSC-Regular.ttf', label: 'Sarasa Mono SC' },
+  { file: 'SarasaMonoSC-Bold.ttf', label: 'Sarasa Mono SC Bold' },
+  { file: 'ResourceHanRoundedCN-Regular.ttf', label: 'Resource Han Rounded CN Regular' },
+  { file: 'ResourceHanRoundedCN-Bold.ttf', label: 'Resource Han Rounded CN Bold' },
+  { file: 'LXGWNeoXiHei-Regular.ttf', label: 'LXGW Neo XiHei Regular' },
+  { file: 'ZhuqueFangsong-Regular.ttf', label: 'Zhuque Fangsong Regular' },
+  { file: 'ZCOOLQingKeHuangYou-Regular.ttf', label: 'ZCOOL QingKe HuangYou' },
 ];
 
 const LABELS_BY_FILE = new Map(CURATED_BUNDLED.map((c) => [c.file.toLowerCase(), c.label]));
 
-/** 下拉展示名：内置字体用中文名，其它（系统字体）用字族名。 */
+/** 下拉展示名：内置字体用字族英文名，其它（系统字体）用字族名。 */
 export function fontDisplayName(f: SystemFont): string {
   return LABELS_BY_FILE.get(f.file_name.toLowerCase()) ?? fontFamilyLabel(f);
 }
