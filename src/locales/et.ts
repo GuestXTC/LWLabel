@@ -2067,7 +2067,7 @@ const et = {
     httpsWarning: 'Leht kasutab HTTPS-i, otsene IP-printimistöö võib olla brauseri poolt blokeeritud (segasisaldus).',
     tabUsb: 'USB',
     tabServer: 'Server',
-    tabSystem: 'Muu',
+    tabSystem: 'Süsteemiprint',
     wayHeading: 'Printer',
     rendererHeading: 'Renderdaja',
     wayNetwork: 'Saadab TCP kaudu otse printerisse, draiverit ja järjekorda vahele jättes. Printer vastab, seetõttu töötavad olek ja eelvaade.',

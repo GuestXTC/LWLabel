@@ -2067,7 +2067,7 @@ const sr = {
     httpsWarning: 'Stranica koristi HTTPS, direktno štampanje putem IP može biti blokirano od strane pregledača (mešoviti sadržaj).',
     tabUsb: 'USB',
     tabServer: 'сервер',
-    tabSystem: 'Остало',
+    tabSystem: 'Штампа система',
     wayHeading: 'Штампач',
     rendererHeading: 'Приказивач',
     wayNetwork: 'Шаље преко TCP-а директно на штампач, без драјвера и реда за штампу. Штампач одговара, зато раде статус и преглед.',

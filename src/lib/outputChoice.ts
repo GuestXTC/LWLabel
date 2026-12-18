@@ -98,12 +98,15 @@ export const effectiveKind = (kind: OutputKind, offered: OutputKind[]): OutputKi
 export const effectiveScope = (scope: PdfScope, offered: PdfScope[]): PdfScope => (offered.includes(scope) ? scope : "design");
 
 /** The way the dialog shows and the Zebra tab behind it. A remembered system dialog wins while it is on
- *  offer, and otherwise the stored Zebra way decides, so a change in the printer settings carries over. */
+ *  offer, and otherwise the stored Zebra way decides, so a change in the printer settings carries over.
+ *  A stored Zebra Browser Print choice is retired and falls through to the system print dialog when it
+ *  can draw the label. */
 export function effectivePrintWay(
   remembered: "system" | null,
   stored: PrintTransport,
   offered: readonly PrintWay[],
 ): { way: PrintWay; tab: PrintTransport } {
   const tab = effectiveTransport(stored, offered);
-  return { way: remembered === "system" && offered.includes("system") ? "system" : tab, tab };
+  if ((remembered === "system" || stored === "browserprint") && offered.includes("system")) return { way: "system", tab };
+  return { way: tab, tab };
 }

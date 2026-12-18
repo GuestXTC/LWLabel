@@ -2067,7 +2067,7 @@ const zhHans = {
     httpsWarning: '页面在 HTTPS 上，浏览器可能阻止直接 IP 打印（混合内容）。',
     tabUsb: 'USB',
     tabServer: '服务器',
-    tabSystem: '其它',
+    tabSystem: '系统打印',
     wayHeading: '打印机',
     rendererHeading: '渲染方式',
     wayNetwork: '通过 TCP 直接发送到打印机，不经过驱动和队列。打印机会应答，所以状态和预览都可用。',

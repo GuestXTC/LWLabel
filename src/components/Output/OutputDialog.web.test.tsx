@@ -20,14 +20,31 @@ beforeEach(() => {
 });
 
 describe("OutputDialog in the browser", () => {
-  it("opens on the printer and the system dialog, with nothing to address", () => {
+  it("opens on System Print without asking for the Zebra Browser Print agent", () => {
     const r = showDialog({ facts: webFacts });
 
-    // The ways strip belongs to the print kind, and the system way is the one marked on it.
+    // The ways strip belongs to the print kind, and system print is the one marked on it.
     expect(r.getByText(loc.tabSystem).getAttribute("aria-current")).toBe("page");
+    expect(r.queryByText(loc.tabBrowserPrint)).toBeNull();
+    expect(r.queryByText(loc.agentNotFound)).toBeNull();
     expect(r.queryByText(en.app.exportPdf)).toBeNull();
     expect(r.queryByDisplayValue("172.17.17.175")).toBeNull();
     expect(printButton(r.container)).toBeTruthy();
+  });
+
+  it("sends a stored Browser Print target to System Print", () => {
+    act(() => {
+      useLabelStore.setState({
+        ...BASE_STATE,
+        printTarget: { ...BASE_STATE.printTarget, transport: "browserprint" },
+        outputChoice: { ...defaultOutputChoice(false), printWay: null },
+        previewProvider: "labelary",
+      });
+    });
+    const r = showDialog({ facts: webFacts });
+
+    expect(r.getByText(loc.tabSystem).getAttribute("aria-current")).toBe("page");
+    expect(r.getByText(loc.tabSystem).textContent).toBe(en.zebraPrint.tabSystem);
   });
 
   it("lists the printer renderer but locks it, like the settings do", () => {

@@ -2067,7 +2067,7 @@ const pl = {
     httpsWarning: 'Strona używa HTTPS, bezpośrednie drukowanie przez IP może zostać zablokowane przez przeglądarkę (mieszana treść).',
     tabUsb: 'USB',
     tabServer: 'Serwer',
-    tabSystem: 'Inne',
+    tabSystem: 'Druk systemowy',
     wayHeading: 'Drukarka',
     rendererHeading: 'Silnik renderowania',
     wayNetwork: 'Wysyła przez TCP wprost do drukarki, bez sterownika i kolejki. Drukarka odpowiada, dlatego status i podgląd działają.',

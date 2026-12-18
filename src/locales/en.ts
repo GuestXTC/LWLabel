@@ -1293,7 +1293,7 @@ const en = {
     httpsWarning: 'Page is on HTTPS, direct IP printing may be blocked by the browser (Mixed Content).',
     tabUsb: 'USB',
     tabServer: 'Server',
-    tabSystem: 'Other',
+    tabSystem: 'System Print',
     wayHeading: 'Printer',
     rendererHeading: 'Renderer',
     wayNetwork: 'Sends over TCP straight to the printer, past any driver or queue. The printer answers, so status and preview work.',

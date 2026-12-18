@@ -2067,7 +2067,7 @@ const nl = {
     httpsWarning: 'Pagina gebruikt HTTPS, direct afdrukken via IP kan worden geblokkeerd door de browser (gemengde inhoud).',
     tabUsb: 'USB',
     tabServer: 'Server',
-    tabSystem: 'Overige',
+    tabSystem: 'Systeemafdruk',
     wayHeading: 'Printer',
     rendererHeading: 'Renderer',
     wayNetwork: 'Stuurt via TCP rechtstreeks naar de printer, zonder driver en wachtrij. De printer antwoordt, daarom werken status en voorbeeld.',

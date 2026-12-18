@@ -2067,7 +2067,7 @@ const cs = {
     httpsWarning: 'Stránka používá HTTPS, přímý tisk přes IP může být prohlížečem zablokován (smíšený obsah).',
     tabUsb: 'USB',
     tabServer: 'Server',
-    tabSystem: 'Jiné',
+    tabSystem: 'Systémový tisk',
     wayHeading: 'Tiskárna',
     rendererHeading: 'Vykreslovač',
     wayNetwork: 'Posílá přes TCP přímo na tiskárnu, bez ovladače a tiskové fronty. Tiskárna odpovídá, proto funguje stav i náhled.',

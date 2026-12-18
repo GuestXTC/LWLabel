@@ -2067,7 +2067,7 @@ const pt = {
     httpsWarning: 'A página está em HTTPS, a impressão direta por IP pode ser bloqueada pelo navegador (conteúdo misto).',
     tabUsb: 'USB',
     tabServer: 'Servidor',
-    tabSystem: 'Outros',
+    tabSystem: 'Impressão do sistema',
     wayHeading: 'Impressora',
     rendererHeading: 'Renderizador',
     wayNetwork: 'Envia por TCP direto para a impressora, sem driver nem fila. A impressora responde, por isso o status e a pré-visualização funcionam.',

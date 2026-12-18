@@ -1287,7 +1287,7 @@ const vi = {
     httpsWarning: 'Trang nằm trên HTTPS, việc in IP trực tiếp có thể bị trình duyệt chặn (Nội dung hỗn hợp).',
     tabUsb: 'USB',
     tabServer: 'Máy chủ',
-    tabSystem: 'Khác',
+    tabSystem: 'In hệ thống',
     wayHeading: 'Máy in',
     rendererHeading: 'Trình kết xuất',
     wayNetwork: 'Gửi qua TCP thẳng tới máy in, qua bất kỳ trình điều khiển hoặc hàng đợi nào. Máy in trả lời nên trạng thái và bản xem trước sẽ hoạt động.',

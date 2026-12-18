@@ -2067,7 +2067,7 @@ const es = {
     httpsWarning: 'La página está en HTTPS, la impresión directa por IP puede ser bloqueada por el navegador (contenido mixto).',
     tabUsb: 'USB',
     tabServer: 'Servidor',
-    tabSystem: 'Otros',
+    tabSystem: 'Impresión del sistema',
     wayHeading: 'Impresora',
     rendererHeading: 'Renderizador',
     wayNetwork: 'Envía por TCP directamente a la impresora, sin controlador ni cola. La impresora responde, por eso funcionan el estado y la vista previa.',

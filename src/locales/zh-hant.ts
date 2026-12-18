@@ -2067,7 +2067,7 @@ const zhHant = {
     httpsWarning: '頁面在 HTTPS 上，瀏覽器可能封鎖直接 IP 列印（混合內容）。',
     tabUsb: 'USB',
     tabServer: '伺服器',
-    tabSystem: '其它',
+    tabSystem: '系統列印',
     wayHeading: '印表機',
     rendererHeading: '算繪方式',
     wayNetwork: '透過 TCP 直接送到印表機，不經過驅動程式和佇列。印表機會回應，所以狀態和預覽都可用。',

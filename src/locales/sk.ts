@@ -2067,7 +2067,7 @@ const sk = {
     httpsWarning: 'Stránka beží cez HTTPS, priama tlač cez IP môže byť prehliadačom zablokovaná (zmiešaný obsah).',
     tabUsb: 'USB',
     tabServer: 'Server',
-    tabSystem: 'Iné',
+    tabSystem: 'Systémová tlač',
     wayHeading: 'Tlačiareň',
     rendererHeading: 'Vykresľovač',
     wayNetwork: 'Posiela cez TCP priamo na tlačiareň, bez ovládača a tlačového frontu. Tlačiareň odpovedá, preto funguje stav aj náhľad.',

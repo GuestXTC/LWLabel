@@ -1286,7 +1286,7 @@ const ca = {
     httpsWarning: 'La pàgina fa servir HTTPS; el navegador pot blocar la impressió directa per IP (contingut mixt).',
     tabUsb: 'USB',
     tabServer: 'Servidor',
-    tabSystem: 'Altres',
+    tabSystem: 'Impressió del sistema',
     wayHeading: 'Impressora',
     rendererHeading: 'Motor de representació',
     wayNetwork: 'Envia directament a la impressora per TCP, sense controlador ni cua. La impressora respon, de manera que funcionen l’estat i la previsualització.',

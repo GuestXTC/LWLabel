@@ -2067,7 +2067,7 @@ const hu = {
     httpsWarning: 'Az oldal HTTPS-en fut, az IP-n keresztüli közvetlen nyomtatást a böngésző blokkolhatja (vegyes tartalom).',
     tabUsb: 'USB',
     tabServer: 'Szerver',
-    tabSystem: 'Egyéb',
+    tabSystem: 'Rendszernyomtatás',
     wayHeading: 'Nyomtató',
     rendererHeading: 'Megjelenítő',
     wayNetwork: 'TCP-n közvetlenül a nyomtatóra küld, illesztőprogram és nyomtatási sor nélkül. A nyomtató válaszol, ezért működik az állapot és az előnézet.',

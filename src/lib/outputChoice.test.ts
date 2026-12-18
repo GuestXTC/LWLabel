@@ -93,18 +93,22 @@ describe("effectivePrintWay", () => {
   const webWays = offeredWays({ desktop: false, server: false }, { local: false, usb: false, server: false }, true);
 
   it("shows the stored Zebra way while nothing else is remembered", () => {
-    expect(effectivePrintWay(null, "browserprint", webWays)).toEqual({ way: "browserprint", tab: "browserprint" });
     expect(effectivePrintWay(null, "network", webWays)).toEqual({ way: "network", tab: "network" });
   });
 
-  it("holds the system dialog once it was chosen, over the Zebra way behind it", () => {
-    expect(effectivePrintWay("system", "browserprint", webWays)).toEqual({ way: "system", tab: "browserprint" });
+  it("retires a stored Zebra Browser Print choice to the system print dialog", () => {
+    expect(effectivePrintWay(null, "browserprint", webWays)).toEqual({ way: "system", tab: "network" });
   });
 
-  it("falls back to a Zebra way where nothing renders", () => {
+  it("holds the system dialog once it was chosen, over the Zebra way behind it", () => {
+    expect(effectivePrintWay("system", "browserprint", webWays)).toEqual({ way: "system", tab: "network" });
+    expect(effectivePrintWay("system", "network", webWays)).toEqual({ way: "system", tab: "network" });
+  });
+
+  it("falls back to the network way where nothing renders", () => {
     const script = offeredWays({ desktop: false, server: false }, { local: false, usb: false, server: false }, false);
 
-    expect(effectivePrintWay("system", "browserprint", script)).toEqual({ way: "browserprint", tab: "browserprint" });
+    expect(effectivePrintWay("system", "browserprint", script)).toEqual({ way: "network", tab: "network" });
   });
 });
 

@@ -7,7 +7,7 @@
 | 渠道 | 地址 |
 | --- | --- |
 | GitHub Releases | <https://github.com/GuestXTC/LWLabel/releases/latest> |
-| 当前版本直链 | <https://github.com/GuestXTC/LWLabel/releases/download/v0.0.28/LWLabel_0.0.28_x64-setup.exe> |
+| 当前版本直链 | <https://github.com/GuestXTC/LWLabel/releases/download/v0.0.29/LWLabel_0.0.29_x64-setup.exe> |
 | 更新清单 | <https://github.com/GuestXTC/LWLabel/releases/latest/download/latest.json> |
 | Gitee 仓库 | <https://gitee.com/GuestXTC/LWLabel> |
 
@@ -15,6 +15,7 @@
 
 | 版本 | 安装包 | 主要变更 |
 | --- | --- | --- |
+| 0.0.29（0.29） | `LWLabel_0.0.29_x64-setup.exe` | 网页版移除 Zebra Browser Print 专用代理入口，改用「系统打印」并设为默认：通过操作系统打印对话框按驱动输出，任何已安装驱动的打印机均可使用；旧的 Browser Print 选择自动回落为系统打印，无需安装任何 Zebra 代理；同步 37 种语言标签 |
 | 0.0.28（0.28） | `LWLabel_0.0.28_x64-setup.exe` | 内置模板扩充为 7 个分类共 56 个（每类 8 个，新增 42 个，覆盖通用、物流仓储、零售商超、食品饮料、制造资产、化工合规、医疗医药），补齐三语文案；修复「从模板新建」卡片预览空白，按真实模板对象渲染文字、图形、条码与二维码缩略图 |
 | 0.0.27（0.27） | `LWLabel_0.0.27_x64-setup.exe` | 精简内置字体：移除思源黑体 Thin/Light/DemiLight/Regular、未来荧黑 Light/Regular、得意黑、霞鹜文楷；其余内置字体展示名统一改为英文族名（Noto Sans SC / Noto Serif SC / Glow Sans SC / Sarasa Mono SC / Resource Han Rounded CN / LXGW Neo XiHei / Zhuque Fangsong / ZCOOL QingKe HuangYou） |
 | 0.0.26（0.26） | `LWLabel_0.0.26_x64-setup.exe` | 内置字体新增 4 款开源字形：资源圆体 Regular/Bold、霞鹜新晰黑 Regular、朱雀仿宋 Regular、站酷庆科黄油体；随包附带完整 OFL 与 IPA 授权文本 |

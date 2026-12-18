@@ -2067,7 +2067,7 @@ const ro = {
     httpsWarning: 'Pagina este pe HTTPS, imprimarea directă prin IP poate fi blocată de browser (conținut mixt).',
     tabUsb: 'USB',
     tabServer: 'Server',
-    tabSystem: 'Altele',
+    tabSystem: 'Imprimare de sistem',
     wayHeading: 'Imprimantă',
     rendererHeading: 'Motor de randare',
     wayNetwork: 'Trimite prin TCP direct către imprimantă, fără driver și fără coadă. Imprimanta răspunde, de aceea starea și previzualizarea funcționează.',
