@@ -1,4 +1,4 @@
-import { createElement, useEffect, useRef, useState, useSyncExternalStore, type ComponentType, type SVGProps } from "react";
+import { createElement, useCallback, useEffect, useRef, useState, useSyncExternalStore, type ComponentType, type SVGProps } from "react";
 import { DndContext, PointerSensor, useSensor, useSensors } from "@dnd-kit/core";
 import { makePaletteCollision } from "../dnd/collision";
 import { ObjectPalette } from "./Palette/ObjectPalette";
@@ -218,6 +218,9 @@ export function AppShell() {
   const datasetKey = useLabelStore((s) => s.dataset && datasetTimestamp(s.dataset.source));
   // Imperative handle to the canvas: live render bboxes for the properties panel and the label capture for print and PDF.
   const canvasRef = useRef<LabelCanvasHandle>(null);
+  // Stable, so the print preview re-shoots only when the drawing itself changed
+  // rather than on every render of this shell.
+  const capturePreview = useCallback(async () => (await canvasRef.current?.captureLabel()) ?? null, []);
   const { progress: pdfProgress, exportPdf, exportBatchPdf, cancel: cancelPdfExport } = usePdfExport(canvasRef);
   const {
     showZplImport,
@@ -461,7 +464,7 @@ export function AppShell() {
           onPrintImage={handlePrint}
           onPrintTspl={handlePrintTspl}
           onPrintChannel={handlePrintChannel}
-          capturePreview={async () => (await canvasRef.current?.captureLabel()) ?? null}
+          capturePreview={capturePreview}
           onExportPdf={(scope) => (scope === "batch" ? exportBatchPdf() : exportPdf())}
           onExportPng={handleExportPng}
         />
