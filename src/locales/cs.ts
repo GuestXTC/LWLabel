@@ -1173,6 +1173,8 @@ const cs = {
     themeToggle: 'Přepnout motiv',
     themeLight: 'Světlý motiv',
     themeDark: 'Tmavý motiv',
+    themeGreen: 'Zelený motiv',
+    themeBlue: 'Modrý motiv',
   },
   importModal: {
     intro: 'Import vytvoří {recon}. Původní ZPL zůstává zachováno a při exportu se přehraje beze změny; úpravy znovu vygenerují export z modelu. Použijte {save} jako bezeztrátový formát návrhu editoru.',

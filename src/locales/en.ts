@@ -1173,6 +1173,8 @@ const en = {
     themeToggle: 'Toggle theme',
     themeLight: 'Light theme',
     themeDark: 'Dark theme',
+    themeGreen: 'Green theme',
+    themeBlue: 'Blue theme',
   },
   importModal: {
     intro: 'Import builds an {recon}. The original ZPL is preserved and replays unchanged on export; edits re-emit from the model. Use {save} as the lossless editor design format.',

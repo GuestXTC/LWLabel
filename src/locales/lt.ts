@@ -1173,6 +1173,8 @@ const lt = {
     themeToggle: 'Perjungti temą',
     themeLight: 'Šviesi tema',
     themeDark: 'Tamsi tema',
+    themeGreen: 'Žalia tema',
+    themeBlue: 'Mėlyna tema',
   },
   importModal: {
     intro: 'Importuojant sukuriama {recon}. Originalus ZPL išsaugomas ir eksportuojant atkuriamas nepakitęs; redagavimai iš modelio iš naujo sugeneruoja eksportą. Naudokite {save} kaip redaktoriaus nenuostolingą dizaino formatą.',

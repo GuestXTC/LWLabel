@@ -1173,6 +1173,8 @@ const hr = {
     themeToggle: 'Promijeni temu',
     themeLight: 'Svijetla tema',
     themeDark: 'Tamna tema',
+    themeGreen: 'Zelena tema',
+    themeBlue: 'Plava tema',
   },
   importModal: {
     intro: 'Uvoz izrađuje {recon}. Izvorni ZPL ostaje sačuvan i pri izvozu se reproducira nepromijenjen; uređivanja iznova generiraju izvoz iz modela. Koristite {save} kao format dizajna uređivača bez gubitaka.',

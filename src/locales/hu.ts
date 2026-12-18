@@ -1173,6 +1173,8 @@ const hu = {
     themeToggle: 'Téma váltása',
     themeLight: 'Világos téma',
     themeDark: 'Sötét téma',
+    themeGreen: 'Zöld téma',
+    themeBlue: 'Kék téma',
   },
   importModal: {
     intro: 'Az importálás létrehoz egy {recon}. Az eredeti ZPL megmarad, és exportáláskor változatlanul lejátszódik; a szerkesztések az exportot generálják újra a modellből. Használja a {save} formátumot a szerkesztő veszteségmentes tervformátumaként.',

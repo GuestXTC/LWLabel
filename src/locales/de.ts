@@ -1173,6 +1173,8 @@ const de = {
     themeToggle: 'Design wechseln',
     themeLight: 'Helles Design',
     themeDark: 'Dunkles Design',
+    themeGreen: 'Grünes Farbschema',
+    themeBlue: 'Blaues Farbschema',
   },
   importModal: {
     intro: 'Der Import erstellt eine {recon}. Das ursprüngliche ZPL bleibt erhalten und wird beim Export unverändert wiedergegeben; Bearbeitungen erzeugen den Export aus dem Modell neu. Verwenden Sie {save} als das verlustfreie Designformat des Editors.',

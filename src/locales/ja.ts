@@ -1173,6 +1173,8 @@ const ja = {
     themeToggle: 'テーマを切り替える',
     themeLight: 'ライトテーマ',
     themeDark: 'ダークテーマ',
+    themeGreen: 'グリーンテーマ',
+    themeBlue: 'ブルーテーマ',
   },
   importModal: {
     intro: 'インポートは{recon}を構築します。元のZPLは保持され、エクスポート時に変更なく再現されます。編集はモデルからエクスポートを再生成します。エディタのロスレスなデザイン形式として{save}を使用してください。',

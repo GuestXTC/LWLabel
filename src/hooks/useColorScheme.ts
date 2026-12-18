@@ -1,4 +1,5 @@
 import { useLabelStore } from '../store/labelStore';
+import type { ThemePreference } from '../store/slices/uiSlice';
 
 /** Warning orange for canvas "needs attention" overlays (fallback tint,
  *  unconfigured-field placeholders). Theme-independent and readable on both
@@ -80,7 +81,56 @@ export const LIGHT_COLORS: CanvasColors = {
   error:          '#b91c1c',
 };
 
+export const GREEN_COLORS: CanvasColors = {
+  canvasBg:       '#e7ece7',
+  canvasDot:      '#d2dcd4',
+  gridLine:       '#c8d3c8',
+  gridSub:        '#dfe6df',
+  rulerBg:        '#ffffff',
+  rulerCorner:    '#f4f7f4',
+  rulerMajorTick: '#0f1512',
+  rulerMinorTick: '#56635a',
+  rulerLabel:     '#0f1512',
+  rulerSeparator: '#dfe6df',
+  selection:      '#127a4a',
+  accent:         '#127a4a',
+  rulerGuide:     '#0f766e',
+  surface:        '#ffffff',
+  surface2:       '#f4f7f4',
+  border:         '#dfe6df',
+  muted:          '#56635a',
+  error:          '#b91c1c',
+};
+
+export const BLUE_COLORS: CanvasColors = {
+  canvasBg:       '#e6ecf3',
+  canvasDot:      '#d0dae6',
+  gridLine:       '#c6d0de',
+  gridSub:        '#dfe5ee',
+  rulerBg:        '#ffffff',
+  rulerCorner:    '#f4f7fb',
+  rulerMajorTick: '#0d131b',
+  rulerMinorTick: '#54606f',
+  rulerLabel:     '#0d131b',
+  rulerSeparator: '#dfe5ee',
+  selection:      '#1d5fd0',
+  accent:         '#1d5fd0',
+  rulerGuide:     '#1d6fb8',
+  surface:        '#ffffff',
+  surface2:       '#f4f7fb',
+  border:         '#dfe5ee',
+  muted:          '#54606f',
+  error:          '#b91c1c',
+};
+
+const BY_THEME: Record<ThemePreference, CanvasColors> = {
+  light: LIGHT_COLORS,
+  dark: DARK_COLORS,
+  green: GREEN_COLORS,
+  blue: BLUE_COLORS,
+};
+
 export function useColorScheme(): CanvasColors {
   const theme = useLabelStore((s) => s.theme);
-  return theme === 'dark' ? DARK_COLORS : LIGHT_COLORS;
+  return BY_THEME[theme] ?? LIGHT_COLORS;
 }

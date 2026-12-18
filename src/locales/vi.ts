@@ -1168,6 +1168,8 @@ const vi = {
     themeToggle: 'Chuyển đổi chủ đề',
     themeLight: 'Chủ đề nhẹ nhàng',
     themeDark: 'Chủ đề tối',
+    themeGreen: 'Chủ đề xanh lá',
+    themeBlue: 'Chủ đề xanh dương',
   },
   importModal: {
     intro: 'Nhập xây dựng một {recon}. ZPL gốc được bảo tồn và phát lại không thay đổi khi xuất; các chỉnh sửa được phát lại từ mô hình. Sử dụng {save} làm định dạng thiết kế trình soạn thảo không mất dữ liệu.',

@@ -1173,6 +1173,8 @@ const sk = {
     themeToggle: 'Prepnúť motív',
     themeLight: 'Svetlý motív',
     themeDark: 'Tmavý motív',
+    themeGreen: 'Zelený motív',
+    themeBlue: 'Modrý motív',
   },
   importModal: {
     intro: 'Import vytvorí {recon}. Pôvodné ZPL zostáva zachované a pri exporte sa prehrá bez zmeny; úpravy znova vygenerujú export z modelu. Použite {save} ako bezstratový formát návrhu editora.',

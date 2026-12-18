@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
-import { describe, it, expect, afterEach } from "vitest";
-import { render, cleanup, act } from "@testing-library/react";
+import { describe, it, expect, afterEach, beforeEach } from "vitest";
+import { render, cleanup, act, fireEvent } from "@testing-library/react";
 import { AppSettingsTab } from "./AppSettingsTab";
 import { useLabelStore } from "../../store/labelStore";
 import { fallbackTranslations as en } from "../../locales";
@@ -12,7 +12,31 @@ afterEach(() => {
   });
 });
 
+beforeEach(() => {
+  act(() => {
+    useLabelStore.setState({ theme: "light" });
+  });
+});
+
 const loc = en.printerSettings.app;
+
+describe("AppSettingsTab themes", () => {
+  it("offers the light, dark, green and blue themes", () => {
+    const { getByRole, getAllByRole } = render(<AppSettingsTab />);
+    fireEvent.click(getByRole("button", { name: loc.theme }));
+
+    const options = getAllByRole("option").map((o) => o.textContent);
+    expect(options).toEqual([en.app.themeLight, en.app.themeDark, en.app.themeGreen, en.app.themeBlue]);
+  });
+
+  it("stores the green theme when it is picked", () => {
+    const { getByRole, getByText } = render(<AppSettingsTab />);
+    fireEvent.click(getByRole("button", { name: loc.theme }));
+    fireEvent.click(getByText(en.app.themeGreen));
+
+    expect(useLabelStore.getState().theme).toBe("green");
+  });
+});
 
 describe("AppSettingsTab updates", () => {
   it("points a packaged install at the Store and hides the check button", () => {

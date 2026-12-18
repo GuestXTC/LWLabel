@@ -1173,6 +1173,8 @@ const zhHant = {
     themeToggle: '切換主題',
     themeLight: '淺色主題',
     themeDark: '深色主題',
+    themeGreen: '綠色主題',
+    themeBlue: '藍色主題',
   },
   importModal: {
     intro: '匯入會建立一個{recon}。原始 ZPL 會被保留，匯出時會原樣重播；編輯會從模型中重新產生匯出內容。請使用 {save} 作為編輯器的無損設計格式。',

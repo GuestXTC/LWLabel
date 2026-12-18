@@ -1173,6 +1173,8 @@ const pl = {
     themeToggle: 'Przełącz motyw',
     themeLight: 'Jasny motyw',
     themeDark: 'Ciemny motyw',
+    themeGreen: 'Motyw zielony',
+    themeBlue: 'Motyw niebieski',
   },
   importModal: {
     intro: 'Import tworzy {recon}. Oryginalny ZPL jest zachowywany i odtwarzany bez zmian przy eksporcie; edycje odtwarzają eksport z modelu. Użyj {save} jako bezstratnego formatu projektu edytora.',
