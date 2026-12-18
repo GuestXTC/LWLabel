@@ -1173,6 +1173,8 @@ const es = {
     themeToggle: 'Cambiar tema',
     themeLight: 'Tema claro',
     themeDark: 'Tema oscuro',
+    themeGreen: 'Tema verde',
+    themeBlue: 'Tema azul',
   },
   importModal: {
     intro: 'La importación crea una {recon}. El ZPL original se conserva y se reproduce sin cambios al exportar; las ediciones regeneran la exportación a partir del modelo. Use {save} como el formato de diseño sin pérdidas del editor.',

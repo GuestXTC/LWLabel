@@ -1173,6 +1173,8 @@ const da = {
     themeToggle: 'Skift tema',
     themeLight: 'Lyst tema',
     themeDark: 'Mørkt tema',
+    themeGreen: 'Grønt tema',
+    themeBlue: 'Blåt tema',
   },
   importModal: {
     intro: 'Import opbygger en {recon}. Den oprindelige ZPL bevares og afspilles uændret ved eksport; redigeringer genskaber eksporten fra modellen. Brug {save} som editorens tabsfrie designformat.',

@@ -1173,6 +1173,8 @@ const nl = {
     themeToggle: 'Thema wisselen',
     themeLight: 'Licht thema',
     themeDark: 'Donker thema',
+    themeGreen: 'Groen thema',
+    themeBlue: 'Blauw thema',
   },
   importModal: {
     intro: 'Importeren bouwt een {recon}. De originele ZPL blijft behouden en wordt bij export ongewijzigd teruggegeven; bewerkingen genereren de export opnieuw uit het model. Gebruik {save} als het verliesvrije ontwerpformaat van de editor.',

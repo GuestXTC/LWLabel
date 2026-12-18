@@ -1167,6 +1167,8 @@ const ca = {
     themeToggle: 'Canvia el tema',
     themeLight: 'Tema clar',
     themeDark: 'Tema fosc',
+    themeGreen: 'Tema verd',
+    themeBlue: 'Tema blau',
   },
   importModal: {
     intro: 'La importació crea una {recon}. El ZPL original es conserva i es reprodueix intacte en exportar; les edicions es tornen a emetre des del model. Fes servir {save} com a format de disseny sense pèrdues de l’editor.',

@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, it, expect } from 'vitest';
-import { DARK_COLORS, LIGHT_COLORS, type CanvasColors } from './useColorScheme';
+import { DARK_COLORS, LIGHT_COLORS, GREEN_COLORS, BLUE_COLORS, type CanvasColors } from './useColorScheme';
 
 // Pins the JS copy to index.css, see useColorScheme and project_ticket_theme_token_single_source.
 const css = readFileSync(fileURLToPath(new URL('../index.css', import.meta.url)), 'utf8');
@@ -40,15 +40,24 @@ function blockVars(selector: string): Record<string, string> {
 
 const darkCss = blockVars('@theme');
 const lightCss = blockVars(':root[data-theme="light"]');
+const greenCss = blockVars(':root[data-theme="green"]');
+const blueCss = blockVars(':root[data-theme="blue"]');
+
+/** Every palette, paired with the CSS block it must mirror. */
+const PALETTES: { name: string; colors: CanvasColors; css: Record<string, string> }[] = [
+  { name: 'dark', colors: DARK_COLORS, css: darkCss },
+  { name: 'light', colors: LIGHT_COLORS, css: lightCss },
+  { name: 'green', colors: GREEN_COLORS, css: greenCss },
+  { name: 'blue', colors: BLUE_COLORS, css: blueCss },
+];
 
 describe('canvas colors mirror the index.css theme tokens', () => {
   for (const [key, cssVar] of Object.entries(SHARED)) {
-    it(`dark ${key} == ${cssVar}`, () => {
-      expect(DARK_COLORS[key as keyof CanvasColors].toLowerCase()).toBe(darkCss[cssVar]);
-    });
-    it(`light ${key} == ${cssVar}`, () => {
-      expect(LIGHT_COLORS[key as keyof CanvasColors].toLowerCase()).toBe(lightCss[cssVar]);
-    });
+    for (const p of PALETTES) {
+      it(`${p.name} ${key} == ${cssVar}`, () => {
+        expect(p.colors[key as keyof CanvasColors].toLowerCase()).toBe(p.css[cssVar]);
+      });
+    }
   }
 });
 
@@ -75,11 +84,10 @@ function contrast(a: string, b: string): number {
 // #8a8a8a (4.27:1 on #282828) and forced #8f8f8f.
 describe('muted text meets WCAG AA on its backgrounds', () => {
   for (const bg of ['--color-bg', '--color-surface', '--color-surface-2'] as const) {
-    it(`dark muted on ${bg}`, () => {
-      expect(contrast(darkCss['--color-muted']!, darkCss[bg]!)).toBeGreaterThanOrEqual(4.5);
-    });
-    it(`light muted on ${bg}`, () => {
-      expect(contrast(lightCss['--color-muted']!, lightCss[bg]!)).toBeGreaterThanOrEqual(4.5);
-    });
+    for (const p of PALETTES) {
+      it(`${p.name} muted on ${bg}`, () => {
+        expect(contrast(p.css['--color-muted']!, p.css[bg]!)).toBeGreaterThanOrEqual(4.5);
+      });
+    }
   }
 });

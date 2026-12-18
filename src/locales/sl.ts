@@ -1173,6 +1173,8 @@ const sl = {
     themeToggle: 'Preklopi temo',
     themeLight: 'Svetla tema',
     themeDark: 'Temna tema',
+    themeGreen: 'Zelena tema',
+    themeBlue: 'Modra tema',
   },
   importModal: {
     intro: 'Uvoz ustvari {recon}. Izvirni ZPL je ohranjen in se pri izvozu predvaja nespremenjen; urejanja znova ustvarijo izvoz iz modela. Uporabite {save} kot brezizgubni format dizajna urejevalnika.',

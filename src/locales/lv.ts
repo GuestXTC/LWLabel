@@ -1173,6 +1173,8 @@ const lv = {
     themeToggle: 'Pārslēgt motīvu',
     themeLight: 'Gaišais motīvs',
     themeDark: 'Tumšais motīvs',
+    themeGreen: 'Zaļš motīvs',
+    themeBlue: 'Zils motīvs',
   },
   importModal: {
     intro: 'Importēšana izveido {recon}. Sākotnējais ZPL tiek saglabāts un eksportējot atskaņots nemainīts; rediģējumi no modeļa no jauna izveido eksportu. Izmantojiet {save} kā redaktora zudumnenesošu dizaina formātu.',

@@ -47,6 +47,7 @@ import {
   GlobeAltIcon,
 } from "@heroicons/react/16/solid";
 import { useLabelStore, useHistory, selectEffectivePreviewProvider, selectEditorFrozen, selectSourceEditing, selectSourceEditDirty, selectDocumentEmits } from "../store/labelStore";
+import { isDarkTheme } from "../store/slices/uiSlice";
 import { datasetTimestamp } from "@zplab/core/types/DataSource";
 import { isCurrentDataContext, settleDatasetReplace } from "../store/datasetActions";
 import { ConfirmDialog } from "./ui/ConfirmDialog";
@@ -127,6 +128,9 @@ export function AppShell() {
   const setPrintJobsOpen = useLabelStore((s) => s.setPrintJobsOpen);
   const theme = useLabelStore((s) => s.theme);
   const setTheme = useLabelStore((s) => s.setTheme);
+  // The header toggle moves between the dark scheme and light; green and blue
+  // sit on the light side, so the switch leaves them for dark, not for light.
+  const darkTheme = isDarkTheme(theme);
   const locale = useLabelStore((s) => s.locale);
   const setLocale = useLabelStore((s) => s.setLocale);
   // Crash-recovery snapshot of the previous run, offered once at startup.
@@ -306,9 +310,9 @@ export function AppShell() {
       items: [
         {
           id: "theme",
-          label: theme === "dark" ? t.app.themeLight : t.app.themeDark,
-          icon: theme === "dark" ? createElement(SunIcon) : createElement(MoonIcon),
-          onSelect: () => setTheme(theme === "dark" ? "light" : "dark"),
+          label: darkTheme ? t.app.themeLight : t.app.themeDark,
+          icon: darkTheme ? createElement(SunIcon) : createElement(MoonIcon),
+          onSelect: () => setTheme(darkTheme ? "light" : "dark"),
         },
         {
           id: "github",
@@ -597,13 +601,13 @@ export function AppShell() {
 
             {/* Theme, language, GitHub: web-header power gestures, unchanged
                 from the pre-native-menu layout. Desktop has no header. */}
-            <Tooltip content={theme === "dark" ? t.app.themeLight : t.app.themeDark}>
+            <Tooltip content={darkTheme ? t.app.themeLight : t.app.themeDark}>
               <button
-                onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
+                onClick={() => setTheme(darkTheme ? "light" : "dark")}
                 aria-label={t.app.themeToggle}
                 className="p-1.5 rounded text-muted hover:text-text hover:bg-border transition-colors"
               >
-                {theme === "dark" ? (
+                {darkTheme ? (
                   <SunIcon className="w-3.5 h-3.5" />
                 ) : (
                   <MoonIcon className="w-3.5 h-3.5" />
@@ -723,7 +727,7 @@ export function AppShell() {
             onToggleSnap={() => setCanvasSettings({ snapEnabled: !snapEnabled })}
             onToggleLeft={leftPanel.collapsed ? leftPanel.expand : leftPanel.collapse}
             onToggleRight={rightPanel.collapsed ? rightPanel.expand : rightPanel.collapse}
-            onToggleTheme={() => setTheme(theme === "dark" ? "light" : "dark")}
+            onToggleTheme={() => setTheme(darkTheme ? "light" : "dark")}
             onGithub={() => void openExternal(REPO_URL)}
           />
         }

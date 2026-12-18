@@ -1173,6 +1173,8 @@ const ro = {
     themeToggle: 'Comutare temă',
     themeLight: 'Temă luminoasă',
     themeDark: 'Temă întunecată',
+    themeGreen: 'Temă verde',
+    themeBlue: 'Temă albastră',
   },
   importModal: {
     intro: 'Importul construiește o {recon}. ZPL-ul original este păstrat și redat nemodificat la export; editările regenerează exportul din model. Folosiți {save} ca format de design fără pierderi al editorului.',

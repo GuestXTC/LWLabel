@@ -1173,6 +1173,8 @@ const fr = {
     themeToggle: 'Changer de thème',
     themeLight: 'Thème clair',
     themeDark: 'Thème sombre',
+    themeGreen: 'Thème vert',
+    themeBlue: 'Thème bleu',
   },
   importModal: {
     intro: "L'import crée une {recon}. Le ZPL d'origine est conservé et rejoué à l'identique à l'export ; les modifications régénèrent l'export à partir du modèle. Utilisez {save} comme format de conception sans perte de l'éditeur.",

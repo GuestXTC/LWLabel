@@ -1173,6 +1173,8 @@ const ko = {
     themeToggle: '테마 전환',
     themeLight: '라이트 테마',
     themeDark: '다크 테마',
+    themeGreen: '녹색 테마',
+    themeBlue: '파란색 테마',
   },
   importModal: {
     intro: '가져오기는 {recon}을(를) 생성합니다. 원본 ZPL은 보존되며 내보낼 때 변경 없이 그대로 재생됩니다. 편집은 모델에서 내보내기를 다시 생성합니다. 에디터의 무손실 디자인 형식으로 {save}을(를) 사용하세요.',

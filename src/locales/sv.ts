@@ -1173,6 +1173,8 @@ const sv = {
     themeToggle: 'Växla tema',
     themeLight: 'Ljust tema',
     themeDark: 'Mörkt tema',
+    themeGreen: 'Grönt tema',
+    themeBlue: 'Blått tema',
   },
   importModal: {
     intro: 'Import bygger en {recon}. Den ursprungliga ZPL-koden bevaras och spelas upp oförändrad vid export; ändringar återskapar exporten från modellen. Använd {save} som redigerarens förlustfria designformat.',

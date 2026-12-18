@@ -7,6 +7,7 @@ import { formatVersionLabel } from "../../lib/appVersion";
 import { labelCls, sectionHeadingCls } from "../ui/formStyles";
 import { DangerConfirmButton } from "../ui/DangerConfirmButton";
 import { Select } from "../ui/Select";
+import type { ThemePreference } from "../../store/slices/uiSlice";
 import { GitHubIcon } from "../ui/GitHubIcon";
 import type { LocaleCode } from "../../locales";
 import { chromeLocaleOptions, isChromeLocale } from "../../locales/chrome";
@@ -78,7 +79,7 @@ export function AppSettingsTab() {
           </div>
           <div className="flex flex-col gap-1">
             <span className={labelCls}>{loc.theme}</span>
-            <Select<'light' | 'dark'>
+            <Select<ThemePreference>
               value={theme}
               onChange={setTheme}
               aria-label={loc.theme}
@@ -86,6 +87,8 @@ export function AppSettingsTab() {
                 options: [
                   { value: 'light', label: t.app.themeLight },
                   { value: 'dark', label: t.app.themeDark },
+                  { value: 'green', label: t.app.themeGreen },
+                  { value: 'blue', label: t.app.themeBlue },
                 ],
               }]}
             />

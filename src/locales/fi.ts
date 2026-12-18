@@ -1173,6 +1173,8 @@ const fi = {
     themeToggle: 'Vaihda teema',
     themeLight: 'Vaalea teema',
     themeDark: 'Tumma teema',
+    themeGreen: 'Vihreä teema',
+    themeBlue: 'Sininen teema',
   },
   importModal: {
     intro: 'Tuonti muodostaa {recon}. Alkuperäinen ZPL säilyy ja toistetaan muuttumattomana viennissä; muokkaukset luovat mallista uudelleen viennin. Käytä {save}-muotoa editorin häviöttömänä rakennemuotona.',

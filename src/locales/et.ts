@@ -1173,6 +1173,8 @@ const et = {
     themeToggle: 'Vaheta teemat',
     themeLight: 'Hele teema',
     themeDark: 'Tume teema',
+    themeGreen: 'Roheline teema',
+    themeBlue: 'Sinine teema',
   },
   importModal: {
     intro: 'Importimine loob {recon}. Algne ZPL säilib ja esitatakse eksportimisel muutmata kujul; muudatused loovad mudelist uuesti ekspordi. Kasutage redaktori kadudeta kujundusvormingut {save}.',

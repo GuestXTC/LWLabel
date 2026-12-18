@@ -1173,6 +1173,8 @@ const tr = {
     themeToggle: 'Temayı değiştir',
     themeLight: 'Açık tema',
     themeDark: 'Koyu tema',
+    themeGreen: 'Yeşil tema',
+    themeBlue: 'Mavi tema',
   },
   importModal: {
     intro: 'İçe aktarma bir {recon} oluşturur. Orijinal ZPL korunur ve dışa aktarımda değiştirilmeden yeniden oynatılır; düzenlemeler modelden dışa aktarımı yeniden üretir. Düzenleyicinin kayıpsız tasarım formatı olarak {save} kullanın.',

@@ -64,7 +64,15 @@ export interface CanvasSettings {
   showMinimap: boolean;
 }
 
-export type ThemePreference = 'light' | 'dark';
+/** The appearance the user picked. Green and blue are the light scheme with a
+ *  tinted neutral ladder and their own accent; only `dark` is a dark scheme. */
+export type ThemePreference = 'light' | 'dark' | 'green' | 'blue';
+
+export const THEME_PREFERENCES: readonly ThemePreference[] = ['light', 'dark', 'green', 'blue'];
+
+/** Every dark-scheme decision (canvas palette, toggles, dialogs) asks this, so a
+ *  new light-family theme cannot silently inherit dark chrome. */
+export const isDarkTheme = (theme: ThemePreference): boolean => theme === 'dark';
 
 /** Which renderer the preview asks: the Labelary service, the connected printer's own firmware
  *  via ^IS and ^HY on the desktop, or none, which leaves the canvas as the only view. */

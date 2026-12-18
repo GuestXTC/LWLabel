@@ -1173,6 +1173,8 @@ const zhHans = {
     themeToggle: '切换主题',
     themeLight: '浅色主题',
     themeDark: '深色主题',
+    themeGreen: '绿色主题',
+    themeBlue: '蓝色主题',
   },
   importModal: {
     intro: '导入会构建一个{recon}。原始 ZPL 会被保留，导出时按原样重放；编辑会从模型中重新生成导出内容。请使用 {save} 作为编辑器的无损设计格式。',
