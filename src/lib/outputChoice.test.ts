@@ -60,9 +60,9 @@ describe("offeredKinds", () => {
 });
 
 describe("renderableOutput", () => {
-  it("needs objects of the label itself", () => {
+  it("needs the label document, and keeps a blank label printable", () => {
     expect(renderableOutput("label", everything)).toBe(true);
-    expect(renderableOutput("label", { ...everything, hasObjects: false })).toBe(false);
+    expect(renderableOutput("label", { ...everything, hasObjects: false })).toBe(true);
     expect(renderableOutput("label", { ...everything, sourceEditing: true })).toBe(false);
     expect(renderableOutput("setupScript", everything)).toBe(false);
   });

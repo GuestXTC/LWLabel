@@ -78,11 +78,11 @@ describe("OutputDialog", () => {
     expect(showDialog().getByText(loc.outputHeading)).toBeTruthy();
   });
 
-  it("hides what needs drawing for a document with nothing to draw", () => {
+  it("hides file export for a blank label but keeps System Print on offer", () => {
     const r = showDialog({ facts: { ...everything, hasObjects: false } });
 
     expect(r.queryByText(loc.kindFile)).toBeNull();
-    expect(r.queryByText(loc.tabSystem)).toBeNull();
+    expect(r.getByText(loc.tabSystem)).toBeTruthy();
     expect(r.getByDisplayValue("172.17.17.175")).toBeTruthy();
   });
 
