@@ -70,9 +70,10 @@ export type DocumentQueryFacts = Pick<DocumentReplies, "commands" | "unmarked" |
 
 export const asksPrinter = (query: DocumentQueryFacts): boolean => query.commands.length > 0;
 
-/** A rendered label is what the system dialog and a PNG carry, and a setup script draws nothing. */
+/** A rendered label is what the system dialog draws. An empty label still prints a blank page, so
+ *  System Print stays on offer for every live label document; a setup script draws nothing. */
 export const renderableOutput = (source: OutputSource, f: OutputFacts): boolean =>
-  source === "label" && f.hasObjects && !f.sourceEditing;
+  source === "label" && !f.sourceEditing;
 
 /** The batch needs a mapped dataset and a renderer that can draw every row. Without both there is
  *  nothing to choose, and the export covers the whole design. */

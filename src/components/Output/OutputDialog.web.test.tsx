@@ -47,6 +47,13 @@ describe("OutputDialog in the browser", () => {
     expect(r.getByText(loc.tabSystem).textContent).toBe(en.zebraPrint.tabSystem);
   });
 
+  it("keeps System Print on a blank label", () => {
+    const r = showDialog({ facts: { ...webFacts, hasObjects: false } });
+
+    expect(r.getByText(loc.tabSystem).getAttribute("aria-current")).toBe("page");
+    expect(r.queryByText(loc.kindFile)).toBeNull();
+  });
+
   it("lists the printer renderer but locks it, like the settings do", () => {
     const r = showDialog({ facts: webFacts });
     act(() => {
