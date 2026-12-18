@@ -37,6 +37,54 @@ const TEMPLATES: Record<string, { name: Tri; description: Tri }> = {
       'zh-hant': '標題、Code 128 條碼與序列號行。',
     },
   },
+  'basic-qr': {
+    name: { en: 'QR code label', 'zh-hans': '二维码标签', 'zh-hant': '二維碼標籤' },
+    description: {
+      en: 'Heading, note lines and a QR code.',
+      'zh-hans': '标题、说明文字与二维码。',
+      'zh-hant': '標題、說明文字與二維碼。',
+    },
+  },
+  'name-badge': {
+    name: { en: 'Name badge', 'zh-hans': '员工工牌', 'zh-hant': '員工工牌' },
+    description: {
+      en: 'Bold name line with department and an employee barcode.',
+      'zh-hans': '大字姓名、部门与工号条码。',
+      'zh-hant': '大字姓名、部門與工號條碼。',
+    },
+  },
+  'address-label': {
+    name: { en: 'Address label', 'zh-hans': '地址标签', 'zh-hant': '地址標籤' },
+    description: {
+      en: 'Recipient, address and a tracking barcode.',
+      'zh-hans': '收件人、地址与物流条码。',
+      'zh-hant': '收件人、地址與物流條碼。',
+    },
+  },
+  'inventory-count': {
+    name: { en: 'Inventory count tag', 'zh-hans': '盘点标签', 'zh-hant': '盤點標籤' },
+    description: {
+      en: 'Zone, quantity and an EAN-13 count code.',
+      'zh-hans': '区域、数量与 EAN-13 盘点条码。',
+      'zh-hant': '區域、數量與 EAN-13 盤點條碼。',
+    },
+  },
+  'warranty-label': {
+    name: { en: 'Warranty label', 'zh-hans': '保修标签', 'zh-hant': '保修標籤' },
+    description: {
+      en: 'Purchase date, warranty expiry and a serial barcode.',
+      'zh-hans': '购买日期、保修到期日与序列号条码。',
+      'zh-hant': '購買日期、保修到期日與序號條碼。',
+    },
+  },
+  'multi-barcode': {
+    name: { en: 'Dual barcode label', 'zh-hans': '双条码标签', 'zh-hant': '雙條碼標籤' },
+    description: {
+      en: 'Two stacked barcodes for item and batch.',
+      'zh-hans': '料号与批次双条码。',
+      'zh-hant': '料號與批次雙條碼。',
+    },
+  },
   'shipping-sscc': {
     name: { en: 'GS1 shipping label', 'zh-hans': 'GS1 物流标签', 'zh-hant': 'GS1 物流標籤' },
     description: {
@@ -51,6 +99,54 @@ const TEMPLATES: Record<string, { name: Tri; description: Tri }> = {
       en: 'Material, quantity, batch and a Code 128.',
       'zh-hans': '料号、数量、批次与 Code 128 条码。',
       'zh-hant': '料號、數量、批次與 Code 128 條碼。',
+    },
+  },
+  'pallet-label': {
+    name: { en: 'Pallet label', 'zh-hans': '托盘标签', 'zh-hant': '托盤標籤' },
+    description: {
+      en: 'GS1-128 pallet SSCC with item, lot and destination.',
+      'zh-hans': '含品项、批次与目的地的 GS1-128 托盘标签。',
+      'zh-hant': '含品項、批次與目的地的 GS1-128 托盤標籤。',
+    },
+  },
+  'fragile-label': {
+    name: { en: 'Fragile label', 'zh-hans': '易碎品标签', 'zh-hant': '易碎品標籤' },
+    description: {
+      en: 'High-contrast fragile warning with barcode and QR.',
+      'zh-hans': '醒目易碎警示，含条码与二维码。',
+      'zh-hant': '醒目易碎警示，含條碼與二維碼。',
+    },
+  },
+  'return-label': {
+    name: { en: 'Return label', 'zh-hans': '退货标签', 'zh-hant': '退貨標籤' },
+    description: {
+      en: 'RMA number, order reference and a return QR.',
+      'zh-hans': 'RMA 编号、订单号与退货二维码。',
+      'zh-hant': 'RMA 編號、訂單號與退貨二維碼。',
+    },
+  },
+  'bin-label': {
+    name: { en: 'Bin location label', 'zh-hans': '库位标签', 'zh-hant': '庫位標籤' },
+    description: {
+      en: 'Zone-rack-level location with QR and barcode.',
+      'zh-hans': '区-排-层库位，含二维码与条码。',
+      'zh-hant': '區-排-層庫位，含二維碼與條碼。',
+    },
+  },
+  'cold-chain-label': {
+    name: { en: 'Cold chain label', 'zh-hans': '冷链运输标签', 'zh-hant': '冷鏈運輸標籤' },
+    description: {
+      en: 'Temperature range, pack date, expiry and QR.',
+      'zh-hans': '温区、装箱日期、有效期与二维码。',
+      'zh-hant': '溫區、裝箱日期、有效期與二維碼。',
+    },
+  },
+  'waybill-label': {
+    name: { en: 'Courier waybill', 'zh-hans': '快递面单', 'zh-hant': '快遞面單' },
+    description: {
+      en: 'Sender, recipient, sort code and tracking QR.',
+      'zh-hans': '寄收件人、分拣码与追踪二维码。',
+      'zh-hant': '寄收件人、分揀碼與追蹤二維碼。',
     },
   },
   'price-tag': {
@@ -77,6 +173,46 @@ const TEMPLATES: Record<string, { name: Tri; description: Tri }> = {
       'zh-hant': '窄版吊牌，含條碼與價格。',
     },
   },
+  'promo-tag': {
+    name: { en: 'Promo price tag', 'zh-hans': '促销标价签', 'zh-hant': '促銷標價籤' },
+    description: {
+      en: 'Sale badge, large price and EAN-13.',
+      'zh-hans': '特价角标、醒目价格与 EAN-13。',
+      'zh-hant': '特價角標、醒目價格與 EAN-13。',
+    },
+  },
+  'qr-price-tag': {
+    name: { en: 'QR price tag', 'zh-hans': '扫码价签', 'zh-hant': '掃碼價籤' },
+    description: {
+      en: 'Product name, price and a scan-to-buy QR.',
+      'zh-hans': '商品名、价格与扫码购二维码。',
+      'zh-hant': '商品名、價格與掃碼購二維碼。',
+    },
+  },
+  'apparel-tag': {
+    name: { en: 'Apparel hang tag', 'zh-hans': '服装吊牌', 'zh-hant': '服裝吊牌' },
+    description: {
+      en: 'Style, size, color, price and EAN-13.',
+      'zh-hans': '款式、尺码、颜色、价格与 EAN-13。',
+      'zh-hant': '款式、尺碼、顏色、價格與 EAN-13。',
+    },
+  },
+  'barcode-shelf-tag': {
+    name: { en: 'Barcode shelf label', 'zh-hans': '货架条码签', 'zh-hant': '貨架條碼籤' },
+    description: {
+      en: 'Name, spec, price, EAN-13 and QR.',
+      'zh-hans': '品名、规格、价格、EAN-13 与二维码。',
+      'zh-hant': '品名、規格、價格、EAN-13 與二維碼。',
+    },
+  },
+  'discount-label': {
+    name: { en: 'Discount sticker', 'zh-hans': '折扣标签', 'zh-hant': '折扣標籤' },
+    description: {
+      en: 'Discount badge with final price.',
+      'zh-hans': '折扣角标与折后价。',
+      'zh-hant': '折扣角標與折後價。',
+    },
+  },
   'food-date': {
     name: { en: 'Production date label', 'zh-hans': '食品生产日期标签', 'zh-hant': '食品生產日期標籤' },
     description: {
@@ -91,6 +227,54 @@ const TEMPLATES: Record<string, { name: Tri; description: Tri }> = {
       en: 'GB 28050-style per-100g nutrition table.',
       'zh-hans': '符合 GB 28050 的每 100 克营养表。',
       'zh-hant': '符合 GB 28050 的每 100 克營養表。',
+    },
+  },
+  'food-ingredients': {
+    name: { en: 'Ingredients label', 'zh-hans': '配料表标签', 'zh-hant': '配料表標籤' },
+    description: {
+      en: 'GB 7718-style product details and ingredients.',
+      'zh-hans': '符合 GB 7718 风格的配料与产品信息。',
+      'zh-hant': '符合 GB 7718 風格的配料與產品資訊。',
+    },
+  },
+  'allergen-label': {
+    name: { en: 'Allergen warning', 'zh-hans': '过敏原提示标签', 'zh-hant': '過敏原提示標籤' },
+    description: {
+      en: 'Allergen statement, batch and info QR.',
+      'zh-hans': '过敏原说明、批号与信息二维码。',
+      'zh-hant': '過敏原說明、批號與資訊二維碼。',
+    },
+  },
+  'thermal-date': {
+    name: { en: 'Fresh weigh label', 'zh-hans': '生鲜称重标签', 'zh-hant': '生鮮稱重標籤' },
+    description: {
+      en: 'Unit price, weight, total and a code.',
+      'zh-hans': '单价、重量、总价与条码。',
+      'zh-hant': '單價、重量、總價與條碼。',
+    },
+  },
+  'beverage-label': {
+    name: { en: 'Beverage label', 'zh-hans': '饮料标签', 'zh-hant': '飲料標籤' },
+    description: {
+      en: 'Flavor, volume, date and a barcode.',
+      'zh-hans': '口味、净含量、日期与条码。',
+      'zh-hant': '口味、淨含量、日期與條碼。',
+    },
+  },
+  'bakery-label': {
+    name: { en: 'Bakery label', 'zh-hans': '烘焙标签', 'zh-hant': '烘焙標籤' },
+    description: {
+      en: 'Baked date, best-before and a QR.',
+      'zh-hans': '烘烤日期、最佳食用期与二维码。',
+      'zh-hant': '烘烤日期、最佳食用期與二維碼。',
+    },
+  },
+  'frozen-food-label': {
+    name: { en: 'Frozen food label', 'zh-hans': '冷冻食品标签', 'zh-hant': '冷凍食品標籤' },
+    description: {
+      en: 'Frozen storage, dates and a barcode.',
+      'zh-hans': '冷冻储存、日期与条码。',
+      'zh-hant': '冷凍儲存、日期與條碼。',
     },
   },
   'asset-tag': {
@@ -109,12 +293,116 @@ const TEMPLATES: Record<string, { name: Tri; description: Tri }> = {
       'zh-hant': '型號行與序列號 Code 128。',
     },
   },
+  'inspection-label': {
+    name: { en: 'QC passed tag', 'zh-hans': '质检合格标签', 'zh-hant': '質檢合格標籤' },
+    description: {
+      en: 'PASS badge, inspector, date and QR.',
+      'zh-hans': 'PASS 标识、检验员、日期与二维码。',
+      'zh-hant': 'PASS 標識、檢驗員、日期與二維碼。',
+    },
+  },
+  'maintenance-label': {
+    name: { en: 'Maintenance tag', 'zh-hans': '设备保养标签', 'zh-hant': '設備保養標籤' },
+    description: {
+      en: 'Equipment number, last/next service and QR.',
+      'zh-hans': '设备编号、上/下次保养与二维码。',
+      'zh-hant': '設備編號、上/下次保養與二維碼。',
+    },
+  },
+  'calibration-label': {
+    name: { en: 'Calibration tag', 'zh-hans': '校准标签', 'zh-hant': '校準標籤' },
+    description: {
+      en: 'Calibration ID, dates and QR.',
+      'zh-hans': '校准编号、日期与二维码。',
+      'zh-hant': '校準編號、日期與二維碼。',
+    },
+  },
+  'pcb-trace-label': {
+    name: { en: 'PCB trace label', 'zh-hans': 'PCB 追溯标签', 'zh-hant': 'PCB 追溯標籤' },
+    description: {
+      en: 'Model, lot and a DataMatrix code.',
+      'zh-hans': '型号、批次与 DataMatrix 码。',
+      'zh-hant': '型號、批次與 DataMatrix 碼。',
+    },
+  },
+  'warranty-seal': {
+    name: { en: 'Tamper seal', 'zh-hans': '防拆封条', 'zh-hant': '防拆封條' },
+    description: {
+      en: 'VOID warning with a serial barcode.',
+      'zh-hans': '防拆警示与序列号条码。',
+      'zh-hant': '防拆警示與序號條碼。',
+    },
+  },
+  'warehouse-asset': {
+    name: { en: 'Equipment nameplate', 'zh-hans': '设备铭牌', 'zh-hant': '設備銘牌' },
+    description: {
+      en: 'Model, ratings, serial barcode and QR.',
+      'zh-hans': '型号、电气参数、序列号条码与二维码。',
+      'zh-hant': '型號、電氣參數、序號條碼與二維碼。',
+    },
+  },
   'ghs-chemical': {
     name: { en: 'GHS chemical label', 'zh-hans': 'GHS 化学品标签', 'zh-hant': 'GHS 化學品標籤' },
     description: {
       en: 'Hazard statement, signal word and handling note.',
       'zh-hans': '危险说明、警示词与处置提示。',
       'zh-hant': '危險說明、警示詞與處置提示。',
+    },
+  },
+  'ghs-small': {
+    name: { en: 'GHS small bottle label', 'zh-hans': 'GHS 小瓶标签', 'zh-hant': 'GHS 小瓶標籤' },
+    description: {
+      en: 'Signal word, hazard phrases and QR.',
+      'zh-hans': '警示词、危险说明与二维码。',
+      'zh-hant': '警示詞、危險說明與二維碼。',
+    },
+  },
+  'ghs-secondary': {
+    name: { en: 'GHS secondary label', 'zh-hans': 'GHS 二次容器标签', 'zh-hant': 'GHS 二次容器標籤' },
+    description: {
+      en: 'Full hazard and precautionary statements.',
+      'zh-hans': '完整危险性及防范说明。',
+      'zh-hant': '完整危險性及防範說明。',
+    },
+  },
+  'hazardous-waste': {
+    name: { en: 'Hazardous waste label', 'zh-hans': '危险废物标签', 'zh-hant': '危險廢物標籤' },
+    description: {
+      en: 'Waste code, generator and disposal details.',
+      'zh-hans': '废物代码、产生单位与处置信息。',
+      'zh-hant': '廢物代碼、產生單位與處置資訊。',
+    },
+  },
+  'nfpa-diamond': {
+    name: { en: 'NFPA 704 rating', 'zh-hans': 'NFPA 704 危险等级', 'zh-hant': 'NFPA 704 危險等級' },
+    description: {
+      en: 'Health, flammability and reactivity ratings.',
+      'zh-hans': '健康、可燃与反应活性等级。',
+      'zh-hant': '健康、可燃與反應活性等級。',
+    },
+  },
+  'chemical-inventory': {
+    name: { en: 'Chemical inventory tag', 'zh-hans': '化学品库存标签', 'zh-hant': '化學品庫存標籤' },
+    description: {
+      en: 'Name, CAS, stock and QR.',
+      'zh-hans': '品名、CAS、库存与二维码。',
+      'zh-hant': '品名、CAS、庫存與二維碼。',
+    },
+  },
+  'flammable-storage': {
+    name: { en: 'Flammable storage', 'zh-hans': '易燃品储存标签', 'zh-hant': '易燃品儲存標籤' },
+    description: {
+      en: 'Flammable warning, storage range and QR.',
+      'zh-hans': '易燃警示、储存温度与二维码。',
+      'zh-hant': '易燃警示、儲存溫度與二維碼。',
+    },
+  },
+  'sds-qr-label': {
+    name: { en: 'SDS QR label', 'zh-hans': 'SDS 二维码标签', 'zh-hant': 'SDS 二維碼標籤' },
+    description: {
+      en: 'Product, CAS and an SDS link QR.',
+      'zh-hans': '品名、CAS 与 SDS 链接二维码。',
+      'zh-hant': '品名、CAS 與 SDS 連結二維碼。',
     },
   },
   'pharma-label': {
@@ -131,6 +419,54 @@ const TEMPLATES: Record<string, { name: Tri; description: Tri }> = {
       en: 'Name, bed number and an identity barcode.',
       'zh-hans': '姓名、床号与身份条码。',
       'zh-hant': '姓名、床號與身份條碼。',
+    },
+  },
+  'udi-label': {
+    name: { en: 'UDI device label', 'zh-hans': 'UDI 器械标签', 'zh-hant': 'UDI 器械標籤' },
+    description: {
+      en: 'GS1 DataMatrix with lot and expiry.',
+      'zh-hans': '含批号与有效期的 GS1 DataMatrix 唯一标识。',
+      'zh-hant': '含批號與有效期的 GS1 DataMatrix 唯一識別。',
+    },
+  },
+  'syringe-label': {
+    name: { en: 'Syringe prep label', 'zh-hans': '注射器配制标签', 'zh-hant': '注射器配製標籤' },
+    description: {
+      en: 'Drug, concentration, time and QR.',
+      'zh-hans': '药名、浓度、配制时间与二维码。',
+      'zh-hant': '藥名、濃度、配製時間與二維碼。',
+    },
+  },
+  'specimen-label': {
+    name: { en: 'Specimen label', 'zh-hans': '检验标本标签', 'zh-hant': '檢驗標本標籤' },
+    description: {
+      en: 'Patient, specimen type, time and barcode.',
+      'zh-hans': '患者、标本类型、采样时间与条码。',
+      'zh-hant': '患者、標本類型、採樣時間與條碼。',
+    },
+  },
+  'blood-bag-label': {
+    name: { en: 'Blood bag label', 'zh-hans': '血袋标签', 'zh-hant': '血袋標籤' },
+    description: {
+      en: 'Blood type, volume, dates and barcode.',
+      'zh-hans': '血型、血量、日期与条码。',
+      'zh-hant': '血型、血量、日期與條碼。',
+    },
+  },
+  'sterile-label': {
+    name: { en: 'Sterilization label', 'zh-hans': '灭菌标签', 'zh-hant': '滅菌標籤' },
+    description: {
+      en: 'Sterilization lot, dates and QR.',
+      'zh-hans': '灭菌批号、日期与二维码。',
+      'zh-hant': '滅菌批號、日期與二維碼。',
+    },
+  },
+  'medication-bin-label': {
+    name: { en: 'Medication bin label', 'zh-hans': '药品货架标签', 'zh-hant': '藥品貨架標籤' },
+    description: {
+      en: 'Drug name, spec, storage and barcode.',
+      'zh-hans': '药品名、规格、储存条件与条码。',
+      'zh-hant': '藥品名、規格、儲存條件與條碼。',
     },
   },
 };

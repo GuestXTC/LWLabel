@@ -8,6 +8,7 @@ import { openLabelFileText } from "../../lib/openLabelFile";
 import { starterStrings } from "../../locales/starterStrings";
 import { DialogShell } from "../ui/DialogShell";
 import { DialogHeader } from "../ui/DialogHeader";
+import { StarterPreview } from "./StarterPreview";
 
 /** The industry starter browser; renders nothing while closed so state resets. */
 export function StarterLibraryModal() {
@@ -164,26 +165,10 @@ function Browser({ t, onClose }: { t: ReturnType<typeof starterStrings>; onClose
                   onClick={() => choose(s)}
                   className="group flex shrink-0 flex-col gap-2 rounded-lg border border-border bg-surface p-3 text-left transition-all hover:-translate-y-0.5 hover:border-accent/40 hover:shadow-float focus:outline-none focus-visible:ring-2 focus-visible:ring-accent/30"
                 >
-                  {/* An SVG with the real mm viewBox keeps every starter's true
-                      proportions (a 100 × 150 shipping label stays upright) at
-                      any card size, which a percentage box cannot. */}
+                  {/* Render the starter's real objects in a true-mm viewBox so
+                      each card shows its actual layout and proportions. */}
                   <div className="relative h-[76px] overflow-hidden rounded-md bg-surface-2/70">
-                    <svg
-                      viewBox={`0 0 ${s.widthMm} ${s.heightMm}`}
-                      preserveAspectRatio="xMidYMid meet"
-                      className="absolute left-2.5 top-2.5 h-[calc(100%-20px)] w-[calc(100%-20px)] drop-shadow-[0_1px_2px_rgba(16,17,20,0.10)]"
-                      aria-hidden
-                    >
-                      <rect
-                        x="0"
-                        y="0"
-                        width={s.widthMm}
-                        height={s.heightMm}
-                        className="fill-surface stroke-border-2 transition-colors group-hover:stroke-accent/40"
-                        strokeWidth={1}
-                        vectorEffect="non-scaling-stroke"
-                      />
-                    </svg>
+                    <StarterPreview starter={s} />
                   </div>
                   <div className="flex items-center justify-between gap-2">
                     <span className="truncate text-[12.5px] font-medium text-text">{t.name(s.id)}</span>
