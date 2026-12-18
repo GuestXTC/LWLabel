@@ -2067,7 +2067,7 @@ const ar = {
     httpsWarning: 'الصفحة على HTTPS، قد يحظر المتصفح الطباعة المباشرة عبر IP (محتوى مختلط).',
     tabUsb: 'USB',
     tabServer: 'الخادم',
-    tabSystem: 'أخرى',
+    tabSystem: 'طباعة النظام',
     wayHeading: 'الطابعة',
     rendererHeading: 'العارض',
     wayNetwork: 'يرسل عبر TCP مباشرة إلى الطابعة، دون مشغّل أو قائمة انتظار. الطابعة تجيب، لذلك تعمل الحالة والمعاينة.',

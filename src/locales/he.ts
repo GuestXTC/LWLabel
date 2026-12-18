@@ -2067,7 +2067,7 @@ const he = {
     httpsWarning: 'הדף נמצא על HTTPS, הדפסה ישירה דרך IP עלולה להיחסם על ידי הדפדפן (תוכן מעורב).',
     tabUsb: 'USB',
     tabServer: 'שרת',
-    tabSystem: 'אחר',
+    tabSystem: 'הדפסת מערכת',
     wayHeading: 'מדפסת',
     rendererHeading: 'מנוע עיבוד',
     wayNetwork: 'שולח ב-TCP ישירות למדפסת, בלי מנהל התקן ותור הדפסה. המדפסת משיבה, ולכן המצב והתצוגה המקדימה עובדים.',

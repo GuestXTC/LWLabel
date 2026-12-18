@@ -1293,7 +1293,7 @@ const de = {
     httpsWarning: 'Seite läuft über HTTPS, direktes IP-Drucken kann vom Browser blockiert werden (Mixed Content).',
     tabUsb: 'USB',
     tabServer: 'Server',
-    tabSystem: 'Andere',
+    tabSystem: 'Systemdruck',
     wayHeading: 'Drucker',
     rendererHeading: 'Renderer',
     wayNetwork: 'Sendet per TCP direkt an den Drucker, ohne Treiber und Warteschlange. Der Drucker antwortet, darum funktionieren Status und Vorschau.',

@@ -2067,7 +2067,7 @@ const ko = {
     httpsWarning: '페이지가 HTTPS 상에 있습니다, 브라우저가 직접 IP 인쇄를 차단할 수 있습니다(혼합 콘텐츠).',
     tabUsb: 'USB',
     tabServer: '서버',
-    tabSystem: '기타',
+    tabSystem: '시스템 인쇄',
     wayHeading: '프린터',
     rendererHeading: '렌더러',
     wayNetwork: '드라이버와 대기열을 거치지 않고 TCP로 프린터에 직접 보냅니다. 프린터가 응답하므로 상태와 미리 보기가 작동합니다.',

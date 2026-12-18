@@ -2067,7 +2067,7 @@ const sl = {
     httpsWarning: 'Stran uporablja HTTPS, neposredno tiskanje prek IP-ja je morda blokirano s strani brskalnika (mešana vsebina).',
     tabUsb: 'USB',
     tabServer: 'Strežnik',
-    tabSystem: 'Drugo',
+    tabSystem: 'Sistemski tisk',
     wayHeading: 'Tiskalnik',
     rendererHeading: 'Izrisovalnik',
     wayNetwork: 'Pošilja prek TCP neposredno na tiskalnik, brez gonilnika in čakalne vrste. Tiskalnik odgovori, zato delujeta stanje in predogled.',

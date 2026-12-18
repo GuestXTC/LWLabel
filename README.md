@@ -27,13 +27,13 @@ LWLabel 是一个可视化标签设计器，同时也是一个 ZPL 编辑器。�
 
 ## 安装包下载
 
-当前版本 **0.0.28（0.28）**（Windows x64，NSIS 安装程序）：
+当前版本 **0.0.29（0.29）**（Windows x64，NSIS 安装程序）：
 
 - GitHub Releases（推荐）：<https://github.com/GuestXTC/LWLabel/releases/latest>
-- 直链：<https://github.com/GuestXTC/LWLabel/releases/download/v0.0.28/LWLabel_0.0.28_x64-setup.exe>
+- 直链：<https://github.com/GuestXTC/LWLabel/releases/download/v0.0.29/LWLabel_0.0.29_x64-setup.exe>
 - Gitee 仓库：<https://gitee.com/GuestXTC/LWLabel>（发行版页，包以 GitHub Releases 为准）
 
-Release 同时附带 `latest.json` 与 `LWLabel_0.0.28_x64-setup.exe.sig`，应用内「检查更新」会读取 `releases/latest/download/latest.json` 并校验签名。
+Release 同时附带 `latest.json` 与 `LWLabel_0.0.29_x64-setup.exe.sig`，应用内「检查更新」会读取 `releases/latest/download/latest.json` 并校验签名。
 
 版本说明见 [`VERSIONS.md`](VERSIONS.md)。版本号每次提交加 0.01（0.01 → 0.02 → 0.03……），界面显示取末位。
 
@@ -41,7 +41,7 @@ Release 同时附带 `latest.json` 与 `LWLabel_0.0.28_x64-setup.exe.sig`，应�
 
 ```powershell
 # 静默安装（覆盖升级）
-.\LWLabel_0.0.28_x64-setup.exe /S
+.\LWLabel_0.0.29_x64-setup.exe /S
 ```
 
 首次运行若被 SmartScreen 拦截，点「更多信息 → 仍要运行」即可（当前发布的安装包尚未做代码签名）。
@@ -93,7 +93,7 @@ Windows 安装包由 SignPath Foundation 提供免费代码签名。只有在本
 
 - **文件 → 导出 ZPL**：存 `.zpl`，或另存为 `.prn`
 - **文件 → 输出**：两种去向
-  - **打印**：Zebra 走网络、浏览器里的 Zebra Browser Print 代理，或桌面端的系统队列 / USB；TSPL 机型走内置直发；其它打印机通过系统打印对话框按驱动输出
+  - **打印**：Zebra 走网络、服务器打印，或桌面端的系统队列 / USB；TSPL 机型走内置直发；网页版与其它打印机使用「系统打印」，交给操作系统的打印对话框按驱动输出，不需要安装 Zebra Browser Print 代理
   - **文件**：导出 **PDF**（每个标签页一页）或 **PNG**（当前标签的画布快照）
 
 ### 5. 保存设计
@@ -136,7 +136,7 @@ pnpm exec vitest run
 
 ## 自托管
 
-`docker/` 下有现成的 compose 配置，也可直接把 `dist/` 静态托管。Web 版没有本地打印通道，导出走文件。
+`docker/` 下有现成的 compose 配置，也可直接把 `dist/` 静态托管。Web 版通过「系统打印」对话框、网络直连或服务器打印机输出，不再依赖 Zebra Browser Print 代理。
 
 ## ZPL 命令覆盖
 

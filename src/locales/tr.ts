@@ -2067,7 +2067,7 @@ const tr = {
     httpsWarning: 'Sayfa HTTPS üzerinde, doğrudan IP yazdırma tarayıcı tarafından engellenebilir (karma içerik).',
     tabUsb: 'USB',
     tabServer: 'Sunucu',
-    tabSystem: 'Diğer',
+    tabSystem: 'Sistem Yazdırma',
     wayHeading: 'Yazıcı',
     rendererHeading: 'Oluşturucu',
     wayNetwork: 'TCP üzerinden doğrudan yazıcıya gönderir, sürücü ve kuyruk devreye girmez. Yazıcı yanıt verir, bu yüzden durum ve önizleme çalışır.',

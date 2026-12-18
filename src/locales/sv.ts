@@ -2067,7 +2067,7 @@ const sv = {
     httpsWarning: 'Sidan använder HTTPS, direktutskrift via IP kan blockeras av webbläsaren (blandat innehåll).',
     tabUsb: 'USB',
     tabServer: 'Server',
-    tabSystem: 'Övriga',
+    tabSystem: 'Systemutskrift',
     wayHeading: 'Skrivare',
     rendererHeading: 'Renderare',
     wayNetwork: 'Skickar över TCP direkt till skrivaren, utan drivrutin och kö. Skrivaren svarar, så status och förhandsvisning fungerar.',

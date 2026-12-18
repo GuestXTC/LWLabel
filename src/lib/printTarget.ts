@@ -52,9 +52,10 @@ interface DevicesPresent {
   server: boolean;
 }
 
-/** The ways a build can ever offer, in the order they are listed. */
+/** The ways a build can ever offer, in the order they are listed. The web build no longer offers the
+ *  closed-source Zebra Browser Print agent; its label path is the universal system print dialog. */
 export function reachableTransports(reach: PrintReach): PrintTransport[] {
-  return ["network", ...(reach.desktop ? (["local", "usb"] as const) : (["browserprint"] as const)), ...(reach.server ? (["server"] as const) : [])];
+  return ["network", ...(reach.desktop ? (["local", "usb"] as const) : []), ...(reach.server ? (["server"] as const) : [])];
 }
 
 /** The ways a build offers, a device way only while its list has something to offer. */

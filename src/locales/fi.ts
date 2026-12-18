@@ -2067,7 +2067,7 @@ const fi = {
     httpsWarning: 'Sivu on HTTPS:llä, suora IP-tulostus saattaa olla selaimen estämä (sekasisältö).',
     tabUsb: 'USB',
     tabServer: 'Palvelin',
-    tabSystem: 'Muu',
+    tabSystem: 'Järjestelmätulostus',
     wayHeading: 'Tulostin',
     rendererHeading: 'Renderöijä',
     wayNetwork: 'Lähettää TCP:n yli suoraan tulostimelle, ohi ajurin ja jonon. Tulostin vastaa, joten tila ja esikatselu toimivat.',

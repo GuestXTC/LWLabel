@@ -2067,7 +2067,7 @@ const lv = {
     httpsWarning: 'Lapa izmanto HTTPS, tiešā IP drukāšana var tikt bloķēta pārlūkprogrammā (jaukts saturs).',
     tabUsb: 'USB',
     tabServer: 'Serveris',
-    tabSystem: 'Cits',
+    tabSystem: 'Sistēmas druka',
     wayHeading: 'Printeris',
     rendererHeading: 'Renderētājs',
     wayNetwork: 'Sūta pa TCP tieši uz printeri, apejot draiveri un rindu. Printeris atbild, tāpēc darbojas statuss un priekšskatījums.',

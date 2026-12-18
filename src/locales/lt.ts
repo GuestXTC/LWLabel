@@ -2067,7 +2067,7 @@ const lt = {
     httpsWarning: 'Puslapis naudoja HTTPS, tiesioginis spausdinimas per IP gali būti užblokuotas naršyklės (mišrus turinys).',
     tabUsb: 'USB',
     tabServer: 'Serveris',
-    tabSystem: 'Kita',
+    tabSystem: 'Sistemos spausdinimas',
     wayHeading: 'Spausdintuvas',
     rendererHeading: 'Atvaizdavimo įrankis',
     wayNetwork: 'Siunčia per TCP tiesiai į spausdintuvą, aplenkdama tvarkyklę ir eilę. Spausdintuvas atsako, todėl veikia būsena ir peržiūra.',

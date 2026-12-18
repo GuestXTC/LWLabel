@@ -2067,7 +2067,7 @@ const ja = {
     httpsWarning: 'ページが HTTPS 上にあります、ブラウザが直接 IP 印刷をブロックする場合があります（混在コンテンツ）。',
     tabUsb: 'USB',
     tabServer: 'サーバー',
-    tabSystem: 'その他',
+    tabSystem: 'システム印刷',
     wayHeading: 'プリンター',
     rendererHeading: 'レンダラー',
     wayNetwork: 'ドライバーやキューを通さず、TCP でプリンターに直接送ります。プリンターが応答するので、状態表示とプレビューが使えます。',

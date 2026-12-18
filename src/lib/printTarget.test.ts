@@ -23,17 +23,22 @@ describe("printTarget", () => {
   it("offers the ways per build and counts a device way while its list may still hold one", () => {
     const none = { local: false, usb: false, server: false };
     const all = { local: true, usb: true, server: true };
-    expect(offeredTransports(WEB, all)).toEqual(["network", "browserprint"]);
+    expect(offeredTransports(WEB, all)).toEqual(["network"]);
     expect(offeredTransports(DESKTOP, none)).toEqual(["network"]);
     expect(offeredTransports(DESKTOP, all)).toEqual(["network", "local", "usb"]);
-    expect(offeredTransports(SERVED, all)).toEqual(["network", "browserprint", "server"]);
-    expect(offeredTransports(SERVED, none)).toEqual(["network", "browserprint"]);
+    expect(offeredTransports(SERVED, all)).toEqual(["network", "server"]);
+    expect(offeredTransports(SERVED, none)).toEqual(["network"]);
   });
 
   it("lists the ways a build can ever offer, whatever its device lists hold", () => {
-    expect(reachableTransports(WEB)).toEqual(["network", "browserprint"]);
+    expect(reachableTransports(WEB)).toEqual(["network"]);
     expect(reachableTransports(DESKTOP)).toEqual(["network", "local", "usb"]);
-    expect(reachableTransports(SERVED)).toEqual(["network", "browserprint", "server"]);
+    expect(reachableTransports(SERVED)).toEqual(["network", "server"]);
+  });
+
+  it("retires the Zebra Browser Print agent from the browser build", () => {
+    expect(reachableTransports(WEB)).not.toContain("browserprint");
+    expect(reachableTransports(SERVED)).not.toContain("browserprint");
   });
 
   it("shows the network form for a way the build lacks without rewriting the choice", () => {
@@ -41,6 +46,7 @@ describe("printTarget", () => {
     expect(effectiveTransport("usb", offeredTransports(DESKTOP, all))).toBe("usb");
     expect(effectiveTransport("usb", offeredTransports(DESKTOP, { ...all, usb: false }))).toBe("network");
     expect(effectiveTransport("local", offeredTransports(WEB, all))).toBe("network");
+    expect(effectiveTransport("browserprint", offeredTransports(WEB, all))).toBe("network");
     expect(effectiveTransport("server", offeredTransports(SERVED, all))).toBe("server");
     expect(effectiveTransport("server", offeredTransports(WEB, all))).toBe("network");
   });

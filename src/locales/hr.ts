@@ -2067,7 +2067,7 @@ const hr = {
     httpsWarning: 'Stranica koristi HTTPS, izravno ispisivanje putem IP-a može biti blokirano od preglednika (mješoviti sadržaj).',
     tabUsb: 'USB',
     tabServer: 'Poslužitelj',
-    tabSystem: 'Ostalo',
+    tabSystem: 'Ispis sustava',
     wayHeading: 'Pisač',
     rendererHeading: 'Prikazivač',
     wayNetwork: 'Šalje preko TCP-a izravno na pisač, bez upravljačkog programa i reda čekanja. Pisač odgovara, zato rade stanje i pretpregled.',

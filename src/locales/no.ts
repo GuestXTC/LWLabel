@@ -2067,7 +2067,7 @@ const no = {
     httpsWarning: 'Siden bruker HTTPS, direkte utskrift via IP kan bli blokkert av nettleseren (blandet innhold).',
     tabUsb: 'USB',
     tabServer: 'Server',
-    tabSystem: 'Annet',
+    tabSystem: 'Systemutskrift',
     wayHeading: 'Skriver',
     rendererHeading: 'Rendringsmotor',
     wayNetwork: 'Sender over TCP direkte til skriveren, uten driver og kø. Skriveren svarer, så status og forhåndsvisning virker.',
