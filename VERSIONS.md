@@ -7,7 +7,7 @@
 | 渠道 | 地址 |
 | --- | --- |
 | GitHub Releases | <https://github.com/GuestXTC/LWLabel/releases/latest> |
-| 当前版本直链 | <https://github.com/GuestXTC/LWLabel/releases/download/v0.0.30/LWLabel_0.0.30_x64-setup.exe> |
+| 当前版本直链 | <https://github.com/GuestXTC/LWLabel/releases/download/v0.0.31/LWLabel_0.0.31_x64-setup.exe> |
 | 更新清单 | <https://github.com/GuestXTC/LWLabel/releases/latest/download/latest.json> |
 | Gitee 仓库 | <https://gitee.com/GuestXTC/LWLabel> |
 
@@ -15,6 +15,7 @@
 
 | 版本 | 安装包 | 主要变更 |
 | --- | --- | --- |
+| 0.0.31（0.31） | `LWLabel_0.0.31_x64-setup.exe` | 修复输入打印数量时右侧预览重新适配：预览只在画面对象、当前行数据、变量、标签尺寸或密度变化时重新截图，`^PQ` 数量不再触发重拍，缩放倍数保持不动；父级重渲染不再重拍画布，预览自适应倍数不再先跳到 800% |
 | 0.0.30（0.30） | `LWLabel_0.0.30_x64-setup.exe` | 修复空白标签不显示「系统打印」入口：只要是可打印的标签文档，即使画布为空也保留「系统打印」并默认选中，网页版打开输出对话框即可调起系统打印对话框；文件导出仍要求有对象 |
 | 0.0.29（0.29） | `LWLabel_0.0.29_x64-setup.exe` | 网页版移除 Zebra Browser Print 专用代理入口，改用「系统打印」并设为默认：通过操作系统打印对话框按驱动输出，任何已安装驱动的打印机均可使用；旧的 Browser Print 选择自动回落为系统打印，无需安装任何 Zebra 代理；同步 37 种语言标签 |
 | 0.0.28（0.28） | `LWLabel_0.0.28_x64-setup.exe` | 内置模板扩充为 7 个分类共 56 个（每类 8 个，新增 42 个，覆盖通用、物流仓储、零售商超、食品饮料、制造资产、化工合规、医疗医药），补齐三语文案；修复「从模板新建」卡片预览空白，按真实模板对象渲染文字、图形、条码与二维码缩略图 |

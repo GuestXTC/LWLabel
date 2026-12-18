@@ -1,6 +1,7 @@
 import { useSyncExternalStore, useEffect, useRef, useState } from "react";
 import { ChevronLeftIcon, ChevronRightIcon, MagnifyingGlassMinusIcon, MagnifyingGlassPlusIcon, ArrowsPointingOutIcon } from "@heroicons/react/24/outline";
-import { useLabelStore } from "../../store/labelStore";
+import { useLabelStore, selectRenderPageIndex, selectRenderPages } from "../../store/labelStore";
+import type { LabelObject } from "@zplab/core/types/Group";
 import { useT } from "../../hooks/useT";
 import { getDocuments, subscribeDocuments } from "../../lib/documentTabs";
 import { docTabsStrings } from "../../locales/docTabsStrings";
@@ -15,10 +16,20 @@ interface Props {
 const BASE_PX_PER_MM = 4;
 const MIN_ZOOM = 0.5;
 const MAX_ZOOM = 8;
+// One shared empty array: a fresh one per store read would look like an edit.
+const NO_OBJECTS: LabelObject[] = [];
 
 export function LabelPreview({ capturePreview }: Props) {
   const label = useLabelStore((s) => s.label);
-  const pages = useLabelStore((s) => s.pages);
+  // The captured pixels come from the page on screen and the values bound into
+  // it. Keying on that page's object array (not on `pages`, which a config edit
+  // may repackage) keeps a print quantity — a stored field that draws nothing —
+  // from re-shooting the canvas and re-fitting the image under the pointer.
+  const objects = useLabelStore((s) => selectRenderPages(s)[selectRenderPageIndex(s)]?.objects ?? NO_OBJECTS);
+  const variables = useLabelStore((s) => s.variables);
+  const columnMapping = useLabelStore((s) => s.columnMapping);
+  const dataset = useLabelStore((s) => s.dataset);
+  const pageCount = useLabelStore((s) => selectRenderPages(s).length);
   const pv = useT().printView;
   const docs = useSyncExternalStore(subscribeDocuments, getDocuments, getDocuments);
   const activeName =
@@ -31,6 +42,12 @@ export function LabelPreview({ capturePreview }: Props) {
   const [error, setError] = useState(false);
   const paneRef = useRef<HTMLDivElement>(null);
   const [pane, setPane] = useState({ w: 0, h: 0 });
+  // The parent hands a fresh arrow each render; only the last one matters, so
+  // the capture never rides on that identity.
+  const captureRef = useRef(capturePreview);
+  useEffect(() => {
+    captureRef.current = capturePreview;
+  }, [capturePreview]);
 
   useEffect(() => {
     const el = paneRef.current;
@@ -41,13 +58,16 @@ export function LabelPreview({ capturePreview }: Props) {
     return () => ro.disconnect();
   }, []);
 
+  const { widthMm, heightMm, dpmm } = label;
+
   useEffect(() => {
     let revoked: string | null = null;
     let cancelled = false;
     void (async () => {
-      if (!capturePreview) return;
+      const capture = captureRef.current;
+      if (!capture) return;
       try {
-        const blob = await capturePreview();
+        const blob = await capture();
         if (!blob || cancelled) return;
         revoked = URL.createObjectURL(blob);
         setUrl(revoked);
@@ -61,18 +81,18 @@ export function LabelPreview({ capturePreview }: Props) {
       setUrl(null);
       if (revoked) URL.revokeObjectURL(revoked);
     };
-  }, [capturePreview, label.widthMm, label.heightMm]);
+  }, [widthMm, heightMm, dpmm, objects, variables, columnMapping, dataset]);
 
   // 自适应倍数：整张标签塞进预览区（留 8px 余量），保持宽高比。
   const fitZoom = (() => {
-    if (pane.w <= 0 || pane.h <= 0) return MAX_ZOOM;
-    const byW = (pane.w - 8) / (label.widthMm * BASE_PX_PER_MM);
-    const byH = (pane.h - 8) / (label.heightMm * BASE_PX_PER_MM);
+    if (pane.w <= 0 || pane.h <= 0) return MIN_ZOOM;
+    const byW = (pane.w - 8) / (widthMm * BASE_PX_PER_MM);
+    const byH = (pane.h - 8) / (heightMm * BASE_PX_PER_MM);
     return Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, Math.min(byW, byH)));
   })();
 
   const effective = zoom ?? fitZoom;
-  const width = Math.max(1, Math.round(label.widthMm * BASE_PX_PER_MM * effective));
+  const width = Math.max(1, Math.round(widthMm * BASE_PX_PER_MM * effective));
   const step = (dir: 1 | -1) =>
     setZoom((z) => {
       const base = z ?? fitZoom;
@@ -88,7 +108,7 @@ export function LabelPreview({ capturePreview }: Props) {
           <dt className="text-muted">{pv.name}</dt>
           <dd className="truncate text-text" title={activeName}>{activeName}</dd>
           <dt className="text-muted">{pv.size}</dt>
-          <dd className="text-text">{label.widthMm}×{label.heightMm} mm</dd>
+          <dd className="text-text">{widthMm}×{heightMm} mm</dd>
           <dt className="text-muted">{pv.columns}</dt>
           <dd className="text-text">1</dd>
         </dl>
@@ -149,7 +169,7 @@ export function LabelPreview({ capturePreview }: Props) {
       <div className="flex shrink-0 items-center justify-center gap-3 border-t border-border bg-surface px-4 py-2.5 text-muted">
         <ChevronLeftIcon className="h-4 w-4 opacity-40" />
         <span className="min-w-[26px] rounded-md bg-surface-2 px-2 py-0.5 text-center text-[12px] font-medium text-text">1</span>
-        <span className="text-[12px]">{pv.pageOfFmt.replace("{i}", "1").replace("{n}", String(pages.length))}</span>
+        <span className="text-[12px]">{pv.pageOfFmt.replace("{i}", "1").replace("{n}", String(pageCount))}</span>
         <ChevronRightIcon className="h-4 w-4 opacity-40" />
       </div>
     </div>
