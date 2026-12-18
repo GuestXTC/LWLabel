@@ -16,6 +16,8 @@ on:
       - store/**
   release:
     types: [published]
+  # Manual publish of the version currently in package.json (tags <version> and latest).
+  workflow_dispatch:
 
 concurrency:
   group: docker-${{ github.ref }}
@@ -29,9 +31,9 @@ jobs:
       matrix:
         include:
           - target: web
-            image: ghcr.io/guestxtc/zplab
+            image: ghcr.io/guestxtc/lwlabel
           - target: server
-            image: ghcr.io/guestxtc/zplab-server
+            image: ghcr.io/guestxtc/lwlabel-server
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -43,18 +45,27 @@ jobs:
 
       - uses: docker/setup-buildx-action@v4
 
+      - name: read package version
+        id: pkg
+        shell: bash
+        run: |
+          VERSION=$(node -p "require('./package.json').version")
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+
       # GitHub's pre-release flag only guards the desktop updater, so a plain semver tag still gets latest.
       - uses: docker/metadata-action@v6
         id: meta
         with:
           images: ${{ matrix.image }}
-          # semver tags only exist on a release, the smoke needs a tag to run.
+          # semver tags only exist on a release, ci is only for non-publishing runs.
           tags: |
             type=semver,pattern={{version}}
-            type=raw,value=ci,enable=${{ github.event_name != 'release' }}
+            type=raw,value=${{ steps.pkg.outputs.version }},enable=${{ github.event_name == 'workflow_dispatch' }}
+            type=raw,value=latest,enable=${{ github.event_name == 'release' || github.event_name == 'workflow_dispatch' }}
+            type=raw,value=ci,enable=${{ github.event_name != 'release' && github.event_name != 'workflow_dispatch' }}
 
       - uses: docker/login-action@v4
-        if: github.event_name == 'release'
+        if: github.event_name == 'release' || github.event_name == 'workflow_dispatch'
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
@@ -65,9 +76,9 @@ jobs:
           context: .
           target: ${{ matrix.target }}
           # Both arches only for the push, because a pull request just proves the build.
-          platforms: ${{ github.event_name == 'release' && 'linux/amd64,linux/arm64' || 'linux/amd64' }}
-          push: ${{ github.event_name == 'release' }}
-          load: ${{ github.event_name != 'release' }}
+          platforms: ${{ (github.event_name == 'release' || github.event_name == 'workflow_dispatch') && 'linux/amd64,linux/arm64' || 'linux/amd64' }}
+          push: ${{ github.event_name == 'release' || github.event_name == 'workflow_dispatch' }}
+          load: ${{ github.event_name != 'release' && github.event_name != 'workflow_dispatch' }}
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
           # Both legs read both scopes, the deps stage is shared.
@@ -78,7 +89,7 @@ jobs:
 
       # The build proves the image assembles; only a running container proves it serves.
       - name: smoke the server container
-        if: matrix.target == 'server' && github.event_name != 'release'
+        if: matrix.target == 'server' && github.event_name != 'release' && github.event_name != 'workflow_dispatch'
         run: |
           docker run -d --rm --name zplab-server-smoke -e ZPLAB_TOKEN=smoketok -p 127.0.0.1:8787:8787 "${{ matrix.image }}:ci"
           for i in $(seq 1 30); do curl -sf http://127.0.0.1:8787/api/v1/health && break; sleep 1; done
