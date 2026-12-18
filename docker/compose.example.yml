@@ -3,11 +3,11 @@
 # The designer on 8787 prints through the server and reads the printer's answer. The static designer on 8080 has no such path.
 services:
   zplab:
-    image: ghcr.io/u8array/zplab:latest
+    image: ghcr.io/guestxtc/lwlabel:latest
     ports:
       - "8080:8080"
   zplab-server:
-    image: ghcr.io/u8array/zplab-server:latest
+    image: ghcr.io/guestxtc/lwlabel-server:latest
     environment:
       ZPLAB_TOKEN: ${ZPLAB_TOKEN:?export ZPLAB_TOKEN first}
       # ZPLAB_PRINTERS: '[{"id":"dock","name":"Dock 3","host":"10.0.0.5"}]'
