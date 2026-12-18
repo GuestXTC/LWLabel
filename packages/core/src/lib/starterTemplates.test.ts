@@ -20,6 +20,13 @@ describe('starter catalog', () => {
     }
   });
 
+  it('ships a substantial catalog across every category', () => {
+    expect(STARTER_TEMPLATES.length).toBeGreaterThanOrEqual(30);
+    for (const category of STARTER_CATEGORIES) {
+      expect(startersByCategory(category).length, category).toBeGreaterThanOrEqual(5);
+    }
+  });
+
   it('looks up by id', () => {
     expect(getStarter('blank')?.id).toBe('blank');
     expect(getStarter('nope')).toBeUndefined();
