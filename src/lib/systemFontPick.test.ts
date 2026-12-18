@@ -36,25 +36,25 @@ describe('curatedSystemFonts', () => {
     vi.mocked(listSystemFonts).mockResolvedValue([
       font('Arial', 'Regular', 'arial.ttf'),
       font('Noto Sans SC', 'Bold', 'NotoSansSC-Bold.ttf', true),
-      font('Noto Sans SC', 'Regular', 'NotoSansSC-Regular.ttf', true),
       font('Noto Sans SC', 'Medium', 'NotoSansSC-Medium.ttf', true),
-      font('Smiley Sans', 'Oblique', 'SmileySans-Oblique.ttf', true),
+      font('Noto Sans SC', 'Black', 'NotoSansSC-Black.ttf', true),
+      font('Resource Han Rounded CN', 'Bold', 'ResourceHanRoundedCN-Bold.ttf', true),
     ] as never);
     const got = await curatedSystemFonts();
     expect(got.map((f) => f.file_name)).toEqual([
-      'NotoSansSC-Regular.ttf',
       'NotoSansSC-Medium.ttf',
       'NotoSansSC-Bold.ttf',
-      'SmileySans-Oblique.ttf',
+      'NotoSansSC-Black.ttf',
+      'ResourceHanRoundedCN-Bold.ttf',
     ]);
   });
 
-  it('内置字体用中文名，其它用字族名', () => {
-    expect(fontDisplayName(font('Noto Sans SC', 'Medium', 'NotoSansSC-Medium.ttf', true))).toBe('思源黑体 Medium');
-    expect(fontDisplayName(font('Resource Han Rounded CN', 'Bold', 'ResourceHanRoundedCN-Bold.ttf', true))).toBe('资源圆体 Bold');
-    expect(fontDisplayName(font('LXGW Neo XiHei', 'Regular', 'LXGWNeoXiHei-Regular.ttf', true))).toBe('霞鹜新晰黑 Regular');
-    expect(fontDisplayName(font('Zhuque Fangsong (technical preview)', 'Regular', 'ZhuqueFangsong-Regular.ttf', true))).toBe('朱雀仿宋 Regular');
-    expect(fontDisplayName(font('ZCOOL QingKe HuangYou', 'Regular', 'ZCOOLQingKeHuangYou-Regular.ttf', true))).toBe('站酷庆科黄油体');
+  it('内置字体用英文名，其它用字族名', () => {
+    expect(fontDisplayName(font('Noto Sans SC', 'Medium', 'NotoSansSC-Medium.ttf', true))).toBe('Noto Sans SC Medium');
+    expect(fontDisplayName(font('Resource Han Rounded CN', 'Bold', 'ResourceHanRoundedCN-Bold.ttf', true))).toBe('Resource Han Rounded CN Bold');
+    expect(fontDisplayName(font('LXGW Neo XiHei', 'Regular', 'LXGWNeoXiHei-Regular.ttf', true))).toBe('LXGW Neo XiHei Regular');
+    expect(fontDisplayName(font('Zhuque Fangsong (technical preview)', 'Regular', 'ZhuqueFangsong-Regular.ttf', true))).toBe('Zhuque Fangsong Regular');
+    expect(fontDisplayName(font('ZCOOL QingKe HuangYou', 'Regular', 'ZCOOLQingKeHuangYou-Regular.ttf', true))).toBe('ZCOOL QingKe HuangYou');
     expect(fontDisplayName(font('Arial', 'Regular', 'arial.ttf'))).toBe('Arial');
   });
 });

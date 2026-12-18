@@ -15,16 +15,6 @@ LWLabel 内置字体说明
   许可：SIL Open Font License 1.1
   来源：https://github.com/welai/glow-sans
 
-得意黑 (Smiley Sans)
-  作者：atelier-anchor
-  许可：SIL Open Font License 1.1
-  来源：https://github.com/atelier-anchor/smiley-sans
-
-霞鹜文楷 (LXGW WenKai)
-  作者：LXGW
-  许可：SIL Open Font License 1.1
-  来源：https://github.com/lxgw/LxgwWenKai
-
 更纱黑体 (Sarasa Gothic, Mono SC)
   作者：Belleve Invis
   许可：SIL Open Font License 1.1
