@@ -2,8 +2,9 @@ import { VariableIcon } from "@heroicons/react/16/solid";
 import { ContextMenu, type MenuSection } from "../ui/ContextMenu";
 import { CLOCK_TOKEN_LABELS, clockMarkerBody, type ClockChannel } from "@zplab/core/lib/fcTemplate";
 import { useT } from "../../hooks/useT";
-import { useLabelStore } from "../../store/labelStore";
+import { useCurrentObjects, useLabelStore } from "../../store/labelStore";
 import { useContextMenu } from "../../hooks/useContextMenu";
+import { textSourceEntries } from "@zplab/core/lib/textSource";
 
 /** Compact insert dropdown for builder value fields: variables flat, clock
  *  tokens per channel as submenus. Emits the marker BODY; the host field
@@ -11,6 +12,10 @@ import { useContextMenu } from "../../hooks/useContextMenu";
 export function MarkerInsertMenu({ onInsert }: { onInsert: (body: string) => void }) {
   const t = useT();
   const variables = useLabelStore((s) => s.variables);
+  const objects = useCurrentObjects();
+  // Named text objects are readable as text variables: list them next to the
+  // document variables, marked with their «name» syntax.
+  const textSources = textSourceEntries(objects, variables);
   const { menu, openBelowAnchor, close } = useContextMenu<null>();
 
   const channelItems = (channel: ClockChannel) =>
@@ -27,12 +32,19 @@ export function MarkerInsertMenu({ onInsert }: { onInsert: (body: string) => voi
       // A disabled hint keeps the section visible so the affordance is
       // discoverable even with no variables yet.
       items:
-        variables.length > 0
-          ? variables.map((v) => ({
-              id: `v:${v.id}`,
-              label: v.defaultValue ? `${v.name} · "${v.defaultValue}"` : v.name,
-              run: () => onInsert(v.name),
-            }))
+        variables.length > 0 || textSources.length > 0
+          ? [
+              ...variables.map((v) => ({
+                id: `v:${v.id}`,
+                label: v.defaultValue ? `${v.name} · "${v.defaultValue}"` : v.name,
+                run: () => onInsert(v.name),
+              })),
+              ...textSources.map((src) => ({
+                id: `t:${src.id}`,
+                label: src.content ? `«${src.name}» · "${src.content}"` : `«${src.name}»`,
+                run: () => onInsert(src.name),
+              })),
+            ]
           : [{ id: "empty", label: t.variables.empty, disabled: true }],
     },
     {

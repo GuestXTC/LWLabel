@@ -27,7 +27,9 @@ import { formatLabelMetaComment, labelMetaOf } from './zplLabelMeta';
 import { designAsPageLabel, jmDensityOf } from '../types/LabelConfig';
 import type { ClockOffset, CustomFontMapping, JmDensity, LabelConfig, PageLabel } from '../types/LabelConfig';
 import type { ZplEmitContext } from '../types/ZplEmit';
-import { baseVariableOf, labelIndexOf, type DesignVariable, type PrintedVariable, type Variable } from '../types/Variable';
+import { baseVariableOf, isExpressionVariable, labelIndexOf, type DesignVariable, type PrintedVariable, type Variable } from '../types/Variable';
+import { expandTextSourcesInObjects, textSourcesOf } from './textSource';
+import { makeExportValueOf, normalizeExportRow, withExpressionDefaults } from './textSourceExport';
 import { exportableLeaves, isGroup, pageLabelConfig, withoutStoredFormat, type LabelObject, type LeafObject, type Page } from '../types/Group';
 import { applyPrintConditions } from './printCondition';
 import { printedPage, printedRow, type PrintedRow, type RepeatCtx } from './repeatCopies';
@@ -757,12 +759,17 @@ function emitPageBlock(
   }
 
   // One shared emit context so a picked ^FE/^FC covers dirty and new fields alike.
-  const dirtyShifted = shiftIntoFrame(dirtyLeaves, overlay.frame, label, variables);
-  const newShifted = shiftIntoFrame(newLeaves, overlay.frame, label, variables);
+  // Regenerated leaves see text-source references inlined and expr defaults computed.
+  const sources = textSourcesOf(page.objects, variables);
+  const effectiveVariables = withExpressionDefaults(variables, sources);
+  const dirtyExpanded = expandTextSourcesInObjects(dirtyLeaves, sources) as LeafObject[];
+  const newExpanded = expandTextSourcesInObjects(newLeaves, sources) as LeafObject[];
+  const dirtyShifted = shiftIntoFrame(dirtyExpanded, overlay.frame, label, effectiveVariables);
+  const newShifted = shiftIntoFrame(newExpanded, overlay.frame, label, effectiveVariables);
   const { headerLines, emitCtx } = planTemplateHeader(
     [...dirtyShifted, ...newShifted],
     label,
-    variables,
+    effectiveVariables,
     overlay.frame,
   );
 
@@ -905,6 +912,10 @@ interface RecallEntry {
   colIdx: number;
   transform: (s: string) => string;
   defaultValue: string;
+  /** Supplies the value from a row's records instead of one column: expression
+   *  variables compute it from the record's other cells. Undefined records
+   *  (a held format's default fill) keep `defaultValue`. */
+  compute?: (records: Records | undefined) => string;
 }
 
 const NO_ROWS = { headers: [] as readonly string[], rows: [] as readonly (readonly string[])[] };
@@ -944,13 +955,18 @@ export function storedFormatSlotLeaves(label: PageLabel, objects: LabelObject[],
  *  every slot once the printer holds it, since a stored ^FD seals its slot against the recall (ZD230). */
 function planRecalls(
   label: PageLabel,
-  row: PrintedRow,
+  rawRow: PrintedRow,
   dataset: { headers: readonly string[] },
   columnMapping: { bindings: Record<string, string> },
   shippedFonts?: Set<string>,
 ): { template: PageBlock; path: string; recalls: RecallEntry[] } {
+  // Text-source references inline and expr defaults compute before the
+  // template, bucket and bound-field walks classify this row.
+  const row = normalizeExportRow(rawRow);
   // The row holds the copies of a repeating object, so they donate like any leaf.
   const { objects, variables } = row;
+  const sources = textSourcesOf(rawRow.objects, rawRow.variables);
+  const now = new Date();
   const identity = (s: string) => s;
   const recallOnly = recallOnlyPath(label) !== undefined;
   // Only leaves that emit an ^FN in the stored template may donate their
@@ -964,10 +980,21 @@ function planRecalls(
   const modeDFns = batchBuckets.modeDExclusive;
   const plain128Fns = batchBuckets.plainExclusive;
   const plainSharedFns = batchBuckets.plainShared;
+  const exprValueForRecord = (v: PrintedVariable, records: Records | undefined): string => {
+    const base = (u: PrintedVariable): string => {
+      const c = boundColumnIndex(u, dataset, columnMapping);
+      if (records !== undefined && c >= 0) return records[labelIndexOf(u)]?.[c] ?? "";
+      return u.defaultValue;
+    };
+    return makeExportValueOf(variables, base, sources, now)(v.name) ?? v.defaultValue;
+  };
   const entries: RecallEntry[] = [];
   for (const v of variables) {
     const colIdx = boundColumnIndex(v, dataset, columnMapping);
-    if (colIdx === -1 && !recallOnly) continue;
+    const expr = isExpressionVariable(v);
+    // An expression variable has no column of its own: every row supplies a
+    // computed value instead, so it stays a bare slot in the stored format.
+    if (colIdx === -1 && !recallOnly && !expr) continue;
     // Apply the bound field's ^FD transform (QR prefix, UPC-E compaction, GS1
     // escaping) to each row value, matching the single-format export so the
     // recall doesn't overwrite ^FN with an untransformed payload. The bound
@@ -994,7 +1021,15 @@ function planRecalls(
           : plain128Fns.has(v.fnNumber)
             ? (s: string) => planCode128Fd(s, 'templateValue').fd
             : identity);
-    entries.push({ fn: v.fnNumber, labelIndex: labelIndexOf(v), colIdx, transform, defaultValue: v.defaultValue });
+    const compute = expr ? (records: Records | undefined) => exprValueForRecord(v, records) : undefined;
+    entries.push({
+      fn: v.fnNumber,
+      labelIndex: labelIndexOf(v),
+      colIdx,
+      transform,
+      defaultValue: v.defaultValue,
+      ...(compute ? { compute } : {}),
+    });
   }
 
   // Supplied slots stay bare in the stored format; the recall fills them.
@@ -1025,7 +1060,10 @@ function heldRecalls(
   dataset: Parameters<typeof planRecalls>[2],
   columnMapping: Parameters<typeof planRecalls>[3],
 ): RecallEntry[] {
-  const typedDefaults = new Map(row.variables.map((v) => [v.fnNumber, v.defaultValue]));
+  // Answer-dependent defaults: a typed value or an expr variable's computed
+  // value replaces the design default slot by slot.
+  const effective = withExpressionDefaults(row.variables, textSourcesOf(row.objects, row.variables));
+  const typedDefaults = new Map(effective.map((v) => [v.fnNumber, v.defaultValue]));
   // The objects of the row resolve with the design's variables too, as a typed value changes no name.
   const designRow = { objects: row.objects, variables: variablesOnRow(label, design) };
   return planRecalls(label, designRow, dataset, columnMapping).recalls.map((e) => ({ ...e, defaultValue: typedDefaults.get(e.fn) ?? e.defaultValue }));
@@ -1036,8 +1074,17 @@ type Records = readonly (readonly string[])[];
 /** A slot takes the value of its label's record, or its default where no column feeds it. */
 function recallFields(recalls: readonly RecallEntry[], records?: Records): string[] {
   // fdField applies ^FH hex-escape for ^/~ so fields don't terminate early.
-  return recalls.map(({ fn, labelIndex, colIdx, transform, defaultValue }) =>
-    `^FN${fn}${fdField(transform(records !== undefined && colIdx !== -1 ? records[labelIndex]?.[colIdx] ?? '' : defaultValue))}`);
+  return recalls.map(({ fn, labelIndex, colIdx, transform, defaultValue, compute }) => {
+    const value =
+      compute !== undefined
+        ? records !== undefined
+          ? compute(records)
+          : defaultValue
+        : records !== undefined && colIdx !== -1
+          ? records[labelIndex]?.[colIdx] ?? ''
+          : defaultValue;
+    return `^FN${fn}${fdField(transform(value))}`;
+  });
 }
 
 /** The ^DF frame the setup script stores for a page, every slot bare and the preamble stripped. */
@@ -1058,7 +1105,10 @@ function shortRowBlock(
   shippedFonts: Set<string>,
 ): string {
   const row = emittedRow(objects, { label, variables }, reach);
-  const valued = row.variables.map((v) => ({ ...v, defaultValue: resolveVariableValue(v, print) }));
+  // Every variable takes this print's cell (or default); expr variables then
+  // compute from those cells, and text sources resolve inside generateZplBlock.
+  const valuedBase = row.variables.map((v) => ({ ...v, defaultValue: resolveVariableValue(v, print) }));
+  const valued = withExpressionDefaults(valuedBase, textSourcesOf(row.objects, row.variables));
   // A recall asks the field questions through its format, so a short row asks them itself.
   const hostCommands = block === 'first' ? label.hostCommands : splitHostCommands(label.hostCommands).field;
   return generateZplBlock({ ...withoutStoredFormat(label), hostCommands }, { ...row, variables: valued }, undefined, shippedUploads, shippedFonts).block;
@@ -1136,11 +1186,14 @@ export function planFieldEmission(label: PageLabel, objects: LabelObject[], vari
 }
 
 function planRowEmission(label: PageLabel, row: PrintedRow, bareFnSlots?: ReadonlySet<number>): { headerLines: string[]; bodies: EmittedBody[] } {
+  // Text-source references inline into raw content and expr defaults compute
+  // before anything measures, classifies or emits the row.
+  const prepared = normalizeExportRow(row);
   const homeX = label.labelHomeX ?? 0;
   const homeY = label.labelHomeY ?? 0;
   const top = label.labelTop ?? 0;
-  const { variables } = row;
-  const shifted = shiftObjectsByHome(row.objects, homeX, homeY, top, label, variables);
+  const { variables } = prepared;
+  const shifted = shiftObjectsByHome(prepared.objects, homeX, homeY, top, label, variables);
 
   const { headerLines, emitCtx } = planTemplateHeader(shifted, label, variables, { homeX, homeY, top }, bareFnSlots);
 
@@ -1192,6 +1245,9 @@ function generateZplBlock(
   /** Shared across a document's blocks so a font ships once. A replayed block's own ~DY stays invisible to it, which costs size only. */
   shippedFonts = new Set<string>(),
 ): PageBlock {
+  // Text sources inline into content and expr variables compute their default
+  // first, so conditions, bounds, header defaults and fields all see them.
+  row = normalizeExportRow(row);
   // Conditional print: evaluate against this row's effective values (design
   // defaults, print-form answers or dataset rows, all already resolved by the
   // caller) and drop the objects whose predicate fails before any emit walk.

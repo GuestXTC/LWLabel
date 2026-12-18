@@ -3,7 +3,8 @@ import { isLoneMarker } from "../types/Variable";
 import { code128EscapeLiterals, code128PlainFd } from "./code128Subset";
 import { channelDatesFrom, hasClockMarkers, resolveClockMarkers, type ChannelDates } from "./fcTemplate";
 import { hasControlMarkers, resolveControlMarkers, stripControlBytes } from "../types/controlKey";
-import { makeVariableValueOf } from "./variableFormula";
+import { makeVariableValueOf, type NamedSourceResolver } from "./variableFormula";
+import type { TextSources } from "./textSource";
 import type { ClockOffset, LabelConfig } from "../types/LabelConfig";
 import type { Variable } from "../types/Variable";
 
@@ -81,22 +82,44 @@ export function resolveMarkerChain(
   return templateFd ? stripControlBytes(next) : next;
 }
 
+/** Resolver over named text sources: a source's value is its own content with
+ *  variables, clocks, control chips and other sources resolved, using the same
+ *  cycle guard as the surrounding `makeVariableValueOf` lookup. */
+export function textSourceLookup(
+  sources: TextSources | undefined,
+  clock: ClockResolveCtx | undefined,
+  ctrl: CtrlParity,
+): NamedSourceResolver | undefined {
+  if (!sources || sources.byName.size === 0) return undefined;
+  const getDates = clockDatesThunk(clock);
+  return {
+    has: (name) => sources.byName.has(name),
+    resolve: (name, lookup) => {
+      const raw = sources.byName.get(name);
+      return raw === undefined ? undefined : resolveMarkerChain(raw, lookup, getDates, ctrl);
+    },
+  };
+}
+
 /** Resolve content to printable text as the canvas preview would (variables to
  *  their default, no CSV row), so builders can validate marker-bearing values.
  *  `resolveCtrl: false` keeps control chips literal for contexts whose emitter
- *  does too (the GS1 builder), preserving preview/export symmetry. */
+ *  does too (the GS1 builder), preserving preview/export symmetry. `sources`
+ *  adds named text objects to the lookup (page-scoped by the caller). */
 export function resolveContentPreview(
   content: string,
   variables: readonly Variable[],
   clock?: ClockResolveCtx,
-  opts?: { resolveCtrl?: boolean },
+  opts?: { resolveCtrl?: boolean; sources?: TextSources },
 ): string {
   const byName = new Map(variables.map((v) => [v.name, v]));
-  const valueOf = makeVariableValueOf(variables, (v) => v.defaultValue, "preview", clock?.now);
+  const ctrl: CtrlParity = (opts?.resolveCtrl ?? true) ? "byte" : "literal";
+  const src = textSourceLookup(opts?.sources, clock, ctrl);
+  const valueOf = makeVariableValueOf(variables, (v) => v.defaultValue, "preview", clock?.now, src);
   return resolveMarkerChain(
     content,
-    (name) => (byName.has(name) ? valueOf(name) : undefined),
+    (name) => (byName.has(name) || src?.has(name) ? valueOf(name) : undefined),
     clockDatesThunk(clock),
-    (opts?.resolveCtrl ?? true) ? "byte" : "literal",
+    ctrl,
   );
 }

@@ -8,7 +8,8 @@ import {
 } from "react";
 import { flushSync } from "react-dom";
 import { useT } from "../../hooks/useT";
-import { useLabelStore } from "../../store/labelStore";
+import { useCurrentObjects, useLabelStore } from "../../store/labelStore";
+import { textSourceEntries } from "@zplab/core/lib/textSource";
 import { formatClockLabel } from "@zplab/core/lib/fcTemplate";
 import {
   classifyMarkerBody,
@@ -191,6 +192,7 @@ export const TemplateContentInput = forwardRef<TemplateEditorHandle, Props>(
   ) {
     const t = useT();
     const variables = useLabelStore((s) => s.variables);
+    const objects = useCurrentObjects();
     const showZpl = useLabelStore((s) => s.showZplCommands);
     const editorFocusRequest = useLabelStore((s) => s.editorFocusRequest);
     const editorRef = useRef<HTMLDivElement>(null);
@@ -203,6 +205,9 @@ export const TemplateContentInput = forwardRef<TemplateEditorHandle, Props>(
     const [resyncNonce, setResyncNonce] = useState(0);
 
     const variableNames = new Set(variables.map((v: Variable) => v.name));
+    // Named text sources are valid «name» markers too, so they get variable
+    // chips (not orphan styling) in the content editor.
+    for (const src of textSourceEntries(objects, variables)) variableNames.add(src.name);
     const segments = tokeniseMarkers(value, variableNames);
 
     const restoreCaret = (offset: number) => {

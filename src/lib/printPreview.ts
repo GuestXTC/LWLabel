@@ -4,6 +4,7 @@ import type { PageLabel } from "@zplab/core/types/LabelConfig";
 import { isGroup, withoutStoredFormat, type LabelObject } from "@zplab/core/types/Group";
 import type { DesignVariable } from "@zplab/core/types/Variable";
 import { applyBindingToTree, clockCtxFromLabel, getObjectStringContent, type ActiveRow } from "@zplab/core/lib/variableBinding";
+import { textSourcesOf } from "@zplab/core/lib/textSource";
 import { asEmitted, ctrlParityFor } from "@zplab/core/registry";
 import { printedRow } from "@zplab/core/lib/repeatCopies";
 import { labelsReached } from "@zplab/core/lib/labelsAcross";
@@ -36,7 +37,8 @@ export function buildPreviewZpl(
 ): string {
   // The row comes first, as a field takes the record of the label it lies on.
   const row = printedRow(objects, { label, variables }, labelsReached(label, active));
-  const substituted = applyBindingToTree(row.objects, row.variables, active, "preview", clockCtxFromLabel(label), ctrlParityFor);
+  const sources = textSourcesOf(row.objects, row.variables);
+  const substituted = applyBindingToTree(row.objects, row.variables, active, "preview", clockCtxFromLabel(label), ctrlParityFor, sources);
   const previewed = opts.blankSamples ? withBlankSamples(substituted) : substituted;
   // A preview is never re-imported, so nothing but printer bytes goes to the renderer,
   // and a render must print, so the format is not stored (^DF prints nothing, p.1704) and nothing is asked.
