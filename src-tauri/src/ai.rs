@@ -755,16 +755,14 @@ async fn stream_chat(
     let bytes = next.map_err(|e| map_reqwest_error(&e))?;
     buffer.extend_from_slice(&bytes);
     for line in drain_complete_lines(&mut buffer) {
-      if let Err(err) = process_line(
+      process_line(
         &line,
         &mut finish_reason,
         &mut usage,
         &mut saw_data,
         &mut done,
         &mut sent_any_delta,
-      ) {
-        return Err(err);
-      }
+      )?;
       if done {
         break;
       }
@@ -1113,6 +1111,9 @@ pub async fn ai_test_connection(
 }
 
 #[tauri::command]
+// Tauri command arguments arrive as flat keys from the frontend; keeping them
+// explicit preserves the existing invoke contract.
+#[allow(clippy::too_many_arguments)]
 pub async fn ai_chat_stream(
   state: State<'_, AiState>,
   request_id: String,
