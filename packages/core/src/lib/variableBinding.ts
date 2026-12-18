@@ -4,7 +4,8 @@ import { extractTemplateRefs, resolveTemplateMarkers } from "./fnTemplate";
 import { makeVariableValueOf } from "./variableFormula";
 import { printStart, recordsOfPrint, recordsPerPrint, type AcrossLabel } from "./labelsAcross";
 import { channelDatesFrom, hasClockMarkers, resolveClockMarkers } from "./fcTemplate";
-import { clockDatesThunk, resolveMarkerChain, type CtrlParity, type ClockResolveCtx } from "./markerResolve";
+import { clockDatesThunk, resolveMarkerChain, textSourceLookup, type CtrlParity, type ClockResolveCtx } from "./markerResolve";
+import type { TextSources } from "./textSource";
 import { applyDynamicImage, type DynamicImageObject } from "./variableImage";
 
 // Chain internals live in markerResolve (a leaf module): this module sits in
@@ -82,6 +83,9 @@ export function applyBindingToTree<T extends LabelObject>(
   /** Per-leaf control-byte emitter parity (`ctrlParityFor`); see
    *  applyBindingToObject. */
   ctrlParityOf?: (obj: LabelObject) => CtrlParity,
+  /** Named text sources of the page: `«name»` markers referencing them resolve
+   *  to the source's content with its own markers resolved. */
+  sources?: TextSources,
 ): T[] {
   // Lift once per tree so all leaves share one instant + offsets.
   const now = clock?.now ?? new Date();
@@ -90,14 +94,14 @@ export function applyBindingToTree<T extends LabelObject>(
     clock?.secondaryOffset,
     clock?.tertiaryOffset,
   );
-  const shared: ClockResolveCtx = { dates };
+  const shared: ClockResolveCtx = { dates, now };
   return objects.map((o) => {
     const asGroup = o as unknown as { type?: string; children?: readonly T[] };
     if (asGroup.type === "group" && Array.isArray(asGroup.children)) {
-      const nextChildren = applyBindingToTree(asGroup.children, variables, active, mode, shared, ctrlParityOf);
+      const nextChildren = applyBindingToTree(asGroup.children, variables, active, mode, shared, ctrlParityOf, sources);
       return { ...o, children: nextChildren } as T;
     }
-    return applyBindingToObject(o, variables, active, mode, shared, ctrlParityOf?.(o) ?? "literal");
+    return applyBindingToObject(o, variables, active, mode, shared, ctrlParityOf?.(o) ?? "literal", sources);
   });
 }
 
@@ -133,20 +137,22 @@ export function resolveForRow(
   dataset: { headers: readonly string[]; rows: readonly (readonly string[])[] } | null,
   columnMapping: ColumnMapping | null,
   now: Date = new Date(),
+  sources?: TextSources,
 ): string {
   let next = raw;
   if (hasClockMarkers(next)) {
     next = resolveClockMarkers(next, channelDatesFrom(now, undefined, undefined));
   }
   const byName = new Map(variables.map((v) => [v.name, v]));
+  const src = textSourceLookup(sources, { now }, "literal");
   const valueOf = makeVariableValueOf(variables, (v) => {
     if (rowIdx >= 0 && dataset) {
       const col = boundColumnIndex(v, dataset, columnMapping);
       if (col >= 0) return dataset.rows[rowIdx]?.[col] ?? "";
     }
     return v.defaultValue;
-  }, "preview", now);
-  return resolveTemplateMarkers(next, (name) => (byName.has(name) ? valueOf(name) : undefined));
+  }, "preview", now, src);
+  return resolveTemplateMarkers(next, (name) => (byName.has(name) || src?.has(name) ? valueOf(name) : undefined));
 }
 
 /** The indexes of the records the label at `labelIndex` prints. */
@@ -222,6 +228,9 @@ export function applyBindingToObject<T extends LabelObject>(
   /** Emitter parity for control bytes (`ctrlParityFor(obj)`); default keeps a
    *  chip literal, matching export on incapable types. */
   ctrl: CtrlParity = "literal",
+  /** Named text sources of the page: `«name»` markers referencing them resolve
+   *  to the source's content with its own markers resolved. */
+  sources?: TextSources,
 ): T {
   const content = getObjectStringContent(obj);
 
@@ -231,11 +240,13 @@ export function applyBindingToObject<T extends LabelObject>(
   // export can never diverge. Clock/control resolve in preview mode only
   // (export emits ^FC / ^FH itself).
   const byName = new Map(variables.map((v) => [v.name, v]));
+  const src = textSourceLookup(sources, clock, ctrl);
   const valueOf = makeVariableValueOf(
     variables,
     (v) => (active && boundCell(v, active)) ?? v.defaultValue,
     mode,
     clock?.now,
+    src,
   );
 
   // No string content: an image can still follow a field (variable image).
@@ -248,7 +259,7 @@ export function applyBindingToObject<T extends LabelObject>(
 
   const next = resolveMarkerChain(
     content,
-    (name) => (byName.has(name) ? valueOf(name) : undefined),
+    (name) => (byName.has(name) || src?.has(name) ? valueOf(name) : undefined),
     mode === "preview" ? clockDatesThunk(clock) : null,
     ctrl,
   );

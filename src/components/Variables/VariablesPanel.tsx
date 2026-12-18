@@ -39,6 +39,8 @@ import {
   type VariableSource,
 } from '@zplab/core/lib/variableBinding';
 import { countBindings } from '@zplab/core/lib/variableField';
+import { textSourcesOf } from '@zplab/core/lib/textSource';
+import { textSourceLookup } from '@zplab/core/lib/markerResolve';
 import { checkFormula } from '@zplab/core/lib/formula';
 import { PROMPT_MAX_LENGTH } from '@zplab/core/types/Variable';
 import { formulaStrings, type FormulaStrings } from '../../locales/formulaStrings';
@@ -56,6 +58,7 @@ export function VariablesPanel() {
   const variables = useLabelStore((s) => s.variables);
   const showZpl = useLabelStore((s) => s.showZplCommands);
   const pages = useLabelStore((s) => s.pages);
+  const pageIndex = useLabelStore((s) => s.currentPageIndex);
   const addVariable = useLabelStore((s) => s.addVariable);
   const updateVariable = useLabelStore((s) => s.updateVariable);
   const removeVariable = useLabelStore((s) => s.removeVariable);
@@ -129,10 +132,15 @@ export function VariablesPanel() {
 
   const bindingCounts = countBindings(pages, variables);
   // Formula results for the row previews: the same resolver the canvas uses, so
-  // a "结果" line never disagrees with what the label shows.
+  // a "结果" line never disagrees with what the label shows. Named text sources
+  // of the current page are readable from formulas too.
+  const sources = textSourcesOf(pages[pageIndex]?.objects ?? [], variables);
   const valueOf = makeVariableValueOf(
     variables,
     (v) => activeCellValue(v, activeRow) ?? v.defaultValue,
+    'preview',
+    undefined,
+    textSourceLookup(sources, undefined, 'byte'),
   );
   const allSlotsTaken =
     nextFreeFnNumber(variables.map((v) => v.fnNumber)) === null;

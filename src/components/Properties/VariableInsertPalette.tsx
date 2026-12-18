@@ -1,7 +1,9 @@
 import { useState } from "react";
 import { MagnifyingGlassIcon, PlusIcon, LinkIcon } from "@heroicons/react/16/solid";
 import { useT } from "../../hooks/useT";
-import { useLabelStore } from "../../store/labelStore";
+import { useLabelStore, useCurrentObjects } from "../../store/labelStore";
+import { textSourceEntries } from "@zplab/core/lib/textSource";
+import { textSourceStrings } from "../../locales/textSourceStrings";
 import {
   CLOCK_TOKEN_LABELS,
   clockMarkerBody,
@@ -41,7 +43,11 @@ export function VariableInsertPalette({
 }) {
   const t = useT();
   const tv = t.variableBuilder;
+  const locale = useLabelStore((s) => s.locale);
+  const texts = textSourceStrings(locale);
   const variables = useLabelStore((s) => s.variables);
+  const objects = useCurrentObjects();
+  const textSources = textSourceEntries(objects, variables);
   const showZpl = useLabelStore((s) => s.showZplCommands);
   const addVariable = useLabelStore((s) => s.addVariable);
   const dataset = useLabelStore((s) => s.dataset);
@@ -155,6 +161,36 @@ export function VariableInsertPalette({
           {t.variables.add}
         </button>
       </section>
+
+      {textSources.length > 0 && (
+        <section className={SECTION}>
+          <div className="flex items-center gap-1.5 pb-1.5">
+            <span className="w-1.5 h-1.5 rounded-sm bg-amber-400 shrink-0" />
+            <span className={HEADER}>{texts.paletteTitle}</span>
+          </div>
+          <p className="text-[10px] text-muted mb-1">{texts.paletteHint}</p>
+          {textSources.map((src) => (
+            <button
+              key={src.id}
+              type="button"
+              className={ROW}
+              onMouseDown={(e) => e.preventDefault()}
+              onClick={() => insert(src.name)}
+            >
+              <span className="w-1.5 h-1.5 rounded-sm bg-amber-400 shrink-0" />
+              <span className="text-xs font-mono text-text shrink-0">{`«${src.name}»`}</span>
+              {src.content && (
+                <span className="flex-1 min-w-0 truncate text-[10px] font-mono text-muted">{src.content}</span>
+              )}
+              {usedNames.has(src.name) && (
+                <span className="ml-auto shrink-0 text-[8.5px] font-mono text-muted/70 border border-border rounded px-1">
+                  {t.variableField.inField}
+                </span>
+              )}
+            </button>
+          ))}
+        </section>
+      )}
 
       {controlKeysEnabled && (
       <section className={SECTION}>

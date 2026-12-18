@@ -476,14 +476,14 @@ const BARCODE_TYPES = new Set([
 export function KonvaObject(props_: Props) {
   const preview = useLabelStore((s) => (s.propsPreview?.id === props_.obj.id ? s.propsPreview.props : undefined));
   const previewed = withPreviewProps(props_.obj, preview);
-  const { variables, active, clock } = usePreviewBinding();
+  const { variables, active, clock, sources } = usePreviewBinding();
   // Render dataset and mapping, like the binding above: the tint must classify the same
   // document the canvas is showing (a shadow remaps onto fresh variable ids).
   const dataset = useLabelStore(selectRenderDataset);
   const columnMapping = useLabelStore(selectRenderColumnMapping);
   const viewMode = useLabelStore((s) => s.canvasSettings.dataRenderMode);
   const drawnMode = useDrawnRenderMode(viewMode);
-  const obj = applyBindingToObject(previewed, variables, active, drawnMode, clock, ctrlParityFor(props_.obj));
+  const obj = applyBindingToObject(previewed, variables, active, drawnMode, clock, ctrlParityFor(props_.obj), sources);
   const renderProps = obj === props_.obj ? props_ : { ...props_, obj };
 
   // Design-time feedback: a leaf whose own print condition fails against the

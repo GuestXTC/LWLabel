@@ -7,7 +7,7 @@
 | 渠道 | 地址 |
 | --- | --- |
 | GitHub Releases | <https://github.com/GuestXTC/LWLabel/releases/latest> |
-| 当前版本直链 | <https://github.com/GuestXTC/LWLabel/releases/download/v0.0.33/LWLabel_0.0.33_x64-setup.exe> |
+| 当前版本直链 | <https://github.com/GuestXTC/LWLabel/releases/download/v0.0.34/LWLabel_0.0.34_x64-setup.exe> |
 | 更新清单 | <https://github.com/GuestXTC/LWLabel/releases/latest/download/latest.json> |
 | Gitee 仓库 | <https://gitee.com/GuestXTC/LWLabel> |
 
@@ -15,6 +15,7 @@
 
 | 版本 | 安装包 | 主要变更 |
 | --- | --- | --- |
+| 0.0.34（0.34） | `LWLabel_0.0.34_x64-setup.exe` | 文本对象可当变量用：给文本/条码命名后，其他对象可用 `«名称»` 引用，也可在 `fx` 公式里直接写名称套函数（如 `upper(品名)`、`left(品名, 8)`）；文本递归引用带环保护；导出 ZPL 时内联文本引用并按行计算 `fx` 公式变量，单值/批量一致；属性面板新增名称提示与校验，插入变量菜单列出文本变量 |
 | 0.0.33（0.33） | `LWLabel_0.0.33_x64-setup.exe` | 更换全新品牌 logo（深灰蓝圆角方形「标签 + LW」标识）：Windows 安装/卸载程序图标与窗口任务栏图标、macOS 图标、MSIX 磁贴、桌面标题栏标识、网页 favicon 与 README logo 全部同步替换 |
 | 0.0.32（0.32） | `LWLabel_0.0.32_x64-setup.exe` | 新增绿色与蓝色两套主题：设置 → 外观可选浅色/深色/绿色/蓝色，绿色为淡绿灰底 + 墨绿主色（#127a4a），蓝色为淡蓝灰底 + 正蓝主色（#1d5fd0），画布、标尺、选择框与状态色同步换色，37 种语言文案补齐 |
 | 0.0.31（0.31） | `LWLabel_0.0.31_x64-setup.exe` | 修复输入打印数量时右侧预览重新适配：预览只在画面对象、当前行数据、变量、标签尺寸或密度变化时重新截图，`^PQ` 数量不再触发重拍，缩放倍数保持不动；父级重渲染不再重拍画布，预览自适应倍数不再先跳到 800% |

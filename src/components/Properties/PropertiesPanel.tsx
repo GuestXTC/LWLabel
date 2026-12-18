@@ -54,6 +54,9 @@ import { DensityRescaleModal } from "./DensityRescaleModal";
 import { PrintConditionSection } from "./PrintConditionSection";
 import { inputCls, labelCls } from "./styles";
 import { fieldGridCols, fieldGridCell } from "../ui/formStyles";
+import { getObjectStringContent } from "@zplab/core/lib/variableBinding";
+import { textSourceIssue } from "@zplab/core/lib/textSource";
+import { textSourceStrings } from "../../locales/textSourceStrings";
 import { autoLengthStrings } from "../../locales/autoLengthStrings";
 import { backgroundStrings } from "../../locales/backgroundStrings";
 import { defaultStylesStrings } from "../../locales/defaultStylesStrings";
@@ -148,13 +151,16 @@ export function PropertiesPanel({ canvasRef }: PropertiesPanelProps) {
     alignRef,
     setAlignRef,
     showZplCommands,
+    variables,
   } = useLabelStore();
   // X/Y are this page's dots; the config panel below edits the design instead.
   const label = useLabelStore(currentPageLabel);
   const designLabel = useLabelStore((s) => s.label);
   const objects = useCurrentObjects();
   const unit = canvasSettings.unit;
-  const objAl = autoLengthStrings(useLabelStore((s) => s.locale));
+  const locale = useLabelStore((s) => s.locale);
+  const objAl = autoLengthStrings(locale);
+  const textSourceTexts = textSourceStrings(locale);
   // Walk the tree: when the layers panel drills into a nested child, the
   // selection holds a leaf id that's not at top level. A plain
   // top-level .find would miss it and the panel would silently fall
@@ -235,6 +241,9 @@ export function PropertiesPanel({ canvasRef }: PropertiesPanelProps) {
       ? definition?.zplCmdFor?.(obj as LabelObjectBase & { props: object }) ?? definition?.zplCmd ?? icon
       : icon;
   const typeLabel = groupRow ? t.types.group : typeLabelFor(obj.type, t);
+  // Any content-bearing leaf can be named and then referenced as a text variable.
+  const contentLeaf = !groupRow && getObjectStringContent(obj) !== undefined;
+  const nameIssue = contentLeaf ? textSourceIssue(obj.name ?? "", objects, variables, obj.id) : null;
   const switchTargets = groupRow ? [] : symbologyTargets(obj);
   // An ancestor lock blocks convertObjectType too, so the select must reflect it.
   const switchLocked = !!obj.locked || hasLockedAncestor(objects, obj.id);
@@ -259,20 +268,32 @@ export function PropertiesPanel({ canvasRef }: PropertiesPanelProps) {
       {/* Panel stays bg-surface (bg-bg would merge with the canvas); each
           SectionCard lifts off it via border + shadow. */}
       <div className="p-2 flex flex-col gap-2">
-        {/* Name field: groups only (leaf rows fall back to their registry
-            label in the layers panel). */}
-        {groupRow && (
+        {/* Name field: groups name the layer; a content leaf's name doubles as
+            its reference name when used as a text variable. */}
+        {(groupRow || contentLeaf) && (
           <StaticSectionCard title={t.properties.name}>
             <input
               type="text"
               className={inputCls}
               aria-label={t.properties.name}
               value={obj.name ?? ''}
-              placeholder={t.types.group}
+              placeholder={typeLabel}
               onChange={(e) =>
                 updateObject(obj.id, { name: e.target.value || undefined })
               }
             />
+            {contentLeaf && !nameIssue && (
+              <p className="text-[10px] leading-snug text-muted mt-1.5">{textSourceTexts.nameHint}</p>
+            )}
+            {nameIssue && (
+              <p className="text-[10px] leading-snug text-amber-400 mt-1.5">
+                {nameIssue === "invalid"
+                  ? textSourceTexts.issueInvalid
+                  : nameIssue === "variable"
+                    ? textSourceTexts.issueVariable
+                    : textSourceTexts.issueDuplicate}
+              </p>
+            )}
           </StaticSectionCard>
         )}
 
