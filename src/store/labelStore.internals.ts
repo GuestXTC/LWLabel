@@ -108,15 +108,6 @@ export function detectInitialTheme(): 'light' | 'dark' {
   return 'light';
 }
 
-/** Build-time defaults for third-party services. Vite injects VITE_THIRD_PARTY_*
- *  env values; missing values fall back to enabled. Tauri/Docker builds can flip
- *  the default by setting VITE_THIRD_PARTY_LABELARY=false in their build env. */
-export function thirdPartyDefaults(): { labelary: boolean } {
-  return {
-    labelary: import.meta.env.VITE_THIRD_PARTY_LABELARY !== 'false',
-  };
-}
-
 /** Base offset (in dots) used to stagger duplicate / paste copies so they
  *  don't sit exactly on top of the source. 20 dots ≈ 2.5 mm at 8dpmm. */
 export const DUPLICATE_OFFSET_DOTS = 20;

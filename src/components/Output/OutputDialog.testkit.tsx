@@ -28,10 +28,8 @@ export const BASE_STATE = {
   outputSource: "label" as const,
   printTarget: { ...DEFAULT_PRINT_TARGET, host: "172.17.17.175" },
   printerReading: undefined,
-  thirdParty: { labelary: true },
   dataset: null,
   columnMapping: null,
-  labelaryNoticeAcknowledged: true,
 };
 
 // The kind segment and the system way's button read the same word, so the body's is the later one.

@@ -37,7 +37,7 @@ function SettingToggle({ checked, onChange, label, hint }: {
 }
 
 /** Client-side app preferences (not printer/ZPL config): power-user mode,
- *  smart-snap, updates, and a scoped settings reset. Preview/Labelary
+ *  smart-snap, updates, and a scoped settings reset. Preview
  *  configuration lives on its own tab (PreviewSettingsTab). */
 export function AppSettingsTab() {
   const t = useT();

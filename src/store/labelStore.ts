@@ -75,8 +75,6 @@ export type LabelState =
 export {
   currentObjects,
   currentPageLabel,
-  canCallLabelary,
-  selectLabelaryNoticeRequired,
   selectReadsPrinter,
   selectEffectivePreviewProvider,
   selectPreviewLocksEditor,
@@ -395,6 +393,17 @@ export function migrateLegacy(persistedState: unknown, version: number): unknown
     }
   }
 
+  // v22→v23: the Labelary online renderer was removed. Drop its persisted
+  // settings and move sessions that selected it (or an unknown value) to none.
+  if (version < 23) {
+    const next = { ...s };
+    delete next.thirdParty;
+    delete next.labelaryNoticeAcknowledged;
+    delete next.labelaryHost;
+    if (next.previewProvider !== 'printer') next.previewProvider = 'none';
+    s = next;
+  }
+
   // Unconditional rather than version-gated: main-era sessions persist at the current
   // version but carry legacy overlays whose head ^JM or ^DF rode only in the bytes, so
   // a full regen would drop them. Latch both back the way a load does.
@@ -484,8 +493,7 @@ function migrateCircleObject(obj: unknown): unknown {
   };
 }
 
-/** localStorage persist subset. `thirdParty` is intentionally OUT: the
- *  build-time env (VITE_THIRD_PARTY_*) is the single source of truth. */
+/** localStorage persist subset. */
 export const persistPartialize = (state: LabelState) => ({
   label: state.label,
   printerProfile: state.printerProfile,
@@ -494,8 +502,6 @@ export const persistPartialize = (state: LabelState) => ({
   currentPageIndex: state.currentPageIndex,
   locale: state.locale,
   theme: state.theme,
-  labelaryNoticeAcknowledged: state.labelaryNoticeAcknowledged,
-  labelaryHost: state.labelaryHost,
   serverUrl: state.serverUrl,
   previewProvider: state.previewProvider,
   canvasSettings: state.canvasSettings,
@@ -628,7 +634,7 @@ export const useLabelStore = create<LabelState>()(
     {
       name: 'zpl-designer-session',
       // Bumped for every rehydrate repair: persist runs migrate only on a version change.
-      version: 22,
+      version: 23,
       migrate: (persistedState, version) => migrateLegacy(persistedState, version) as LabelState,
       storage: sessionStore,
       partialize: persistPartialize,

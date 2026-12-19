@@ -7,7 +7,6 @@ mod gdi;
 mod mcp;
 mod os_open;
 mod package;
-mod preview;
 mod print;
 mod print_log;
 mod profiles;
@@ -69,9 +68,6 @@ pub fn run(_: PgEnvCleared) {
       templates::list_local_templates,
       templates::read_local_template,
       templates::write_local_template,
-      preview::fetch_labelary_preview,
-      preview::preview_set_labelary_key,
-      preview::preview_migrate_labelary_key,
       credentials::credential_get,
       credentials::credential_set,
       credentials::credential_delete,

@@ -4,7 +4,6 @@ import type { Variable } from "@zplab/core/types/Variable";
 import type { ActiveRow } from "@zplab/core/lib/variableBinding";
 import type { PreviewProvider } from "../store/slices/uiSlice";
 import { buildPreviewZpl } from "./printPreview";
-import { fetchPreview } from "./labelary";
 import { fetchPrinterPreview } from "./printerPreview";
 import { printerFailureMessage } from "./printerQuery";
 import { resolveQueryTarget, type PrintTarget } from "./printTarget";
@@ -18,7 +17,6 @@ export interface RenderJob {
 }
 
 export interface RenderDeps {
-  labelary: { host: string; apiKey?: string };
   printTarget: PrintTarget;
   /** The canvas as drawn, at `oversample` pixels per dot. Only the current page can be captured. */
   captureCanvas: (dots: { width: number; height: number }) => Promise<Blob | null>;
@@ -29,19 +27,10 @@ export async function renderLabelMono(renderer: PreviewProvider, job: RenderJob,
   const dots = labelDots(job.label);
   if (renderer === "printer") return monoFromPrinterBitmap(await printerBitmap(job, deps), dots);
   // A canvas capture is rastered finer than the head grid and averaged down to
-  // it, so every dot is decided by the ink the glyph put on it; a renderer that
-  // already answers in head dots is sampled 1:1.
-  if (renderer === "none") {
-    const url = await captureUrl(deps, dots, RASTER_OVERSAMPLE);
-    try {
-      return await monoFromImageUrl(url, dots, { blockScale: RASTER_OVERSAMPLE });
-    } finally {
-      URL.revokeObjectURL(url);
-    }
-  }
-  const url = await fetchPreview(previewZpl(job), job.label, deps.labelary.host, deps.labelary.apiKey);
+  // it, so every dot is decided by the ink the glyph put on it.
+  const url = await captureUrl(deps, dots, RASTER_OVERSAMPLE);
   try {
-    return await monoFromImageUrl(url, dots);
+    return await monoFromImageUrl(url, dots, { blockScale: RASTER_OVERSAMPLE });
   } finally {
     URL.revokeObjectURL(url);
   }
@@ -51,7 +40,6 @@ export async function renderLabelMono(renderer: PreviewProvider, job: RenderJob,
 export async function renderLabelImageUrl(renderer: PreviewProvider, job: RenderJob, deps: RenderDeps): Promise<string> {
   const dots = labelDots(job.label);
   if (renderer === "none") return captureUrl(deps, dots, RASTER_OVERSAMPLE);
-  if (renderer === "labelary") return fetchPreview(previewZpl(job), job.label, deps.labelary.host, deps.labelary.apiKey);
   const url = rasterToDataUrl(monoFromPrinterBitmap(await printerBitmap(job, deps), dots));
   if (!url) throw new Error("could not decode the printer preview");
   return url;

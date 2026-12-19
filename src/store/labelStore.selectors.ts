@@ -2,7 +2,6 @@ import type { ImportFinding } from '@zplab/core/lib/importReport';
 import { type LabelObject, type Page, pageEmits, pageLabelConfig, pageHostCommands } from '@zplab/core/types/Group';
 import { boundColumnIndex } from '@zplab/core/lib/variableBinding';
 import { applyFormAnswers } from '@zplab/core/lib/printForm';
-import { isDefaultHost, resolveHost, resolveApiKey } from '../lib/labelary';
 import { printReach } from '../lib/printReach';
 import { recordsPerPrint } from '@zplab/core/lib/labelsAcross';
 import { queryKeyFor, readsPrinter, type PrintTransport } from '../lib/printTarget';
@@ -156,36 +155,13 @@ export const selectRenderPageLabel = (s: LabelState): PageLabel =>
 export const selectHasPerLabelOverrides = (s: LabelState): boolean =>
   PER_LABEL_ZPL_FIELDS.some((k) => s.label[k] !== undefined);
 
-/** True when a Labelary network call is permitted: the integration is on
- *  AND, on the public host, the user has acknowledged the privacy notice.
- *  A custom host needs no acknowledgement (the operator owns the endpoint),
- *  mirroring {@link selectLabelaryNoticeRequired}. UI buttons read
- *  `thirdParty.labelary` and `labelaryNoticeAcknowledged` separately
- *  to distinguish "hide" (gate off) from "show notice first". */
-export const canCallLabelary = (s: LabelState): boolean =>
-  s.thirdParty.labelary && (!isDefaultHost(s.labelaryHost) || s.labelaryNoticeAcknowledged);
-
-/** True when clicking a Labelary-backed action must first surface the
- *  privacy notice modal. A custom-host build implies the operator
- *  already controls the endpoint and no third-party disclosure is needed. */
-export const selectLabelaryNoticeRequired = (s: LabelState): boolean =>
-  isDefaultHost(s.labelaryHost) && !s.labelaryNoticeAcknowledged;
-
-/** Effective Labelary endpoint: the runtime host/key resolved against the
- *  build env fallback. Single owner of the store-field to resolver mapping,
- *  shared by the preview overlay and the print-to-window flow. */
-export const selectLabelaryEndpoint = (s: LabelState): { host: string; apiKey?: string } => ({
-  host: resolveHost(s.labelaryHost),
-  apiKey: resolveApiKey(s.labelaryApiKey),
-});
-
 /** Whether the build reads what the printer behind the stored way answers. */
 export const selectReadsPrinter = (s: LabelState): boolean => readsPrinter(s.printTarget, printReach);
 
-/** The provider a preview uses. The printer path needs a build that reads what the printer behind the stored way answers, Labelary needs its consent, else none. */
+/** The provider a preview uses. The printer path needs a build that reads what the printer behind the stored way answers, else none. */
 export const selectEffectivePreviewProvider = (s: LabelState): PreviewProvider => {
   if (s.previewProvider === 'printer' && selectReadsPrinter(s)) return 'printer';
-  return s.previewProvider === 'none' || !s.thirdParty.labelary ? 'none' : 'labelary';
+  return 'none';
 };
 
 /** True while the preview overlay is taking input away from the editor.

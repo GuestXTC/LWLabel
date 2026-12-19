@@ -24,7 +24,6 @@ import {
   type OutputSource,
   type PdfScope,
 } from "../../lib/outputChoice";
-import { useLabelaryConsent } from "../../hooks/useLabelaryConsent";
 import { useDocumentQuery } from "../../hooks/useDocumentQuery";
 import { usePrintWays } from "../../hooks/usePrintWays";
 import { useSendNotices } from "../../hooks/useSendNotices";
@@ -131,11 +130,10 @@ export function OutputDialog({ zpl, source, facts, onClose, onPrintImage, onPrin
     hint: wayHint(loc, key, isDesktopShell),
   }));
 
-  // The render takes seconds over the network, and the dialog stays to show that it is working.
+  // The render can take a moment, and the dialog stays to show that it is working.
   const [rendering, setRendering] = useState(false);
   const checking = useLabelStore(selectPrinterReading);
   const renderer = useLabelStore(selectEffectivePreviewProvider);
-  const { gate, notice } = useLabelaryConsent();
   // The gate checks the stored design before every send. Desktop runs the
   // same rules locally; a checker fault still lets the press go.
   const checkDesign = usePreflightGate();
@@ -181,14 +179,11 @@ export function OutputDialog({ zpl, source, facts, onClose, onPrintImage, onPrin
   };
 
   const send = () => {
-    gate(() => {
-      setRendering(true);
-      void onPrintImage().then(close, close);
-    });
+    setRendering(true);
+    void onPrintImage().then(close, close);
   };
 
-  /** The system dialog's press: preflight first, then the existing consent
-   *  gate and render path. Warnings show and let the operator continue. */
+  /** The system dialog's press: preflight first, then the render path. Warnings show and let the operator continue. */
   const requestSystemPrint = () => {
     void askPreflight().then((ok) => {
       if (ok) send();
@@ -212,11 +207,10 @@ export function OutputDialog({ zpl, source, facts, onClose, onPrintImage, onPrin
     close();
   };
   // The PDF progress dialog takes over from here, and this modal would sit over it.
-  const exportPdf = () =>
-    gate(() => {
-      close();
-      onExportPdf(scope);
-    });
+  const exportPdf = () => {
+    close();
+    onExportPdf(scope);
+  };
   // The save dialog takes over, and the canvas draws the PNG without asking a renderer.
   const exportPng = () => {
     close();
@@ -368,8 +362,6 @@ export function OutputDialog({ zpl, source, facts, onClose, onPrintImage, onPrin
         </div>
         )}
       </DialogShell>
-
-      {notice}
     </>
   );
 }

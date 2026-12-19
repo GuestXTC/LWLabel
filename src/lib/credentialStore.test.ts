@@ -11,19 +11,19 @@ beforeEach(() => {
 
 describe("credentialStore (web backend)", () => {
   it("returns null for an absent credential", async () => {
-    expect(await getCredential("labelary-api-key")).toBeNull();
+    expect(await getCredential("mcp-server-token")).toBeNull();
   });
 
   it("stores and reads back a value, trimmed", async () => {
-    await setCredential("labelary-api-key", "  abc  ");
-    expect(await getCredential("labelary-api-key")).toBe("abc");
-    expect(localStorage.getItem("zpl-cred-labelary-api-key")).toBe("abc");
+    await setCredential("mcp-server-token", "  abc  ");
+    expect(await getCredential("mcp-server-token")).toBe("abc");
+    expect(localStorage.getItem("zpl-cred-mcp-server-token")).toBe("abc");
   });
 
   it("an empty or whitespace value deletes the credential", async () => {
-    await setCredential("labelary-api-key", "abc");
-    await setCredential("labelary-api-key", "   ");
-    expect(await getCredential("labelary-api-key")).toBeNull();
-    expect(localStorage.getItem("zpl-cred-labelary-api-key")).toBeNull();
+    await setCredential("mcp-server-token", "abc");
+    await setCredential("mcp-server-token", "   ");
+    expect(await getCredential("mcp-server-token")).toBeNull();
+    expect(localStorage.getItem("zpl-cred-mcp-server-token")).toBeNull();
   });
 });

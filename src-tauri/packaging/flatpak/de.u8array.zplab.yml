@@ -5,7 +5,7 @@ runtime-version: "50"
 sdk: org.gnome.Sdk
 command: ZPLab
 finish-args:
-  # Raw TCP to printers, Labelary previews, the loopback MCP server.
+  # Raw TCP to printers, the loopback MCP server.
   - --share=network
   # The system print queue runs through libcups.
   - --socket=cups

@@ -202,7 +202,6 @@ describe("the source-edit freeze", () => {
   });
 
   it("blocks entering the preview while editing", async () => {
-    useLabelStore.setState({ labelaryApiKeyLoaded: true } as never);
     useLabelStore.getState().enterSourceEdit("^XA^XZ");
     await useLabelStore.getState().enterPreviewMode();
     expect(useLabelStore.getState().previewMode.status).toBe("idle");

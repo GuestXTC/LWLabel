@@ -1,5 +1,4 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
-import type * as Labelary from '../lib/labelary';
 import {
   useLabelStore,
   currentObjects,
@@ -8,7 +7,7 @@ import {
   __resetPreviewCacheForTests,
   migrateLegacy,
 } from './labelStore';
-import { currentPageLabel, selectEffectivePreviewProvider } from './labelStore.selectors';
+import { currentPageLabel } from './labelStore.selectors';
 import { importZplText } from '@zplab/core/lib/zplImportService';
 import { prepareSourceApply } from '@zplab/core/lib/zplSourceEdit';
 import { selectSourceDocumentState } from './labelStore.selectors';
@@ -20,18 +19,6 @@ import { isGroup, getAllLeaves, type LabelObject, type Page } from '@zplab/core/
 import { DEFAULT_CANVAS_SETTINGS } from './slices/uiSlice';
 import { toggleShapeMode } from '../lib/lineBoxConvert';
 import { defined, props } from '../test/helpers';
-
-// Mock the Labelary client so cache tests run without network I/O.
-// `fetchPreview` returns a unique blob URL on each call so the test can
-// see when a re-fetch happened vs. a cache hit (same URL = cached).
-vi.mock('../lib/labelary', async (importOriginal) => {
-  const actual = await importOriginal<typeof Labelary>();
-  let counter = 0;
-  return {
-    ...actual,
-    fetchPreview: vi.fn(async () => `blob:mock-${++counter}`),
-  };
-});
 
 // URL.revokeObjectURL is a no-op stub in jsdom by default but emits a
 // warning in some setups; provide an explicit spy so we can also assert
@@ -60,15 +47,11 @@ function reset() {
     columnMapping: null,
     mappingModalOpen: false,
     previewMode: { status: 'idle' },
-    previewProvider: 'labelary',
-    thirdParty: { labelary: true },
+    previewProvider: 'none',
     canvasSettings: { ...DEFAULT_CANVAS_SETTINGS },
     pristineEmptyIds: [],
     sidebarTab: 'properties',
     editorFocusRequest: null,
-    // Pre-load so enterPreviewMode skips the one-shot keychain-hydrate await;
-    // these tests exercise the fetch/cache path, not key loading.
-    labelaryApiKeyLoaded: true,
   });
 }
 
@@ -1166,20 +1149,7 @@ describe('currentPageLabel', () => {
     expect(dotsToMm(100, effectiveDpmm(currentPageLabel(state())))).toBe(12.5);
   });
 
-  it('builds the preview stream at the current page density', async () => {
-    const labelary = await import('../lib/labelary');
-    const fetchSpy = vi.mocked(labelary.fetchPreview);
-    fetchSpy.mockClear();
-    useLabelStore.setState({
-      pages: [{ objects: [] }, { objects: [], jmDensity: 'B' }],
-      currentPageIndex: 1,
-      labelaryNoticeAcknowledged: true,
-    });
-    state().addObject('text');
-    await state().enterPreviewMode();
-    expect(fetchSpy.mock.calls[0]?.[0]).toContain('^JMB');
   });
-});
 
 describe('setCurrentPage', () => {
   it('switches pages and clears selection', () => {
@@ -1487,7 +1457,7 @@ describe('ungroup', () => {
   describe('preview lock blocks design mutations', () => {
     function enterPreview() {
       // Push the store directly into the active state; the real
-      // `enterPreviewMode` would talk to Labelary and can't run in tests.
+      // `enterPreviewMode` needs a configured printer and can't run in tests.
       useLabelStore.setState({
         previewMode: { status: 'active', url: 'blob:test' },
       });
@@ -1574,165 +1544,6 @@ describe('ungroup', () => {
     });
   });
 
-  describe('preview cache', () => {
-    function activeUrl(): string | null {
-      const mode = state().previewMode;
-      return mode.status === 'active' ? mode.url : null;
-    }
-
-    it('skips the fetch when the ZPL is unchanged across toggles', async () => {
-      const labelary = await import('../lib/labelary');
-      const fetchSpy = vi.mocked(labelary.fetchPreview);
-      fetchSpy.mockClear();
-
-      await state().enterPreviewMode();
-      expect(state().previewMode.status).toBe('active');
-      expect(fetchSpy).toHaveBeenCalledTimes(1);
-      const firstUrl = activeUrl();
-
-      state().exitPreviewMode();
-      expect(state().previewMode.status).toBe('idle');
-
-      // Re-open with no changes: cache hit, no extra fetch, same URL.
-      await state().enterPreviewMode();
-      expect(fetchSpy).toHaveBeenCalledTimes(1);
-      expect(activeUrl()).toBe(firstUrl);
-    });
-
-    it('discards a stale in-flight fetch when the user exits, edits, and re-enters', async () => {
-      // Scenario: user opens preview (fetch 1 in flight), exits, mutates
-      // design, opens preview again (fetch 2 in flight). Without the
-      // stale-fetch guard, fetch 1 resolves while status is `loading`
-      // (from fetch 2) and would overwrite state with the previous
-      // design's URL.
-      const labelary = await import('../lib/labelary');
-      const fetchSpy = vi.mocked(labelary.fetchPreview);
-      fetchSpy.mockClear();
-
-      // Hand-controlled promises so we can interleave the two fetches.
-      type Resolver = (url: string) => void;
-      const noop: Resolver = () => undefined;
-      let resolveFirst: Resolver = noop;
-      let resolveSecond: Resolver = noop;
-      fetchSpy.mockImplementationOnce(
-        () => new Promise<string>((r) => (resolveFirst = r)),
-      );
-      fetchSpy.mockImplementationOnce(
-        () => new Promise<string>((r) => (resolveSecond = r)),
-      );
-
-      const first = state().enterPreviewMode();
-      state().exitPreviewMode();
-      state().addObject('text'); // changes the ZPL
-      const second = state().enterPreviewMode();
-
-      resolveFirst('blob:stale-1');
-      await first;
-
-      // Status must still be `loading` for fetch 2; fetch 1's URL was
-      // for the previous design and must have been discarded + revoked.
-      expect(state().previewMode.status).toBe('loading');
-      expect(vi.mocked(globalThis.URL.revokeObjectURL)).toHaveBeenCalledWith(
-        'blob:stale-1',
-      );
-
-      resolveSecond('blob:fresh-2');
-      await second;
-
-      expect(state().previewMode.status).toBe('active');
-      expect(activeUrl()).toBe('blob:fresh-2');
-    });
-
-    it('discards a stale in-flight fetch when a later request supersedes it', async () => {
-      const labelary = await import('../lib/labelary');
-      const fetchSpy = vi.mocked(labelary.fetchPreview);
-      fetchSpy.mockClear();
-      type Resolver = (url: string) => void;
-      let resolveFirst: Resolver = () => undefined;
-      let resolveSecond: Resolver = () => undefined;
-      fetchSpy.mockImplementationOnce(() => new Promise<string>((r) => (resolveFirst = r)));
-      fetchSpy.mockImplementationOnce(() => new Promise<string>((r) => (resolveSecond = r)));
-      const sku = state().addVariable({ name: 'sku', defaultValue: 'D' });
-      state().addObject('text');
-      state().updateObject(state().pages[0]!.objects[0]!.id, { props: { content: '«sku»' } });
-      const source = { kind: 'csv' as const, filename: 't.csv', importedAt: '', encoding: 'utf-8', delimiter: ',', rowCount: 1 };
-
-      const first = state().enterPreviewMode();
-      state().loadDataset({ headers: ['sku'], rows: [['A1']], source });
-      useLabelStore.setState({ columnMapping: { bindings: { [sku!]: 'sku' }, headerSnapshot: ['sku'] } });
-      const second = state().enterPreviewMode();
-
-      resolveFirst('blob:stale-1');
-      await first;
-      expect(state().previewMode.status).toBe('loading');
-      expect(vi.mocked(globalThis.URL.revokeObjectURL)).toHaveBeenCalledWith('blob:stale-1');
-
-      resolveSecond('blob:fresh-2');
-      await second;
-      expect(activeUrl()).toBe('blob:fresh-2');
-    });
-
-    it('re-fetches and revokes the stale URL when the ZPL changes', async () => {
-      const labelary = await import('../lib/labelary');
-      const fetchSpy = vi.mocked(labelary.fetchPreview);
-      fetchSpy.mockClear();
-      const revokeSpy = vi.mocked(globalThis.URL.revokeObjectURL);
-
-      await state().enterPreviewMode();
-      const firstUrl = activeUrl();
-      expect(firstUrl).toBeTruthy();
-      state().exitPreviewMode();
-
-      // Mutate the design; the next enterPreviewMode generates different
-      // ZPL and must hit the API again, revoking the prior blob.
-      state().addObject('text');
-      await state().enterPreviewMode();
-
-      expect(fetchSpy).toHaveBeenCalledTimes(2);
-      expect(revokeSpy).toHaveBeenCalledWith(firstUrl);
-      expect(activeUrl()).not.toBe(firstUrl);
-    });
-
-    it('degrades a persisted printer provider to Labelary outside the desktop shell', async () => {
-      // jsdom is the web build (no Tauri): the printer path has no raw
-      // sockets, so the effective provider must fall back to Labelary.
-      const labelary = await import('../lib/labelary');
-      const fetchSpy = vi.mocked(labelary.fetchPreview);
-      fetchSpy.mockClear();
-
-      useLabelStore.setState({ previewProvider: 'printer' });
-      await state().enterPreviewMode();
-
-      expect(state().previewMode.status).toBe('active');
-      expect(fetchSpy).toHaveBeenCalledTimes(1);
-    });
-
-    it('has no rendered preview once the renderer is off, and when no Labelary build allows one', async () => {
-      const labelary = await import('../lib/labelary');
-      const fetchSpy = vi.mocked(labelary.fetchPreview);
-      fetchSpy.mockClear();
-
-      useLabelStore.setState({ previewProvider: 'none' });
-      expect(selectEffectivePreviewProvider(state())).toBe('none');
-      await state().enterPreviewMode();
-      expect(state().previewMode.status).toBe('idle');
-
-      useLabelStore.setState({ previewProvider: 'labelary', thirdParty: { labelary: false } });
-      expect(selectEffectivePreviewProvider(state())).toBe('none');
-      await state().enterPreviewMode();
-      expect(state().previewMode.status).toBe('idle');
-      expect(fetchSpy).not.toHaveBeenCalled();
-    });
-
-    it('tears down a live or failed overlay when the renderer is switched off', () => {
-      useLabelStore.setState({ previewMode: { status: 'active', url: 'blob:live' } });
-      state().setPreviewProvider('none');
-      expect(state().previewMode.status).toBe('idle');
-      useLabelStore.setState({ previewProvider: 'labelary', previewMode: { status: 'error', error: 'x' } });
-      state().setPreviewProvider('none');
-      expect(state().previewMode.status).toBe('idle');
-    });
-  });
 });
 
 describe('migrateLegacy — v2→v3 circle→ellipse', () => {

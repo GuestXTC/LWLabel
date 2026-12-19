@@ -14,10 +14,9 @@ export function RendererSelect() {
   const id = useId();
   const chosen = useLabelStore((s) => s.previewProvider);
   const effective = useLabelStore(selectEffectivePreviewProvider);
-  const labelaryAvailable = useLabelStore((s) => s.thirdParty.labelary);
   const readsPrinter = useLabelStore(selectReadsPrinter);
   const setProvider = useLabelStore((s) => s.setPreviewProvider);
-  const choices = previewProviderChoices(t, { labelary: labelaryAvailable, printer: readsPrinter }, printReach);
+  const choices = previewProviderChoices(t, { printer: readsPrinter }, printReach);
   return (
     <div className="flex flex-col gap-1">
       <label htmlFor={id} className={sectionHeadingCls}>

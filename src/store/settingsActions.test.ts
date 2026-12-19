@@ -1,50 +1,17 @@
-import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
-import { useLabelStore, canCallLabelary } from "./labelStore";
+import { describe, it, expect, beforeEach } from "vitest";
+import { useLabelStore } from "./labelStore";
 import { DEFAULT_CANVAS_SETTINGS } from "./slices/uiSlice";
 import { loadLocale, LOCALE_CODES } from "../locales";
-
-// Pin the public host so these consent assertions hold regardless of the
-// runner's env: on a custom host canCallLabelary is intentionally true
-// without acknowledgement (labelStore.selectors.ts).
-beforeEach(() => {
-  vi.stubEnv("VITE_LABELARY_API_URL", "");
-});
-afterEach(() => {
-  vi.unstubAllEnvs();
-});
 
 beforeEach(() => {
   useLabelStore.setState({
     locale: "en",
     showZplCommands: false,
     keepExportMetadata: false,
-    labelaryNoticeAcknowledged: false,
     canvasSettings: { ...DEFAULT_CANVAS_SETTINGS },
     previewMode: { status: "idle" },
-    thirdParty: { labelary: false },
     pages: [{ objects: [] }],
     currentPageIndex: 0,
-  });
-});
-
-describe("Labelary consent (revocable)", () => {
-  it("acknowledge opens the gate and revoke closes it again", () => {
-    const s = useLabelStore.getState();
-    s.setThirdPartyEnabled("labelary", true);
-    s.acknowledgeLabelaryNotice();
-    expect(canCallLabelary(useLabelStore.getState())).toBe(true);
-    s.revokeLabelaryNotice();
-    expect(useLabelStore.getState().labelaryNoticeAcknowledged).toBe(false);
-    expect(canCallLabelary(useLabelStore.getState())).toBe(false);
-  });
-
-  it("revoke tears down a live preview so no Labelary overlay lingers", () => {
-    const s = useLabelStore.getState();
-    s.setThirdPartyEnabled("labelary", true);
-    s.acknowledgeLabelaryNotice();
-    useLabelStore.setState({ previewMode: { status: "active", url: "blob:x" } });
-    useLabelStore.getState().revokeLabelaryNotice();
-    expect(useLabelStore.getState().previewMode.status).toBe("idle");
   });
 });
 
@@ -80,7 +47,6 @@ describe("resetSettings (scoped)", () => {
     s.setShowZplCommands(true);
     s.setKeepExportMetadata(true);
     s.setCanvasSettings({ smartSnapEnabled: false, selectionGuidesEnabled: true, snapEnabled: true });
-    s.acknowledgeLabelaryNotice();
     s.addPage();
     const pagesBefore = useLabelStore.getState().pages.length;
 
@@ -93,7 +59,6 @@ describe("resetSettings (scoped)", () => {
     expect(after.canvasSettings.smartSnapEnabled).toBe(true);
     expect(after.canvasSettings.selectionGuidesEnabled).toBe(false);
     expect(after.canvasSettings.snapEnabled).toBe(false);
-    expect(after.labelaryNoticeAcknowledged).toBe(false);
     // Design + language kept:
     expect(after.locale).toBe("fr");
     expect(after.pages.length).toBe(pagesBefore);
@@ -109,7 +74,7 @@ describe("resetSettings (scoped)", () => {
     expect(after.snapEnabled).toBe(false); // pref still reset
   });
 
-  it("ends a live preview (consent is dropped by reset)", () => {
+  it("ends a live preview", () => {
     useLabelStore.setState({ previewMode: { status: "active", url: "blob:x" } });
     useLabelStore.getState().resetSettings();
     expect(useLabelStore.getState().previewMode.status).toBe("idle");

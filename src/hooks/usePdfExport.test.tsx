@@ -15,12 +15,13 @@ const { renderLabelMono, saveFile, writePdf } = vi.hoisted(() => ({
 vi.mock("../lib/labelImage", async (importOriginal) => ({ ...(await importOriginal<typeof LabelImage>()), renderLabelMono }));
 vi.mock("../lib/fileDialogs", async (importOriginal) => ({ ...(await importOriginal<typeof FileDialogs>()), saveFile }));
 vi.mock("@zplab/core/lib/pdfWriter", async (importOriginal) => ({ ...(await importOriginal<typeof Writer>()), writePdf }));
+vi.mock("../lib/platform", async (importOriginal) => ({ ...(await importOriginal<Record<string, unknown>>()), isDesktopShell: true }));
 
 import { usePdfExport } from "./usePdfExport";
 
 const text = (id: string): LabelObject => ({ id, type: "text", x: 10, y: 10, rotation: 0, props: { content: id, fontHeight: 30, fontWidth: 0, rotation: "N" } }) as never;
 const raster = { width: 32, height: 8, mono: new Uint8Array(32) };
-// Labelary rows are paced by a short pause, so a settle must outlast it.
+// The printer renderer is paced through the async path, so a settle must outlast it.
 const flush = () => act(async () => { await new Promise((r) => setTimeout(r, 300)); });
 
 beforeEach(() => {
@@ -34,9 +35,7 @@ beforeEach(() => {
     variables: [],
     dataset: null,
     columnMapping: null,
-    previewProvider: "labelary",
-    thirdParty: { labelary: true },
-    labelaryApiKeyLoaded: true,
+    previewProvider: "printer",
     userError: null,
   });
 });
@@ -52,7 +51,7 @@ describe("usePdfExport", () => {
     expect(renderLabelMono).toHaveBeenCalledTimes(2);
     expect(writePdf).toHaveBeenCalledWith(
       [expect.objectContaining({ widthMm: 4, heightMm: 1, width: 32 }), expect.objectContaining({ widthMm: 4, heightMm: 1 })],
-      { producer: "LWLabel", subject: "Rendered with Labelary (online service)" },
+      { producer: "LWLabel", subject: "Rendered with Connected printer" },
     );
     expect(saveFile).toHaveBeenCalledWith(expect.any(Blob), { filename: "label.pdf", filters: [expect.objectContaining({ extensions: ["pdf"] })] });
     expect(result.current.progress).toBeNull();
