@@ -12,8 +12,6 @@ const EXPECTED_PERSIST_KEYS = [
   'dbProfiles',
   'keepExportMetadata',
   'label',
-  'labelaryHost',
-  'labelaryNoticeAcknowledged',
   'locale',
   'mcpServerEnabled',
   'mcpServerPort',
@@ -46,14 +44,12 @@ const EXPECTED_TEMPORAL_KEYS = [
 ].sort();
 
 const EXPECTED_PUBLIC_SELECTORS = [
-  'canCallLabelary',
   'currentObjects',
   'getCurrentObjects',
   'selectBatchInputs',
   'selectCanBatchExport',
   'selectDocumentEmits',
   'selectEditorFrozen',
-  'selectLabelaryNoticeRequired',
   'selectPreviewLocksEditor',
   'selectSourceEditDirty',
   'selectSourceEditing',
@@ -82,8 +78,6 @@ describe('labelStore tripwires', () => {
     // Spot-call each against the current state to confirm signature compat.
     const state = useLabelStore.getState();
     expect(mod.currentObjects(state)).toBeDefined();
-    expect(typeof mod.canCallLabelary(state)).toBe('boolean');
-    expect(typeof mod.selectLabelaryNoticeRequired(state)).toBe('boolean');
     expect(typeof mod.selectPreviewLocksEditor(state)).toBe('boolean');
     expect(typeof mod.selectEditorFrozen(state)).toBe('boolean');
     expect(typeof mod.selectSourceEditing(state)).toBe('boolean');

@@ -15,7 +15,7 @@ const webFacts = { ...everything, canBatchExport: false, batchRowCount: 0 };
 
 beforeEach(() => {
   act(() => {
-    useLabelStore.setState({ ...BASE_STATE, outputChoice: defaultOutputChoice(false), previewProvider: "labelary" });
+    useLabelStore.setState({ ...BASE_STATE, outputChoice: defaultOutputChoice(false), previewProvider: "none" });
   });
 });
 
@@ -38,7 +38,6 @@ describe("OutputDialog in the browser", () => {
         ...BASE_STATE,
         printTarget: { ...BASE_STATE.printTarget, transport: "browserprint" },
         outputChoice: { ...defaultOutputChoice(false), printWay: null },
-        previewProvider: "labelary",
       });
     });
     const r = showDialog({ facts: webFacts });
@@ -68,8 +67,8 @@ describe("OutputDialog in the browser", () => {
       useLabelStore.setState({ previewProvider: "printer" });
     });
     const r = showDialog({ facts: webFacts });
-    // The stored printer choice degrades to Labelary off the desktop, not to the built-in renderer.
-    expect(r.getByText(`Currently active: ${en.printerSettings.preview.providerLabelary}`)).toBeTruthy();
+    // The stored printer choice is out of reach off the desktop, so the built-in renderer draws.
+    expect(r.getByText(`Currently active: ${en.printerSettings.preview.providerNone}`)).toBeTruthy();
   });
 
   it("runs the print path the rendered label takes", async () => {

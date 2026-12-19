@@ -27,35 +27,6 @@ test('a key on a dialog button keeps the canvas selection and the view', async (
   await expect.poll(() => output.innerText()).not.toBe(zpl);
 });
 
-test('Escape on a dialog closes it and keeps the preview', async ({ page }) => {
-  const png = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=';
-  await page.route('https://api.labelary.com/**', (route) =>
-    route.fulfill({
-      contentType: 'image/png',
-      headers: { 'access-control-allow-origin': '*' },
-      body: Buffer.from(png, 'base64'),
-    }),
-  );
-  await openBlankLabel(page);
-  await page.getByText('Box', { exact: true }).first().dblclick();
-  await page.getByRole('button', { name: 'Expand', exact: true }).click();
-  const preview = page.getByRole('region', { name: 'ZPL' }).getByRole('button', { name: 'Preview', exact: true });
-  await preview.click();
-  await page.getByRole('button', { name: 'Got it, continue' }).click();
-  await expect(preview).toHaveAttribute('aria-pressed', 'true');
-
-  await page.getByRole('button', { name: 'File', exact: true }).click();
-  await page.getByRole('menuitem', { name: 'Settings…' }).click();
-  const dialog = page.getByRole('dialog');
-  await expect(dialog).toBeVisible();
-  await page.keyboard.press('Escape');
-  await expect(dialog).toBeHidden();
-  await expect(preview).toHaveAttribute('aria-pressed', 'true');
-
-  await page.keyboard.press('Escape');
-  await expect(preview).toHaveAttribute('aria-pressed', 'false');
-});
-
 test('Escape on a dialog closes it and keeps the RFID position pick', async ({ page }) => {
   await openBlankLabel(page);
   const openSettings = async () => {

@@ -5,7 +5,6 @@ import { useZplOutputView } from '../../hooks/useZplOutputView';
 import { useCopyToClipboard } from '../../hooks/useCopyToClipboard';
 import { finishZplExport } from '../../lib/exportZpl';
 import { useT } from '../../hooks/useT';
-import { useLabelaryConsent } from '../../hooks/useLabelaryConsent';
 import { ZplSourceEditor } from './ZplSourceEditor';
 import { Tooltip } from '../ui/Tooltip';
 import { PrinterChip } from './PrinterChip';
@@ -29,7 +28,6 @@ export function ZPLOutput({ collapsed, onCollapse, onExpand, onResizeMouseDown }
   const readsPrinter = useLabelStore(selectReadsPrinter);
   const enterPreviewMode = useLabelStore((s) => s.enterPreviewMode);
   const exitPreviewMode = useLabelStore((s) => s.exitPreviewMode);
-  const { gate, notice: consentNotice } = useLabelaryConsent();
   // The session's focus boundary: leaving this panel applies the buffer, so
   // header actions (copy) stay inside it and don't count as leaving.
   const panelRef = useRef<HTMLDivElement>(null);
@@ -47,7 +45,7 @@ export function ZPLOutput({ collapsed, onCollapse, onExpand, onResizeMouseDown }
       exitPreviewMode();
       return;
     }
-    gate(() => void enterPreviewMode());
+    void enterPreviewMode();
   };
 
   // Collapsing the panel mid-edit would hide an unapplied buffer.
@@ -141,8 +139,6 @@ export function ZPLOutput({ collapsed, onCollapse, onExpand, onResizeMouseDown }
           />
         )}
       </div>
-
-      {consentNotice}
     </div>
   );
 }

@@ -60,7 +60,7 @@ describe("printTarget", () => {
     expect(needsRawChannel("local", "printer")).toBe(false);
     // The system way sends no code, so only the render it needs first can contend.
     expect(needsRawChannel("system", "printer")).toBe(true);
-    expect(needsRawChannel("system", "labelary")).toBe(false);
+    expect(needsRawChannel("system", "none")).toBe(false);
   });
 
   it("names the ways that can bring an answer back", () => {

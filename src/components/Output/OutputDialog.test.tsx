@@ -128,49 +128,9 @@ describe("OutputDialog", () => {
     expect(r.getByText(en.app.exportPdf)).toBeTruthy();
   });
 
-  it("asks for consent before the third-party render and stays open meanwhile", async () => {
-    act(() => {
-      useLabelStore.setState({ previewProvider: "labelary", labelaryNoticeAcknowledged: false });
-    });
-    const r = showDialog();
-    act(() => {
-      fireEvent.click(r.getByText(loc.tabSystem));
-    });
-    await act(async () => {
-      fireEvent.click(printButton(r.container));
-    });
-    expect(r.getByText(en.output.previewNoticeTitle)).toBeTruthy();
-    expect(r.props.onClose).not.toHaveBeenCalled();
-    expect(r.props.onPrintImage).not.toHaveBeenCalled();
-
-    await act(async () => {
-      fireEvent.click(r.getByText(en.output.previewNoticeAcknowledge));
-    });
-    expect(r.props.onPrintImage).toHaveBeenCalled();
-    expect(useLabelStore.getState().labelaryNoticeAcknowledged).toBe(true);
-  });
-
-  it("lays the consent notice over the dialog that asked for it", async () => {
-    act(() => {
-      useLabelStore.setState({ previewProvider: "labelary", labelaryNoticeAcknowledged: false });
-    });
-    const r = showDialog();
-    act(() => {
-      fireEvent.click(r.getByText(loc.tabSystem));
-    });
-    await act(async () => {
-      fireEvent.click(printButton(r.container));
-    });
-
-    // Both dialogs share one z-index, so the later one in the document is the one on top.
-    const output = document.querySelector('[aria-labelledby="output-title"]')!;
-    const notice = document.querySelector('[aria-labelledby="labelary-notice-title"]')!;
-    expect(output.compareDocumentPosition(notice) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-  });
-
   it("offers the renderer where its image is used and writes the shared setting", () => {
     act(() => {
-      useLabelStore.setState({ previewProvider: "labelary", labelaryNoticeAcknowledged: true });
+      useLabelStore.setState({ previewProvider: "none" });
     });
     const r = showDialog();
     act(() => {
@@ -228,9 +188,9 @@ describe("OutputDialog", () => {
     expect(printButton(r.container).disabled).toBe(true);
 
     cleanup();
-    // A Labelary render never touches the printer, so a read in flight is none of its business.
+    // The built-in renderer captures the canvas without touching the printer, so a read in flight is none of its business.
     act(() => {
-      useLabelStore.setState({ previewProvider: "labelary", printerReading: "~HI" });
+      useLabelStore.setState({ previewProvider: "none", printerReading: "~HI" });
     });
     const web = showDialog();
     act(() => {

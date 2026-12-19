@@ -6,24 +6,21 @@ import { fallbackTranslations, loadLocale, type LocaleCode, type Translations } 
 import {
   detectLocale,
   detectInitialTheme,
-  thirdPartyDefaults,
 } from '../labelStore.internals';
 import type { LabelState } from '../labelStore';
 import type { PrintWay } from '../../lib/printTarget';
 import { defaultPaletteRows } from '../../registry/paletteTypes';
-import { makeCredentialHydrator, setCredential, setLabelaryKeyBound, migrateLabelaryKeyBinding, LABELARY_KEY_CRED } from '../../lib/credentialStore';
+import { makeCredentialHydrator, setCredential } from '../../lib/credentialStore';
 import { isDesktopShell } from '../../lib/platform';
 import { normalizeServerUrl } from '../../lib/serverUrl';
-import { resolveHost } from '../../lib/labelary';
 import { generateMcpToken } from '../../lib/mcpServer';
-import { currentObjects, selectEditorFrozen, selectEffectivePreviewProvider } from '../labelStore.selectors';
+import { currentObjects, selectEditorFrozen } from '../labelStore.selectors';
 import { findObjectById, hasLockedAncestor } from '@zplab/core/types/Group';
 import { getEntry } from '@zplab/core/registry';
 import { NO_RULER_GUIDES, type RulerGuides } from '../../lib/rulerGuides';
 import type { CloudLink } from '@zplab/core/lib/cloudSync';
 
 import { newId } from "@zplab/core/lib/ids";
-/** Credential-store account name for the Labelary API key. */
 
 /** Credential-store account name for the MCP loopback bearer token. */
 const MCP_TOKEN_CRED = 'mcp-server-token';
@@ -74,9 +71,9 @@ export const THEME_PREFERENCES: readonly ThemePreference[] = ['light', 'dark', '
  *  new light-family theme cannot silently inherit dark chrome. */
 export const isDarkTheme = (theme: ThemePreference): boolean => theme === 'dark';
 
-/** Which renderer the preview asks: the Labelary service, the connected printer's own firmware
- *  via ^IS and ^HY on the desktop, or none, which leaves the canvas as the only view. */
-export type PreviewProvider = 'labelary' | 'printer' | 'none';
+/** Which renderer the preview asks: the connected printer's own firmware via
+ *  ^IS and ^HY on the desktop, or none, which leaves the canvas as the only view. */
+export type PreviewProvider = 'printer' | 'none';
 
 /** Tab IDs for the Printer Settings modal. Adding a tab is a one-line
  *  union extension plus the matching locale-key + content component. */
@@ -137,31 +134,11 @@ export interface UiSlice {
   /** UI theme. Initial value seeded from prefers-color-scheme; once
    *  toggled the explicit choice persists. */
   theme: ThemePreference;
-  /** Per-service gates for third-party network calls. Sourced from
-   *  build-time env on every load (see thirdPartyDefaults); not
-   *  persisted, so env is the single source of truth. */
-  thirdParty: { labelary: boolean };
-  /** Whether the user has dismissed the one-time Labelary privacy notice. */
-  labelaryNoticeAcknowledged: boolean;
-  /** Runtime Labelary endpoint override (empty = build env / public default).
-   *  Persisted; not sensitive, so it lives in the store like other prefs. */
-  labelaryHost: string;
   /** The person's own LWLabel server, as typed and normalized (empty = the build
    *  default, if it has one). Persisted with the session, so every install can
    *  point at its own server without a rebuild. Not secret: the bearer token
    *  stays in the credential store. */
   serverUrl: string;
-  /** Runtime Labelary API key. NOT persisted to the store's localStorage blob
-   *  (that is plaintext on disk); it is held only in memory here and durably in
-   *  the OS credential store, hydrated once at startup. Empty until loaded. */
-  labelaryApiKey: string;
-  /** Guards the startup credential read against a concurrent user save: once
-   *  either the hydrate or a save has set the key, a late-resolving hydrate is
-   *  a no-op so it can't clobber a freshly saved key. Transient. */
-  labelaryApiKeyLoaded: boolean;
-  /** Bumped on every key save so the preview cache invalidates even on desktop,
-   *  where the key lives only in the keychain and never in this store. */
-  labelaryKeyEpoch: number;
   previewProvider: PreviewProvider;
   canvasSettings: CanvasSettings;
   /** Curated object-palette rows ({type, variant} instances, duplicates
@@ -197,7 +174,7 @@ export interface UiSlice {
   mcpServerPort: number;
   /** Bearer token for the loopback server, generated on first enable and reused
    *  so an MCP-client config the user already wired up keeps working. Held
-   *  in the OS credential store (like the Labelary key), transient here. */
+   *  in the OS credential store, transient here. */
   mcpServerToken: string;
   /** Keychain hydrate happened (or a fresh token was generated/saved). */
   mcpServerTokenLoaded: boolean;
@@ -251,25 +228,12 @@ export interface UiSlice {
    *  Never rejects; consumed by setLocale and the main.tsx bootstrap. */
   applyLocale: (locale: LocaleCode) => Promise<void>;
   setTheme: (theme: ThemePreference) => void;
-  setThirdPartyEnabled: (service: 'labelary', enabled: boolean) => void;
   setPreviewProvider: (provider: PreviewProvider) => void;
-  setLabelaryHost: (host: string) => void;
   /** Point this install at a server of its own; empty restores the build
    *  default. Normalized here so callers may hand over raw input. */
   setServerUrl: (url: string) => void;
-  /** Persist the key to the OS credential store (empty deletes it) and mirror
-   *  it in memory. Rejects with the backend's message when the store is
-   *  unavailable, so the settings UI can surface the failure. */
-  saveLabelaryApiKey: (key: string) => Promise<void>;
-  /** Load the key from the credential store once at startup. Idempotent and
-   *  race-safe: skips if a save already populated the key. */
-  hydrateLabelaryApiKey: () => Promise<void>;
-  /** Desktop one-time legacy-key migration; see migrateLabelaryKeyBinding. */
-  migrateLabelaryKey: () => Promise<void>;
-  acknowledgeLabelaryNotice: () => void;
-  revokeLabelaryNotice: () => void;
-  /** Reset app preferences (theme, canvas, palette, power-user, Labelary
-   *  consent) to defaults. Keeps the current design and the chosen language. */
+  /** Reset app preferences (theme, canvas, palette, power-user) to defaults.
+   *  Keeps the current design and the chosen language. */
   resetSettings: () => void;
   setCanvasSettings: (settings: Partial<CanvasSettings>) => void;
   /** Pin/unpin a favorites row by entry id (the search star toggle): adds a row
@@ -348,8 +312,6 @@ export const DEFAULT_CANVAS_SETTINGS: CanvasSettings = {
 type UiPrefs = Pick<
   UiSlice,
   | 'theme'
-  | 'thirdParty'
-  | 'labelaryNoticeAcknowledged'
   | 'previewProvider'
   | 'canvasSettings'
   | 'paletteRows'
@@ -375,9 +337,7 @@ export const DEFAULT_MCP_PORT = 4923;
 function defaultUiPrefs(): UiPrefs {
   return {
     theme: detectInitialTheme(),
-    thirdParty: thirdPartyDefaults(),
-    labelaryNoticeAcknowledged: false,
-    previewProvider: 'labelary',
+    previewProvider: 'none',
     canvasSettings: { ...DEFAULT_CANVAS_SETTINGS },
     paletteRows: defaultPaletteRows(),
     paletteView: 'flat',
@@ -418,15 +378,7 @@ export const createUiSlice: StateCreator<LabelState, [], [], UiSlice> = (set, ge
   loadedLocale: 'en',
   translations: fallbackTranslations,
   ...defaultUiPrefs(),
-  // Endpoint config is persisted but out of `defaultUiPrefs`, so a settings
-  // reset leaves it untouched (resetting the host without the keychain-held
-  // key would send a premium key to the public host). Key is transient here,
-  // hydrated from the credential store at startup.
-  labelaryHost: '',
-  labelaryApiKey: '',
-  labelaryApiKeyLoaded: false,
-  labelaryKeyEpoch: 0,
-  // Keychain-held like the Labelary key; a settings reset keeps it.
+  // Keychain-held; a settings reset keeps it.
   mcpServerToken: '',
   mcpServerTokenLoaded: false,
   mcpSidecarAvailable: null,
@@ -472,62 +424,13 @@ export const createUiSlice: StateCreator<LabelState, [], [], UiSlice> = (set, ge
     }
   },
   setTheme: (theme) => set({ theme }),
-  setThirdPartyEnabled: (service, enabled) =>
-    set((state) => ({ thirdParty: { ...state.thirdParty, [service]: enabled } })),
   // Tear down a live overlay on switch so one provider's render can't linger
   // while the toggle already names another.
   setPreviewProvider: (provider) => {
     set({ previewProvider: provider });
     get().exitPreviewMode();
   },
-  // Changing the effective endpoint tears down a live LABELARY overlay, like
-  // the sibling endpoint actions, so a render from the old host/key can't
-  // linger. A printer render is independent of the host/key, so leave it.
-  setLabelaryHost: (host) => {
-    const next = host.trim();
-    if (next === get().labelaryHost) return;
-    set({ labelaryHost: next });
-    if (selectEffectivePreviewProvider(get()) === 'labelary') get().exitPreviewMode();
-  },
   setServerUrl: (url) => set({ serverUrl: normalizeServerUrl(url) }),
-  saveLabelaryApiKey: async (key) => {
-    const trimmed = key.trim();
-    const bumpEpoch = () => set((s) => ({ labelaryKeyEpoch: s.labelaryKeyEpoch + 1 }));
-    // Throws on an unavailable store; caller surfaces it.
-    if (isDesktopShell) {
-      // Desktop never mirrors the key into this store; the proxy reads it from
-      // the keychain (see preview.rs).
-      await setLabelaryKeyBound(resolveHost(get().labelaryHost), trimmed);
-    } else {
-      await setCredential(LABELARY_KEY_CRED, trimmed);
-      set({ labelaryApiKey: trimmed, labelaryApiKeyLoaded: true });
-    }
-    bumpEpoch();
-    if (selectEffectivePreviewProvider(get()) === 'labelary') get().exitPreviewMode();
-  },
-  // Desktop keeps the key out of the webview entirely (the proxy reads it from
-  // the keychain), so hydrate only marks loaded there; the web build reads it.
-  // Losing the key is harmless (the user re-enters it), so there is no fallback.
-  hydrateLabelaryApiKey: isDesktopShell
-    ? async () => set({ labelaryApiKeyLoaded: true })
-    : makeCredentialHydrator({
-        credName: LABELARY_KEY_CRED,
-        isLoaded: () => get().labelaryApiKeyLoaded,
-        onStored: (key) => set({ labelaryApiKey: key.trim(), labelaryApiKeyLoaded: true }),
-        onEmpty: () => set({ labelaryApiKey: '', labelaryApiKeyLoaded: true }),
-        onError: () => undefined,
-      }),
-  migrateLabelaryKey: async () => {
-    if (isDesktopShell) await migrateLabelaryKeyBinding(resolveHost(get().labelaryHost));
-  },
-  acknowledgeLabelaryNotice: () => set({ labelaryNoticeAcknowledged: true }),
-  // Revoke consent so the Labelary gate closes again; re-enabling re-shows the
-  // disclosure, keeping consent explicit and reversible. Tear down any live
-  // preview so a Labelary-rendered overlay can't linger after consent is gone.
-  revokeLabelaryNotice: () => {
-    set({ labelaryNoticeAcknowledged: false });
-    get().exitPreviewMode();
-  },
   // Scoped reset: prefs to defaults, design and language untouched. Not a
   // localStorage nuke, so it works the same in the browser and a Tauri build.
   // Keeps live view state (zoom/rotation): the fit-to-view is a one-shot at
@@ -544,7 +447,7 @@ export const createUiSlice: StateCreator<LabelState, [], [], UiSlice> = (set, ge
         },
       };
     });
-    // Reset drops Labelary consent; end any live preview so it doesn't linger.
+    // End any live preview so it doesn't linger after the reset.
     get().exitPreviewMode();
     // The MCP opt-in flip above is enough: mcpLifecycle follows the store and
     // stops the sidecar; a direct stop here would run outside its op chain.

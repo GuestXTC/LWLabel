@@ -10,7 +10,7 @@ const cacheControl = (value: string): MiddlewareHandler => async (c, next) => {
   if (c.res.ok) c.header("Cache-Control", value);
 };
 
-/** The desktop policy of src-tauri/tauri.conf.json, with connect-src open for Labelary, Browser Print and a typed printer address. */
+/** The desktop policy of src-tauri/tauri.conf.json, with connect-src open for Browser Print and a typed printer address. */
 const CSP = {
   defaultSrc: ["'self'"],
   scriptSrc: ["'self'"],

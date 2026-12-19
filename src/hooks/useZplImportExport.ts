@@ -12,7 +12,7 @@ import { generateSetupScript, setupFormatBlocks } from "../lib/zplSetupScript";
 import { printErrorMessage, printLabel, printReplaced } from "../lib/printSheet";
 import { saveTextFile, saveErrorMessage, ZPL_SAVE_FILTERS } from "../lib/fileDialogs";
 import { saveLabelImage } from "../lib/saveLabelImage";
-import { currentPageLabel, selectLabelaryEndpoint } from "../store/labelStore.selectors";
+import { currentPageLabel } from "../store/labelStore.selectors";
 import { buildActiveRow } from "@zplab/core/lib/variableBinding";
 import { renderLabelImageUrl, renderLabelMono } from "../lib/labelImage";
 import { tsplFromMono } from "../lib/tspl";
@@ -64,7 +64,7 @@ export function useZplImportExport(canvasRef: RefObject<LabelCanvasHandle | null
   };
 
   // Prints the current page as the canvas draws it, with the active row substituted.
-  // 打印一律抓画布：Labelary / 打印机回读都拿 ZPL 重新排版，内置字模没有汉字，中文会乱码或消失。
+  // 打印一律抓画布：打印机回读会拿 ZPL 重新排版，内置字模没有汉字，中文会乱码或消失。
   const handlePrint = async () => {
     const renderer = "none" as const;
     // Two stages with two kinds of failure: the renderer may be out of reach, or no print may start.
@@ -74,7 +74,6 @@ export function useZplImportExport(canvasRef: RefObject<LabelCanvasHandle | null
       const s = useLabelStore.getState();
       const job = { label: page, objects: currentObjects(s), variables: printDocumentOf(s).variables, active: buildActiveRow(s.dataset, s.columnMapping, page) };
       image = await renderLabelImageUrl(renderer, job, {
-        labelary: selectLabelaryEndpoint(s),
         printTarget: s.printTarget,
         captureCanvas: async (dots) => (await canvasRef.current?.captureLabelDots(dots)) ?? null,
       });
@@ -97,7 +96,6 @@ export function useZplImportExport(canvasRef: RefObject<LabelCanvasHandle | null
     const label = { ...currentPageLabel(s), dpmm: 8 };
     const job = { label, objects: currentObjects(s), variables: printDocumentOf(s).variables, active: buildActiveRow(s.dataset, s.columnMapping, label) };
     const raster = await renderLabelMono("none", job, {
-      labelary: selectLabelaryEndpoint(s),
       printTarget: s.printTarget,
       captureCanvas: async (dots) => (await canvasRef.current?.captureLabelDots(dots)) ?? null,
     });
@@ -128,7 +126,6 @@ export function useZplImportExport(canvasRef: RefObject<LabelCanvasHandle | null
       active: buildActiveRow(s.dataset, s.columnMapping, label),
     };
     const raster = await renderLabelMono("none", job, {
-      labelary: selectLabelaryEndpoint(s),
       printTarget: s.printTarget,
       captureCanvas: async (dots) => (await canvasRef.current?.captureLabelDots(dots)) ?? null,
     });

@@ -1,5 +1,4 @@
 import type { StateCreator } from 'zustand';
-import { fetchPreview, labelaryErrorMessage } from '../../lib/labelary';
 import {
   bitmapToDataUrl,
   fetchPrinterPreview,
@@ -10,12 +9,10 @@ import { buildActiveRow } from '@zplab/core/lib/variableBinding';
 import { printerFailureMessage } from '../../lib/printerQuery';
 import { queryTargetKey, resolveQueryTarget, type QueryTarget } from '../../lib/printTarget';
 import { buildPreviewZpl } from '../../lib/printPreview';
-import { currentObjects, currentPageLabel, selectEffectivePreviewProvider, selectLabelaryEndpoint, selectSourceEditing } from '../labelStore.selectors';
+import { currentObjects, currentPageLabel, selectEffectivePreviewProvider, selectSourceEditing } from '../labelStore.selectors';
 import type { LabelState } from '../labelStore';
-import { isDesktopShell } from '../../lib/platform';
 
-/** A finished render. `printerDims` (printer provider only; Labelary already
- *  fits the label) drives the overlay's crop and mismatch hatching. */
+/** A finished render. `printerDims` drives the overlay's crop and mismatch hatching. */
 export interface PreviewRender {
   url: string;
   printerDims?: PrinterRenderDims;
@@ -65,17 +62,6 @@ export const createPreviewSlice: StateCreator<LabelState, [], [], PreviewSlice> 
   previewMode: { status: 'idle' },
 
   enterPreviewMode: async () => {
-    // First Labelary preview after a cold start races the async keychain read;
-    // await it once (gated on the loaded flag) so the request isn't sent keyless.
-    // Placed before the snapshot+guard so the captured design can't go stale and
-    // a concurrent enter can't slip past the status guard.
-    // The first preview after an upgrade must not race the fire-and-forget
-    // startup migration, or the still-legacy key stays unbound and the fetch
-    // goes keyless; await the migration once here too.
-    if (selectEffectivePreviewProvider(get()) === 'labelary' && !get().labelaryApiKeyLoaded) {
-      if (isDesktopShell) await get().migrateLabelaryKey().catch(() => undefined);
-      await get().hydrateLabelaryApiKey();
-    }
     const state = get();
     if (state.previewMode.status === 'loading' || state.previewMode.status === 'active') {
       return;
@@ -85,38 +71,28 @@ export const createPreviewSlice: StateCreator<LabelState, [], [], PreviewSlice> 
     // Mirror of enterSourceEdit's preview guard: the two frozen modes must
     // never coexist, and the invariant belongs to the store, not a button.
     if (selectSourceEditing(state)) return;
-    // Re-read after the await: switching the provider mid-hydrate exits the
-    // preview, so a stale value would render the wrong renderer.
-    const provider = selectEffectivePreviewProvider(state);
     const objs = currentObjects(state);
     const pageLabel = currentPageLabel(state);
     const active = buildActiveRow(state.dataset, state.columnMapping, pageLabel);
     const zpl = buildPreviewZpl(pageLabel, objs, state.variables, active, { blankSamples: true });
     // The printer target resolves before the cache lookup so the key can fold
     // the device in; an unconfigured target fails here, before 'loading'.
-    let printerTarget: QueryTarget | null = null;
-    if (provider === 'printer') {
-      const resolved = resolveQueryTarget(state.printTarget);
-      if ('failure' in resolved) {
-        set({ previewMode: { status: 'error', error: printerFailureMessage(resolved.failure) } });
-        return;
-      }
-      printerTarget = resolved.target;
+    const resolved = resolveQueryTarget(state.printTarget);
+    if ('failure' in resolved) {
+      set({ previewMode: { status: 'error', error: printerFailureMessage(resolved.failure) } });
+      return;
     }
+    const printerTarget = resolved.target;
     // Cache the render so an off/on toggle doesn't re-fetch when nothing changed.
-    // Labelary folds host+key in so a runtime endpoint change invalidates the old
-    // render; the printer path folds the target in instead. NUL-joined so a ':'
+    // The printer path folds the target in instead. NUL-joined so a ':'
     // inside any field can't shift a boundary and collide.
-    const endpoint = selectLabelaryEndpoint(state);
-    const printerKey = (t: QueryTarget): string => [provider, queryTargetKey(t), zpl].join('\0');
+    const printerKey = (t: QueryTarget): string => ['printer', queryTargetKey(t), zpl].join('\0');
     const serveCached = (k: string): boolean => {
       const hit = previewCache.get(k);
       if (hit) set({ previewMode: { status: 'active', ...hit } });
       return hit !== null;
     };
-    const cacheKey = printerTarget
-      ? printerKey(printerTarget)
-      : [provider, endpoint.host, endpoint.apiKey ?? '', String(state.labelaryKeyEpoch), zpl].join('\0');
+    const cacheKey = printerKey(printerTarget);
     if (serveCached(cacheKey)) return;
     set({ previewMode: { status: 'loading' } });
     const request = ++previewRequests;
@@ -132,60 +108,43 @@ export const createPreviewSlice: StateCreator<LabelState, [], [], PreviewSlice> 
       currentPageLabel(get()) !== pageLabel ||
       currentObjects(get()) !== objs;
 
-    if (printerTarget) {
-      // Errors of the firmware render stay plain strings like labelary's.
-      const fail = (error: string): void => {
-        if (!isStale()) set({ previewMode: { status: 'error', error } });
-      };
-      let target = printerTarget;
-      let key = cacheKey;
-      let result = await fetchPrinterPreview(target, zpl);
-      if (isStale()) return;
-      // USB device gone: preview over network without touching the persisted USB choice.
-      if (target.kind === 'usb' && result.kind === 'not_found') {
-        const net = get().printTarget;
-        if (net.host) {
-          target = { kind: 'network', host: net.host, port: net.port };
-          key = printerKey(target);
-          if (serveCached(key)) return;
-          result = await fetchPrinterPreview(target, zpl);
-          if (isStale()) return;
-        }
-      }
-      switch (result.kind) {
-        case 'ok': {
-          const url = bitmapToDataUrl(result.value);
-          if (!url) {
-            fail('Could not decode the printer preview.');
-            return;
-          }
-          const render: PreviewRender = {
-            url,
-            printerDims: printerRenderDims(result.value),
-          };
-          previewCache.set(key, render);
-          set({ previewMode: { status: 'active', ...render } });
-          return;
-        }
-        default:
-          fail(printerFailureMessage(result));
-          return;
+    // Errors of the firmware render stay plain strings.
+    const fail = (error: string): void => {
+      if (!isStale()) set({ previewMode: { status: 'error', error } });
+    };
+    let target = printerTarget;
+    let key = cacheKey;
+    let result = await fetchPrinterPreview(target, zpl);
+    if (isStale()) return;
+    // USB device gone: preview over network without touching the persisted USB choice.
+    if (target.kind === 'usb' && result.kind === 'not_found') {
+      const net = get().printTarget;
+      if (net.host) {
+        target = { kind: 'network', host: net.host, port: net.port };
+        key = printerKey(target);
+        if (serveCached(key)) return;
+        result = await fetchPrinterPreview(target, zpl);
+        if (isStale()) return;
       }
     }
-
-    try {
-      // Physical head, not the page density: the URL picks the printer the
-      // stream's ^JM is then interpreted against.
-      const url = await fetchPreview(zpl, state.label, endpoint.host, endpoint.apiKey);
-      if (isStale()) {
-        URL.revokeObjectURL(url);
+    switch (result.kind) {
+      case 'ok': {
+        const url = bitmapToDataUrl(result.value);
+        if (!url) {
+          fail('Could not decode the printer preview.');
+          return;
+        }
+        const render: PreviewRender = {
+          url,
+          printerDims: printerRenderDims(result.value),
+        };
+        previewCache.set(key, render);
+        set({ previewMode: { status: 'active', ...render } });
         return;
       }
-      previewCache.set(cacheKey, { url });
-      set({ previewMode: { status: 'active', url } });
-    } catch (e) {
-      if (isStale()) return;
-      set({ previewMode: { status: 'error', error: labelaryErrorMessage(e) } });
+      default:
+        fail(printerFailureMessage(result));
+        return;
     }
   },
 

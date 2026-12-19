@@ -5,7 +5,7 @@ import type { LabelState } from '../labelStore';
  *  new fallible action is just one setUserError call. */
 export interface UserError {
   message: string;
-  /** Offer the Export-ZPL fallback (only the Labelary print path sets it). */
+  /** Offer the Export-ZPL fallback. */
   retryExport: boolean;
 }
 

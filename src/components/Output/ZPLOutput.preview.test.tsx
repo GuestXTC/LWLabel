@@ -1,10 +1,12 @@
 // @vitest-environment jsdom
-import { describe, it, expect, beforeEach, afterEach } from "vitest";
+import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import { render, cleanup, fireEvent } from "@testing-library/react";
 import { ZPLOutput } from "./ZPLOutput";
 import { useLabelStore } from "../../store/labelStore";
 import { fallbackTranslations as en } from "../../locales";
 import type { LabelObject, Page } from "@zplab/core/types/Group";
+
+vi.mock("../../lib/platform", async (importOriginal) => ({ ...(await importOriginal<Record<string, unknown>>()), isDesktopShell: true }));
 
 afterEach(cleanup);
 
@@ -20,13 +22,12 @@ beforeEach(() => {
     previewMode: { status: "idle" },
     sourceEdit: { status: "off" },
     sourceShadow: null,
-    thirdParty: { labelary: true },
   });
 });
 
 describe("ZPLOutput preview button", () => {
-  it("offers a rendered preview for Labelary and hides the button once the renderer is off", () => {
-    useLabelStore.setState({ previewProvider: "labelary" });
+  it("offers a rendered preview for the printer renderer and hides the button once the renderer is off", () => {
+    useLabelStore.setState({ previewProvider: "printer" });
     const r = render(<ZPLOutput onResizeMouseDown={() => undefined} />);
     expect(r.getByRole("button", { name: en.output.previewHeading })).toBeTruthy();
     cleanup();

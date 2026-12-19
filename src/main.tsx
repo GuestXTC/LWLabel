@@ -28,17 +28,9 @@ const LOCALE_BOOT_WAIT_MS = 250;
 // the app renders with en and the dictionary swaps in when it arrives
 // (applyLocale keeps running and never rejects).
 async function bootstrap() {
-  const {
-    locale,
-    applyLocale,
-    hydrateLabelaryApiKey,
-    migrateLabelaryKey,
-  } = useLabelStore.getState();
-  // Migrate then load at startup, not on settings-open, so a user who never visits
-  // Preview settings is still covered. A keychain failure must not delay paint or throw.
-  void migrateLabelaryKey().catch(() => undefined).then(hydrateLabelaryApiKey);
+  const { locale, applyLocale } = useLabelStore.getState();
   // Stamp the build's sidecar capability so the settings rail and MCP tab can
-  // read it synchronously; fire-and-forget like the key hydration above.
+  // read it synchronously; fire-and-forget like initialization above.
   void mcpServerStatus()
     .then((s) => useLabelStore.getState().setMcpSidecarAvailable(s.available))
     .catch(() => undefined);

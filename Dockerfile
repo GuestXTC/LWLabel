@@ -13,15 +13,10 @@ RUN --mount=type=cache,target=/root/.local/share/pnpm/store pnpm install --froze
 COPY . .
 
 FROM deps AS build
-# Self-hosters can point previews at a private Labelary or switch them off.
-ARG VITE_LABELARY_API_URL
-ARG VITE_THIRD_PARTY_LABELARY
 # CI type-checks the same commit, so the image only needs the bundle.
 RUN pnpm exec vite build
 
 FROM deps AS designer
-ARG VITE_LABELARY_API_URL
-ARG VITE_THIRD_PARTY_LABELARY
 RUN VITE_SERVER_API_URL=/api/v1 pnpm exec vite build
 
 FROM deps AS server-bundle
