@@ -1,5 +1,6 @@
 import type { StateCreator } from 'zustand';
 import { forgetImport } from '../../lib/csvImport';
+import { normalizeRowSelection } from '../../lib/datasetQuery';
 import type { DatasetInput, DatasetSource, DbSourceRef } from '@zplab/core/types/DataSource';
 import {
   validateVariablesUnique,
@@ -34,6 +35,9 @@ export interface DataSlice {
    *  saved link before any fetch happened). Derived from every dataset load
    *  so it can't drift; null for file-based sources. */
   dataSourceRef: DbSourceRef | null;
+  /** Session-only subset of dataset row indexes used by batch print/export.
+   *  null = all rows; [] = no rows (batch unavailable until reset). */
+  datasetRowSelection: number[] | null;
   /** Persistent mapping between Variables and dataset column names. Lives
    *  in the design file (round-tripped via Save/Load) so a user can
    *  re-load the same data structure later without re-mapping. */
@@ -66,6 +70,9 @@ export interface DataSlice {
   /** Move the canvas preview to a different row. Out-of-range indices
    *  are silently clamped; no-op when no dataset is loaded. */
   setActiveRow: (index: number) => void;
+  /** Choose which dataset rows batch print/export uses. null (or every row)
+   *  resets to all rows; invalid/duplicate indexes are dropped. */
+  setDatasetRowSelection: (indices: number[] | null) => void;
   setColumnMapping: (mapping: ColumnMapping | null) => void;
   /** Mapping-modal Apply: one atomic, single-undo-step mutation of variables,
    *  dataset, mapping and active row. Undo tracks variables+mapping only (rows
@@ -100,6 +107,7 @@ export const createDataSlice: StateCreator<LabelState, [], [], DataSlice> = (set
   dataset: null,
   dataSourceRef: null,
   columnMapping: null,
+  datasetRowSelection: null,
   mappingModalOpen: false,
   connectWizardOpen: false,
   datasetFetchToken: 0,
@@ -117,6 +125,7 @@ export const createDataSlice: StateCreator<LabelState, [], [], DataSlice> = (set
         activeRowIndex: 0,
       },
       dataSourceRef: refOf(result.source),
+      datasetRowSelection: null,
       datasetFetchToken: s.datasetFetchToken + 1,
     }));
   },
@@ -127,7 +136,11 @@ export const createDataSlice: StateCreator<LabelState, [], [], DataSlice> = (set
   clearDataset: () => {
     get().exitPreviewMode();
     forgetImport();
-    set((s) => ({ dataset: null, datasetFetchToken: s.datasetFetchToken + 1 }));
+    set((s) => ({
+      dataset: null,
+      datasetRowSelection: null,
+      datasetFetchToken: s.datasetFetchToken + 1,
+    }));
   },
 
   setActiveRow: (index) =>
@@ -140,6 +153,16 @@ export const createDataSlice: StateCreator<LabelState, [], [], DataSlice> = (set
       const clamped = Math.max(0, Math.min(index, ds.rows.length - 1));
       if (clamped === ds.activeRowIndex) return {};
       return { dataset: { ...ds, activeRowIndex: clamped } };
+    }),
+
+  setDatasetRowSelection: (indices) =>
+    set((state) => {
+      const ds = state.dataset;
+      if (!ds || ds.rows.length === 0) return { datasetRowSelection: null };
+      return {
+        datasetRowSelection:
+          indices === null ? null : normalizeRowSelection(indices, ds.rows.length),
+      };
     }),
 
   setColumnMapping: (mapping) => {
@@ -200,6 +223,7 @@ export const createDataSlice: StateCreator<LabelState, [], [], DataSlice> = (set
         },
         dataSourceRef: refOf(dataset.source),
         columnMapping: mapping,
+        datasetRowSelection: null,
         datasetFetchToken: state.datasetFetchToken + 1,
         ...(pages !== state.pages ? { pages } : {}),
       };
@@ -227,6 +251,7 @@ export const createDataSlice: StateCreator<LabelState, [], [], DataSlice> = (set
       dataset: snap.dataset,
       dataSourceRef: snap.dataSourceRef,
       columnMapping: snap.columnMapping,
+      datasetRowSelection: null,
       datasetFetchToken: s.datasetFetchToken + 1,
     }));
   },

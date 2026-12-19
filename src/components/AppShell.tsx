@@ -22,6 +22,10 @@ import { VariableMappingModal } from "./Variables/VariableMappingModal";
 import { ConnectDataWizard } from "./Variables/ConnectDataWizard";
 import { CsvImportConfirmDialog } from "./Variables/CsvImportConfirmDialog";
 import { OutputDialog } from "./Output/OutputDialog";
+import { PrintStationModal } from "./PrintStation/PrintStationModal";
+import { FirstArticleDialog } from "./PrintStation/FirstArticleDialog";
+import { printStationStrings } from "../locales/printStationStrings";
+import { firstArticleStrings } from "../locales/firstArticleStrings";
 import {
   DropdownMenu,
   DropdownItem,
@@ -62,6 +66,7 @@ import { PdfExportDialog } from "./Output/PdfExportDialog";
 import { usePdfExport } from "../hooks/usePdfExport";
 import { PrinterSettingsModal } from "./PrinterSettings/PrinterSettingsModal";
 import { AiAssistantModal } from "./Ai/AiAssistantModal";
+import { LegacyRestoreModal } from "./Ai/LegacyRestoreModal";
 import { TemplateLibraryModal } from "./Templates/TemplateLibraryModal";
 import { StarterLibraryModal } from "./Templates/StarterLibraryModal";
 import { WelcomeCard } from "./Welcome/WelcomeCard";
@@ -126,6 +131,8 @@ export function AppShell() {
   const setTemplateLibraryOpen = useLabelStore((s) => s.setTemplateLibraryOpen);
   const setStarterLibraryOpen = useLabelStore((s) => s.setStarterLibraryOpen);
   const setPrintJobsOpen = useLabelStore((s) => s.setPrintJobsOpen);
+  const setPrintStationOpen = useLabelStore((s) => s.setPrintStationOpen);
+  const setFirstArticleOpen = useLabelStore((s) => s.setFirstArticleOpen);
   const theme = useLabelStore((s) => s.theme);
   const setTheme = useLabelStore((s) => s.setTheme);
   // The header toggle moves between the dark scheme and light; green and blue
@@ -251,6 +258,7 @@ export function AppShell() {
   // 组件库面板：默认展开，标题栏右侧的箭头可随时收起，收起后左侧留一条窄条再点开。
   const [libraryOpen, setLibraryOpen] = useState(true);
   const [aiOpen, setAiOpen] = useState(false);
+  const [legacyRestoreOpen, setLegacyRestoreOpen] = useState(false);
   const setSidebarTab = useLabelStore((s) => s.setSidebarTab);
 
   // One menu model for both surfaces: the DOM dropdown in the web header, and the native OS menu on
@@ -270,7 +278,9 @@ export function AppShell() {
     // On macOS quit lives in the app submenu (Cmd+Q), not the File section.
     includeQuit: isDesktopShell && !isMacDesktop,
   };
-  const menuModel = buildMenuModel(t, menuFlags);
+  const printStationLabel = printStationStrings(locale).menuLabel;
+  const firstArticleLabel = firstArticleStrings(locale).menuLabel;
+  const menuModel = buildMenuModel(t, menuFlags, printStationLabel, firstArticleLabel);
   const menuHandlers: MenuHandlers = {
     new: handleNew,
     addPage,
@@ -286,6 +296,8 @@ export function AppShell() {
     importCsv: openCsvPicker,
     connectData: openConnectWizard,
     output: openOutput,
+    printStation: () => setPrintStationOpen(true),
+    firstArticle: () => setFirstArticleOpen(true),
     undo: () => undo(),
     redo: () => redo(),
     github: () => openExternal(REPO_URL),
@@ -469,10 +481,19 @@ export function AppShell() {
           onPrintTspl={handlePrintTspl}
           onPrintChannel={handlePrintChannel}
           capturePreview={capturePreview}
-          onExportPdf={(scope) => (scope === "batch" ? exportBatchPdf() : exportPdf())}
+          onExportPdf={(scope, imposition) => (scope === "batch" ? exportBatchPdf(imposition) : exportPdf(imposition))}
           onExportPng={handleExportPng}
         />
       )}
+      <PrintStationModal
+        zpl={currentZpl}
+        facts={menuFlags}
+        onPrintImage={handlePrint}
+        onPrintTspl={handlePrintTspl}
+        onPrintChannel={handlePrintChannel}
+        capturePreview={capturePreview}
+      />
+      <FirstArticleDialog />
       {pdfProgress && <PdfExportDialog progress={pdfProgress} onCancel={cancelPdfExport} />}
       <PrinterSettingsModal />
       <TemplateLibraryModal />
@@ -482,6 +503,7 @@ export function AppShell() {
       <ContentBuilderModal />
       <VariableBuilderModal />
       {aiOpen && <AiAssistantModal onClose={() => setAiOpen(false)} />}
+      {legacyRestoreOpen && <LegacyRestoreModal onClose={() => setLegacyRestoreOpen(false)} />}
     </>
   );
 
@@ -714,6 +736,10 @@ export function AppShell() {
             onImportCsv={openCsvPicker}
             onConnectData={openConnectWizard}
             onOutput={openOutput}
+            onPrintStation={() => setPrintStationOpen(true)}
+            printStationLabel={printStationLabel}
+            onFirstArticle={() => setFirstArticleOpen(true)}
+            firstArticleLabel={firstArticleLabel}
             onPrinterSettings={() => setPrinterSettingsTab("appSettings")}
             onOutputSettings={() => setPrinterSettingsTab("output")}
             onAddPage={addPage}
@@ -738,6 +764,7 @@ export function AppShell() {
         onExport={handleDownload}
         onPrint={openOutput}
         onAi={() => setAiOpen(true)}
+        onRestoreLegacy={() => setLegacyRestoreOpen(true)}
         onUndo={() => undo()}
         onRedo={() => redo()}
         canUndo={canUndo}

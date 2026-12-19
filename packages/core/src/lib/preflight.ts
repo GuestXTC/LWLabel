@@ -12,8 +12,10 @@ import { quietZoneFindings } from "./quietZone";
 import { objectRotation } from "../registry/rotation";
 import { atEmittedOrigin, emittedAnchorDots } from "./emittedAnchor";
 import { resolveDeviceFontId } from "./customFonts";
+import { cjkFontDetail, cjkFontIssue } from "./cjkFont";
 import { suspiciousCharDetail } from "./suspiciousChars";
 import { GS1_GS, parseGs1ToSegments, typedGs1Parts, typedGs1Shape, validateGs1Segment, validateGs1SegmentResolved } from "./gs1";
+import { gs1Compliance } from "./gs1Compliance";
 import { DATAMATRIX_FD_ESCAPE, typedGs1ToDataMatrixFd } from "./dataMatrixFd";
 import { gs1CarrierFor, planGs1Fd } from "./gs1Plan";
 import { extractTemplateRefs, hasTemplateMarkers, pickEmbedChar } from "./fnTemplate";
@@ -400,6 +402,17 @@ export function computePreflight(
     const textProps = leaf.type === "text"
       ? (leaf.props as { fontId?: string; printerFontName?: string })
       : undefined;
+    if (leaf.type === "text" && textProps) {
+      const issue = cjkFontIssue({ ...textProps, content: emitted ?? content }, ctx.label);
+      if (issue) {
+        findings.push({
+          objectId: leaf.id,
+          kind: "cjkFontMissing",
+          severity: PREFLIGHT_SEVERITY.cjkFontMissing,
+          detail: cjkFontDetail(issue),
+        });
+      }
+    }
     const deviceFontId = textProps
       ? resolveDeviceFontId(textProps.fontId, textProps.printerFontName, ctx.label)
       : undefined;
@@ -451,6 +464,23 @@ export function computePreflight(
           severity: PREFLIGHT_SEVERITY.gs1ContentUnparsed,
           detail: "the printer receives the content verbatim",
         });
+      }
+      if (gs1 && content !== "") {
+        // GS1 / UDI semantic checks beyond structural value validation: expiry
+        // dates that are already past or about to lapse, so the operator sees
+        // them before a compliant-looking label ships.
+        const compliance = gs1Compliance(content);
+        const details = compliance.issues
+          .filter((issue) => issue.code === "expired" || issue.code === "expiringSoon")
+          .map((issue) => issue.detail);
+        if (details.length > 0) {
+          findings.push({
+            objectId: leaf.id,
+            kind: "gs1Compliance",
+            severity: PREFLIGHT_SEVERITY.gs1Compliance,
+            detail: details.join("; "),
+          });
+        }
       }
       const gsStructural =
         gs1 ||

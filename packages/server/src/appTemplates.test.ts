@@ -113,4 +113,42 @@ describe("template routes", () => {
     expect((await call("GET", "/templates", undefined, {})).status).toBe(401);
     expect((await call("POST", "/templates", { name: "x", designFile }, {})).status).toBe(401);
   });
+
+  it("locks an approved template against new versions and rollback until unlocked", async () => {
+    const { json } = await create();
+    const id = json.id as string;
+    await call("POST", `/templates/${id}/publish`);
+    expect((await call("POST", `/templates/${id}/versions`, { designFile })).status).toBe(409);
+    expect((await call("POST", `/templates/${id}/rollback/1`)).status).toBe(409);
+    await call("PATCH", `/templates/${id}`, { status: "draft" });
+    expect((await call("POST", `/templates/${id}/versions`, { designFile })).status).toBe(200);
+  });
+
+  it("diffs two versions over HTTP", async () => {
+    const { json } = await create();
+    const id = json.id as string;
+    const taller = { ...designFile, label: { ...designFile.label, heightMm: 70 } };
+    await call("POST", `/templates/${id}/versions`, { designFile: taller });
+    const { status, json: body } = await call("GET", `/templates/${id}/diff?from=1&to=2`);
+    expect(status).toBe(200);
+    const diff = body.diff as { identical: boolean; labelChanges: { path: string; from: unknown; to: unknown }[] };
+    expect(diff.identical).toBe(false);
+    expect(diff.labelChanges).toEqual([{ path: "heightMm", from: 50, to: 70 }]);
+  });
+
+  it("creates and lists size variants", async () => {
+    const master = await create("母版");
+    const masterId = master.json.id as string;
+    const variant = await call("POST", "/templates", {
+      name: "母版 小号",
+      designFile,
+      variantGroup: masterId,
+      variantLabel: "60×40",
+    });
+    expect(variant.json).toMatchObject({ variantGroup: masterId, variantLabel: "60×40" });
+    const list = await call("GET", `/templates/${variant.json.id as string}/variants`);
+    expect(list.status).toBe(200);
+    expect(list.json.group).toBe(masterId);
+    expect((list.json.variants as { id: string }[]).map((v) => v.id).sort()).toEqual([masterId, variant.json.id as string].sort());
+  });
 });

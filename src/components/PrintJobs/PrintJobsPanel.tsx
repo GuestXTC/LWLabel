@@ -11,6 +11,8 @@ import { DialogShell } from "../ui/DialogShell";
 import { DialogHeader } from "../ui/DialogHeader";
 import { StatsView } from "./StatsView";
 import { printStatsStrings } from "../../locales/printStatsStrings";
+import { DeviceOpsView } from "./DeviceOpsView";
+import { deviceOpsStrings, type DeviceOpsStrings } from "../../locales/deviceOpsStrings";
 
 /** The print-log drawer; renders nothing while closed, so its state resets each open. */
 export function PrintJobsPanel() {
@@ -19,7 +21,7 @@ export function PrintJobsPanel() {
   const locale = useLabelStore((s) => s.locale);
   const t = useMemo(() => printJobsStringsFor(locale), [locale]);
   if (!open) return null;
-  return <Drawer t={t} s={printStatsStrings(locale)} onClose={() => setOpen(false)} />;
+  return <Drawer t={t} s={printStatsStrings(locale)} ops={deviceOpsStrings(locale)} onClose={() => setOpen(false)} />;
 }
 
 const statusClass = (status: string): string =>
@@ -36,7 +38,7 @@ const stamp = (iso: string): string => {
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
 };
 
-function Drawer({ t, s, onClose }: { t: PrintJobsStrings; s: ReturnType<typeof printStatsStrings>; onClose: () => void }) {
+function Drawer({ t, s, ops, onClose }: { t: PrintJobsStrings; s: ReturnType<typeof printStatsStrings>; ops: DeviceOpsStrings; onClose: () => void }) {
   const titleId = useId();
   const subtitleId = useId();
   const [rows, setRows] = useState<Row[]>([]);
@@ -49,6 +51,7 @@ function Drawer({ t, s, onClose }: { t: PrintJobsStrings; s: ReturnType<typeof p
   const [notice, setNotice] = useState("");
   const [reloadAt, setReloadAt] = useState(0);
   const [statsMode, setStatsMode] = useState(false);
+  const [opsMode, setOpsMode] = useState(false);
   const [checked, setChecked] = useState<ReadonlySet<string>>(new Set());
 
   const toggleChecked = (key: string) =>
@@ -353,10 +356,17 @@ function Drawer({ t, s, onClose }: { t: PrintJobsStrings; s: ReturnType<typeof p
         </button>
         <button
           type="button"
-          onClick={() => setStatsMode((v) => !v)}
+          onClick={() => { setStatsMode((v) => !v); setOpsMode(false); }}
           className={`rounded border px-2.5 py-1.5 text-xs ${statsMode ? "border-accent text-accent" : "border-border text-text hover:bg-surface-2"}`}
         >
           {s.open}
+        </button>
+        <button
+          type="button"
+          onClick={() => { setOpsMode((v) => !v); setStatsMode(false); }}
+          className={`rounded border px-2.5 py-1.5 text-xs ${opsMode ? "border-accent text-accent" : "border-border text-text hover:bg-surface-2"}`}
+        >
+          {ops.open}
         </button>
         <button
           type="button"
@@ -367,7 +377,7 @@ function Drawer({ t, s, onClose }: { t: PrintJobsStrings; s: ReturnType<typeof p
           {t.exportCsv}
         </button>
       </div>
-      {statsMode ? <StatsView t={t} s={s} /> : body()}
+      {opsMode ? <DeviceOpsView /> : statsMode ? <StatsView t={t} s={s} /> : body()}
       {notice && <div className="border-t border-border px-4 py-2 text-xs text-amber-700 dark:text-amber-400">{notice}</div>}
     </DialogShell>
   );

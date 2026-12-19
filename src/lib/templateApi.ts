@@ -11,6 +11,8 @@ export interface TemplateSummary {
   dpi: number;
   status: TemplateStatus;
   currentVersion: number;
+  variantGroup: string | null;
+  variantLabel: string | null;
   createdAt: string;
   updatedAt: string;
 }
@@ -23,6 +25,24 @@ export interface TemplateVersionSummary {
   author: string | null;
   sha256: string;
   createdAt: string;
+}
+
+export interface TemplateFieldChange {
+  path: string;
+  from: unknown;
+  to: unknown;
+}
+
+export interface TemplateVersionDiff {
+  templateId: string;
+  fromVersion: number;
+  toVersion: number;
+  identical: boolean;
+  labelChanges: TemplateFieldChange[];
+  variables: { added: string[]; removed: string[]; changed: string[] };
+  added: { id: string; type: string }[];
+  removed: { id: string; type: string }[];
+  changed: { id: string; type: string; fields: TemplateFieldChange[] }[];
 }
 
 export interface TemplateDetail {
@@ -58,10 +78,35 @@ export interface NewTemplateInput {
   designFile: unknown;
   note?: string;
   author?: string;
+  variantGroup?: string;
+  variantLabel?: string;
 }
+
+export const diffTemplateVersions = async (
+  id: string,
+  from: number,
+  to: number,
+): Promise<TemplateResult<TemplateVersionDiff>> => {
+  const result = await serverRequest<{ diff: TemplateVersionDiff }>(
+    `/templates/${encodeURIComponent(id)}/diff?from=${from}&to=${to}`,
+  );
+  return result.kind === "ok" ? { kind: "ok", value: result.value.diff } : result;
+};
+
+export const listTemplateVariants = (id: string): Promise<TemplateResult<TemplateSummary[]>> => {
+  return serverRequest<{ group: string | null; variants: TemplateSummary[] }>(
+    `/templates/${encodeURIComponent(id)}/variants`,
+  ).then((result) => (result.kind === "ok" ? { kind: "ok" as const, value: result.value.variants } : result));
+};
 
 export const createTemplate = (input: NewTemplateInput): Promise<TemplateResult<TemplateSummary>> =>
   serverRequest<TemplateSummary>("/templates", jsonInit("POST", input));
+
+export const updateTemplate = (
+  id: string,
+  patch: { name?: string; folder?: string; status?: TemplateStatus },
+): Promise<TemplateResult<TemplateSummary>> =>
+  serverRequest<TemplateSummary>(`/templates/${encodeURIComponent(id)}`, jsonInit("PATCH", patch));
 
 export const addTemplateVersion = (
   id: string,

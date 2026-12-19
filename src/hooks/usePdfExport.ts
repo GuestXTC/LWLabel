@@ -1,5 +1,7 @@
 import { useRef, useState, type RefObject } from "react";
 import { writePdf, type PdfPage } from "@zplab/core/lib/pdfWriter";
+import type { ImpositionRequest } from "@zplab/core/lib/imposition";
+import { imposeLabelPages } from "../lib/impositionRaster";
 import { pageLabelConfig } from "@zplab/core/types/Group";
 import { buildActiveRow } from "@zplab/core/lib/variableBinding";
 import { printStarts, recordsPerPrint } from "@zplab/core/lib/labelsAcross";
@@ -25,15 +27,15 @@ interface ExportRun {
 }
 
 /** Renders every job, then writes the one file. A failure or a cancel leaves no file behind. */
-async function exportPages(jobs: RenderJob[], filename: string, run: ExportRun): Promise<boolean> {
+async function exportPages(jobs: RenderJob[], filename: string, run: ExportRun, imposition?: ImpositionRequest): Promise<boolean> {
   const s = useLabelStore.getState();
   const renderer = selectEffectivePreviewProvider(s);
-  const pages: PdfPage[] = [];
+  const rendered: PdfPage[] = [];
   for (const [i, job] of jobs.entries()) {
     if (run.cancelled()) return false;
     try {
       const raster = await renderLabelMono(renderer, job, run.deps);
-      pages.push({ widthMm: raster.width / job.label.dpmm, heightMm: raster.height / job.label.dpmm, ...raster });
+      rendered.push({ widthMm: raster.width / job.label.dpmm, heightMm: raster.height / job.label.dpmm, ...raster });
     } catch (e) {
       if (!run.cancelled()) run.onError(formatTemplate(run.t.pdfExport.failedFmt, { i: String(i + 1), error: errorMessage(e) }));
       return false;
@@ -42,6 +44,7 @@ async function exportPages(jobs: RenderJob[], filename: string, run: ExportRun):
   }
   if (run.cancelled()) return false;
   run.onProgress({ done: jobs.length, total: jobs.length, saving: true });
+  const pages = imposition ? imposeLabelPages(rendered, imposition).pages : rendered;
   const pdf = writePdf(pages, { producer: "LWLabel", subject: formatTemplate(run.t.pdfExport.renderedWithFmt, { renderer: previewProviderLabel(run.t, renderer) }) });
   try {
     return await saveFile(new Blob([pdf.buffer as ArrayBuffer], { type: PDF_FILTER.mimeType }), { filename, filters: [PDF_FILTER] });
@@ -60,7 +63,7 @@ export function usePdfExport(canvasRef: RefObject<LabelCanvasHandle | null>) {
   const setUserError = useLabelStore((s) => s.setUserError);
   const clearUserError = useLabelStore((s) => s.clearUserError);
 
-  const start = (jobs: RenderJob[], filename: string) => {
+  const start = (jobs: RenderJob[], filename: string, imposition?: ImpositionRequest) => {
     if (jobs.length === 0 || running.current) return;
     running.current = true;
     cancelled.current = false;
@@ -75,7 +78,7 @@ export function usePdfExport(canvasRef: RefObject<LabelCanvasHandle | null>) {
       onProgress: setProgress,
       onError: setUserError,
     };
-    void exportPages(jobs, filename, run)
+    void exportPages(jobs, filename, run, imposition)
       .then((wrote) => wrote && clearUserError())
       .finally(() => {
         running.current = false;
@@ -83,7 +86,7 @@ export function usePdfExport(canvasRef: RefObject<LabelCanvasHandle | null>) {
       });
   };
 
-  const exportPdf = () => {
+  const exportPdf = (imposition?: ImpositionRequest) => {
     const s = useLabelStore.getState();
     const pages = selectEffectivePreviewProvider(s) === "none" ? [s.pages[s.currentPageIndex]] : s.pages;
     const { variables } = printDocumentOf(s);
@@ -94,11 +97,12 @@ export function usePdfExport(canvasRef: RefObject<LabelCanvasHandle | null>) {
         // 每一栏读自己那一条记录，PDF 才对得上打印。
         return [{ label, objects: p.objects, variables, active: buildActiveRow(s.dataset, s.columnMapping, label) }];
       }),
-      "label.pdf",
+      imposition ? "label-imposed.pdf" : "label.pdf",
+      imposition,
     );
   };
 
-  const exportBatchPdf = () => {
+  const exportBatchPdf = (imposition?: ImpositionRequest) => {
     const s = useLabelStore.getState();
     const batch = selectBatchInputs(s);
     if (!batch || selectEffectivePreviewProvider(s) === "none") return;
@@ -113,7 +117,8 @@ export function usePdfExport(canvasRef: RefObject<LabelCanvasHandle | null>) {
         variables,
         active: buildActiveRow({ ...batch.dataset, activeRowIndex: first }, batch.mapping, label),
       })),
-      "label-batch.pdf",
+      imposition ? "label-batch-imposed.pdf" : "label-batch.pdf",
+      imposition,
     );
   };
 

@@ -30,6 +30,8 @@ export interface AiConfigView {
 export interface AiMessage {
   role: "system" | "user" | "assistant";
   content: string;
+  /** Optional data-URL images for vision-capable chat models. */
+  images?: string[];
 }
 
 export interface AiUsage {

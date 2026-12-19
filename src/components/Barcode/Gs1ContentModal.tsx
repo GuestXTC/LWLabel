@@ -10,6 +10,7 @@ import { markersToEmbeds } from "@zplab/core/lib/fnTemplate";
 import { DEFAULT_CLOCK_CHARS, markersToTokens } from "@zplab/core/lib/fcTemplate";
 import { findObjectById } from "@zplab/core/types/Group";
 import { segmentsToElementString, segmentsToContent, parseGs1ToSegments } from "@zplab/core/lib/gs1";
+import { gs1Compliance } from "@zplab/core/lib/gs1Compliance";
 import { GS1_BUILDER_PRESETS, GS1_REQ_ENFORCED_TYPES } from "../../lib/gs1BuilderPalette";
 import { setErrMsg, type Gs1BuilderStrings } from "./gs1Text";
 import { useGs1SegmentDraft } from "./useGs1SegmentDraft";
@@ -52,6 +53,11 @@ function Gs1Builder({ objectId }: { objectId: string }) {
   // markers don't resolve to its exact width) can't produce un-editable state.
   const roundTrips = parseGs1ToSegments(segmentsToContent(segments), variables) !== null;
   const valid = fieldsOk && setError === null && roundTrips;
+  // Live UDI/compliance feedback once the segments hold literal values (a
+  // template marker cannot be judged for expiry until form values arrive).
+  const compliance = valid && !segments.some((s) => s.value.includes("«"))
+    ? gs1Compliance(segmentsToContent(segments))
+    : null;
 
   // Set-rule violations other than "empty" ("empty" is the gateEmpty case).
   const setRuleError = setError && setError.key !== "empty" ? setError : null;
@@ -134,6 +140,17 @@ function Gs1Builder({ objectId }: { objectId: string }) {
                 </code>
               </div>
             </section>
+          )}
+
+          {compliance && compliance.issues.length > 0 && (
+            <ul className="flex flex-col gap-1 text-[11px] text-warning">
+              {compliance.issues.map((issue) => (
+                <li key={`${issue.code}:${issue.ai ?? ""}`} className="break-all">⚠ {issue.detail}</li>
+              ))}
+            </ul>
+          )}
+          {compliance && compliance.isUdi && compliance.ok && compliance.issues.length === 0 && (
+            <p className="text-[11px] text-emerald-600">UDI ✓ (01 + PI) · {compliance.hri}</p>
           )}
         </div>
       </div>

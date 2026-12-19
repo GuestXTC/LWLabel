@@ -1,4 +1,5 @@
 import { isValidVariablePrompt, isWritableSlot } from "../../../types/Variable";
+import { isRfidWriteBank, isRfidWriteFormat, isRfidWriteOperation, RFID_WRITE_BLOCK_RANGE, RFID_WRITE_LENGTH_RANGE } from "../../../types/LabelConfig";
 import { applySerialToLeaf } from "../../../registry/serialField";
 import { getEntry, isGs1Active } from "../../../registry";
 import { classifyField } from "../../variableField";
@@ -66,6 +67,9 @@ export function createFieldHandlers(
   const { closeField, appendComment } = helpers;
   const { labelConfig } = s.result;
   const { dots, dotsOrUndef } = dotsFor(s);
+
+  // ^RFo,f,b,n,m armed by a well-formed command; the next ^FD carries its payload.
+  let rfidCapture: { operation: "W" | "L"; format: "A" | "H" | "E"; block: number; length: number; bank: "E" | "A" | "0" | "1" | "2" | "3" } | null = null;
 
   // Shared by ^FD and ^FV (data-equivalent per spec).
   // Only under ^FH, which the spec puts ahead of the data it decodes.
@@ -194,8 +198,23 @@ export function createFieldHandlers(
     },
 
     // ── Field data / separator ────────────────────────────────────────────
+    RF(p) {
+      rfidCapture = null;
+      if (p.length !== 5 || s.field.fieldType !== null) return;
+      const operation = (p[0] ?? "").toUpperCase();
+      const format = (p[1] ?? "").toUpperCase();
+      const bank = (p[4] ?? "").toUpperCase();
+      const block = Number(p[2]);
+      const length = Number(p[3]);
+      if (!isRfidWriteOperation(operation) || !isRfidWriteFormat(format) || !isRfidWriteBank(bank)) return;
+      if (!Number.isInteger(block) || block < RFID_WRITE_BLOCK_RANGE.min || block > RFID_WRITE_BLOCK_RANGE.max) return;
+      if (!Number.isInteger(length) || length < RFID_WRITE_LENGTH_RANGE.min || length > RFID_WRITE_LENGTH_RANGE.max) return;
+      rfidCapture = { operation, format, block, length, bank };
+      labelConfig.rfidWrite = { ...rfidCapture, data: "" };
+    },
     FD(_, rest) {
       setFieldData(rest);
+      if (rfidCapture && s.field.encodesTag) labelConfig.rfidWrite = { ...rfidCapture, data: stripDataLineBreaks(rest) };
     },
     // ^FV: data-equivalent of ^FD for variable fields (spec p.207; the only
     // delta is print-time clearing under ^MC reuse, which we don't model).
@@ -205,6 +224,7 @@ export function createFieldHandlers(
     },
     FS() {
       closeField();
+      rfidCapture = null;
       s.format.fhActive = false;
       s.field.positionIsFT = false;
       // Drop any per-field pending state that the flush left intact.

@@ -25,6 +25,8 @@ export type MenuItemId =
   | 'importCsv'
   | 'connectData'
   | 'output'
+  | 'printStation'
+  | 'firstArticle'
   | 'undo'
   | 'redo'
   | 'github'
@@ -77,7 +79,12 @@ export interface MenuFlags extends OutputFacts {
   includeQuit: boolean;
 }
 
-export function buildMenuModel(t: Translations, f: MenuFlags): MenuModel {
+export function buildMenuModel(
+  t: Translations,
+  f: MenuFlags,
+  printStationLabel = 'Print station',
+  firstArticleLabel = 'First-article check',
+): MenuModel {
   const live = !f.sourceEditing;
   const file: MenuSection[] = [
     [
@@ -97,6 +104,8 @@ export function buildMenuModel(t: Translations, f: MenuFlags): MenuModel {
         : []),
       // The dialog carries the file exports too, so the menu names the one door to all of them.
       { id: 'output', label: t.zebraPrint.outputHeading, enabled: anyProducible(f) },
+      { id: 'printStation', label: printStationLabel, enabled: f.documentEmits && live },
+      { id: 'firstArticle', label: firstArticleLabel, enabled: f.hasObjects && live },
     ],
     [
       { id: 'openDesign', label: t.app.openDesign, enabled: live },

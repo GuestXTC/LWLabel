@@ -53,9 +53,11 @@ import {
   addVersion,
   archiveTemplate,
   createTemplate,
+  diffVersions,
   getTemplateWithCurrent,
   getVersion,
   listTemplates,
+  listVariants,
   listVersions,
   publishTemplate,
   rollback,
@@ -216,6 +218,8 @@ const templateSchema = z.object({
   dpi: z.number().int(),
   status: templateStatusSchema,
   currentVersion: z.number().int(),
+  variantGroup: z.string().nullable(),
+  variantLabel: z.string().nullable(),
   createdAt: z.string(),
   updatedAt: z.string(),
 });
@@ -417,6 +421,8 @@ const templateRoutes = {
               designFile: designFileSchema,
               note: z.string().optional(),
               author: z.string().optional(),
+              variantGroup: z.string().min(1).optional(),
+              variantLabel: z.string().min(1).optional(),
             },
             INSIDE_DESIGN_FILE,
           ),
@@ -559,6 +565,38 @@ const templateRoutes = {
       ...refusals,
     },
   }),
+  variants: createRoute({
+    method: "get",
+    operationId: "listTemplateVariants",
+    path: "/templates/{id}/variants",
+    summary: "Size variants in the same family as this template",
+    security: [{ bearerAuth: [] }],
+    request: { params: idParams },
+    responses: {
+      200: json(z.object({ group: z.string().nullable(), variants: z.array(templateSchema) }), "Variants in the family"),
+      404: json(toolErrorSchema, "No template with this id"),
+      ...refusals,
+    },
+  }),
+  diff: createRoute({
+    method: "get",
+    operationId: "diffTemplateVersions",
+    path: "/templates/{id}/diff",
+    summary: "Structural diff between two versions",
+    security: [{ bearerAuth: [] }],
+    request: {
+      params: idParams,
+      query: z.object({
+        from: z.string().regex(/^\d+$/, "must be a version number"),
+        to: z.string().regex(/^\d+$/, "must be a version number"),
+      }),
+    },
+    responses: {
+      200: json(z.object({ diff: z.unknown() }), "Version diff"),
+      404: json(toolErrorSchema, "No such template or version"),
+      ...refusals,
+    },
+  }),
 };
 
 /** The app without a listener, so tests drive it through `app.request()`. */
@@ -667,6 +705,17 @@ export function createApp({ token, version, printers, db, corsOrigins = [...DEFA
     return c.json(rollback(db, id, versionOf(version)), 200);
   });
   app.openapi(templateRoutes.publish, (c) => c.json(publishTemplate(db, c.req.valid("param").id), 200));
+  app.openapi(templateRoutes.variants, (c) => {
+    const { id } = c.req.valid("param");
+    const variants = listVariants(db, id);
+    const template = getTemplateWithCurrent(db, id).template;
+    return c.json({ group: template.variantGroup ?? template.id, variants }, 200);
+  });
+  app.openapi(templateRoutes.diff, (c) => {
+    const { id } = c.req.valid("param");
+    const { from, to } = c.req.valid("query");
+    return c.json({ diff: diffVersions(db, id, versionOf(from), versionOf(to)) }, 200);
+  });
 
   // The answer leaves out host and port, since a printer is named by id.
   app.openapi(routes.printers, (c) => c.json({ printers: [...printers.values()].map(({ id, name }) => ({ id, name })) }, 200));

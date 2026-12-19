@@ -14,12 +14,15 @@ export interface SqliteProfile extends DbProfileBase {
  *  SslMode in Rust). `prefer` = opportunistic with plaintext fallback. */
 export type DbSslMode = 'disable' | 'prefer' | 'require' | 'verify-full';
 
+/** Supported server dialects. Each maps to a Rust `DbSpec` variant. */
+export type NetworkDbDriver = 'postgres' | 'mysql' | 'mssql';
+
 /** Network profile. Deliberately WITHOUT a password field: that lives in the
  *  OS keychain under `db-profile-<id>` and is only ever read back in Rust. */
 export interface NetworkDbProfile extends DbProfileBase {
-  driver: 'postgres' | 'mysql';
+  driver: NetworkDbDriver;
   host: string;
-  /** Driver default (5432/3306) when unset. */
+  /** Driver default (5432/3306/1433) when unset. */
   port?: number;
   database: string;
   user: string;
@@ -54,7 +57,7 @@ export interface DbQuery {
 type DbSpec =
   | { driver: 'sqlite'; path: string }
   | {
-      driver: 'postgres' | 'mysql';
+      driver: NetworkDbDriver;
       host: string;
       port?: number;
       database: string;

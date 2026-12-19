@@ -38,8 +38,15 @@ describe("openDb", () => {
     first.close();
     const second = openDb(file);
     const rows = second.prepare("SELECT version FROM schema_migrations ORDER BY version").all() as { version: number }[];
-    expect(rows.map((row) => row.version)).toEqual([1]);
+    expect(rows.map((row) => row.version)).toEqual([1, 2]);
     second.close();
+  });
+
+  it("adds the variant columns to templates", () => {
+    const db = openDb(":memory:");
+    const cols = (db.prepare("PRAGMA table_info(templates)").all() as { name: string }[]).map((c) => c.name);
+    expect(cols).toEqual(expect.arrayContaining(["variant_group", "variant_label"]));
+    db.close();
   });
 
   it("cascades a template into its versions", () => {

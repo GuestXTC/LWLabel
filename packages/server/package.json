@@ -5,8 +5,10 @@
   "type": "module",
   "scripts": {
     "start": "tsx src/index.ts",
+    "cli": "tsx src/cli.ts",
     "build:bundle": "node ../../scripts/sea/build.mjs --name zplab-server --bundle-only",
     "build:sea": "node ../../scripts/sea/build.mjs --name zplab-server",
+    "build:cli": "node ../../scripts/sea/build.mjs --name lwlabel --entry src/cli.ts",
     "smoke:sea": "node scripts/smoke-sea.mjs"
   },
   "dependencies": {

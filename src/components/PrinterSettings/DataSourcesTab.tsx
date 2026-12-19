@@ -295,6 +295,7 @@ export function DataSourcesTab() {
                       { value: 'sqlite', label: tv.dbDriverSqlite },
                       { value: 'postgres', label: tv.dbDriverPostgres },
                       { value: 'mysql', label: tv.dbDriverMysql },
+                      { value: 'mssql', label: 'SQL Server (MSSQL)' },
                     ],
                   },
                 ]}

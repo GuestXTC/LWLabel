@@ -201,7 +201,9 @@ export const selectEditorFrozen = (s: LabelState): boolean =>
  *  no different from a single label: needs loaded rows and at least one LIVE
  *  binding (else an all-orphan mapping just prints N identical defaults). */
 export const selectBatchInputs = (
-  s: Pick<LabelState, "dataset" | "columnMapping" | "variables">,
+  s: Pick<LabelState, "dataset" | "columnMapping" | "variables"> & {
+    datasetRowSelection?: number[] | null;
+  },
 ): { dataset: Dataset; mapping: ColumnMapping } | null => {
   const { dataset, columnMapping } = s;
   if (!dataset || dataset.rows.length === 0) return null;
@@ -210,7 +212,20 @@ export const selectBatchInputs = (
     (v) => boundColumnIndex(v, dataset, columnMapping) !== -1,
   );
   if (!hasLiveBinding) return null;
-  return { dataset: dataset, mapping: columnMapping };
+  const selection = s.datasetRowSelection ?? null;
+  if (selection === null) return { dataset: dataset, mapping: columnMapping };
+  const rows = selection.reduce<Dataset['rows']>((acc, index) => {
+    const row = Number.isInteger(index) ? dataset.rows[index] : undefined;
+    if (row) acc.push(row);
+    return acc;
+  }, []);
+  if (rows.length === 0) return null;
+  const selectedDataset: Dataset = {
+    ...dataset,
+    rows,
+    activeRowIndex: Math.max(0, Math.min(dataset.activeRowIndex, rows.length - 1)),
+  };
+  return { dataset: selectedDataset, mapping: columnMapping };
 };
 
 /** Boolean form of {@link selectBatchInputs}. */

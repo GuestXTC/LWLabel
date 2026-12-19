@@ -44,6 +44,7 @@ import { backgroundFillZpl } from './backgroundFill';
 import { emittedAnchorDots } from './emittedAnchor';
 import { formatFontDownloadFromPath } from './customFonts';
 import { graphicUploadLine, storedGraphicShips, uploadKey, type ImageProps } from '../registry/image';
+import { rfidWriteCommand } from './rfidWrite';
 
 function formatDownloadObject(m: CustomFontMapping): string | undefined {
   if (!m.embedInZpl || !m.path) return undefined;
@@ -1409,7 +1410,9 @@ function generateZplBlock(
     '^CI28',
   );
 
-  if (label.mediaMode) lines.push(`^MM${label.mediaMode}`);
+  if (label.mediaMode) {
+    lines.push(`^MM${label.mediaMode}${label.mediaModePrepeel ? `,${label.mediaModePrepeel}` : ''}`);
+  }
   if (label.mediaType) lines.push(`^MT${label.mediaType}`);
   if (label.mediaTracking) lines.push(`^MN${label.mediaTracking}`);
 
@@ -1434,6 +1437,15 @@ function generateZplBlock(
       label.rfidWritePower?.toString() ?? '',
     ]);
     lines.push(`^RW${slots.join(',')}`);
+  }
+  if (label.rfidWrite) {
+    const write = label.rfidWrite;
+    lines.push(
+      rfidWriteCommand(write, (name) => {
+        const v = row.variables.find((item) => item.name === name || baseVariableOf(item)?.name === name);
+        return v?.defaultValue;
+      }),
+    );
   }
   if (label.maxLabelLength !== undefined) lines.push(`^ML${label.maxLabelLength}`);
   // Positional pair; default the unset slot to "N" (no motion).
@@ -1511,9 +1523,10 @@ function generateZplBlock(
   const pause = label.pauseCount ?? 0;
   const reps = label.replicates ?? 0;
   const override = label.overridePauseCount ?? 'N';
-  const pqExtended = pause !== 0 || reps !== 0 || override !== 'N';
+  const cutAfterVoid = label.cutAfterVoid;
+  const pqExtended = pause !== 0 || reps !== 0 || override !== 'N' || cutAfterVoid !== undefined;
   if (pqExtended) {
-    lines.push(`^PQ${pq},${pause},${reps},${override}`);
+    lines.push(`^PQ${pq},${pause},${reps},${override}${cutAfterVoid !== undefined ? `,${cutAfterVoid}` : ''}`);
   } else if (pq > 1) {
     lines.push(`^PQ${pq}`);
   }

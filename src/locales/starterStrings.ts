@@ -429,6 +429,30 @@ const TEMPLATES: Record<string, { name: Tri; description: Tri }> = {
       'zh-hant': '含批號與有效期的 GS1 DataMatrix 唯一識別。',
     },
   },
+  'udi-gs1-datamatrix': {
+    name: { en: 'UDI GS1 DataMatrix label', 'zh-hans': 'UDI GS1 DataMatrix 标签', 'zh-hant': 'UDI GS1 DataMatrix 標籤' },
+    description: {
+      en: 'UDI DataMatrix with DI, lot, expiry and serial.',
+      'zh-hans': '带 DI、批号、有效期与序列号的 UDI DataMatrix。',
+      'zh-hant': '帶 DI、批號、有效期與序號的 UDI DataMatrix。',
+    },
+  },
+  'gs1-batch-expiry': {
+    name: { en: 'GS1 batch & expiry label', 'zh-hans': 'GS1 批号有效期标签', 'zh-hant': 'GS1 批號有效期標籤' },
+    description: {
+      en: 'GS1 DataMatrix with GTIN, batch and expiry plus HRI.',
+      'zh-hans': '含 GTIN、批号、有效期的 GS1 DataMatrix 及可读文本。',
+      'zh-hant': '含 GTIN、批號、有效期的 GS1 DataMatrix 及可讀文字。',
+    },
+  },
+  'gs1-sscc-pallet': {
+    name: { en: 'GS1 SSCC pallet label', 'zh-hans': 'GS1 SSCC 托盘标签', 'zh-hant': 'GS1 SSCC 棧板標籤' },
+    description: {
+      en: 'Logistics label with SSCC-18, GTIN and count.',
+      'zh-hans': '含 SSCC-18、GTIN 与数量的物流托盘标签。',
+      'zh-hant': '含 SSCC-18、GTIN 與數量的物流棧板標籤。',
+    },
+  },
   'syringe-label': {
     name: { en: 'Syringe prep label', 'zh-hans': '注射器配制标签', 'zh-hant': '注射器配製標籤' },
     description: {

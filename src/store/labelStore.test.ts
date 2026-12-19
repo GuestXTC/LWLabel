@@ -41,6 +41,7 @@ function reset() {
     pasteCount: 0,
     variables: [],
     dataset: null,
+    datasetRowSelection: null,
     dataSourceRef: null,
     dbProfiles: [],
     datasetFetchToken: 0,
@@ -2471,6 +2472,30 @@ describe('dataset', () => {
     // Re-point to a live header.
     state().setColumnMapping({ bindings: { [varId]: 'sku' }, headerSnapshot: ['sku'] });
     expect(selectBatchInputs(state())).not.toBeNull();
+  });
+
+  it('selectBatchInputs narrows rows to the selected subset and resets with the dataset', () => {
+    const varId = defined(state().addVariable({ name: 'sku' }));
+    state().loadDataset(sampleResult);
+    state().setColumnMapping({ bindings: { [varId]: 'sku' }, headerSnapshot: ['sku'] });
+    state().setDatasetRowSelection([2, 0, 0, 99]);
+
+    expect(state().datasetRowSelection).toEqual([0, 2]);
+    expect(selectBatchInputs(state())?.dataset.rows).toEqual([
+      ['A1', '10'],
+      ['C3', '7'],
+    ]);
+    expect(state().dataset?.rows).toHaveLength(3);
+
+    state().setDatasetRowSelection([]);
+    expect(selectBatchInputs(state())).toBeNull();
+
+    state().setDatasetRowSelection([0, 1, 2]);
+    expect(state().datasetRowSelection).toBeNull();
+
+    state().setDatasetRowSelection([1]);
+    state().loadDataset(sampleResult);
+    expect(state().datasetRowSelection).toBeNull();
   });
 
   it('loadFetchedDataset forces mapping review for a headerless mapping', async () => {
