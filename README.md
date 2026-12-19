@@ -21,7 +21,7 @@ This project is built on the open-source **ZPLab** project (MIT, by u8array). In
 - Variables, CSV, Excel, and database batch data.
 - GS1 and EAN/UPC content builders with validation.
 - QR / Data Matrix / Aztec content builders: URLs, Wi-Fi, contacts, email, phone, SMS, coordinates, and GS1 Digital Link for QR and Data Matrix.
-- 37 UI languages, light / dark themes.
+- 37 interface languages, light / dark themes.
 - Built-in MCP server on desktop for connecting local AI assistants.
 - **Built-in AI assistant**: supports online providers (DeepSeek, Qwen DashScope-compatible mode, SiliconFlow, OpenRouter, Kimi, Zhipu, OpenAI, etc.) and local runtimes (LM Studio, Ollama; OpenAI-compatible `/v1`, just change the Base URL). The model only outputs constrained template JSON / structured edit operations / field mappings, which are validated by LWLabel's schema, out-of-bounds and overlap checks, serialization, and ZPL rendering before touching the canvas; edits can be undone in one step. Supports streaming output, automatic fallback providers, API keys stored in the system credential store, a separately configured vector model, and token usage estimation.
 
