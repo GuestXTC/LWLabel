@@ -6,10 +6,12 @@ import {
   addVersion,
   archiveTemplate,
   createTemplate,
+  diffVersions,
   getTemplate,
   getTemplateWithCurrent,
   getVersion,
   listTemplates,
+  listVariants,
   listVersions,
   publishTemplate,
   rollback,
@@ -140,5 +142,71 @@ describe("template metadata", () => {
     const gone = archiveTemplate(db, template.id);
     expect(gone.status).toBe("archived");
     expect(() => publishTemplate(db, template.id)).toThrow(/archived/);
+  });
+
+  it("locks approved templates until they are switched back to draft", () => {
+    const template = seed();
+    publishTemplate(db, template.id);
+    expect(() => addVersion(db, template.id, { designFile: sheet })).toThrow(/locked/);
+    expect(() => rollback(db, template.id, 1)).toThrow(/locked/);
+    expect(() => addVersion(db, template.id, { designFile: sheet })).toThrow(TemplateError);
+    updateTemplate(db, template.id, { status: "draft" });
+    expect(addVersion(db, template.id, { designFile: sheet }).version).toBe(2);
+  });
+
+  it("keeps size variants in one family and lists them together", () => {
+    const master = seed();
+    const small = createTemplate(db, {
+      name: "箱贴 A 小号",
+      designFile: sheet,
+      variantGroup: master.id,
+      variantLabel: "60×40",
+    });
+    expect(small.variantGroup).toBe(master.id);
+    expect(small.variantLabel).toBe("60×40");
+    expect(listVariants(db, master.id).map((t) => t.id).sort()).toEqual([master.id, small.id].sort());
+    expect(listVariants(db, small.id).map((t) => t.id).sort()).toEqual([master.id, small.id].sort());
+  });
+});
+
+describe("diffVersions", () => {
+  it("reports identical copies as identical", () => {
+    const template = seed();
+    const diff = diffVersions(db, template.id, 1, 1);
+    expect(diff.identical).toBe(true);
+    expect(diff.changed).toEqual([]);
+  });
+
+  it("reports label, object and variable changes between versions", () => {
+    const template = seed();
+    const base = structuredClone(sheet) as unknown as {
+      label: Record<string, unknown>;
+      pages: { objects: { id?: string; type?: string; props?: Record<string, unknown> }[] }[];
+      variables?: { id?: string; name?: string; defaultValue?: unknown }[];
+    };
+    const firstObj = base.pages[0]?.objects[0];
+    const firstId = firstObj?.id ?? "obj-1";
+    if (firstObj) firstObj.id = firstId;
+    const edited = structuredClone(base);
+    edited.label.heightMm = 70;
+    const target = edited.pages[0]?.objects[0];
+    if (target) {
+      target.props = { ...(target.props ?? {}), content: "改过了" };
+    }
+    edited.pages[0]?.objects.push({ id: "new-object", type: "text", props: { content: "新增" } });
+    edited.variables = [{ id: "v1", name: "lot", defaultValue: "A1" }];
+    const v2 = structuredClone(base);
+    v2.variables = [];
+    addVersion(db, template.id, { designFile: v2 as unknown as DesignFileJson });
+    addVersion(db, template.id, { designFile: edited as unknown as DesignFileJson });
+
+    const diff = diffVersions(db, template.id, 2, 3);
+    expect(diff.identical).toBe(false);
+    expect(diff.labelChanges).toEqual([{ path: "heightMm", from: 50, to: 70 }]);
+    expect(diff.variables.added).toContain("lot");
+    expect(diff.added).toEqual([{ id: "new-object", type: "text" }]);
+    if (target) {
+      expect(diff.changed.some((c) => c.id === firstId && c.fields.some((f) => f.path === "props"))).toBe(true);
+    }
   });
 });

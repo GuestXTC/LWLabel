@@ -5,3 +5,8 @@ import { printQueue } from '../lib/printQueue';
 export function usePrintQueue() {
   return useSyncExternalStore(printQueue.subscribe, printQueue.getSnapshot, printQueue.getSnapshot);
 }
+
+/** Whether the local queue is paused after a failure (or manually). */
+export function usePrintQueuePaused() {
+  return useSyncExternalStore(printQueue.subscribe, printQueue.getPaused, printQueue.getPaused);
+}

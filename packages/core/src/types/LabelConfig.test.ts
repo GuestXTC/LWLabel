@@ -21,16 +21,16 @@ describe('LABEL_CONFIG_FIELDS derivations', () => {
   it('derives PER_LABEL_ZPL_FIELDS', () => {
     expect(sorted(PER_LABEL_ZPL_FIELDS)).toEqual(
       sorted([
-        'mediaMode', 'mediaType', 'mediaTracking', 'maxLabelLength',
+        'mediaMode', 'mediaModePrepeel', 'mediaType', 'mediaTracking', 'maxLabelLength',
         'mediaFeedPowerUp', 'mediaFeedHeadClose', 'suppressBackfeed', 'backfeedSequence',
         'printOrientation', 'mirror', 'printSpeed', 'slewSpeed', 'backfeedSpeed',
         'darkness', 'instantDarkness',
         'labelHomeX', 'labelHomeY', 'labelTop', 'labelShift',
-        'printQuantity', 'pauseCount', 'replicates', 'overridePauseCount',
+        'printQuantity', 'pauseCount', 'replicates', 'overridePauseCount', 'cutAfterVoid',
         'mapClear', 'slewDotRows', 'slewToHome', 'programmablePause',
         'rfidTagType', 'rfidPosition', 'rfidVoidLength', 'rfidRetries',
         'rfidErrorHandling', 'rfidVoidSpeed', 'rfidEpcBits', 'rfidEpcPartitions',
-        'rfidReadPower', 'rfidWritePower',
+        'rfidReadPower', 'rfidWritePower', 'rfidWrite',
       ]),
     );
   });
@@ -38,8 +38,8 @@ describe('LABEL_CONFIG_FIELDS derivations', () => {
   it('derives PER_FORMAT_ZPL_FIELDS', () => {
     expect(sorted(PER_FORMAT_ZPL_FIELDS)).toEqual(
       sorted([
-        'printQuantity', 'pauseCount', 'replicates', 'overridePauseCount',
-        'slewDotRows', 'slewToHome', 'programmablePause', 'mapClear', 'jmDensity',
+        'printQuantity', 'pauseCount', 'replicates', 'overridePauseCount', 'cutAfterVoid',
+        'slewDotRows', 'slewToHome', 'programmablePause', 'mapClear', 'jmDensity', 'rfidWrite',
       ]),
     );
   });

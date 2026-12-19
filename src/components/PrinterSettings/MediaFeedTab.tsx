@@ -10,7 +10,8 @@ import {
   ZplEnumSubCustomSelect,
   ZplField,
 } from "./zplFieldPrimitives";
-import { fieldGridCols, fieldGridCell } from "../ui/formStyles";
+import { fieldGridCols, fieldGridCell, sectionHeadingCls } from "../ui/formStyles";
+import { deviceControlStrings } from "../../locales/deviceControlStrings";
 
 const BACKFEED_VALUE_STRINGS = [...BACKFEED_SEQUENCE_VALUES, ...BACKFEED_PERCENT_VALUES.map(String)];
 
@@ -65,6 +66,8 @@ export function MediaFeedTab() {
   const label = useLabelStore((s) => s.label);
   const setLabelConfig = useLabelStore((s) => s.setLabelConfig);
   const loc = t.printerSettings.mediaFeed;
+  const locale = useLabelStore((s) => s.locale);
+  const dc = deviceControlStrings(locale);
 
   return (
     <div className="flex flex-col gap-4">
@@ -79,6 +82,27 @@ export function MediaFeedTab() {
           optionLabel={(m) => loc[MEDIA_MODE_LABEL_KEYS[m]]}
         />
       </RegionFocus>
+
+      {/* Cutter / peel-off behaviour: prepeel is the second ^MM param
+          and cut-after-void is the fifth ^PQ param. */}
+      <section className="flex flex-col gap-3 border-t border-border pt-3">
+        <h3 className={sectionHeadingCls}>{dc.cutterHeading}</h3>
+        <ZplCheckbox
+          text={dc.prepeel}
+          command="^MM"
+          checked={label.mediaModePrepeel === "Y"}
+          onChange={(v) => setLabelConfig({ mediaModePrepeel: v ? "Y" : undefined })}
+        />
+        <p className="text-xs text-muted">{dc.prepeelHint}</p>
+        <ZplCheckbox
+          text={dc.cutAfterVoid}
+          command="^PQ"
+          checked={label.cutAfterVoid === "Y"}
+          onChange={(v) => setLabelConfig({ cutAfterVoid: v ? "Y" : undefined })}
+        />
+        <p className="text-xs text-muted">{dc.cutAfterVoidHint}</p>
+        <p className="text-xs text-muted">{dc.cutterHint}</p>
+      </section>
 
       <RegionFocus region="printhead">
         <ZplEnumCustomSelect

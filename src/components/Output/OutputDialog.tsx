@@ -1,5 +1,5 @@
 import { XMarkIcon } from "@heroicons/react/16/solid";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { useT } from "../../hooks/useT";
 import { DialogShell } from "../ui/DialogShell";
 import { RadioOption } from "../ui/RadioOption";
@@ -41,6 +41,16 @@ import type { PreflightReport } from "../../lib/preflightApi";
 import { applyAutoFixes, autoFixableIssues } from "../../lib/preflightFix";
 import type { LocalChannel } from "../../lib/printChannel";
 import { PrintFormRuntimeStep } from "./PrintFormRuntimeStep";
+import { planImpositionRun, type ImpositionRequest } from "@zplab/core/lib/imposition";
+import { impositionStrings } from "../../locales/impositionStrings";
+
+type SheetPreset = "a4p" | "a4l" | "a3p" | "letter" | "custom";
+const SHEET_PRESETS: Record<Exclude<SheetPreset, "custom">, { width: number; height: number }> = {
+  a4p: { width: 210, height: 297 },
+  a4l: { width: 297, height: 210 },
+  a3p: { width: 297, height: 420 },
+  letter: { width: 216, height: 279 },
+};
 
 interface Props {
   /** Read at the click, because a mapped dataset regenerates the code for every data row. */
@@ -53,7 +63,7 @@ interface Props {
   onPrintTspl?: (printer: string) => Promise<void>;
   /** T4.6 通道分派：按设备能力表或手动覆盖决定 native/raw/gdi。 */
   onPrintChannel?: (printer: string, channel: LocalChannel, profileId: string) => Promise<"queued" | "sent">;
-  onExportPdf: (scope: PdfScope) => void;
+  onExportPdf: (scope: PdfScope, imposition?: ImpositionRequest) => void;
   onExportPng: () => void;
   /** 右栏预览取当前画布图像；缺省时右栏显示占位。 */
   capturePreview?: () => Promise<Blob | null>;
@@ -82,6 +92,20 @@ export function OutputDialog({ zpl, source, facts, onClose, onPrintImage, onPrin
   const setOutputChoice = useLabelStore((s) => s.setOutputChoice);
   const printForm = useLabelStore((s) => s.printForm);
   const variables = useLabelStore((s) => s.variables);
+  const locale = useLabelStore((s) => s.locale);
+  const labelWidthMm = useLabelStore((s) => s.label.widthMm);
+  const labelHeightMm = useLabelStore((s) => s.label.heightMm);
+  const pageCount = useLabelStore((s) => s.pages.length);
+  const imp = useMemo(() => impositionStrings(locale), [locale]);
+  const [impose, setImpose] = useState(false);
+  const [sheetPreset, setSheetPreset] = useState<SheetPreset>("a4p");
+  const [customWidth, setCustomWidth] = useState(210);
+  const [customHeight, setCustomHeight] = useState(297);
+  const [impMargin, setImpMargin] = useState(2);
+  const [impGap, setImpGap] = useState(2);
+  const [impColumns, setImpColumns] = useState(0);
+  const [impRotate, setImpRotate] = useState(true);
+  const [impOptimize, setImpOptimize] = useState(true);
   const setRuntimeAnswers = useLabelStore((s) => s.setRuntimeAnswers);
   // A print form is a label-document feature; setup scripts skip the step.
   const needsFormStep = source === "label" && !!printForm && printForm.fields.length > 0;
@@ -206,10 +230,32 @@ export function OutputDialog({ zpl, source, facts, onClose, onPrintImage, onPrin
     store.selectObject(objectId);
     close();
   };
+  // 拼版只是 PDF 文件的排版选项，不影响打印机里的份数或原始 ZPL。
+  const sheetSize = sheetPreset === "custom" ? { width: customWidth, height: customHeight } : SHEET_PRESETS[sheetPreset];
+  const impositionRequest: ImpositionRequest = {
+    sheetWidthMm: sheetSize.width,
+    sheetHeightMm: sheetSize.height,
+    labelWidthMm,
+    labelHeightMm,
+    marginMm: Math.max(0, impMargin),
+    gapXMm: Math.max(0, impGap),
+    gapYMm: Math.max(0, impGap),
+    columns: impColumns > 0 ? impColumns : null,
+    rows: null,
+    allowRotate: impRotate,
+    optimizeMargins: impOptimize,
+    minMarginMm: 0,
+    minGapMm: 0,
+  };
+  const impositionRun = planImpositionRun(
+    impositionRequest,
+    scope === "batch" ? facts.batchRowCount : facts.pdfCurrentPageOnly ? 1 : pageCount,
+  );
   // The PDF progress dialog takes over from here, and this modal would sit over it.
   const exportPdf = () => {
     close();
-    onExportPdf(scope);
+    if (impose) onExportPdf(scope, impositionRequest);
+    else onExportPdf(scope);
   };
   // The save dialog takes over, and the canvas draws the PNG without asking a renderer.
   const exportPng = () => {
@@ -342,6 +388,120 @@ export function OutputDialog({ zpl, source, facts, onClose, onPrintImage, onPrin
                     </div>
                   </fieldset>
                 )}
+                <section className="flex flex-col gap-2 rounded border border-border p-3">
+                  <label className="flex cursor-pointer items-center gap-2 text-xs text-text">
+                    <input
+                      type="checkbox"
+                      checked={impose}
+                      onChange={(e) => setImpose(e.target.checked)}
+                      className="h-3.5 w-3.5 accent-accent"
+                    />
+                    <span className="font-medium">{imp.section}</span>
+                    <span className="text-muted">· {imp.enable}</span>
+                  </label>
+                  {impose && (
+                    <>
+                      <div className="grid grid-cols-2 gap-2 text-[11px] text-muted">
+                        <label className="flex flex-col gap-1">
+                          <span>{imp.sheet}</span>
+                          <select
+                            value={sheetPreset}
+                            onChange={(e) => setSheetPreset(e.target.value as SheetPreset)}
+                            className="rounded border border-border bg-surface px-2 py-1 text-xs text-text outline-none focus:border-accent"
+                          >
+                            <option value="a4p">{imp.a4Portrait}</option>
+                            <option value="a4l">{imp.a4Landscape}</option>
+                            <option value="a3p">{imp.a3Portrait}</option>
+                            <option value="letter">{imp.letter}</option>
+                            <option value="custom">{imp.custom}</option>
+                          </select>
+                        </label>
+                        <label className="flex flex-col gap-1">
+                          <span>{imp.columns}</span>
+                          <input
+                            type="number"
+                            min={0}
+                            max={20}
+                            value={impColumns}
+                            onChange={(e) => setImpColumns(Math.max(0, Math.min(20, Math.floor(Number(e.target.value) || 0))))}
+                            className="rounded border border-border bg-surface px-2 py-1 text-xs text-text outline-none focus:border-accent"
+                            title={imp.auto}
+                          />
+                        </label>
+                        {sheetPreset === "custom" && (
+                          <>
+                            <label className="flex flex-col gap-1">
+                              <span>{imp.widthMm}</span>
+                              <input
+                                type="number"
+                                min={10}
+                                max={1200}
+                                value={customWidth}
+                                onChange={(e) => setCustomWidth(Number(e.target.value) || 0)}
+                                className="rounded border border-border bg-surface px-2 py-1 text-xs text-text outline-none focus:border-accent"
+                              />
+                            </label>
+                            <label className="flex flex-col gap-1">
+                              <span>{imp.heightMm}</span>
+                              <input
+                                type="number"
+                                min={10}
+                                max={1200}
+                                value={customHeight}
+                                onChange={(e) => setCustomHeight(Number(e.target.value) || 0)}
+                                className="rounded border border-border bg-surface px-2 py-1 text-xs text-text outline-none focus:border-accent"
+                              />
+                            </label>
+                          </>
+                        )}
+                        <label className="flex flex-col gap-1">
+                          <span>{imp.margin}</span>
+                          <input
+                            type="number"
+                            min={0}
+                            max={50}
+                            step={0.5}
+                            value={impMargin}
+                            onChange={(e) => setImpMargin(Number(e.target.value) || 0)}
+                            className="rounded border border-border bg-surface px-2 py-1 text-xs text-text outline-none focus:border-accent"
+                          />
+                        </label>
+                        <label className="flex flex-col gap-1">
+                          <span>{imp.gap}</span>
+                          <input
+                            type="number"
+                            min={0}
+                            max={50}
+                            step={0.5}
+                            value={impGap}
+                            onChange={(e) => setImpGap(Number(e.target.value) || 0)}
+                            className="rounded border border-border bg-surface px-2 py-1 text-xs text-text outline-none focus:border-accent"
+                          />
+                        </label>
+                      </div>
+                      <label className="flex cursor-pointer items-center gap-2 text-[11px] text-muted">
+                        <input type="checkbox" checked={impRotate} onChange={(e) => setImpRotate(e.target.checked)} className="h-3.5 w-3.5 accent-accent" />
+                        <span>{imp.allowRotate}</span>
+                      </label>
+                      <label className="flex cursor-pointer items-center gap-2 text-[11px] text-muted">
+                        <input type="checkbox" checked={impOptimize} onChange={(e) => setImpOptimize(e.target.checked)} className="h-3.5 w-3.5 accent-accent" />
+                        <span>{imp.optimize}</span>
+                      </label>
+                      <p className="text-[11px] text-muted">
+                        {impositionRun.feasible
+                          ? formatTemplate(imp.summaryFmt, {
+                              cols: String(impositionRun.columns),
+                              rows: String(impositionRun.rows),
+                              per: String(impositionRun.perSheet),
+                              sheets: String(impositionRun.sheetsNeeded),
+                              saved: String(impositionRun.savedSheets),
+                              pct: impositionRun.paperSavePct.toFixed(0),
+                            })
+                          : imp.summaryEmpty}
+                      </p>
+                    </>
+                  )}
+                </section>
                 <div className="flex justify-end">
                   <button {...submitsPrintForm} onClick={exportPdf} className={primaryButtonCls}>
                     {scope === "design" && facts.pdfCurrentPageOnly ? t.app.exportPdfCurrentPage : t.app.exportPdf}

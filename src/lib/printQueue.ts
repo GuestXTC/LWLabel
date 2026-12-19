@@ -6,9 +6,10 @@ import { reorderQueued, type ReorderDirection } from '@zplab/core/lib/printJobPl
  *
  * Every queued job carries its own payload, so later edits to the design can
  * never change what an earlier click prints. The runner is strictly serial —
- * one physical printer takes one stream at a time — and a failure never blocks
- * the jobs behind it: it parks the job as `failed` and moves on, so a queue
- * with one dead job still drains.
+ * one physical printer takes one stream at a time. A failed job parks itself as
+ * `failed`; when `pauseOnFailure` is enabled (the app default) the queue pauses
+ * and keeps the remaining jobs queued until the operator calls resume(), so a
+ * misprint can be inspected before the rest of the batch goes out.
  */
 export type PrintJobStatus = 'queued' | 'sending' | 'done' | 'failed';
 export type PrintJobKind = 'zpl' | 'raw';
@@ -45,19 +46,44 @@ export const defaultPrintRunner: PrintRunner = (job) =>
     ? sendRawLocal(job.printer, job.payload as Uint8Array, job.source)
     : sendZplLocal(job.printer, job.payload as string, job.source);
 
+export interface PrintQueueOptions {
+  /** Stop draining queued jobs after a failure until the operator resumes. */
+  pauseOnFailure?: boolean;
+}
+
 export class PrintQueue {
   private readonly run: PrintRunner;
+  private readonly pauseOnFailure: boolean;
   private jobs: readonly PrintJob[] = [];
   private listeners = new Set<() => void>();
   private sequence = 0;
   private running = false;
+  private paused = false;
 
-  constructor(run: PrintRunner = defaultPrintRunner) {
+  constructor(run: PrintRunner = defaultPrintRunner, options: PrintQueueOptions = {}) {
     this.run = run;
+    this.pauseOnFailure = options.pauseOnFailure ?? false;
   }
 
   /** `useSyncExternalStore` contract: same reference between changes. */
   getSnapshot = (): readonly PrintJob[] => this.jobs;
+
+  /** Whether draining is paused (after a failure or via {@link pause}). */
+  getPaused = (): boolean => this.paused;
+
+  pause = (): void => {
+    if (this.paused) return;
+    this.paused = true;
+    this.emit();
+  };
+
+  /** Resumes a paused queue and continues with the next queued job. */
+  resume = (): void => {
+    if (!this.paused) return;
+    this.paused = false;
+    this.emit();
+    void this.drain();
+  };
 
   subscribe = (listener: () => void): (() => void) => {
     this.listeners.add(listener);
@@ -135,6 +161,7 @@ export class PrintQueue {
     this.running = true;
     try {
       for (;;) {
+        if (this.paused) break;
         const next = this.jobs.find((j) => j.status === 'queued');
         if (!next) break;
         this.patch(next.id, { status: 'sending', startedAt: Date.now(), attempts: next.attempts + 1 });
@@ -148,13 +175,21 @@ export class PrintQueue {
           this.patch(next.id, { status: 'done', finishedAt: Date.now() });
         } else {
           this.patch(next.id, { status: 'failed', finishedAt: Date.now(), error: result.message });
+          if (this.pauseOnFailure) {
+            this.paused = true;
+            this.emit();
+            break;
+          }
         }
       }
     } finally {
       this.running = false;
     }
+    // A resume() that raced with the tail of drain() may find running === true;
+    // re-enter once the flag clears so queued work never strands.
+    if (!this.paused && this.jobs.some((j) => j.status === 'queued')) void this.drain();
   }
 }
 
 /** The app's one queue; tests construct their own with a fake runner. */
-export const printQueue = new PrintQueue();
+export const printQueue = new PrintQueue(defaultPrintRunner, { pauseOnFailure: true });

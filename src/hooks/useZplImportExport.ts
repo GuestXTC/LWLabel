@@ -21,6 +21,7 @@ import { sendGdiLocal } from "../lib/localPrint";
 import { currentPrintOrigin } from "../lib/printOrigin";
 import { printQueue } from "../lib/printQueue";
 import { pickChannel, resolvePrinterProfile, type LocalChannel } from "../lib/printChannel";
+import { dpmmForDpi } from "../lib/printDpi";
 import { applyZplOffset, getPrinterOverride, localPrinterOverrideKey, mmToDotsAtDpi, shiftMono } from "../lib/printerOverrides";
 import { errorMessage } from "../lib/errorMessage";
 import type { LabelCanvasHandle } from "../components/Canvas/LabelCanvas";
@@ -90,19 +91,22 @@ export function useZplImportExport(canvasRef: RefObject<LabelCanvasHandle | null
     }
   };
 
-  // TSPL 直发（二次开发）：QR-588 等 TSPL 标签机不认 ZPL。这里把当前页按 203dpi 画成
-  // 1-bit 位图，用 SIZE/GAP/BITMAP/PRINT 直接发原始流，几何与中文都按所见打印。
+  // TSPL 直发（二次开发）：QR-588 等 TSPL 标签机不认 ZPL。按目标机型档案的
+  // 真实打印头 DPI 渲染 1-bit 位图（无档案时回退 203dpi），再发 TSPL 原始流，
+  // 避免 300/600dpi 机器上尺寸缩小或被二次缩放。几何与中文都按所见打印。
   const handlePrintTspl = async (printerSystemName: string) => {
     const s = useLabelStore.getState();
-    const label = { ...currentPageLabel(s), dpmm: 8 };
+    const resolution = await resolvePrinterProfile(printerSystemName);
+    const reportedDpi = resolution.profile?.dpi?.[0] ?? 203;
+    const dpmm = dpmmForDpi(reportedDpi);
+    const label = { ...currentPageLabel(s), dpmm };
     const job = { label, objects: currentObjects(s), variables: printDocumentOf(s).variables, active: buildActiveRow(s.dataset, s.columnMapping, label) };
     const raster = await renderLabelMono("none", job, {
       printTarget: s.printTarget,
       captureCanvas: async (dots) => (await canvasRef.current?.captureLabelDots(dots)) ?? null,
     });
     const override = getPrinterOverride(localPrinterOverrideKey(printerSystemName));
-    const dpi = label.dpmm * 25.4;
-    const shifted = shiftMono(raster, mmToDotsAtDpi(override.offsetXMm, dpi), mmToDotsAtDpi(override.offsetYMm, dpi));
+    const shifted = shiftMono(raster, mmToDotsAtDpi(override.offsetXMm, reportedDpi), mmToDotsAtDpi(override.offsetYMm, reportedDpi));
     const script = tsplFromMono(shifted, {
       widthMm: label.widthMm,
       heightMm: label.heightMm,
@@ -110,7 +114,7 @@ export function useZplImportExport(canvasRef: RefObject<LabelCanvasHandle | null
       density: override.density,
     });
     printQueue.enqueue({
-      title: `TSPL ${label.widthMm}×${label.heightMm} mm`,
+      title: `TSPL ${label.widthMm}×${label.heightMm} mm @ ${Math.round(reportedDpi)} dpi`,
       printer: printerSystemName,
       kind: "raw",
       payload: script,

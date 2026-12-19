@@ -564,6 +564,54 @@ export async function runAiTask(
   return baseFailure("validation", lastErrors, lastScheme);
 }
 
+/** Vision-assisted template creation: send an image (data URL) plus the
+ *  restore prompt to the configured chat schemes and validate the returned
+ *  TemplateDocument through the same create-task validator as text AI. */
+export async function runVisionTemplateTask(
+  prompt: string,
+  imageDataUrl: string,
+  config: AiConfig,
+  callbacks: AiRunCallbacks = {},
+): Promise<{ ok: true; result: ValidatedAiResult; rawText: string; schemeName: string } | { ok: false; errors: string[] }> {
+  const candidates = chatCandidateSchemes(config);
+  if (candidates.length === 0) {
+    return { ok: false, errors: ["尚未配置可用的对话方案，请打开 AI 设置添加方案（在线或本地）并设置默认对话方案"] };
+  }
+  const ctx = currentValidationContext();
+  const retriesAllowed = Math.max(0, Math.min(2, Math.round(config.maxRetries ?? 1)));
+  let messages: AiMessage[] = [
+    { role: "system", content: TEMPLATE_SCHEMA_PROMPT },
+    { role: "user", content: prompt, images: [imageDataUrl] },
+  ];
+  let lastErrors: string[] = [];
+  for (let attempt = 1; attempt <= retriesAllowed + 1; attempt++) {
+    let call: OneCallResult;
+    try {
+      call = await callWithFallback(candidates, messages, buildTemplateJsonSchema(), attempt, callbacks);
+    } catch (e) {
+      return { ok: false, errors: [e instanceof Error ? e.message : String(e)] };
+    }
+    const validation = validateAiOutput("create", call.content, ctx);
+    if (validation.ok) {
+      return { ok: true, result: validation.result, rawText: call.content, schemeName: call.scheme.name };
+    }
+    lastErrors = validation.errors;
+    if (attempt > retriesAllowed) break;
+    callbacks.onRetry?.(validation.errors, attempt);
+    messages = [
+      ...messages,
+      { role: "assistant", content: call.content },
+      {
+        role: "user",
+        content:
+          "上一次输出没有通过 LWLabel 校验，请修复以下问题后重新输出完整 JSON（只输出 JSON，不要解释）：\n" +
+          validation.errors.slice(0, 15).map((e, i) => `${i + 1}. ${e}`).join("\n"),
+      },
+    ];
+  }
+  return { ok: false, errors: lastErrors };
+}
+
 /** Re-validate a manually edited JSON payload (fallback when the model still
  *  fails after retries). */
 export function validateManualJson(task: AiTaskKind, text: string): AiValidation {

@@ -140,6 +140,23 @@ impl AiState {
 pub struct AiMessage {
   pub role: String,
   pub content: String,
+  /// Optional image data URLs (data:image/png;base64,…) for vision models.
+  /// Sent as OpenAI-compatible multimodal content parts, never as an `images` key.
+  #[serde(default, skip_serializing_if = "Vec::is_empty")]
+  pub images: Vec<String>,
+}
+
+/// Wire shape for one chat message: plain text when there are no images, or
+/// an OpenAI-compatible content-part array when images are attached.
+fn wire_message(message: &AiMessage) -> Value {
+  if message.images.is_empty() {
+    return json!({ "role": message.role, "content": message.content });
+  }
+  let mut parts = vec![json!({ "type": "text", "text": message.content })];
+  for url in &message.images {
+    parts.push(json!({ "type": "image_url", "image_url": { "url": url } }));
+  }
+  json!({ "role": message.role, "content": parts })
 }
 
 #[derive(Clone, Debug, Default, Serialize, Deserialize)]
@@ -452,9 +469,10 @@ fn build_chat_body(
   stream: bool,
   structured: bool,
 ) -> Value {
+  let wire_messages: Vec<Value> = messages.iter().map(wire_message).collect();
   let mut body = json!({
     "model": scheme.chat_model,
-    "messages": messages,
+    "messages": wire_messages,
     "stream": stream,
   });
   if let Some(max) = max_tokens {
@@ -1043,6 +1061,7 @@ pub async fn ai_test_connection(
   let probe_messages = vec![AiMessage {
     role: "user".to_string(),
     content: "ping".to_string(),
+    images: Vec::new(),
   }];
   let probe_scheme = AiScheme {
     structured_output: "none".into(),
@@ -1305,6 +1324,25 @@ mod tests {
 
   #[test]
   fn capability_selects_response_format() {
+    let vision = AiMessage {
+      role: "user".into(),
+      content: "describe".into(),
+      images: vec!["data:image/png;base64,AAAA".into()],
+    };
+    let wire = wire_message(&vision);
+    assert_eq!(wire["content"][0]["type"], "text");
+    assert_eq!(wire["content"][1]["type"], "image_url");
+    assert_eq!(
+      wire["content"][1]["image_url"]["url"],
+      "data:image/png;base64,AAAA"
+    );
+    assert!(wire.get("images").is_none());
+    let plain = wire_message(&AiMessage {
+      role: "user".into(),
+      content: "hi".into(),
+      images: Vec::new(),
+    });
+    assert_eq!(plain["content"], "hi");
     let base = AiScheme {
       id: "s".into(),
       name: "s".into(),
@@ -1319,6 +1357,7 @@ mod tests {
     let msgs = vec![AiMessage {
       role: "user".into(),
       content: "hi".into(),
+      images: Vec::new(),
     }];
     let b = build_chat_body(
       &base,

@@ -86,7 +86,7 @@ export function PrintFormRuntimeStep({ printForm, variables, onConfirmed }: Prop
   );
 }
 
-interface FieldProps {
+export interface FieldProps {
   field: PrintFormField;
   label: string;
   value: string;
@@ -95,7 +95,7 @@ interface FieldProps {
   onChange: (value: string) => void;
 }
 
-function RuntimeField({ field, label, value, error, t, onChange }: FieldProps) {
+export function RuntimeField({ field, label, value, error, t, onChange }: FieldProps) {
   if (field.type === 'checkbox') {
     return (
       <div className="flex flex-col gap-1">

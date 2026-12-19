@@ -1179,6 +1179,68 @@ const catalog: StarterTemplate[] = [
         textAt(d, 4, 23, '批号：LOT-0001', 2.8),
         textAt(d, 4, 29, '有效期：2028-12-18', 2.8),
         dmAt(d, 48, 12, '01069012345678921726121810LOT0001', 4, { gs1: true }),
+        textAt(d, 46, 32, '(01)06901234567892', 2.1),
+        textAt(d, 46, 35, '(17)261218 (10)LOT0001', 2.1),
+      ]);
+    },
+  },
+  {
+    id: 'udi-gs1-datamatrix',
+    category: 'healthcare',
+    standard: 'GS1 UDI',
+    widthMm: 70,
+    heightMm: 40,
+    dpmm: 8,
+    build: () => {
+      const d = 8;
+      return design(70, 40, d, [
+        outerFrame(d, 70, 40),
+        textAt(d, 3, 3, 'UDI 医疗器械唯一标识', 3.8, { bold: true }),
+        textAt(d, 3, 9.5, '品名：一次性注射器 5ml', 2.8),
+        textAt(d, 3, 15, '批号：LOT0001', 2.8),
+        textAt(d, 3, 20, '有效期：2027-02-01', 2.8),
+        dmAt(d, 43, 8, '010690123456789217270201\u001d10LOT0001\u001d21SER0001', 4, { gs1: true }),
+        textAt(d, 3, 30, '(01)06901234567892 (17)270201', 2.0),
+        textAt(d, 3, 34, '(10)LOT0001 (21)SER0001', 2.0),
+      ]);
+    },
+  },
+  {
+    id: 'gs1-batch-expiry',
+    category: 'manufacturing',
+    standard: 'GS1-128',
+    widthMm: 70,
+    heightMm: 40,
+    dpmm: 8,
+    build: () => {
+      const d = 8;
+      return design(70, 40, d, [
+        outerFrame(d, 70, 40),
+        textAt(d, 3, 3, '批次 / 有效期标签', 3.8, { bold: true }),
+        textAt(d, 3, 10, '品名：工业乙醇 25L', 2.8),
+        barAt(d, 3, 16, '01069012345678921727020110LOT0001', 12, { gs1: true }),
+        textAt(d, 3, 31, '(01)06901234567892 (17)270201 (10)LOT0001', 2.0),
+      ]);
+    },
+  },
+  {
+    id: 'gs1-sscc-pallet',
+    category: 'logistics',
+    standard: 'GS1 SSCC',
+    widthMm: 100,
+    heightMm: 60,
+    dpmm: 8,
+    build: () => {
+      const d = 8;
+      return design(100, 60, d, [
+        outerFrame(d, 100, 60),
+        textAt(d, 4, 4, '物流单元标签 · SSCC', 4.4, { bold: true }),
+        textAt(d, 4, 11, '发货方：某某制造有限公司', 3.0),
+        textAt(d, 4, 17, '收货方：某某仓储中心', 3.0),
+        barAt(d, 4, 24, '00306141411234567891', 18, { gs1: true }),
+        textAt(d, 4, 45, '(00)306141411234567891', 2.5),
+        textAt(d, 4, 51, '件数：12 箱 · 毛重：86 kg', 2.8),
+        qrAt(d, 82, 44, 'https://example.com/sscc/00306141411234567891', 3),
       ]);
     },
   },

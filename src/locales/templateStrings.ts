@@ -66,6 +66,18 @@ export interface TemplateStrings {
   localFolderPlaceholder: string;
   localRelativePath: string;
   modified: string;
+  lockedHint: string;
+  unlockDraft: string;
+  compareCurrent: string;
+  diffSame: string;
+  diffSummaryFmt: string;
+  diffClose: string;
+  variants: string;
+  createVariant: string;
+  variantWidth: string;
+  variantHeight: string;
+  variantCreate: string;
+  variantCreatedFmt: string;
 }
 
 const en: TemplateStrings = {
@@ -128,6 +140,18 @@ const en: TemplateStrings = {
   localFolderPlaceholder: "Subfolder, e.g. /shipping (optional)",
   localRelativePath: "Relative path",
   modified: "Modified",
+  lockedHint: "Approved templates are locked. Switch back to draft to edit.",
+  unlockDraft: "Switch to draft",
+  compareCurrent: "Compare with current",
+  diffSame: "The two versions are identical.",
+  diffSummaryFmt: "v{from} → v{to}: +{added} added · -{removed} removed · {changed} changed · {label} label · {vars} variable changes",
+  diffClose: "Close diff",
+  variants: "Size variants",
+  createVariant: "Create size variant",
+  variantWidth: "Width (mm)",
+  variantHeight: "Height (mm)",
+  variantCreate: "Create variant",
+  variantCreatedFmt: "Created variant {label}",
 };
 
 const zhHans: TemplateStrings = {
@@ -190,6 +214,18 @@ const zhHans: TemplateStrings = {
   localFolderPlaceholder: "子目录，例如 /箱贴（可留空）",
   localRelativePath: "相对路径",
   modified: "修改时间",
+  lockedHint: "已发布模板已锁定，转回草稿后才能修改。",
+  unlockDraft: "转回草稿",
+  compareCurrent: "与当前对比",
+  diffSame: "两个版本内容相同。",
+  diffSummaryFmt: "v{from} → v{to}：新增 {added} · 删除 {removed} · 修改 {changed} · 标签项 {label} · 变量变更 {vars}",
+  diffClose: "关闭对比",
+  variants: "多尺寸变体",
+  createVariant: "创建尺寸变体",
+  variantWidth: "宽 (mm)",
+  variantHeight: "高 (mm)",
+  variantCreate: "创建变体",
+  variantCreatedFmt: "已创建变体 {label}",
 };
 
 const zhHant: TemplateStrings = {
@@ -252,6 +288,18 @@ const zhHant: TemplateStrings = {
   localFolderPlaceholder: "子目錄，例如 /箱貼（可留空）",
   localRelativePath: "相對路徑",
   modified: "修改時間",
+  lockedHint: "已發布範本已鎖定，轉回草稿後才能修改。",
+  unlockDraft: "轉回草稿",
+  compareCurrent: "與目前版本對比",
+  diffSame: "兩個版本內容相同。",
+  diffSummaryFmt: "v{from} → v{to}：新增 {added} · 刪除 {removed} · 修改 {changed} · 標籤項 {label} · 變數變更 {vars}",
+  diffClose: "關閉對比",
+  variants: "多尺寸變體",
+  createVariant: "建立尺寸變體",
+  variantWidth: "寬 (mm)",
+  variantHeight: "高 (mm)",
+  variantCreate: "建立變體",
+  variantCreatedFmt: "已建立變體 {label}",
 };
 
 const byLocale: Partial<Record<ChromeLocale, TemplateStrings>> = {

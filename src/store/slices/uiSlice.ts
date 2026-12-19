@@ -206,6 +206,12 @@ export interface UiSlice {
   starterLibraryOpen: boolean;
   /** The print-log drawer. Transient as well. */
   printJobsOpen: boolean;
+  /** Result of the last successful first-article scan; only valid while its fingerprint matches the current expected values. */
+  firstArticleVerified: { fingerprint: string; value: string; kind: string; label: string; at: number } | null;
+  /** Operator-facing print station (large form + fixed print controls). Transient. */
+  printStationOpen: boolean;
+  /** First-article (首件) verification dialog. Transient. */
+  firstArticleOpen: boolean;
   /** Cross-component trigger for the output dialog. `null` keeps it closed. */
   outputSource: OutputSource | null;
   /** Session memory only, so a restart begins neutral. */
@@ -270,6 +276,9 @@ export interface UiSlice {
   setTemplateLibraryOpen: (open: boolean) => void;
   setStarterLibraryOpen: (open: boolean) => void;
   setPrintJobsOpen: (open: boolean) => void;
+  setPrintStationOpen: (open: boolean) => void;
+  setFirstArticleOpen: (open: boolean) => void;
+  setFirstArticleVerified: (verified: UiSlice["firstArticleVerified"]) => void;
   openOutput: (source: OutputSource) => void;
   closeOutput: () => void;
   setOutputChoice: (patch: Partial<OutputChoice>) => void;
@@ -355,6 +364,9 @@ function defaultUiPrefs(): UiPrefs {
 
 type DocumentUiReset = Pick<LabelState, 'mappingModalOpen' | 'connectWizardOpen' | 'printerSettingsTab' | 'templateLibraryOpen'
   | 'printJobsOpen'
+  | 'printStationOpen'
+  | 'firstArticleOpen'
+  | 'firstArticleVerified'
   | 'pickingRfidPosition' | 'gs1BuilderObjectId' | 'contentBuilderObjectId' | 'variableBuilderObjectId' | 'propsPreview'>;
 
 /** Reset by every writer that replaces the document: nothing here may outlive the document it was keyed to. */
@@ -365,6 +377,9 @@ export function resetDocumentUi(): DocumentUiReset {
     printerSettingsTab: null,
     templateLibraryOpen: false,
     printJobsOpen: false,
+    printStationOpen: false,
+    firstArticleOpen: false,
+    firstArticleVerified: null,
     pickingRfidPosition: false,
     gs1BuilderObjectId: null,
     contentBuilderObjectId: null,
@@ -392,6 +407,9 @@ export const createUiSlice: StateCreator<LabelState, [], [], UiSlice> = (set, ge
   templateLibraryOpen: false,
   starterLibraryOpen: false,
   printJobsOpen: false,
+  printStationOpen: false,
+  firstArticleOpen: false,
+  firstArticleVerified: null,
   outputSource: null,
   outputChoice: defaultOutputChoice(isDesktopShell),
   gs1BuilderObjectId: null,
@@ -543,6 +561,9 @@ export const createUiSlice: StateCreator<LabelState, [], [], UiSlice> = (set, ge
   setTemplateLibraryOpen: (open) => set({ templateLibraryOpen: open }),
   setStarterLibraryOpen: (open) => set({ starterLibraryOpen: open }),
   setPrintJobsOpen: (open) => set({ printJobsOpen: open }),
+  setPrintStationOpen: (open) => set({ printStationOpen: open }),
+  setFirstArticleOpen: (open) => set({ firstArticleOpen: open }),
+  setFirstArticleVerified: (firstArticleVerified) => set({ firstArticleVerified }),
   openOutput: (source) => set({ outputSource: source }),
   closeOutput: () => set({ outputSource: null }),
   setOutputChoice: (patch) => set((state) => ({ outputChoice: { ...state.outputChoice, ...patch } })),

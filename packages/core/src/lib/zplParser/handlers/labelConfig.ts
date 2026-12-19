@@ -54,6 +54,10 @@ export function createLabelConfigHandlers(
         const o = (p[3] ?? "").toUpperCase();
         if (isYesNo(o)) labelConfig.overridePauseCount = o;
       }
+      if (p.length > 4) {
+        const e = (p[4] ?? "").toUpperCase();
+        if (isYesNo(e)) labelConfig.cutAfterVoid = e;
+      }
     },
     // ^RSt,p,v,n,e,a,c,s (spec p.434-437). Every slot the design carried but
     // we could not adopt is reported: dropping it silently would hide a real
@@ -143,9 +147,13 @@ export function createLabelConfigHandlers(
       // The antenna slot is unmodelled, so any value in it is a loss.
       if (strParam(p[2]) !== "") notePartial(s.result, "^RW");
     },
-    MM(_, rest) {
+    MM(p, rest) {
       const mode = firstChar(rest);
       if (isMediaMode(mode)) labelConfig.mediaMode = mode;
+      if (p.length > 1) {
+        const prepeel = (p[1] ?? "").toUpperCase();
+        if (isYesNo(prepeel)) labelConfig.mediaModePrepeel = prepeel;
+      }
     },
     LS(_, rest) {
       const d = inRange(dotsOrUndef(rest), LABEL_SHIFT_RANGE);

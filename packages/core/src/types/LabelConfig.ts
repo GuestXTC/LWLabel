@@ -45,6 +45,25 @@ export const MEDIA_MODE_VALUES = ['T', 'V', 'D', 'K'] as const;
 export type MediaMode = (typeof MEDIA_MODE_VALUES)[number];
 export const isMediaMode = makeEnumGuard(MEDIA_MODE_VALUES);
 
+/** ^RF write operations that encode a tag: W=write, L=write and lock. */
+export const RFID_WRITE_OPERATIONS = ['W', 'L'] as const;
+export type RfidWriteOperation = (typeof RFID_WRITE_OPERATIONS)[number];
+export const isRfidWriteOperation = makeEnumGuard(RFID_WRITE_OPERATIONS);
+
+/** ^RF data formats: A=ASCII, H=hex, E=EPC. */
+export const RFID_WRITE_FORMATS = ['A', 'H', 'E'] as const;
+export type RfidWriteFormat = (typeof RFID_WRITE_FORMATS)[number];
+export const isRfidWriteFormat = makeEnumGuard(RFID_WRITE_FORMATS);
+
+/** ^RF Gen 2 memory bank selector. */
+export const RFID_WRITE_BANKS = ['E', 'A', '0', '1', '2', '3'] as const;
+export type RfidWriteBank = (typeof RFID_WRITE_BANKS)[number];
+export const isRfidWriteBank = makeEnumGuard(RFID_WRITE_BANKS);
+
+export const RFID_WRITE_BLOCK_RANGE = { min: 0, max: 255 } as const;
+export const RFID_WRITE_LENGTH_RANGE = { min: 1, max: 256 } as const;
+export const RFID_WRITE_DATA_MAX = 512;
+
 /** ^MT media type. T=thermal transfer, D=direct thermal. */
 export const MEDIA_TYPE_VALUES = ['T', 'D'] as const;
 export type MediaType = (typeof MEDIA_TYPE_VALUES)[number];
@@ -267,7 +286,11 @@ export const labelConfigSchema = z.object({
   replicates: z.number().int().min(0).max(99999999).optional(),
   /** ^PQ p4: override pause count (cutter behaviour). */
   overridePauseCount: z.enum(YES_NO_VALUES).optional(),
+  /** ^PQ p5: cut after a voided RFID label. */
+  cutAfterVoid: z.enum(YES_NO_VALUES).optional(),
   mediaMode: z.enum(MEDIA_MODE_VALUES).optional(),
+  /** ^MM p2: prepeel the next label before printing (peel-off mode). */
+  mediaModePrepeel: z.enum(YES_NO_VALUES).optional(),
   // ^LS/^LH/^LT: out-of-range or fractional values predate the bounds and drop instead of refusing the design.
   labelShift: intInRange(LABEL_SHIFT_RANGE).optional().catch(undefined),
   /** ^LH x; field FOs shifted at export so screen == print. */
@@ -350,6 +373,17 @@ export const labelConfigSchema = z.object({
   rfidReadPower: rfidPowerSchema.optional(),
   /** ^RW w: write power. */
   rfidWritePower: rfidPowerSchema.optional(),
+  /** ^RFo,f,b,n,m: write tag data on each label; `data` may carry «variable» markers. */
+  rfidWrite: z
+    .object({
+      operation: z.enum(RFID_WRITE_OPERATIONS),
+      format: z.enum(RFID_WRITE_FORMATS),
+      block: z.number().int().min(RFID_WRITE_BLOCK_RANGE.min).max(RFID_WRITE_BLOCK_RANGE.max),
+      length: z.number().int().min(RFID_WRITE_LENGTH_RANGE.min).max(RFID_WRITE_LENGTH_RANGE.max),
+      bank: z.enum(RFID_WRITE_BANKS),
+      data: z.string().max(RFID_WRITE_DATA_MAX),
+    })
+    .optional(),
 });
 
 export type LabelConfig = z.infer<typeof labelConfigSchema>;
@@ -433,7 +467,9 @@ export const LABEL_CONFIG_FIELDS = {
   pauseCount: { scope: 'perLabel', emits: true, scales: 'never', perFormat: true },
   replicates: { scope: 'perLabel', emits: true, scales: 'never', perFormat: true },
   overridePauseCount: { scope: 'perLabel', emits: true, scales: 'never', perFormat: true },
+  cutAfterVoid: { scope: 'perLabel', emits: true, scales: 'never', perFormat: true },
   mediaMode: { scope: 'perLabel', emits: true, scales: 'never' },
+  mediaModePrepeel: { scope: 'perLabel', emits: true, scales: 'never' },
   labelShift: { scope: 'perLabel', emits: true, scales: 'jmOnly', clamp: LABEL_SHIFT_RANGE },
   labelHomeX: { scope: 'perLabel', emits: true, scales: 'always', clamp: LABEL_HOME_RANGE },
   labelHomeY: { scope: 'perLabel', emits: true, scales: 'always', clamp: LABEL_HOME_RANGE },
@@ -482,6 +518,7 @@ export const LABEL_CONFIG_FIELDS = {
   rfidEpcPartitions: { scope: 'perLabel', emits: true, scales: 'never' },
   rfidReadPower: { scope: 'perLabel', emits: true, scales: 'never' },
   rfidWritePower: { scope: 'perLabel', emits: true, scales: 'never' },
+  rfidWrite: { scope: 'perLabel', emits: true, scales: 'never', perFormat: true },
 } as const satisfies { [K in keyof LabelConfig]-?: SpecFor<K> };
 
 const FIELD_ENTRIES = Object.entries(LABEL_CONFIG_FIELDS) as [

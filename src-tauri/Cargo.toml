@@ -1,6 +1,6 @@
 [package]
 name = "zplab"
-version = "0.0.41"
+version = "0.0.42"
 description = "LWLabel desktop shell"
 authors = ["u8array"]
 license = "MIT"
@@ -38,6 +38,12 @@ keyring = { version = "3", features = ["windows-native", "apple-native", "sync-s
 # Read-only dataset connector (db.rs). Bundled SQLite, no system lib to link;
 # rustls-ring for pg/mysql TLS (aws-lc would drag cmake/nasm into every build).
 sqlx = { version = "0.9", default-features = false, features = ["runtime-tokio", "sqlite", "postgres", "mysql", "tls-rustls-ring"] }
+# Read-only SQL Server (MSSQL) connector (db.rs). Direct TDS wire protocol, so
+# no ODBC driver-manager install is required; rustls matches sqlx.
+tiberius = { version = "0.13", default-features = false, features = ["rustls", "tds80"] }
+# Compat adapter: tiberius speaks futures-util AsyncRead/AsyncWrite, while tokio
+# TcpStream uses the tokio::io traits.
+tokio-util = { version = "0.7", features = ["compat"] }
 # Excel as a plain file reader (excel.rs): ZebraDesigner-parity without the
 # ODBC driver-manager tax.
 calamine = "0.39"

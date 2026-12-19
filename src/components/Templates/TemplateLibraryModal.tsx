@@ -4,7 +4,7 @@ import { serializeDesign } from "@zplab/core/lib/designFile";
 import { designStamp, isConflictStatus, syncStateOf } from "@zplab/core/lib/cloudSync";
 import { useLabelStore } from "../../store/labelStore";
 import { templateStringsFor, type TemplateStrings } from "../../locales/templateStrings";
-import { failureText, type TemplateFailure, type TemplateResult, type TemplateSummary, type TemplateVersionSummary } from "../../lib/templateApi";
+import { failureText, type TemplateFailure, type TemplateResult, type TemplateSummary, type TemplateVersionDiff, type TemplateVersionSummary } from "../../lib/templateApi";
 import * as api from "../../lib/templateApi";
 import { openDocument } from "../../lib/documentTabs";
 import { openLabelFileText } from "../../lib/openLabelFile";
@@ -84,6 +84,11 @@ function CloudTemplatePanel({ t, onClose }: { t: TemplateStrings; onClose: () =>
   const [creating, setCreating] = useState(false);
   const [draftName, setDraftName] = useState("");
   const [draftFolder, setDraftFolder] = useState("/");
+  const [diff, setDiff] = useState<{ tid: string; data: TemplateVersionDiff } | null>(null);
+  const [variants, setVariants] = useState<{ tid: string; items: TemplateSummary[] } | null>(null);
+  const [variantFormOpen, setVariantFormOpen] = useState(false);
+  const [variantW, setVariantW] = useState("60");
+  const [variantH, setVariantH] = useState("40");
   // Live view of the design, so the sync line can tell whether the canvas still
   // matches the version it was saved from.
   const label = useLabelStore((s) => s.label);
@@ -137,8 +142,13 @@ function CloudTemplatePanel({ t, onClose }: { t: TemplateStrings; onClose: () =>
     void api.listTemplateVersions(selected).then((result) => {
       if (alive && result.kind === "ok") setVersions({ tid: selected, items: result.value });
     });
+    void api.listTemplateVariants(selected).then((result) => {
+      if (alive && result.kind === "ok") setVariants({ tid: selected, items: result.value });
+    });
     return () => {
       alive = false;
+      setDiff(null);
+      setVariantFormOpen(false);
     };
   }, [selected]);
 
@@ -281,6 +291,42 @@ function CloudTemplatePanel({ t, onClose }: { t: TemplateStrings; onClose: () =>
     setSelected(row.id);
   };
 
+  const unlock = async (row: TemplateSummary) => {
+    const updated = await run(() => api.updateTemplate(row.id, { status: "draft" }));
+    if (updated) await load();
+  };
+
+  const compare = async (row: TemplateSummary, fromVersion: number) => {
+    const result = await run(() => api.diffTemplateVersions(row.id, fromVersion, row.currentVersion));
+    if (result) setDiff({ tid: row.id, data: result });
+  };
+
+  const createVariant = async (row: TemplateSummary) => {
+    const w = Number(variantW);
+    const h = Number(variantH);
+    if (!(w > 0) || !(h > 0)) return;
+    const design = snapshot() as { label?: Record<string, unknown> };
+    const patched = {
+      ...design,
+      label: { ...(design.label ?? {}), widthMm: w, heightMm: h },
+    };
+    const label = `${w}×${h}`;
+    const created = await run(() =>
+      api.createTemplate({
+        name: `${row.name} ${label}`,
+        folder: row.folder,
+        designFile: patched,
+        variantGroup: row.variantGroup ?? row.id,
+        variantLabel: label,
+      }),
+    );
+    if (!created) return;
+    setVariantFormOpen(false);
+    setNotice(t.variantCreatedFmt.replace("{label}", label));
+    await load();
+    setSelected(created.id);
+  };
+
   const body = () => {
     if (state === "failed" && failure) {
       return (
@@ -389,7 +435,8 @@ function CloudTemplatePanel({ t, onClose }: { t: TemplateStrings; onClose: () =>
                 </button>
                 <button
                   type="button"
-                  disabled={busy || selectedRow.status === "archived"}
+                  disabled={busy || selectedRow.status !== "draft"}
+                  title={selectedRow.status === "approved" ? t.lockedHint : undefined}
                   onClick={() => void saveVersion(selectedRow)}
                   className="rounded border border-border px-2.5 py-1 text-xs text-text hover:bg-surface-2 disabled:opacity-40"
                 >
@@ -397,7 +444,8 @@ function CloudTemplatePanel({ t, onClose }: { t: TemplateStrings; onClose: () =>
                 </button>
                 <button
                   type="button"
-                  disabled={busy || selectedRow.status === "archived"}
+                  disabled={busy || selectedRow.status !== "draft"}
+                  title={selectedRow.status === "approved" ? t.lockedHint : undefined}
                   onClick={() => void importVersion(selectedRow)}
                   className="rounded border border-border px-2.5 py-1 text-xs text-text hover:bg-surface-2 disabled:opacity-40"
                 >
@@ -413,6 +461,17 @@ function CloudTemplatePanel({ t, onClose }: { t: TemplateStrings; onClose: () =>
                     {t.publish}
                   </button>
                 )}
+                {selectedRow.status === "approved" && (
+                  <button
+                    type="button"
+                    disabled={busy}
+                    title={t.lockedHint}
+                    onClick={() => void unlock(selectedRow)}
+                    className="rounded border border-border px-2.5 py-1 text-xs text-text hover:bg-surface-2 disabled:opacity-40"
+                  >
+                    {t.unlockDraft}
+                  </button>
+                )}
                 {selectedRow.status !== "archived" && (
                   <button
                     type="button"
@@ -426,6 +485,55 @@ function CloudTemplatePanel({ t, onClose }: { t: TemplateStrings; onClose: () =>
               </div>
               <div className="min-h-0 flex-1 overflow-auto p-3">
                 <h3 className="mb-2 text-xs font-medium text-text">{t.versions}</h3>
+                {diff && diff.tid === selectedRow.id && (
+                  <div className="mb-3 rounded border border-border bg-surface-2 p-2.5 text-[11px] text-text">
+                    <div className="flex items-start justify-between gap-2">
+                      <span className="font-medium">
+                        {diff.data.identical
+                          ? t.diffSame
+                          : t.diffSummaryFmt
+                              .replace("{from}", String(diff.data.fromVersion))
+                              .replace("{to}", String(diff.data.toVersion))
+                              .replace("{added}", String(diff.data.added.length))
+                              .replace("{removed}", String(diff.data.removed.length))
+                              .replace("{changed}", String(diff.data.changed.length))
+                              .replace("{label}", String(diff.data.labelChanges.length))
+                              .replace(
+                                "{vars}",
+                                String(
+                                  diff.data.variables.added.length +
+                                    diff.data.variables.removed.length +
+                                    diff.data.variables.changed.length,
+                                ),
+                              )}
+                      </span>
+                      <button type="button" onClick={() => setDiff(null)} className="shrink-0 text-muted hover:text-text">
+                        {t.diffClose}
+                      </button>
+                    </div>
+                    {!diff.data.identical && (
+                      <ul className="mt-1.5 pl-4 list-disc text-muted">
+                        {diff.data.labelChanges.map((c) => (
+                          <li key={`l-${c.path}`}>{c.path}: {JSON.stringify(c.from)} → {JSON.stringify(c.to)}</li>
+                        ))}
+                        {diff.data.added.map((o) => (
+                          <li key={`a-${o.id}`}>+ {o.type} ({o.id})</li>
+                        ))}
+                        {diff.data.removed.map((o) => (
+                          <li key={`r-${o.id}`}>- {o.type} ({o.id})</li>
+                        ))}
+                        {diff.data.changed.map((o) => (
+                          <li key={`c-${o.id}`}>
+                            ~ {o.type} ({o.id}): {o.fields.map((f) => f.path).join(", ")}
+                          </li>
+                        ))}
+                        {diff.data.variables.added.map((v) => <li key={`va-${v}`}>+ 变量 {v}</li>)}
+                        {diff.data.variables.removed.map((v) => <li key={`vr-${v}`}>- 变量 {v}</li>)}
+                        {diff.data.variables.changed.map((v) => <li key={`vc-${v}`}>~ 变量 {v}</li>)}
+                      </ul>
+                    )}
+                  </div>
+                )}
                 <ul className="flex flex-col gap-1.5">
                   {versionItems === null ? (
                     <li className="text-xs text-muted">{t.loading}</li>
@@ -439,14 +547,27 @@ function CloudTemplatePanel({ t, onClose }: { t: TemplateStrings; onClose: () =>
                             <span className="ml-1.5 rounded bg-accent/10 px-1 py-0.5 text-[10px] text-accent">{t.current}</span>
                           )}
                         </span>
-                        <button
-                          type="button"
-                          disabled={busy || selectedRow.status === "archived"}
-                          onClick={() => void rollback(selectedRow, version.version)}
-                          className="shrink-0 whitespace-nowrap text-[11px] text-muted hover:text-text disabled:opacity-40"
-                        >
-                          {t.rollback}
-                        </button>
+                        <span className="flex items-center gap-2">
+                          {version.version !== selectedRow.currentVersion && (
+                            <button
+                              type="button"
+                              disabled={busy || selectedRow.status === "archived"}
+                              onClick={() => void compare(selectedRow, version.version)}
+                              className="shrink-0 whitespace-nowrap text-[11px] text-muted hover:text-text disabled:opacity-40"
+                            >
+                              {t.compareCurrent}
+                            </button>
+                          )}
+                          <button
+                            type="button"
+                            disabled={busy || selectedRow.status !== "draft"}
+                            title={selectedRow.status === "approved" ? t.lockedHint : undefined}
+                            onClick={() => void rollback(selectedRow, version.version)}
+                            className="shrink-0 whitespace-nowrap text-[11px] text-muted hover:text-text disabled:opacity-40"
+                          >
+                            {t.rollback}
+                          </button>
+                        </span>
                       </div>
                       <div className="mt-0.5 text-[11px] text-muted">
                         {version.note ?? "—"}
@@ -456,6 +577,57 @@ function CloudTemplatePanel({ t, onClose }: { t: TemplateStrings; onClose: () =>
                     ))
                   )}
                 </ul>
+
+                <div className="mt-4 border-t border-border pt-3">
+                  <div className="mb-2 flex items-center justify-between gap-2">
+                    <h3 className="text-xs font-medium text-text">{t.variants}</h3>
+                    {selectedRow.status !== "archived" && (
+                      <button
+                        type="button"
+                        disabled={busy}
+                        onClick={() => setVariantFormOpen((v) => !v)}
+                        className="rounded border border-border px-2 py-0.5 text-[11px] text-text hover:bg-surface-2 disabled:opacity-40"
+                      >
+                        {t.createVariant}
+                      </button>
+                    )}
+                  </div>
+                  {variantFormOpen && (
+                    <div className="mb-2 flex flex-wrap items-end gap-2 rounded border border-border p-2">
+                      <label className="flex flex-col gap-0.5 text-[10px] text-muted">
+                        {t.variantWidth}
+                        <input value={variantW} onChange={(e) => setVariantW(e.target.value)} className="w-20 rounded border border-border bg-surface px-2 py-1 text-xs text-text outline-none focus:border-accent" />
+                      </label>
+                      <label className="flex flex-col gap-0.5 text-[10px] text-muted">
+                        {t.variantHeight}
+                        <input value={variantH} onChange={(e) => setVariantH(e.target.value)} className="w-20 rounded border border-border bg-surface px-2 py-1 text-xs text-text outline-none focus:border-accent" />
+                      </label>
+                      <button
+                        type="button"
+                        disabled={busy}
+                        onClick={() => void createVariant(selectedRow)}
+                        className="rounded bg-accent px-2.5 py-1 text-xs text-white disabled:opacity-40"
+                      >
+                        {t.variantCreate}
+                      </button>
+                    </div>
+                  )}
+                  <ul className="flex flex-wrap gap-1.5">
+                    {(variants && variants.tid === selectedRow.id ? variants.items : [selectedRow]).map((v) => (
+                      <li key={v.id}>
+                        <button
+                          type="button"
+                          disabled={busy || v.id === selectedRow.id}
+                          onClick={() => setSelected(v.id)}
+                          className={`rounded border px-2 py-1 text-[11px] ${v.id === selectedRow.id ? "border-accent text-accent" : "border-border text-muted hover:text-text"} disabled:cursor-default`}
+                        >
+                          {v.variantLabel ?? `${v.widthMm}×${v.heightMm}`}
+                          <span className="ml-1 opacity-70">{v.name}</span>
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
               </div>
             </>
           )}

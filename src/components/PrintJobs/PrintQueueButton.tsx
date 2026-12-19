@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { ChevronDownIcon, ChevronUpIcon } from '@heroicons/react/24/outline';
 import { useLabelStore } from '../../store/labelStore';
-import { usePrintQueue } from '../../hooks/usePrintQueue';
+import { usePrintQueue, usePrintQueuePaused } from '../../hooks/usePrintQueue';
 import { printQueue } from '../../lib/printQueue';
 import { printQueueStrings } from '../../locales/printQueueStrings';
 import type { PrintJobStatus } from '../../lib/printQueue';
@@ -19,13 +19,14 @@ const time = (t: number) =>
 /** Status-bar button plus a popover listing the local queue. */
 export function PrintQueueButton() {
   const jobs = usePrintQueue();
+  const paused = usePrintQueuePaused();
   const locale = useLabelStore((s) => s.locale);
   const qs = printQueueStrings(locale);
   const [open, setOpen] = useState(false);
 
   const pending = jobs.filter((j) => j.status === 'queued' || j.status === 'sending').length;
   const failed = jobs.filter((j) => j.status === 'failed').length;
-  const label = pending > 0 ? `${qs.button} ${pending}` : failed > 0 ? `${qs.button} !${failed}` : qs.button;
+  const label = paused ? `${qs.button} ${qs.paused}` : pending > 0 ? `${qs.button} ${pending}` : failed > 0 ? `${qs.button} !${failed}` : qs.button;
 
   const statusText: Record<PrintJobStatus, string> = {
     queued: qs.statusQueued,
@@ -50,14 +51,38 @@ export function PrintQueueButton() {
         <div className="absolute bottom-7 right-0 z-50 w-80 overflow-hidden rounded border border-border bg-surface shadow-lg">
           <div className="flex items-center justify-between border-b border-border px-2 py-1.5">
             <span className="text-[12px] font-medium text-text">{qs.title}</span>
-            <button
-              type="button"
-              className="rounded px-1 text-[11px] text-muted hover:bg-hover hover:text-text"
-              onClick={printQueue.clearFinished}
-            >
-              {qs.clear}
-            </button>
+            <span className="flex items-center gap-2">
+              {paused ? (
+                <button
+                  type="button"
+                  className="rounded bg-accent px-1.5 py-0.5 text-[10px] text-white hover:opacity-90"
+                  onClick={printQueue.resume}
+                >
+                  {qs.resume}
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  className="rounded px-1 text-[11px] text-muted hover:bg-hover hover:text-text"
+                  onClick={printQueue.pause}
+                >
+                  {qs.pause}
+                </button>
+              )}
+              <button
+                type="button"
+                className="rounded px-1 text-[11px] text-muted hover:bg-hover hover:text-text"
+                onClick={printQueue.clearFinished}
+              >
+                {qs.clear}
+              </button>
+            </span>
           </div>
+          {paused && (
+            <div role="status" className="border-b border-amber-500/30 bg-amber-500/10 px-2 py-1.5 text-[11px] text-amber-600">
+              {qs.pausedHint}
+            </div>
+          )}
           <div className="max-h-64 overflow-auto">
             {jobs.length === 0 ? (
               <p className="px-2 py-3 text-[11px] text-muted">{qs.empty}</p>

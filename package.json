@@ -1,7 +1,7 @@
 {
   "name": "lwlabel",
   "private": true,
-  "version": "0.0.41",
+  "version": "0.0.42",
   "type": "module",
   "packageManager": "pnpm@10.30.3",
   "engines": {
@@ -15,6 +15,7 @@
   },
   "scripts": {
     "dev": "vite",
+    "lwlabel": "pnpm --filter @zplab/server cli",
     "build": "tsc -b && vite build",
     "typecheck:test": "tsc -p tsconfig.test.json --noEmit",
     "test": "vitest run",
