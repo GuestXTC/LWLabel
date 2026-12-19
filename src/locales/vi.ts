@@ -1293,7 +1293,7 @@ const vi = {
     wayQueryAddress: 'Việc kiểm tra luôn đi đến địa chỉ máy in.',
     usbPermissionDenied: 'Không có quyền truy cập vào máy in USB. Nhấp vào Thiết lập quyền truy cập để cấp quyền truy cập.',
     usbSetupAccess: 'Thiết lập quyền truy cập',
-    usbSetupFlatpak: 'Bên trong Flatpak, ứng dụng không thể tự cài đặt quy tắc udev. Cài đặt 70-zplab.rules từ kho lưu trữ LWLabel trên máy chủ, sau đó cắm lại máy in.',
+    usbSetupFlatpak: 'Bên trong Flatpak, ứng dụng không thể tự cài đặt quy tắc udev. Cài đặt 70-lwlabel.rules từ kho lưu trữ LWLabel trên máy chủ, sau đó cắm lại máy in.',
     usbNotFound: 'Không tìm thấy máy in USB, cắm lại và làm mới.',
     queryButton: 'Máy in truy vấn',
     queryPrintButton: 'Truy vấn và in',

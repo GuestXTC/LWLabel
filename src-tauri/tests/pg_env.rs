@@ -20,7 +20,7 @@ const HOSTILE: [(&str, &str); 13] = [
 
 fn main() {
   // SAFETY: without the harness the test starts no thread.
-  let clear = || unsafe { zplab_lib::clear_inherited_pg_env() };
+  let clear = || unsafe { lwlabel_lib::clear_inherited_pg_env() };
   clear();
   let clean = format!("{:?}", PgConnectOptions::new_without_pgpass());
   for (name, value) in HOSTILE {

@@ -1,6 +1,6 @@
 {
   "$schema": "../node_modules/@tauri-apps/cli/config.schema.json",
-  "identifier": "de.u8array.zplab.msix",
+  "identifier": "cn.lwlabel.desktop.msix",
   "bundle": {
     "active": false
   },

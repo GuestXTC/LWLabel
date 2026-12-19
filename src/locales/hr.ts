@@ -2068,7 +2068,7 @@ const hr = {
     wayQueryAddress: 'Provjera uvijek ide na adresu pisača.',
     usbPermissionDenied: 'Nema pristupa USB pisaču. Kliknite Postavi pristup da biste ga odobrili.',
     usbSetupAccess: 'Postavi pristup',
-    usbSetupFlatpak: 'Unutar Flatpaka aplikacija ne može sama instalirati udev pravilo. Instalirajte 70-zplab.rules iz LWLabel repozitorija na glavnom sustavu, zatim ponovno priključite pisač.',
+    usbSetupFlatpak: 'Unutar Flatpaka aplikacija ne može sama instalirati udev pravilo. Instalirajte 70-lwlabel.rules iz LWLabel repozitorija na glavnom sustavu, zatim ponovno priključite pisač.',
     usbNotFound: 'USB pisač nije pronađen. Ponovno ga priključite i osvježite.',
     queryButton: 'Ispitaj pisač',
     queryPrintButton: 'Ispitaj i ispiši',

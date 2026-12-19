@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { LOCALE_CODES } from "./index";
 
 // The two prose registries that state the language count by hand.
-const FILES = ["README.md", "src-tauri/packaging/linux/de.u8array.zplab.metainfo.xml"];
+const FILES = ["README.md", "src-tauri/packaging/linux/cn.lwlabel.desktop.metainfo.xml"];
 
 describe("the stated language count", () => {
   it.each(FILES)("%s states the registered locale count", (file) => {

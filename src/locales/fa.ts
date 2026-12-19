@@ -2068,7 +2068,7 @@ const fa = {
     wayQueryAddress: 'بررسی همیشه به نشانی چاپگر می‌رود.',
     usbPermissionDenied: 'دسترسی به چاپگر USB وجود ندارد. برای اعطای دسترسی روی «تنظیم دسترسی» کلیک کنید.',
     usbSetupAccess: 'تنظیم دسترسی',
-    usbSetupFlatpak: 'داخل Flatpak، برنامه نمی‌تواند قانون udev را خودش نصب کند. فایل 70-zplab.rules را از مخزن LWLabel روی میزبان نصب کنید، سپس چاپگر را دوباره وصل کنید.',
+    usbSetupFlatpak: 'داخل Flatpak، برنامه نمی‌تواند قانون udev را خودش نصب کند. فایل 70-lwlabel.rules را از مخزن LWLabel روی میزبان نصب کنید، سپس چاپگر را دوباره وصل کنید.',
     usbNotFound: 'چاپگر USB یافت نشد، آن را دوباره وصل کنید و به‌روزرسانی کنید.',
     queryButton: 'پرس‌وجو از چاپگر',
     queryPrintButton: 'پرس‌وجو و چاپ',

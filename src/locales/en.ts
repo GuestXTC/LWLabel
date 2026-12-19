@@ -1299,7 +1299,7 @@ const en = {
     wayQueryAddress: 'The check always goes to the printer address.',
     usbPermissionDenied: 'No access to the USB printer. Click Set up access to grant it.',
     usbSetupAccess: 'Set up access',
-    usbSetupFlatpak: 'Inside Flatpak the app cannot install the udev rule itself. Install 70-zplab.rules from the LWLabel repository on the host, then re-plug the printer.',
+    usbSetupFlatpak: 'Inside Flatpak the app cannot install the udev rule itself. Install 70-lwlabel.rules from the LWLabel repository on the host, then re-plug the printer.',
     usbNotFound: 'USB printer not found, re-plug it and refresh.',
     queryButton: 'Query printer',
     queryPrintButton: 'Query and print',

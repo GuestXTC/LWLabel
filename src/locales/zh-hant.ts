@@ -2068,7 +2068,7 @@ const zhHant = {
     wayQueryAddress: '檢查一律發往印表機位址。',
     usbPermissionDenied: '無法存取 USB 印表機。點按「設定存取權限」以授予權限。',
     usbSetupAccess: '設定存取權限',
-    usbSetupFlatpak: '在 Flatpak 中，應用程式無法自行安裝 udev 規則。請在主機上從 LWLabel 儲存庫安裝 70-zplab.rules，然後重新插拔印表機。',
+    usbSetupFlatpak: '在 Flatpak 中，應用程式無法自行安裝 udev 規則。請在主機上從 LWLabel 儲存庫安裝 70-lwlabel.rules，然後重新插拔印表機。',
     usbNotFound: '找不到 USB 印表機，請重新插入並重新整理。',
     queryButton: '查詢印表機',
     queryPrintButton: '查詢並列印',

@@ -1299,7 +1299,7 @@ const de = {
     wayQueryAddress: 'Die Prüfung geht immer an die Druckeradresse.',
     usbPermissionDenied: 'Kein Zugriff auf den USB-Drucker. Klicke auf Zugriff einrichten.',
     usbSetupAccess: 'Zugriff einrichten',
-    usbSetupFlatpak: 'Innerhalb von Flatpak kann die App die udev-Regel nicht selbst installieren. Installiere 70-zplab.rules aus dem LWLabel-Repository auf dem Host und schließe den Drucker danach erneut an.',
+    usbSetupFlatpak: 'Innerhalb von Flatpak kann die App die udev-Regel nicht selbst installieren. Installiere 70-lwlabel.rules aus dem LWLabel-Repository auf dem Host und schließe den Drucker danach erneut an.',
     usbNotFound: 'USB-Drucker nicht gefunden, neu einstecken und aktualisieren.',
     queryButton: 'Drucker abfragen',
     queryPrintButton: 'Abfragen und drucken',

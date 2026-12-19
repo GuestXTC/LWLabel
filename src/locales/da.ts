@@ -2068,7 +2068,7 @@ const da = {
     wayQueryAddress: 'Kontrollen går altid til printerens adresse.',
     usbPermissionDenied: 'Ingen adgang til USB-printeren. Klik på Konfigurer adgang for at give den.',
     usbSetupAccess: 'Konfigurer adgang',
-    usbSetupFlatpak: 'Inde i Flatpak kan appen ikke selv installere udev-reglen. Installer 70-zplab.rules fra LWLabel-repositoriet på værtssystemet, og tilslut derefter printeren igen.',
+    usbSetupFlatpak: 'Inde i Flatpak kan appen ikke selv installere udev-reglen. Installer 70-lwlabel.rules fra LWLabel-repositoriet på værtssystemet, og tilslut derefter printeren igen.',
     usbNotFound: 'USB-printer ikke fundet. Tilslut den igen, og opdater.',
     queryButton: 'Forespørg printeren',
     queryPrintButton: 'Forespørg og udskriv',

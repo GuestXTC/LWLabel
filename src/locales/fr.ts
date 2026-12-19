@@ -2068,7 +2068,7 @@ const fr = {
     wayQueryAddress: "La vérification passe toujours par l'adresse de l'imprimante.",
     usbPermissionDenied: "Aucun accès à l'imprimante USB. Clique sur Configurer l'accès pour l'autoriser.",
     usbSetupAccess: "Configurer l'accès",
-    usbSetupFlatpak: "À l'intérieur de Flatpak, l'application ne peut pas installer la règle udev elle-même. Installe 70-zplab.rules depuis le dépôt LWLabel sur l'hôte, puis rebranche l'imprimante.",
+    usbSetupFlatpak: "À l'intérieur de Flatpak, l'application ne peut pas installer la règle udev elle-même. Installe 70-lwlabel.rules depuis le dépôt LWLabel sur l'hôte, puis rebranche l'imprimante.",
     usbNotFound: 'Imprimante USB introuvable, rebranche-la et actualise.',
     queryButton: "Interroger l'imprimante",
     queryPrintButton: 'Interroger et imprimer',

@@ -3,6 +3,6 @@
 
 fn main() {
   // SAFETY: the program has started no thread yet.
-  let cleared = unsafe { zplab_lib::clear_inherited_pg_env() };
-  zplab_lib::run(cleared);
+  let cleared = unsafe { lwlabel_lib::clear_inherited_pg_env() };
+  lwlabel_lib::run(cleared);
 }

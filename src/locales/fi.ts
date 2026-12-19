@@ -2068,7 +2068,7 @@ const fi = {
     wayQueryAddress: 'Tarkistus menee aina tulostimen osoitteeseen.',
     usbPermissionDenied: 'Ei käyttöoikeutta USB-tulostimeen. Napsauta Määritä käyttöoikeus myöntääksesi sen.',
     usbSetupAccess: 'Määritä käyttöoikeus',
-    usbSetupFlatpak: 'Flatpakin sisällä sovellus ei voi asentaa udev-sääntöä itse. Asenna 70-zplab.rules LWLabel-tietovarastosta isäntäjärjestelmään ja kytke tulostin uudelleen.',
+    usbSetupFlatpak: 'Flatpakin sisällä sovellus ei voi asentaa udev-sääntöä itse. Asenna 70-lwlabel.rules LWLabel-tietovarastosta isäntäjärjestelmään ja kytke tulostin uudelleen.',
     usbNotFound: 'USB-tulostinta ei löytynyt. Kytke se uudelleen ja päivitä.',
     queryButton: 'Kysy tulostimelta',
     queryPrintButton: 'Kysy ja tulosta',

@@ -2068,7 +2068,7 @@ const nl = {
     wayQueryAddress: 'De controle gaat altijd naar het adres van de printer.',
     usbPermissionDenied: 'Geen toegang tot de USB-printer. Klik op Toegang instellen om toegang te verlenen.',
     usbSetupAccess: 'Toegang instellen',
-    usbSetupFlatpak: 'Binnen Flatpak kan de app de udev-regel niet zelf installeren. Installeer 70-zplab.rules uit de LWLabel-repository op de host en sluit de printer vervolgens opnieuw aan.',
+    usbSetupFlatpak: 'Binnen Flatpak kan de app de udev-regel niet zelf installeren. Installeer 70-lwlabel.rules uit de LWLabel-repository op de host en sluit de printer vervolgens opnieuw aan.',
     usbNotFound: 'USB-printer niet gevonden. Sluit deze opnieuw aan en vernieuw.',
     queryButton: 'Printer opvragen',
     queryPrintButton: 'Opvragen en afdrukken',

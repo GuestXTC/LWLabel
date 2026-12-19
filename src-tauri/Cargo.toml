@@ -1,6 +1,6 @@
 [package]
-name = "zplab"
-version = "0.0.44"
+name = "lwlabel"
+version = "0.0.45"
 description = "LWLabel desktop shell"
 authors = ["GuestXTC"]
 license = "MIT"
@@ -8,7 +8,7 @@ repository = "https://github.com/GuestXTC/LWLabel"
 edition = "2021"
 
 [lib]
-name = "zplab_lib"
+name = "lwlabel_lib"
 crate-type = ["staticlib", "cdylib", "rlib"]
 
 [build-dependencies]

@@ -2068,7 +2068,7 @@ const he = {
     wayQueryAddress: 'הבדיקה הולכת תמיד לכתובת המדפסת.',
     usbPermissionDenied: "אין גישה למדפסת ה-USB. לחץ על 'הגדרת גישה' כדי להעניק אותה.",
     usbSetupAccess: 'הגדרת גישה',
-    usbSetupFlatpak: 'בתוך Flatpak האפליקציה לא יכולה להתקין את כלל ה-udev בעצמה. התקן את 70-zplab.rules ממאגר LWLabel על המארח, ואז חבר את המדפסת מחדש.',
+    usbSetupFlatpak: 'בתוך Flatpak האפליקציה לא יכולה להתקין את כלל ה-udev בעצמה. התקן את 70-lwlabel.rules ממאגר LWLabel על המארח, ואז חבר את המדפסת מחדש.',
     usbNotFound: 'מדפסת ה-USB לא נמצאה, חבר אותה מחדש ורענן.',
     queryButton: 'תשאול המדפסת',
     queryPrintButton: 'תשאול והדפסה',

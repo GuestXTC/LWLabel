@@ -2068,7 +2068,7 @@ const lt = {
     wayQueryAddress: 'Patikra visada eina į spausdintuvo adresą.',
     usbPermissionDenied: 'Nėra prieigos prie USB spausdintuvo. Spustelėkite Nustatyti prieigą, kad ją suteiktumėte.',
     usbSetupAccess: 'Nustatyti prieigą',
-    usbSetupFlatpak: 'Flatpak aplinkoje programa negali pati įdiegti udev taisyklės. Įdiekite 70-zplab.rules iš LWLabel saugyklos pagrindinėje sistemoje, tada iš naujo prijunkite spausdintuvą.',
+    usbSetupFlatpak: 'Flatpak aplinkoje programa negali pati įdiegti udev taisyklės. Įdiekite 70-lwlabel.rules iš LWLabel saugyklos pagrindinėje sistemoje, tada iš naujo prijunkite spausdintuvą.',
     usbNotFound: 'USB spausdintuvas nerastas. Prijunkite jį iš naujo ir atnaujinkite.',
     queryButton: 'Užklausti spausdintuvą',
     queryPrintButton: 'Užklausti ir spausdinti',

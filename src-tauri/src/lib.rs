@@ -9,6 +9,7 @@ mod os_open;
 mod package;
 mod print;
 mod print_log;
+mod profile_migration;
 mod profiles;
 mod scope;
 mod system_fonts;
@@ -22,6 +23,9 @@ pub use db::{clear_inherited_pg_env, PgEnvCleared};
 use tauri::Manager;
 
 pub fn run(_: PgEnvCleared) {
+  // Must run before the webview is created: it relocates the old identifier's
+  // WebView/config trees so existing installs keep settings and templates.
+  profile_migration::migrate_legacy_profile();
   let builder = tauri::Builder::default()
     .manage(mcp::McpState::default())
     .manage(system_fonts::SystemFonts::default())
