@@ -2068,7 +2068,7 @@ const ar = {
     wayQueryAddress: 'يذهب الفحص دائمًا إلى عنوان الطابعة.',
     usbPermissionDenied: 'لا يمكن الوصول إلى طابعة USB. انقر على «إعداد الوصول» لمنح الإذن.',
     usbSetupAccess: 'إعداد الوصول',
-    usbSetupFlatpak: 'داخل Flatpak، لا يمكن للتطبيق تثبيت قاعدة udev بنفسه. ثبّت الملف 70-zplab.rules من مستودع LWLabel على النظام المضيف، ثم أعد توصيل الطابعة.',
+    usbSetupFlatpak: 'داخل Flatpak، لا يمكن للتطبيق تثبيت قاعدة udev بنفسه. ثبّت الملف 70-lwlabel.rules من مستودع LWLabel على النظام المضيف، ثم أعد توصيل الطابعة.',
     usbNotFound: 'لم يتم العثور على طابعة USB، أعد توصيلها وقم بالتحديث.',
     queryButton: 'استعلام الطابعة',
     queryPrintButton: 'استعلام الطابعة والطباعة',

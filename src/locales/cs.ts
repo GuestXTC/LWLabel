@@ -2068,7 +2068,7 @@ const cs = {
     wayQueryAddress: 'Kontrola jde vždy na adresu tiskárny.',
     usbPermissionDenied: 'Bez přístupu k tiskárně USB. Přístup udělíte kliknutím na Nastavit přístup.',
     usbSetupAccess: 'Nastavit přístup',
-    usbSetupFlatpak: 'Uvnitř Flatpaku si aplikace nemůže pravidlo udev nainstalovat sama. Nainstalujte 70-zplab.rules z repozitáře LWLabel na hostitelský systém a tiskárnu znovu připojte.',
+    usbSetupFlatpak: 'Uvnitř Flatpaku si aplikace nemůže pravidlo udev nainstalovat sama. Nainstalujte 70-lwlabel.rules z repozitáře LWLabel na hostitelský systém a tiskárnu znovu připojte.',
     usbNotFound: 'Tiskárna USB nebyla nalezena, znovu ji zapojte a obnovte.',
     queryButton: 'Dotázat se tiskárny',
     queryPrintButton: 'Dotázat se a tisknout',

@@ -1292,7 +1292,7 @@ const ca = {
     wayQueryAddress: 'La comprovació sempre es fa a l’adreça de la impressora.',
     usbPermissionDenied: 'No hi ha accés a la impressora USB. Fes clic a Configura l’accés per autoritzar-lo.',
     usbSetupAccess: 'Configura l’accés',
-    usbSetupFlatpak: 'Dins de Flatpak, l’aplicació no pot instal·lar la regla udev. Instal·la 70-zplab.rules del repositori LWLabel al sistema amfitrió i torna a connectar la impressora.',
+    usbSetupFlatpak: 'Dins de Flatpak, l’aplicació no pot instal·lar la regla udev. Instal·la 70-lwlabel.rules del repositori LWLabel al sistema amfitrió i torna a connectar la impressora.',
     usbNotFound: 'No s’ha trobat la impressora USB; torna-la a connectar i actualitza.',
     queryButton: 'Consulta la impressora',
     queryPrintButton: 'Consulta i imprimeix',

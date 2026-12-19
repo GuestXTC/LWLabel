@@ -2068,7 +2068,7 @@ const tr = {
     wayQueryAddress: 'Denetim her zaman yazıcı adresine gider.',
     usbPermissionDenied: "USB yazıcıya erişilemiyor. İzin vermek için Erişimi ayarla'ya tıklayın.",
     usbSetupAccess: 'Erişimi ayarla',
-    usbSetupFlatpak: 'Flatpak içinde uygulama udev kuralını kendi başına yükleyemez. LWLabel deposundan 70-zplab.rules dosyasını ana makineye yükleyin, ardından yazıcıyı yeniden takın.',
+    usbSetupFlatpak: 'Flatpak içinde uygulama udev kuralını kendi başına yükleyemez. LWLabel deposundan 70-lwlabel.rules dosyasını ana makineye yükleyin, ardından yazıcıyı yeniden takın.',
     usbNotFound: 'USB yazıcı bulunamadı, yeniden takıp yenileyin.',
     queryButton: 'Yazıcıyı sorgula',
     queryPrintButton: 'Sorgula ve yazdır',

@@ -2068,7 +2068,7 @@ const ja = {
     wayQueryAddress: '確認は常にプリンターのアドレスに送られます。',
     usbPermissionDenied: 'USBプリンターにアクセスできません。「アクセスを設定」をクリックして許可してください。',
     usbSetupAccess: 'アクセスを設定',
-    usbSetupFlatpak: 'Flatpak内ではアプリが自分でudevルールをインストールできません。ホスト側でLWLabelリポジトリから70-zplab.rulesをインストールし、プリンターを再接続してください。',
+    usbSetupFlatpak: 'Flatpak内ではアプリが自分でudevルールをインストールできません。ホスト側でLWLabelリポジトリから70-lwlabel.rulesをインストールし、プリンターを再接続してください。',
     usbNotFound: 'USBプリンターが見つかりません。再接続して更新してください。',
     queryButton: 'プリンターに問い合わせ',
     queryPrintButton: '問い合わせて印刷',

@@ -3,7 +3,7 @@
   "productName": "LWLabel",
   "version": "../package.json",
   "mainBinaryName": "LWLabel",
-  "identifier": "de.u8array.zplab",
+  "identifier": "cn.lwlabel.desktop",
   "build": {
     "frontendDist": "../dist",
     "devUrl": "http://localhost:5173",
@@ -95,20 +95,20 @@
     "linux": {
       "appimage": {
         "files": {
-          "/usr/share/metainfo/de.u8array.zplab.metainfo.xml": "packaging/linux/de.u8array.zplab.metainfo.xml"
+          "/usr/share/metainfo/cn.lwlabel.desktop.metainfo.xml": "packaging/linux/cn.lwlabel.desktop.metainfo.xml"
         }
       },
       "deb": {
         "files": {
-          "/usr/lib/udev/rules.d/70-zplab.rules": "packaging/udev/70-zplab.rules",
-          "/usr/share/metainfo/de.u8array.zplab.metainfo.xml": "packaging/linux/de.u8array.zplab.metainfo.xml"
+          "/usr/lib/udev/rules.d/70-lwlabel.rules": "packaging/udev/70-lwlabel.rules",
+          "/usr/share/metainfo/cn.lwlabel.desktop.metainfo.xml": "packaging/linux/cn.lwlabel.desktop.metainfo.xml"
         },
         "postInstallScript": "packaging/linux/postinst"
       },
       "rpm": {
         "files": {
-          "/usr/lib/udev/rules.d/70-zplab.rules": "packaging/udev/70-zplab.rules",
-          "/usr/share/metainfo/de.u8array.zplab.metainfo.xml": "packaging/linux/de.u8array.zplab.metainfo.xml"
+          "/usr/lib/udev/rules.d/70-lwlabel.rules": "packaging/udev/70-lwlabel.rules",
+          "/usr/share/metainfo/cn.lwlabel.desktop.metainfo.xml": "packaging/linux/cn.lwlabel.desktop.metainfo.xml"
         },
         "postInstallScript": "packaging/linux/postinst"
       }

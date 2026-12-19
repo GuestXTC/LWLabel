@@ -2068,7 +2068,7 @@ const hu = {
     wayQueryAddress: 'Az ellenőrzés mindig a nyomtató címére megy.',
     usbPermissionDenied: 'Nincs hozzáférés az USB-nyomtatóhoz. Kattintson a Hozzáférés beállítása gombra az engedélyezéshez.',
     usbSetupAccess: 'Hozzáférés beállítása',
-    usbSetupFlatpak: 'A Flatpakon belül az alkalmazás nem tudja magától telepíteni az udev szabályt. Telepítse a 70-zplab.rules fájlt a LWLabel tárolóból a gazdagépre, majd csatlakoztassa újra a nyomtatót.',
+    usbSetupFlatpak: 'A Flatpakon belül az alkalmazás nem tudja magától telepíteni az udev szabályt. Telepítse a 70-lwlabel.rules fájlt a LWLabel tárolóból a gazdagépre, majd csatlakoztassa újra a nyomtatót.',
     usbNotFound: 'Az USB-nyomtató nem található. Csatlakoztassa újra, és frissítsen.',
     queryButton: 'Nyomtató lekérdezése',
     queryPrintButton: 'Lekérdezés és nyomtatás',

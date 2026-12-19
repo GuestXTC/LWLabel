@@ -2068,7 +2068,7 @@ const no = {
     wayQueryAddress: 'Kontrollen går alltid til skriverens adresse.',
     usbPermissionDenied: 'Ingen tilgang til USB-skriveren. Klikk på Konfigurer tilgang for å gi den.',
     usbSetupAccess: 'Konfigurer tilgang',
-    usbSetupFlatpak: 'Inne i Flatpak kan appen ikke installere udev-regelen selv. Installer 70-zplab.rules fra LWLabel-repositoriet på verten, og koble deretter skriveren til på nytt.',
+    usbSetupFlatpak: 'Inne i Flatpak kan appen ikke installere udev-regelen selv. Installer 70-lwlabel.rules fra LWLabel-repositoriet på verten, og koble deretter skriveren til på nytt.',
     usbNotFound: 'Fant ikke USB-skriveren. Koble den til på nytt, og oppdater.',
     queryButton: 'Spør skriveren',
     queryPrintButton: 'Spør og skriv ut',

@@ -2068,7 +2068,7 @@ const et = {
     wayQueryAddress: 'Kontroll läheb alati printeri aadressile.',
     usbPermissionDenied: 'USB-printerile puudub juurdepääs. Klõpsa Seadista juurdepääs, et see anda.',
     usbSetupAccess: 'Seadista juurdepääs',
-    usbSetupFlatpak: 'Flatpaki sees ei saa rakendus ise udev-reeglit paigaldada. Paigalda 70-zplab.rules LWLabel-i hoidlast hostsüsteemi ja ühenda printer uuesti.',
+    usbSetupFlatpak: 'Flatpaki sees ei saa rakendus ise udev-reeglit paigaldada. Paigalda 70-lwlabel.rules LWLabel-i hoidlast hostsüsteemi ja ühenda printer uuesti.',
     usbNotFound: 'USB-printerit ei leitud. Ühenda see uuesti ja värskenda.',
     queryButton: 'Küsi printerilt',
     queryPrintButton: 'Küsi ja prindi',

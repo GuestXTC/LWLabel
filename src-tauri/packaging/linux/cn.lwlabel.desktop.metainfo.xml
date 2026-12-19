@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <component type="desktop-application">
-  <id>de.u8array.zplab</id>
+  <id>cn.lwlabel.desktop</id>
 
   <name>LWLabel</name>
   <summary>Design labels for ZPL-compatible printers</summary>

@@ -2068,7 +2068,7 @@ const ko = {
     wayQueryAddress: '확인은 항상 프린터 주소로 갑니다.',
     usbPermissionDenied: "USB 프린터에 액세스할 수 없습니다. '액세스 설정'을 클릭하여 권한을 부여하세요.",
     usbSetupAccess: '액세스 설정',
-    usbSetupFlatpak: 'Flatpak 내부에서는 앱이 직접 udev 규칙을 설치할 수 없습니다. 호스트에서 LWLabel 저장소의 70-zplab.rules를 설치한 뒤 프린터를 다시 연결하세요.',
+    usbSetupFlatpak: 'Flatpak 내부에서는 앱이 직접 udev 규칙을 설치할 수 없습니다. 호스트에서 LWLabel 저장소의 70-lwlabel.rules를 설치한 뒤 프린터를 다시 연결하세요.',
     usbNotFound: 'USB 프린터를 찾을 수 없습니다. 다시 연결한 후 새로 고침하세요.',
     queryButton: '프린터에 조회',
     queryPrintButton: '조회 후 인쇄',

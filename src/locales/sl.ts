@@ -2068,7 +2068,7 @@ const sl = {
     wayQueryAddress: 'Preverjanje gre vedno na naslov tiskalnika.',
     usbPermissionDenied: 'Ni dostopa do tiskalnika USB. Za dodelitev kliknite Nastavi dostop.',
     usbSetupAccess: 'Nastavi dostop',
-    usbSetupFlatpak: 'Znotraj Flatpaka aplikacija ne more sama namestiti pravila udev. Namestite 70-zplab.rules iz repozitorija LWLabel na gostitelja in nato tiskalnik znova priključite.',
+    usbSetupFlatpak: 'Znotraj Flatpaka aplikacija ne more sama namestiti pravila udev. Namestite 70-lwlabel.rules iz repozitorija LWLabel na gostitelja in nato tiskalnik znova priključite.',
     usbNotFound: 'Tiskalnika USB ni mogoče najti, znova ga priključite in osvežite.',
     queryButton: 'Povprašaj tiskalnik',
     queryPrintButton: 'Povprašaj in natisni',

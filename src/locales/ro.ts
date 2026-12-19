@@ -2068,7 +2068,7 @@ const ro = {
     wayQueryAddress: 'Verificarea merge întotdeauna la adresa imprimantei.',
     usbPermissionDenied: 'Fără acces la imprimanta USB. Fă clic pe Configurează accesul pentru a-l acorda.',
     usbSetupAccess: 'Configurează accesul',
-    usbSetupFlatpak: 'În interiorul Flatpak, aplicația nu poate instala regula udev singură. Instalează 70-zplab.rules din depozitul LWLabel pe sistemul-host, apoi reconectează imprimanta.',
+    usbSetupFlatpak: 'În interiorul Flatpak, aplicația nu poate instala regula udev singură. Instalează 70-lwlabel.rules din depozitul LWLabel pe sistemul-host, apoi reconectează imprimanta.',
     usbNotFound: 'Imprimanta USB nu a fost găsită, reconecteaz-o și reîmprospătează.',
     queryButton: 'Interoghează imprimanta',
     queryPrintButton: 'Interoghează și imprimă',

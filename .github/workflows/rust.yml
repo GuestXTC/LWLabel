@@ -27,7 +27,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - run: sudo apt-get update && sudo apt-get install -y appstream
-      - run: appstreamcli validate --no-net packaging/linux/de.u8array.zplab.metainfo.xml
+      - run: appstreamcli validate --no-net packaging/linux/cn.lwlabel.desktop.metainfo.xml
 
   # rustfmt parses without compiling, so one run covers every matrix platform.
   fmt:

@@ -1001,7 +1001,7 @@ pub async fn send_raw_usb(device: String, data: Vec<u8>) -> Result<UsbSendResult
 // One source of truth for the rule text: the packaged file is embedded so the
 // pkexec path and the package payload never drift.
 #[cfg(target_os = "linux")]
-const UDEV_RULE: &str = include_str!("../packaging/udev/70-zplab.rules");
+const UDEV_RULE: &str = include_str!("../packaging/udev/70-lwlabel.rules");
 
 #[cfg(target_os = "linux")]
 #[tauri::command]
@@ -1014,7 +1014,7 @@ pub async fn setup_usb_access() -> Result<(), String> {
   // /etc/udev/rules.d (writable on immutable distros, the right place for a
   // runtime rule); set -e so a failed step surfaces instead of being swallowed.
   let script = format!(
-    "set -e\ninstall -Dm644 /dev/stdin /etc/udev/rules.d/70-zplab.rules <<'ZEBRA_UDEV_RULE_EOF'\n{UDEV_RULE}\nZEBRA_UDEV_RULE_EOF\nrm -f /usr/lib/udev/rules.d/99-zebraprintlab.rules /etc/udev/rules.d/99-zebraprintlab.rules /etc/udev/rules.d/70-zebraprintlab.rules /usr/lib/udev/rules.d/70-zebraprintlab.rules || true\nudevadm control --reload-rules || true\nudevadm trigger --subsystem-match=usbmisc --subsystem-match=usb || true"
+    "set -e\ninstall -Dm644 /dev/stdin /etc/udev/rules.d/70-lwlabel.rules <<'ZEBRA_UDEV_RULE_EOF'\n{UDEV_RULE}\nZEBRA_UDEV_RULE_EOF\nrm -f /usr/lib/udev/rules.d/70-zplab.rules /etc/udev/rules.d/70-zplab.rules /usr/lib/udev/rules.d/99-zebraprintlab.rules /etc/udev/rules.d/99-zebraprintlab.rules /etc/udev/rules.d/70-zebraprintlab.rules /usr/lib/udev/rules.d/70-zebraprintlab.rules || true\nudevadm control --reload-rules || true\nudevadm trigger --subsystem-match=usbmisc --subsystem-match=usb || true"
   );
   blocking(move || {
     let status = std::process::Command::new("pkexec")

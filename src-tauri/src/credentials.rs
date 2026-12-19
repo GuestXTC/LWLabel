@@ -8,27 +8,54 @@ use keyring::Entry;
 
 use crate::transport::blocking;
 
-/// The GitHub build's service name. Renaming it would orphan every key its users already stored.
-const GITHUB_SERVICE: &str = "ZPLab";
-const GITHUB_IDENTIFIER: &str = "de.u8array.zplab";
+/// LWLabel's own keyring service. Legacy ZPLab entries are still read and
+/// deleted as a compatibility fallback so existing installs keep their keys.
+const APP_SERVICE: &str = "LWLabel";
+const BASE_IDENTIFIER: &str = "cn.lwlabel.desktop";
+const LEGACY_SERVICE: &str = "ZPLab";
+const LEGACY_IDENTIFIER: &str = "de.u8array.zplab";
 
 static SERVICE: OnceLock<String> = OnceLock::new();
+static LEGACY_SERVICES: OnceLock<Vec<String>> = OnceLock::new();
 
 /// Keyed by app identifier, since Credential Manager is per user and the variants would collide.
 pub(crate) fn init_service(identifier: &str) {
   let _ = SERVICE.set(service_for(identifier));
+  let _ = LEGACY_SERVICES.set(legacy_services_for(identifier));
 }
 
 fn service_for(identifier: &str) -> String {
-  if identifier == GITHUB_IDENTIFIER {
-    GITHUB_SERVICE.to_string()
+  if identifier == BASE_IDENTIFIER {
+    APP_SERVICE.to_string()
   } else {
-    format!("{GITHUB_SERVICE} {identifier}")
+    format!("{APP_SERVICE} {identifier}")
+  }
+}
+
+fn legacy_services_for(identifier: &str) -> Vec<String> {
+  if identifier == BASE_IDENTIFIER {
+    vec![LEGACY_SERVICE.to_string()]
+  } else if identifier == format!("{BASE_IDENTIFIER}.msix") {
+    vec![format!("{LEGACY_SERVICE} {LEGACY_IDENTIFIER}.msix")]
+  } else if identifier == LEGACY_IDENTIFIER {
+    vec![LEGACY_SERVICE.to_string()]
+  } else {
+    Vec::new()
   }
 }
 
 fn service() -> &'static str {
-  SERVICE.get().map_or(GITHUB_SERVICE, String::as_str)
+  SERVICE.get().map_or(APP_SERVICE, String::as_str)
+}
+
+fn legacy_entries(name: &str) -> Vec<Entry> {
+  LEGACY_SERVICES
+    .get()
+    .map(Vec::as_slice)
+    .unwrap_or(&[])
+    .iter()
+    .filter_map(|service| Entry::new(service, name).ok())
+    .collect()
 }
 
 /// Typed credential error; the db connector consumes it via `#[from]`, the IPC
@@ -50,9 +77,24 @@ fn entry(name: &str) -> Result<Entry, CredError> {
 /// Rust-internal read (db connector), unlike the IPC `credential_get`
 /// command. Blocking; call via `transport::blocking`.
 pub(crate) fn read_password(name: &str) -> Result<Option<String>, CredError> {
-  match entry(name)?.get_password() {
+  let current = entry(name)?;
+  match current.get_password() {
     Ok(v) => Ok(Some(v)),
-    Err(keyring::Error::NoEntry) => Ok(None),
+    Err(keyring::Error::NoEntry) => {
+      for legacy in legacy_entries(name) {
+        match legacy.get_password() {
+          Ok(v) => {
+            // Best-effort copy to the new service; keep the legacy entry so an
+            // interrupted upgrade can be retried on the next read.
+            let _ = current.set_password(&v);
+            return Ok(Some(v));
+          }
+          Err(keyring::Error::NoEntry) => continue,
+          Err(e) => return Err(e.into()),
+        }
+      }
+      Ok(None)
+    }
     Err(e) => Err(e.into()),
   }
 }
@@ -65,10 +107,21 @@ pub(crate) fn write_password(name: &str, value: &str) -> Result<(), CredError> {
 
 /// Rust-internal delete; a missing entry is the desired end state. Blocking.
 pub(crate) fn delete_password(name: &str) -> Result<(), CredError> {
-  match entry(name)?.delete_credential() {
+  let mut outcome = match entry(name)?.delete_credential() {
     Ok(()) | Err(keyring::Error::NoEntry) => Ok(()),
-    Err(e) => Err(e.into()),
+    Err(e) => Err(CredError::from(e)),
+  };
+  for legacy in legacy_entries(name) {
+    match legacy.delete_credential() {
+      Ok(()) | Err(keyring::Error::NoEntry) => {}
+      Err(e) => {
+        if outcome.is_ok() {
+          outcome = Err(e.into());
+        }
+      }
+    }
   }
+  outcome
 }
 
 /// db-profile passwords flow keychain -> Rust connector only (db.rs
@@ -126,15 +179,22 @@ mod tests {
   use super::*;
 
   #[test]
-  fn github_build_keeps_its_service_and_the_store_variant_gets_its_own() {
+  fn app_identifier_uses_lwlabel_service_and_keeps_legacy_lookup() {
     let base: serde_json::Value = serde_json::from_str(include_str!("../tauri.conf.json")).unwrap();
     let msix: serde_json::Value =
       serde_json::from_str(include_str!("../tauri.msix.conf.json")).unwrap();
-    assert_eq!(base["identifier"], GITHUB_IDENTIFIER);
-    assert_eq!(service_for(GITHUB_IDENTIFIER), "ZPLab");
+    assert_eq!(base["identifier"], BASE_IDENTIFIER);
+    assert_eq!(service_for(BASE_IDENTIFIER), "LWLabel");
+    assert_eq!(legacy_services_for(BASE_IDENTIFIER), vec!["ZPLab"]);
+    let msix_identifier = msix["identifier"].as_str().unwrap();
+    assert_eq!(msix_identifier, "cn.lwlabel.desktop.msix");
     assert_eq!(
-      service_for(msix["identifier"].as_str().unwrap()),
-      "ZPLab de.u8array.zplab.msix"
+      service_for(msix_identifier),
+      "LWLabel cn.lwlabel.desktop.msix"
+    );
+    assert_eq!(
+      legacy_services_for(msix_identifier),
+      vec!["ZPLab de.u8array.zplab.msix"]
     );
   }
 
