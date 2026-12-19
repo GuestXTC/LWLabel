@@ -27,13 +27,13 @@ LWLabel 是一个可视化标签设计器，同时也是一个 ZPL 编辑器。�
 
 ## 安装包下载
 
-当前版本 **0.0.38（0.37）**（Windows x64，NSIS 安装程序）：
+当前版本 **0.0.39（0.38）**（Windows x64，NSIS 安装程序）：
 
 - GitHub Releases（推荐）：<https://github.com/GuestXTC/LWLabel/releases/latest>
-- 直链：<https://github.com/GuestXTC/LWLabel/releases/download/v0.0.38/LWLabel_0.0.38_x64-setup.exe>
+- 直链：<https://github.com/GuestXTC/LWLabel/releases/download/v0.0.39/LWLabel_0.0.39_x64-setup.exe>
 - Gitee 仓库：<https://gitee.com/GuestXTC/LWLabel>（发行版页，包以 GitHub Releases 为准）
 
-Release 同时附带 `latest.json` 与 `LWLabel_0.0.38_x64-setup.exe.sig`，应用内「检查更新」会读取 `releases/latest/download/latest.json` 并校验签名。
+Release 同时附带 `latest.json` 与 `LWLabel_0.0.39_x64-setup.exe.sig`，应用内「检查更新」会读取 `releases/latest/download/latest.json` 并校验签名。
 
 版本说明见 [`VERSIONS.md`](VERSIONS.md)。版本号每次提交加 0.01（0.01 → 0.02 → 0.03……），界面显示取末位。
 
@@ -41,7 +41,7 @@ Release 同时附带 `latest.json` 与 `LWLabel_0.0.38_x64-setup.exe.sig`，应�
 
 ```powershell
 # 静默安装（覆盖升级）
-.\LWLabel_0.0.38_x64-setup.exe /S
+.\LWLabel_0.0.39_x64-setup.exe /S
 ```
 
 首次运行若被 SmartScreen 拦截，点「更多信息 → 仍要运行」即可（当前发布的安装包尚未做代码签名）。

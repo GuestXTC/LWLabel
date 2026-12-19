@@ -7,7 +7,7 @@
 | 渠道 | 地址 |
 | --- | --- |
 | GitHub Releases | <https://github.com/GuestXTC/LWLabel/releases/latest> |
-| 当前版本直链 | <https://github.com/GuestXTC/LWLabel/releases/download/v0.0.38/LWLabel_0.0.38_x64-setup.exe> |
+| 当前版本直链 | <https://github.com/GuestXTC/LWLabel/releases/download/v0.0.39/LWLabel_0.0.39_x64-setup.exe> |
 | 更新清单 | <https://github.com/GuestXTC/LWLabel/releases/latest/download/latest.json> |
 | Gitee 仓库 | <https://gitee.com/GuestXTC/LWLabel> |
 
@@ -15,6 +15,7 @@
 
 | 版本 | 安装包 | 主要变更 |
 | --- | --- | --- |
+| 0.0.39（0.38） | `LWLabel_0.0.39_x64-setup.exe` | 修复打开文件后保存目录不对：保存/另存为对话框默认定位到当前打开文件所在目录；打开 `.ddl`、`.json`、裸 ZPL 等不可原位覆盖格式时也会记住来源目录，首次保存默认落在原目录并命名为 `.lw`；补充路径处理与目录回退测试 |
 | 0.0.38（0.37） | `LWLabel_0.0.38_x64-setup.exe` | 移除 Labelary 在线服务：预览选项只保留「已连接的打印机」与内置画布，默认使用内置；删除在线渲染请求、API 地址与密钥设置、同意弹窗、凭据存储及相关 Rust 命令，清理 37 种语言文案与隐私说明；旧会话自动迁移并清理遗留配置 |
 | 0.0.37（0.36） | `LWLabel_0.0.37_x64-setup.exe` | 模板库新增「本地模板」：选择一个本地文件夹即可递归读取目录中的 `.lw` / `.json` 设计作为模板，支持按名称/目录搜索、打开模板；「用当前设计新建模板」与「保存当前设计到此模板」会把 `.lw` 文件直接保存回该目录，子目录自动创建；记住上次目录，桌面端原生选目录并做授权与路径安全校验，Chrome/Edge 网页版走本地文件夹权限 |
 | 0.0.35（0.35） | `LWLabel_0.0.35_x64-setup.exe` | 修复「文本当变量」6 项逻辑问题：重命名文本变量联动引用与公式、多标行按所在标签解析、overlay 回放页文本源变更失效、循环/超深依赖缓存顺序、首个同名文本源误报重复；文本源展开贯通导出/预检/打印提问/旋转二维码/尺寸与边界计算，预览与多页导出的日期时间统一取同一时刻 |

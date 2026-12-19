@@ -8,6 +8,7 @@ import { exportXtcDoc } from "../lib/xtcDoc";
 import { isModalOpen } from "../lib/dom";
 import {
   basename,
+  dirname,
   pickFileText,
   pickViaMenu,
   saveErrorMessage,
@@ -61,6 +62,7 @@ export function useDesignFileActions() {
       return data;
     };
     const tab = activeDocument();
+    const directory = tab?.path ? dirname(tab.path) : tab?.openedDir;
     // 打开的是 .ddl/.json 之类非保存格式：不原地覆盖，直接走另存为。
     const canOverwrite = !!tab?.path && !/\.(ddl|json)$/i.test(tab.path);
     void (async () => {
@@ -83,6 +85,7 @@ export function useDesignFileActions() {
         const fallbackName = suggestSaveName(tab?.name ?? "未命名.lw").replace(/\.(ddl|json)$/i, ".lw");
         const path = await saveTextFileAs(contentFor, {
           filename: fallbackName,
+          directory,
           filters: DESIGN_SAVE_FILTERS,
         });
         if (!path) return;
@@ -111,11 +114,13 @@ export function useDesignFileActions() {
       return data;
     };
     const tab = activeDocument();
+    const directory = tab?.path ? dirname(tab.path) : tab?.openedDir;
     const fallbackName = suggestSaveName(tab?.name ?? "未命名.lw");
     void (async () => {
       try {
         const path = await saveTextFileAs(contentFor, {
           filename: fallbackName,
+          directory,
           filters: DESIGN_SAVE_FILTERS,
         });
         if (!path) return;
@@ -147,7 +152,13 @@ export function useDesignFileActions() {
       loadInputRef,
       () => pickFileText(DESIGN_OPEN_FILTER),
       (picked) =>
-        openDocument(picked.name, openLabelFileText, picked.text, editableOpenedPath(picked.path, picked.text)),
+        openDocument(
+          picked.name,
+          openLabelFileText,
+          picked.text,
+          editableOpenedPath(picked.path, picked.text),
+          dirname(picked.path),
+        ),
       () => setUserError(designFileErrors.parse_error),
     );
   };
