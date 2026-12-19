@@ -103,18 +103,6 @@ The **ZPL** panel at the bottom shows the generated commands in real time. **Cop
 **File → Save Design** writes a `.lw` file by default (the content is the design JSON); you can also choose `.prn` in the same dialog — both are byte-for-byte identical and differ only in extension. The file contains the imported source and editor settings: groups, object names, lock and visibility, export exclusions, and variable bindings. Files are identified by content when opened, so old `.prn` / `.zpl` / `.json` designs open directly, and `.ddl` / `.xtc` files are also recognized and imported.
 
 > Opening supports `.ddl` / `.xtc` / `.zpl` / `.prn` (plus legacy `.json`); saving defaults to `.lw`, with `.prn` (same content) or `.xtc` (legacy project) as options. No other formats are supported.
-> Label software built on JSON is listed below; in theory AI can adapt any of them:
->
-> - TagSpaces: cross-platform file tagging with sidecar JSON
-> - MizTagger: Windows Explorer right-click tagging with JSON data
-> - Taganrog: single-binary cross-platform tool with a single JSON tag library
-> - Labelme: image annotation with JSON annotation output
-> - Label Studio: annotation platform with JSON import/export
-> - Baichuan Label Tool: JSON label templates, compatible with ZPL/TSPL
-> - JetLabel: Mac label tool with JSON data sources
-> - Trilium Notes: knowledge base with JSON-exportable tag attributes
-> - `.ddl` label files: XML backups exported by legacy label software
-> - TagStudio: file gallery tag manager with open metadata and JSON export
 
 ## Build from source
 
