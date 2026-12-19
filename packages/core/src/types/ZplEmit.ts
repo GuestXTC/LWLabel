@@ -1,6 +1,7 @@
 import type { Variable } from './Variable';
 import type { LabelConfig } from './LabelConfig';
 import type { LabelObjectBase } from './LabelObject';
+import type { TextSources } from '../lib/textSource';
 
 export interface TransformContext {
   /** Konva scaleX from the transform end. */
@@ -41,6 +42,10 @@ export interface ZplEmitContext {
   bareFnSlots?: ReadonlySet<number>;
   /** The generator supplies printerAnchoredX here because the measuring kernel imports the registry. */
   anchoredX?: (obj: LabelObjectBase & { type: string }) => number | null;
+  /** Page text sources so content-resolving emitters match the preview. */
+  sources?: TextSources;
+  /** One export instant shared by every field and default in this block. */
+  now?: Date;
 }
 
 /** The prop slice HRI formatters may read. */

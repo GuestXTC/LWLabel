@@ -2,6 +2,7 @@ import { getEntry, type LeafObject } from "../registry";
 import { graphicAnchorUnrounded, textAnchorUnrounded, wholeDot } from "../registry/zplHelpers";
 import type { ObjectBoundsCtx } from "./objectBounds";
 import { printerAnchoredX } from "./printerAnchor";
+import { clockCtxFromLabel } from "./markerResolve";
 
 /** The leaf shifted by the difference between its rounded and unrounded origin, so a box measured from it sits where the printer prints. */
 export function atEmittedOrigin<T extends LeafObject>(obj: T, ctx: ObjectBoundsCtx): T {
@@ -30,6 +31,12 @@ function anchorUnrounded(obj: LeafObject, ctx: ObjectBoundsCtx): { x: number; y:
     const b = anchorBox(obj as Parameters<typeof anchorBox>[0]);
     return graphicAnchorUnrounded(b.x, b.y, b.width, b.height, obj.positionType, obj.fieldJustify);
   }
-  const ax = printerAnchoredX(obj, ctx.label, ctx.variables ?? []);
+  const ax = printerAnchoredX(
+    obj,
+    ctx.label,
+    ctx.variables ?? [],
+    ctx.sources,
+    clockCtxFromLabel(ctx.label, ctx.now),
+  );
   return { x: ax ?? obj.x, y: obj.y };
 }

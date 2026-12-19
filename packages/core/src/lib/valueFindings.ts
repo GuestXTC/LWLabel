@@ -19,7 +19,12 @@ export function valueFindings(
   encode: (leaf: LeafObject, resolved: LeafObject) => EncodeVerdict,
 ): PreflightFinding[] {
   return [
-    ...markerValueFindings(recordsRead(env.variables) > 1 ? row : leaves, { variables: env.variables, dataset: env.dataset, columnMapping: env.columnMapping }),
+    ...markerValueFindings(recordsRead(env.variables) > 1 ? row : leaves, {
+      variables: env.variables,
+      dataset: env.dataset,
+      columnMapping: env.columnMapping,
+      sources: env.sources,
+    }),
     ...barcodeEncodeFindingsCore(reached, env, encode),
   ];
 }

@@ -240,12 +240,14 @@ export function applyBindingToObject<T extends LabelObject>(
   // export can never diverge. Clock/control resolve in preview mode only
   // (export emits ^FC / ^FH itself).
   const byName = new Map(variables.map((v) => [v.name, v]));
-  const src = textSourceLookup(sources, clock, ctrl);
+  const now = clock?.now ?? new Date();
+  const shared: ClockResolveCtx = { ...clock, now };
+  const src = textSourceLookup(sources, shared, ctrl);
   const valueOf = makeVariableValueOf(
     variables,
     (v) => (active && boundCell(v, active)) ?? v.defaultValue,
     mode,
-    clock?.now,
+    now,
     src,
   );
 
@@ -260,7 +262,7 @@ export function applyBindingToObject<T extends LabelObject>(
   const next = resolveMarkerChain(
     content,
     (name) => (byName.has(name) || src?.has(name) ? valueOf(name) : undefined),
-    mode === "preview" ? clockDatesThunk(clock) : null,
+    mode === "preview" ? clockDatesThunk(shared) : null,
     ctrl,
   );
   if (next === content) return obj;

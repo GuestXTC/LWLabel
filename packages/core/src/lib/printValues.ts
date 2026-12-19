@@ -6,6 +6,7 @@ import { boundColumnIndex } from "./variableBinding";
 import { countBindings } from "./variableField";
 import { recallOnlyPath } from "./storedFormat";
 import { storedFormatSlotVariables } from "./zplGenerator";
+import { expandTextSourcesInObjects, textSourcesOf } from "./textSource";
 
 type Dataset = { headers: readonly string[]; rows: readonly unknown[] } | null;
 type Mapping = Pick<ColumnMapping, "bindings"> | null;
@@ -29,7 +30,15 @@ export function askedVariables(
   dataset: Dataset,
   columnMapping: Mapping,
 ): readonly Variable[] {
-  const printedBy = countBindings(pages.map((page) => ({ objects: exportableLeaves(page.objects) })), variables);
+  // A variable read only through a named text source still prints, so count
+// references on exportable leaves after their `«source»` markers expand.
+  const printedBy = countBindings(
+    pages.map((page) => {
+      const sources = textSourcesOf(page.objects, variables);
+      return { objects: [...expandTextSourcesInObjects(exportableLeaves(page.objects), sources)] };
+    }),
+    variables,
+  );
   return variables.filter((v) => printedBy.has(v.id) && asksAtPrint(v, dataset, columnMapping));
 }
 

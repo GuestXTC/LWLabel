@@ -1,4 +1,11 @@
-import { baseVariableOf, isExpressionVariable, markerOf, type PrintedVariable } from "../types/Variable";
+import { markedForLabel, unmarked } from "../types/LabelMark";
+import {
+  baseVariableOf,
+  isExpressionVariable,
+  labelIndexOf,
+  markerOf,
+  type PrintedVariable,
+} from "../types/Variable";
 import { evaluateFormula } from "./formula";
 
 /** `preview` = actual print value, `schema` = `«name»` placeholder. */
@@ -17,8 +24,14 @@ export interface NamedSourceResolver {
  *  supplies the plain value of a variable (cell, default, …); formulas read
  *  each other through the same resolver, so a chain of expressions works and a
  *  cycle degrades to the default instead of hanging. A cyclic source lookup
- *  yields undefined (the marker stays literal) and an error falls back to the
- *  source's rendered content.
+ *  yields undefined (the marker stays literal) and a formula error falls back
+ *  to the variable's plain value.
+ *
+ *  On a row of separate labels, lookups made while evaluating a marked copy
+ *  prefer the copy of the same label over the unmarked (first-label) variable,
+ *  so formulas and source content read the label's own record. Results that
+ *  hit a cycle/depth guard are never cached: they depend on the entry point,
+ *  and a later lookup from a different side must compute its own fallback.
  *
  *  Leaf module (types + formula only) so both the binding chain and the
  *  preview-only resolver in markerResolve can use it without an import cycle. */
@@ -30,44 +43,69 @@ export function makeVariableValueOf(
   sources?: NamedSourceResolver,
 ): (name: string) => string | undefined {
   const byName = new Map(variables.map((v) => [v.name, v]));
-  const cache = new Map<string, string>();
+  const varCache = new Map<string, string>();
+  const srcCache = new Map<string, string>();
   const stack = new Set<string>();
+  let guardHits = 0;
 
-  const valueOf = (name: string, depth: number): string | undefined => {
-    const variable = byName.get(name);
+  const valueOf = (name: string, depth: number, label?: number): string | undefined => {
+    const baseName = unmarked(name) ?? name;
+    // A lookup carrying a label context resolves the same-name variable of that
+    // label, even when the name in a printed source/copy was marked for another
+    // one. A top-level lookup keeps an exact marked name first.
+    const variable =
+      label === undefined
+        ? (byName.get(name) ?? byName.get(baseName))
+        : label > 0
+          ? (byName.get(markedForLabel(baseName, label)) ?? byName.get(baseName) ?? byName.get(name))
+          : (byName.get(baseName) ?? byName.get(name));
     if (variable) {
-      const cached = cache.get(name);
-      if (cached !== undefined) return cached;
       if (mode === "schema") return markerOf(baseVariableOf(variable).name);
       const plain = (): string => base(variable) ?? variable.defaultValue;
-      if (!isExpressionVariable(variable) || depth > 32 || stack.has(name)) {
+      const ownLabel = labelIndexOf(variable);
+      const ctxLabel = ownLabel > 0 ? ownLabel : (label ?? 0);
+      const varKey = `${ctxLabel}\u0000${variable.name}`;
+      const stackKey = `v:${variable.name}`;
+      if (depth > 32 || stack.has(stackKey)) {
+        guardHits++;
+        return plain();
+      }
+      const cached = varCache.get(varKey);
+      if (cached !== undefined) return cached;
+      if (!isExpressionVariable(variable)) {
         const value = plain();
-        cache.set(name, value);
+        varCache.set(varKey, value);
         return value;
       }
-      stack.add(name);
+      stack.add(stackKey);
+      const hitsBefore = guardHits;
       const result = evaluateFormula(variable.formula ?? "", {
-        lookup: (other) => valueOf(other, depth + 1),
+        lookup: (other) => valueOf(other, depth + 1, ctxLabel),
         now,
       });
-      stack.delete(name);
+      stack.delete(stackKey);
       const value = result.ok ? result.value : plain();
-      cache.set(name, value);
+      if (guardHits === hitsBefore) varCache.set(varKey, value);
       return value;
     }
     // Named text sources resolve after variables, so a variable always wins a
     // name. A cyclic lookup returns undefined: the marker stays literal and
     // nothing caches a context-dependent value.
     if (sources?.has(name)) {
-      const cached = cache.get(name);
-      if (cached !== undefined) return cached;
       if (mode === "schema") return markerOf(name);
-      if (depth > 32 || stack.has(name)) return undefined;
-      stack.add(name);
-      const rendered = sources.resolve(name, (other) => valueOf(other, depth + 1));
-      stack.delete(name);
+      const sourceKey = `${label ?? 0}\u0000${name}`;
+      if (depth > 32 || stack.has(`s:${sourceKey}`)) {
+        guardHits++;
+        return undefined;
+      }
+      const cached = srcCache.get(sourceKey);
+      if (cached !== undefined) return cached;
+      stack.add(`s:${sourceKey}`);
+      const hitsBefore = guardHits;
+      const rendered = sources.resolve(name, (other) => valueOf(other, depth + 1, label));
+      stack.delete(`s:${sourceKey}`);
       const value = rendered ?? "";
-      cache.set(name, value);
+      if (guardHits === hitsBefore) srcCache.set(sourceKey, value);
       return value;
     }
     return undefined;

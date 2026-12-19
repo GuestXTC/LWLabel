@@ -14,6 +14,7 @@ import { validateGs1Segments, type Gs1SetError } from "./gs1";
 import { DL_DEFAULT_DOMAIN, DL_DOMAIN_UNSAFE, DL_UNSAFE, digitalLinkIssue, digitalLinkUri, isLinkDomain, linkAis, linkAisSegments, linkSegmentIssue, normalizeDomain, parseDigitalLink, type DigitalLinkIssue } from "./gs1DigitalLink";
 import { resolveForRow, variableSubstitutions } from "./variableBinding";
 import type { ColumnMapping, Variable } from "../types/Variable";
+import { expandTextSources, type TextSources } from "./textSource";
 
 // The array is the single source; the union derives from it so the two can't
 // drift (the encode/complete switches and the modal's field Record stay
@@ -172,13 +173,15 @@ export function typedContentMarkerFindings(
   variables: readonly Variable[],
   dataset: { headers: readonly string[]; rows: readonly (readonly string[])[] } | null,
   columnMapping: ColumnMapping | null,
+  sources?: TextSources,
 ): Record<string, string> {
   const byName = new Map(variables.map((v) => [v.name, v]));
   const out: Record<string, string> = {};
   for (const [key, raw] of Object.entries(fields)) {
-    if (!hasTemplateMarkers(raw)) continue;
+    const field = sources ? expandTextSources(raw, sources) : raw;
+    if (!hasTemplateMarkers(field)) continue;
     const hits = new Set<string>();
-    for (const name of new Set(extractTemplateRefs(raw))) {
+    for (const name of new Set(extractTemplateRefs(field))) {
       const variable = byName.get(name);
       if (!variable) continue;
       for (const value of variableSubstitutions(variable, variables, dataset, columnMapping)) {
@@ -201,18 +204,23 @@ export function typedContentIncompleteRows(
   variables: readonly Variable[],
   dataset: { headers: readonly string[]; rows: readonly (readonly string[])[] } | null,
   columnMapping: ColumnMapping | null,
+  sources?: TextSources,
 ): number[] {
-  if (!Object.values(fields).some(hasTemplateMarkers)) return [];
+  const expanded = sources
+    ? Object.fromEntries(Object.entries(fields).map(([k, v]) => [k, expandTextSources(v, sources)]))
+    : fields;
+  if (!Object.values(expanded).some(hasTemplateMarkers)) return [];
+  const now = new Date();
   const rows = dataset && columnMapping && dataset.rows.length > 0 ? dataset.rows.map((_, i) => i) : [-1];
   const bad: number[] = [];
   for (const rowIdx of rows) {
     const resolved = Object.fromEntries(
-      Object.entries(fields).map(([k, v]) => [
+      Object.entries(expanded).map(([k, v]) => [
         k,
-        hasTemplateMarkers(v) ? resolveForRow(v, rowIdx, variables, dataset, columnMapping) : v,
+        hasTemplateMarkers(v) ? resolveForRow(v, rowIdx, variables, dataset, columnMapping, now, sources) : v,
       ]),
     );
-    if (!isContentComplete(type, resolved, fields, false)) bad.push(rowIdx + 1);
+    if (!isContentComplete(type, resolved, expanded, false)) bad.push(rowIdx + 1);
   }
   return bad;
 }

@@ -12,21 +12,22 @@ import { type LeafObject } from "@zplab/core/registry";
 import { isGroup, type LabelObject } from "@zplab/core/types/Group";
 import type { Variable } from "@zplab/core/types/Variable";
 import type { LabelConfig } from "@zplab/core/types/LabelConfig";
+import type { TextSources } from "@zplab/core/lib/textSource";
 
 const engine: BwipEngine = bwipjs as unknown as BwipEngine;
 
-let binding: { variables: readonly Variable[]; clock: ClockResolveCtx } | null = null;
+let binding: { variables: readonly Variable[]; clock: ClockResolveCtx; sources?: TextSources } | null = null;
 
 /** Marker content resolved to its defaults, so a box measures what prints
  *  rather than the marker's own length. Identity-preserving when unbound. */
-export function resolveForReport<T extends LabelObject>(o: T): T {
-  return binding ? resolveForMeasure(o, binding.variables, binding.clock) : o;
+export function resolveForReport<T extends LabelObject>(o: T, sources?: TextSources): T {
+  return binding ? resolveForMeasure(o, binding.variables, binding.clock, sources ?? binding.sources) : o;
 }
 
 /** Measured-bounds record for the geometry report. */
-export function measureBoundsEntry(o: LabelObject, dpmm: number) {
+export function measureBoundsEntry(o: LabelObject, dpmm: number, sources?: TextSources) {
   if (isGroup(o)) return null;
-  return measureBarcodeBoundsWith(engine, resolveForReport(o) as LeafObject, dpmm);
+  return measureBarcodeBoundsWith(engine, resolveForReport(o, sources) as LeafObject, dpmm);
 }
 
 /** Encode check on an already-resolved clone (the one barcodeEncodeFindingsCore
@@ -41,9 +42,10 @@ export function withFootprintBinding<T>(
   label: Pick<LabelConfig, "secondaryClockOffset" | "tertiaryClockOffset">,
   variables: readonly Variable[],
   fn: () => T,
+  sources?: TextSources,
 ): T {
   const prev = binding;
-  binding = { variables, clock: clockCtxFromLabel(label) };
+  binding = { variables, clock: clockCtxFromLabel(label), sources };
   try {
     return fn();
   } finally {

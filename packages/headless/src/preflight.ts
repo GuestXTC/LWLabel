@@ -5,6 +5,8 @@ import { computePreflight } from "@zplab/core/lib/preflight";
 import type { LeafObject } from "@zplab/core/registry/leafObject";
 import type { LabelObject } from "@zplab/core/types/Group";
 import { designAsPageLabel, type LabelConfig } from "@zplab/core/types/LabelConfig";
+import { textSourcesOf } from "@zplab/core/lib/textSource";
+import type { Variable } from "@zplab/core/types/Variable";
 import { PREFLIGHT_SEVERITY, type PreflightFinding, type PreflightKind } from "@zplab/core/types/preflight";
 
 /** The six rules the v0.11 plan names, plus `other` for findings the editor's
@@ -312,19 +314,27 @@ function toIssue(finding: PreflightFinding, pageIndex: number | undefined): Pref
 export function runPreflight(request: PreflightRequest): PreflightReport {
   const file = request.designFile;
   const pages = leavesOf(file);
-  const leaves = pages.map((p) => p.leaf);
   const pageOfObject = new Map(pages.map(({ leaf, pageIndex }) => [leaf.id, pageIndex]));
 
+  const variables = (file.variables ?? []) as unknown as Variable[];
   const ctx: ObjectBoundsCtx = {
     // A stored design label is page-scope identical; the brand's documented
     // mint keeps this out of the pinned-cast list.
     label: designAsPageLabel((file.label ?? {}) as LabelConfig),
-    variables: (file.variables ?? []) as unknown as ObjectBoundsCtx["variables"],
+    variables,
     ...(request.measured ? { measured: new Map(Object.entries(request.measured)) } : {}),
   };
   // Off-label content is clipped by the label at print/preview time, so it
   // is not a gate finding; objects may be parked outside while editing.
-  const findings = computePreflight(leaves, ctx, "mm").filter(
+  // Resolve each page's named text sources from that page's full objects so
+  // source content (not the «name» reference) drives the checks.
+  const findings = (file.pages ?? []).flatMap((page, pageIndex) => {
+    const pageLeaves = pages.filter((p) => p.pageIndex === pageIndex).map((p) => p.leaf);
+    if (pageLeaves.length === 0) return [];
+    const objects = Array.isArray(page.objects) ? (page.objects as LabelObject[]) : [];
+    const sources = textSourcesOf(objects, variables);
+    return computePreflight(pageLeaves, { ...ctx, sources }, "mm");
+  }).filter(
     (f) => f.kind !== "offLabelOutside" && f.kind !== "offLabelClipped",
   );
 

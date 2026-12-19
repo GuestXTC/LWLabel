@@ -21,6 +21,7 @@ import {
 } from "@zplab/core/lib/preflight";
 import { barcodeEncodeFindingsCore } from "@zplab/core/lib/barcodeEncodePreflight";
 import { clockCtxFromLabel } from "@zplab/core/lib/variableBinding";
+import { textSourcesOf } from "@zplab/core/lib/textSource";
 import { objectBoundsDots, type BoundingBoxDots, type MeasuredFootprint, type ObjectBoundsCtx } from "@zplab/core/lib/objectBounds";
 import type { DesignFile } from "@zplab/core/lib/designFile";
 import { computeOverlaps, leafBoxesDots, MAX_OVERLAPS, type OverlapDots } from "@zplab/core/lib/objectOverlap";
@@ -92,23 +93,24 @@ function preflightOf(
   measured?: ObjectBoundsCtx["measured"],
 ): PreflightWarning[] {
   const leaves = exportableLeaves(objects);
+  const sources = textSourcesOf(objects, variables);
   const warn = toWarning(pageIndex);
   return [
-    ...computePreflight(leaves, { label, measured, variables }, "mm").map(warn),
+    ...computePreflight(leaves, { label, measured, variables, sources }, "mm").map(warn),
     // The app's twin check (LabelCanvas): a failed ^FE arming would otherwise
     // print wrong under a clean report. No rows headless, so values are judged
     // at the variables' defaults.
-    ...markerValueFindings(leaves, { variables, dataset: null, columnMapping: null }).map(warn),
+    ...markerValueFindings(leaves, { variables, dataset: null, columnMapping: null, sources }).map(warn),
     // Same decision tree as the editor (barcodeEncodeFindingsCore). Not keyed
     // on the probe: a bad EAN measures fine geometrically yet fails to encode.
     // The core resolves the clone once and hands it back; reuse it.
     ...barcodeEncodeFindingsCore(
       leaves,
-      { variables, active: null, clock: clockCtxFromLabel(label) },
+      { variables, active: null, clock: clockCtxFromLabel(label), sources },
       (_leaf, resolved) => ({ error: barcodeEncodeIssueResolved(resolved, effectiveDpmm(label)), approximated: false }),
     ).map(warn),
-    ...gs1NormalizationFindings(leaves).map(warn),
-    ...templateFieldFindings(leaves, variables).map(warn),
+    ...gs1NormalizationFindings(leaves, sources).map(warn),
+    ...templateFieldFindings(leaves, variables, sources).map(warn),
   ];
 }
 
@@ -219,6 +221,7 @@ const roundRect = (r: BoundingBoxDots): BoundingBoxDots => ({
 function geometryFor(
   pages: PageLike[],
   label: LabelConfig,
+  variables: readonly Variable[],
   measured?: ObjectBoundsCtx["measured"],
   /** Ids whose payload does not encode: their box is the sample content's, so
    *  it must not claim to be the real one. */
@@ -238,7 +241,9 @@ function geometryFor(
     }
     // On the box, not the bounds row: the overlap rects derive their own approx
     // from these.
-    const boxes = leafBoxesDots(leaves, { label: pageLabelConfig(label, page), measured }).map(
+    const pageLabel = pageLabelConfig(label, page);
+    const sources = textSourcesOf(page.objects, variables);
+    const boxes = leafBoxesDots(leaves, { label: pageLabel, measured, sources }).map(
       (b) => ({
         ...b,
         approx: b.approx || unencodable?.has(b.id) === true || estimated?.has(b.id) === true,
@@ -277,16 +282,18 @@ function geometryFor(
 function measuredBarcodes(
   pages: PageLike[],
   label: LabelConfig,
-  measured?: ObjectBoundsCtx["measured"],
+  measured: ObjectBoundsCtx["measured"] | undefined,
+  variables: readonly Variable[],
 ): NonNullable<ObjectBoundsCtx["measured"]> {
   const map = new Map(measured ?? []);
   for (const page of pages) {
     const leaves = exportableLeaves(page.objects);
     if (pastGeometryCap(leaves)) continue;
     const dpmm = effectiveDpmm(pageLabelConfig(label, page));
+    const sources = textSourcesOf(page.objects, variables);
     for (const leaf of leaves) {
       if (!isBarcode(leaf)) continue;
-      const entry = measureBoundsEntry(leaf, dpmm);
+      const entry = measureBoundsEntry(leaf, dpmm, sources);
       if (entry) map.set(leaf.id, entry);
     }
   }
@@ -317,6 +324,7 @@ function markerNotes(pages: Page[], variables: readonly Variable[]): string[] {
     // too, so a hidden-only reference must not read as "never referenced" (that
     // note invites a destructive remove). Print-facing notes below stay scoped.
     const exported = new Set(exportableLeaves(page.objects).map((l) => l.id));
+    const sources = textSourcesOf(page.objects, variables);
     for (const leaf of getAllLeaves(page.objects)) {
       const printFacing = exported.has(leaf.id);
       const content = getObjectStringContent(leaf);
@@ -333,7 +341,7 @@ function markerNotes(pages: Page[], variables: readonly Variable[]): string[] {
           continue;
         }
         used.add(body);
-        if (!declared.has(body) && printFacing) {
+        if (!declared.has(body) && !sources.byName.has(body) && printFacing) {
           notes.push(`${leaf.id}: «${body}» matches no variable and prints as text`);
         }
       }
@@ -354,17 +362,19 @@ function seedResolvedTextSizes(
   pages: PageLike[],
   label: LabelConfig,
   measured: NonNullable<ObjectBoundsCtx["measured"]>,
+  variables: readonly Variable[],
 ): ReadonlySet<string> {
   const estimated = new Set<string>();
   for (const page of pages) {
     const leaves = exportableLeaves(page.objects);
     if (pastGeometryCap(leaves)) continue;
     const pageLabel = pageLabelConfig(label, page);
+    const sources = textSourcesOf(page.objects, variables);
     for (const leaf of leaves) {
       if (isBarcode(leaf) || measured.has(leaf.id)) continue;
       const content = getObjectStringContent(leaf);
       if (content === undefined || !hasTemplateMarkers(content)) continue;
-      const box = objectBoundsDots(resolveForReport(leaf), { label: pageLabel, measured });
+      const box = objectBoundsDots(resolveForReport(leaf, sources), { label: pageLabel, measured, sources });
       if (box.width <= 0 || box.height <= 0) continue;
       (measured as Map<string, { width: number; height: number }>).set(leaf.id, {
         width: box.width,
@@ -386,7 +396,7 @@ function reportCore(
 ) {
   // One probe pass for every consumer, or the off-label check would judge
   // clipping with unprobed default boxes while bounds report real sizes.
-  const probed = measuredBarcodes(pages, label, measured);
+  const probed = measuredBarcodes(pages, label, measured, variables);
   const notes = [...markerNotes(pages, variables), ...rightAnchorNotes(pages)];
   // Past the geometry cap the probes above SKIPPED the page, so the off-label
   // warnings below judged registry-default boxes: a clean warnings array on
@@ -409,7 +419,7 @@ function reportCore(
   // Preflight judges placement from `measured`; without an entry a marker
   // field is judged at the marker's own width, so a field that overflows once
   // its value is substituted would pass unremarked (bounds already show it).
-  const estimated = seedResolvedTextSizes(pages, label, probed);
+  const estimated = seedResolvedTextSizes(pages, label, probed, variables);
   const warnings = perPage(pages, label, (objects, pageLabel, i) =>
     preflightOf(objects, pageLabel, i, variables, probed));
   const unencodable = new Set(
@@ -448,7 +458,7 @@ export function boundReport(
     return {
       warnings: core.warnings,
       ...(core.notes.length > 0 ? { notes: core.notes } : {}),
-      ...geometryFor(pages, label, core.probed, core.unencodable, core.estimated),
+      ...geometryFor(pages, label, variables, core.probed, core.unencodable, core.estimated),
     };
   });
 }

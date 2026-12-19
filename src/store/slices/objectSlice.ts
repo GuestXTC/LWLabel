@@ -20,6 +20,7 @@ import { reorderForZ, type ZOrderDir } from '../../lib/zorder';
 import { makeReverseBackingBox, precedingBackingExists, isOwnReverseBacking } from '@zplab/core/lib/reverseBacking';
 import { spawnRotationOverride } from '../../lib/spawn';
 import { defaultStyleProps } from '@zplab/core/lib/defaultStyles';
+import { renameTextSource } from '@zplab/core/lib/textSourceOps';
 import {
   applyPickedStyle,
   familyOfGroup,
@@ -266,11 +267,23 @@ export const createObjectSlice: StateCreator<LabelState, [], [], ObjectSlice> = 
       if (selectEditorFrozen(state)) return {};
       const objs = currentObjects(state);
       const ancestorLocked = hasLockedAncestor(objs, id);
-      return updateCurrentObjects(state, (curr) =>
-        mapObjectById(curr, id, (obj) =>
+      let nextVariables = state.variables;
+      const patch = updateCurrentObjects(state, (curr) => {
+        const changed = mapObjectById(curr, id, (obj) =>
           applyObjectChanges(obj, changes, ancestorLocked, state.label),
-        ),
-      );
+        );
+        // A named text leaf's name is its source reference; keep every `«old»`
+        // marker and formula identifier in step when the rename is valid and
+        // the source was active.
+        const renamed =
+          changes.name !== undefined
+            ? renameTextSource(curr, changed, state.variables, id, changes.name ?? '')
+            : null;
+        if (!renamed) return changed;
+        nextVariables = renamed.variables;
+        return renamed.objects;
+      });
+      return nextVariables === state.variables ? patch : { ...patch, variables: nextVariables };
     }),
 
   convertObjectType: (id, mapper) =>

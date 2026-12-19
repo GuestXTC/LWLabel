@@ -11,6 +11,7 @@ import { effectiveDpmm } from "@zplab/core/types/LabelConfig";
 import { baseVariableOf, type Variable } from "@zplab/core/types/Variable";
 import { printedRow } from "@zplab/core/lib/repeatCopies";
 import { labelsReached } from "@zplab/core/lib/labelsAcross";
+import { expandTextSourcesInObjects, textSourcesOf } from "@zplab/core/lib/textSource";
 import { selectBatchInputs, type LabelState } from "../store/labelStore";
 import { sendsZpl, writesEveryRecord, type OutputRoute } from "./outputChoice";
 
@@ -50,11 +51,12 @@ export function printFields(doc: Document, printed: readonly Variable[], route: 
     // Every label of a row prints its own record, and a job of fewer records than labels reaches only as many.
     const print = writesEveryRecord(route) ? batch && { records: batch.dataset.rows } : active;
     const row = printedRow(page.objects, { label: pageLabel, variables: printed }, labelsReached(pageLabel, print));
-    const leaves = exportableLeaves(row.objects).filter((leaf) => reached?.has(leaf.id) ?? true);
+    const sources = textSourcesOf(row.objects, row.variables);
+    const leaves = (expandTextSourcesInObjects(exportableLeaves(row.objects), sources) as LeafObject[]).filter((leaf) => reached?.has(leaf.id) ?? true);
     // Only a field of an asked variable shows a finding, so the encoder runs on that field alone.
     const shown = new Set(leaves.filter((leaf) => fieldVariableRefs(leaf, row.variables).some((v) => askedIds.has(baseVariableOf(v).id))).map((leaf) => leaf.id));
     for (const leaf of leaves) for (const v of fieldVariableRefs(leaf, row.variables)) read.add(baseVariableOf(v).id);
-    const findings = valueFindings(leaves, leaves, leaves, { variables: row.variables, active, clock: clockCtxFromLabel(pageLabel), dataset, columnMapping }, (leaf, resolved) => ({
+    const findings = valueFindings(leaves, leaves, leaves, { variables: row.variables, active, clock: clockCtxFromLabel(pageLabel), dataset, columnMapping, sources }, (leaf, resolved) => ({
       error: shown.has(leaf.id) ? encode(resolved, dpmm) : null,
       approximated: false,
     }));

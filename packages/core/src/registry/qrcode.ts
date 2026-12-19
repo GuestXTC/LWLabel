@@ -110,7 +110,8 @@ export const qrcode: ObjectTypeCore<QrCodeProps> = {
       const resolved = resolveContentPreview(
         p.content,
         ctx?.variables ?? [],
-        ctx ? clockCtxFromLabel(ctx.label) : undefined,
+        ctx ? clockCtxFromLabel(ctx.label, ctx.now) : undefined,
+        { sources: ctx?.sources },
       );
       const g = resolved ? qrRotatedGfaCached(p, { ...p, content: resolved }) : null;
       if (g) {

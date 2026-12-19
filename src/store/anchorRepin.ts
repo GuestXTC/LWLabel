@@ -3,11 +3,13 @@ import type { ObjectChanges } from "@zplab/core/types/LabelObject";
 import { anchorRepin as coreAnchorRepin, type BarcodeFootprint } from "@zplab/core/lib/anchorRepin";
 import type { PageLabel } from "@zplab/core/types/LabelConfig";
 import type { Variable } from "@zplab/core/types/Variable";
+import type { TextSources } from "@zplab/core/lib/textSource";
 
 /** The page and variables a probe measures under when they differ from the canvas's. */
 export interface ProbeCtx {
   label: PageLabel;
   variables: readonly Variable[];
+  sources?: TextSources;
 }
 
 type BarcodeWidthProber = (obj: LabelObject, ctx?: ProbeCtx) => BarcodeFootprint | null;

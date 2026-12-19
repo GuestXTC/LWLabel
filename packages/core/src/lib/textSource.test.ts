@@ -11,7 +11,7 @@ import { makeVariableValueOf } from "./variableFormula";
 import { resolveContentPreview, textSourceLookup } from "./markerResolve";
 import { applyBindingToTree, resolveForRow } from "./variableBinding";
 import type { LabelObject } from "../types/Group";
-import type { Variable } from "../types/Variable";
+import type { PrintedVariable, Variable } from "../types/Variable";
 
 let seq = 1;
 const v = (name: string, patch: Partial<Variable> = {}): Variable => ({
@@ -72,6 +72,14 @@ describe("text sources: naming", () => {
     expect(textSourceIssue("Other", objects, vars, "a")).toBe("duplicate");
     expect(textSourceIssue("Title", objects, vars, "a")).toBeNull();
     expect(textSourceIssue("", objects, vars, "a")).toBeNull();
+  });
+
+  it("blames the later duplicate rather than the active first leaf", () => {
+    const objects = [leaf("a", "x", "Title"), leaf("b", "y", "Title"), leaf("c", "z", "Other")];
+    expect(textSourceIssue("Title", objects, [], "a")).toBeNull();
+    expect(textSourceIssue("Title", objects, [], "b")).toBe("duplicate");
+    expect(textSourceIssue("Title", objects, [])).toBe("duplicate");
+    expect(textSourceIssue("Other", objects, [], "c")).toBeNull();
   });
 });
 
@@ -143,5 +151,85 @@ describe("text sources: expansion and lookup", () => {
     const dataset = { headers: ["var"], rows: [["9"]] };
     const mapping = { bindings: { [vars[0]!.id]: "var" }, headerSnapshot: ["var"] };
     expect(resolveForRow("«B»", 0, vars, dataset, mapping, new Date(), src)).toBe("row-9");
+  });
+});
+
+describe("text sources: label context on separate labels", () => {
+  const marked = (name: string, label: number): PrintedVariable => ({
+    id: `${name}~label${label}`,
+    name: `${name}~label${label}`,
+    fnNumber: 100 + label,
+    defaultValue: `row${label}-${name}`,
+    source: { variable: v(name, { defaultValue: "base" }), labelIndex: label },
+  });
+
+  it("prefers the same label's variable for formulas and source content", () => {
+    const vars: PrintedVariable[] = [
+      v("SKU", { defaultValue: "base" }),
+      marked("SKU", 1),
+      marked("SKU", 2),
+      v("Code", { kind: "expr", formula: "upper(Title)", defaultValue: "baseCode" }),
+      marked("Code", 1),
+      marked("Code", 2),
+    ].map((x) => {
+      if (x.name.startsWith("Code")) {
+        return { ...x, kind: "expr" as const, formula: "upper(Title)" };
+      }
+      return x;
+    });
+    const src = textSourcesOf([leaf("t", "sku-«SKU»", "Title")], vars);
+    const valueOf = makeVariableValueOf(vars, (x) => x.defaultValue, "preview", new Date(), textSourceLookup(src, undefined, "byte"));
+    expect(valueOf("Title")).toBe("sku-base");
+    expect(valueOf("Code")).toBe("SKU-BASE");
+    expect(valueOf("Code~label1")).toBe("SKU-ROW1-SKU");
+    expect(valueOf("Code~label2")).toBe("SKU-ROW2-SKU");
+    // A printed source whose markers were renamed for another label still
+    // resolves against the consuming formula's own label.
+    const printed = textSourcesOf([leaf("t", "sku-«SKU~label2»", "Title")], vars);
+    const valueOf2 = makeVariableValueOf(vars, (x) => x.defaultValue, "preview", new Date(), textSourceLookup(printed, undefined, "byte"));
+    expect(valueOf2("Code")).toBe("SKU-BASE");
+    expect(valueOf2("Code~label1")).toBe("SKU-ROW1-SKU");
+    expect(valueOf2("Code~label2")).toBe("SKU-ROW2-SKU");
+  });
+});
+
+describe("formula and source cycles: no order-dependent cache", () => {
+  it("evaluates mutual expression cycles from either entry without caching the guard fallback", () => {
+    const vars = [
+      v("A", { kind: "expr", formula: "B", defaultValue: "fallbackA" }),
+      v("B", { kind: "expr", formula: "A", defaultValue: "fallbackB" }),
+    ];
+    const first = makeVariableValueOf(vars, (x) => x.defaultValue);
+    expect(first("A")).toBe("fallbackA");
+    expect(first("B")).toBe("fallbackB");
+    expect(first("A")).toBe("fallbackA");
+    const reverse = makeVariableValueOf(vars, (x) => x.defaultValue);
+    expect(reverse("B")).toBe("fallbackB");
+    expect(reverse("A")).toBe("fallbackA");
+  });
+
+  it("evaluates cyclic text sources symmetrically from either entry", () => {
+    const cyclic = textSourcesOf([leaf("a", "x«B»", "A"), leaf("b", "y«A»", "B")], []);
+    const first = makeVariableValueOf([], () => "", "preview", new Date(), textSourceLookup(cyclic, undefined, "byte"));
+    expect(first("A")).toBe("xy«A»");
+    expect(first("B")).toBe("yx«B»");
+    const reverse = makeVariableValueOf([], () => "", "preview", new Date(), textSourceLookup(cyclic, undefined, "byte"));
+    expect(reverse("B")).toBe("yx«B»");
+    expect(reverse("A")).toBe("xy«A»");
+  });
+
+  it("truncates over-deep chains at the same point regardless of earlier lookups", () => {
+    const chain = Array.from({ length: 34 }, (_, i) =>
+      v(`N${i}`, {
+        kind: "expr",
+        formula: i === 33 ? '"leaf"' : `N${i + 1}`,
+        defaultValue: `D${i}`,
+      }),
+    );
+    const fresh = makeVariableValueOf(chain, (x) => x.defaultValue);
+    expect(fresh("N0")).toBe("D33");
+    const warmed = makeVariableValueOf(chain, (x) => x.defaultValue);
+    expect(warmed("N33")).toBe("leaf");
+    expect(warmed("N0")).toBe("D33");
   });
 });
