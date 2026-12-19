@@ -44,20 +44,22 @@ Release 同时附带 `latest.json` 与 `LWLabel_0.0.43_x64-setup.exe.sig`，应�
 .\LWLabel_0.0.43_x64-setup.exe /S
 ```
 
-首次运行若被 SmartScreen 拦截，点「更多信息 → 仍要运行」即可（当前发布的安装包尚未做代码签名）。
+首次运行若被 SmartScreen 拦截，点「更多信息 → 仍要运行」即可（SignPath Foundation 签名接入完成前发布的安装包尚未做代码签名；接入后只有签名后的安装包才会发布）。
 
-## 代码签名策略
+## Code signing policy（代码签名策略）
 
 Free code signing provided by SignPath.io, certificate by SignPath Foundation.
 
-Windows 安装包由 SignPath Foundation 提供免费代码签名。只有在本仓库的 GitHub Actions（GitHub 托管 runner）上构建、并由同一次运行产出的安装包才会被提交签名；每一次签名请求都要人工审批。
+本仓库已向 SignPath Foundation 提交免费代码签名申请；接入后，Windows 安装包由 SignPath Foundation 提供免费代码签名。只有在本仓库的 GitHub Actions（GitHub 托管 runner）上构建、并由同一次运行产出的安装包才会被提交签名；每一次签名请求都要人工审批。
 
-- **维护者 / 提交者**：GuestXTC（[@GuestXTC](https://github.com/GuestXTC)）— 负责构建、测试并提交签名请求。
-- **审批人**：GuestXTC — 在 SignPath 后台逐条人工审批或拒绝签名请求。
+- **Authors / Committers（作者与提交者）**：GuestXTC（[@GuestXTC](https://github.com/GuestXTC)）— 负责开发、构建、测试并提交签名请求。
+- **Reviewers（审核人）**：GuestXTC — 审核外部提交的变更。
+- **Approvers（审批人）**：GuestXTC — 在 SignPath 后台逐条人工审批或拒绝签名请求。
 - **构建系统**：GitHub Actions，`windows-latest` 托管 runner；产物先 `upload-artifact`，再由独立的签名 job 取回签名。
 - **签名策略**：正式发布使用 `release-signing`（需人工审批）；试签使用 `test-signing`。
 - **产物流向**：未签名安装包 → workflow artifact → SignPath 签名 → 校验 → 只有签名后的安装包才会挂到 Release / 提供下载。
 - **本地与内网构建**：不经过 SignPath，用 `scripts/sign-windows.ps1` 做自签名；目标机器需把 `LWLabel-selfsigned.cer` 导入「受信任的根证书颁发机构」才会显示发布者。
+- **隐私政策**：[PRIVACY.md](PRIVACY.md)。本程序不会向其他联网系统传输信息，除非用户或安装/操作人员明确要求（例如已配置的 AI 服务、数据源、打印服务器或 GitHub 更新检查，详见隐私政策）。
 - **集成细节**：见 [`docs/code-signing.md`](docs/code-signing.md)。
 
 ## 快速上手

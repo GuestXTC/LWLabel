@@ -30,6 +30,10 @@ v0.0.42 新功能的逻辑缺陷修复（每项均补充对应单元测试）：
 .\LWLabel_0.0.43_x64-setup.exe /S
 ```
 
-## 代码签名
+## Code signing policy（代码签名策略）
 
 Free code signing provided by SignPath.io, certificate by SignPath Foundation.
+
+Committers and reviewers: [GuestXTC](https://github.com/GuestXTC) · Approvers: [GuestXTC](https://github.com/GuestXTC) · Privacy policy: [PRIVACY.md](https://github.com/GuestXTC/LWLabel/blob/main/PRIVACY.md)
+
+See the full policy: https://github.com/GuestXTC/LWLabel#code-signing-policy
