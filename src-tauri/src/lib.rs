@@ -13,6 +13,7 @@ mod print_log;
 mod profiles;
 mod scope;
 mod system_fonts;
+mod templates;
 mod transport;
 mod updates;
 mod usb;
@@ -64,6 +65,10 @@ pub fn run(_: PgEnvCleared) {
       scope::pick_sqlite_file,
       scope::pick_excel_file,
       scope::revoke_db_path,
+      templates::pick_template_dir,
+      templates::list_local_templates,
+      templates::read_local_template,
+      templates::write_local_template,
       preview::fetch_labelary_preview,
       preview::preview_set_labelary_key,
       preview::preview_migrate_labelary_key,
