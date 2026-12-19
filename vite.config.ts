@@ -11,6 +11,8 @@ import tailwindcss from '@tailwindcss/vite'
 // for the Tauri build this dist/ is the frontendDist that gets bundled, so the
 // Rust notices ride along without a separate tauri `resources` entry.
 const LICENSE_FILES = [
+  { fileName: 'LICENSE', src: './LICENSE' },
+  { fileName: 'NOTICE.md', src: './NOTICE.md' },
   { fileName: 'THIRD-PARTY-LICENSES.md', src: './THIRD-PARTY-LICENSES.md' },
   { fileName: 'THIRD-PARTY-LICENSES-RUST.md', src: './src-tauri/THIRD-PARTY-LICENSES-RUST.md' },
 ]

@@ -1,3 +1,3 @@
 LWLabel is a free, open-source label designer and ZPL editor for ZPL-compatible printers. Labels can be printed or exported as ZPL, PDF or image files.
 
-No account required. LWLabel is MIT-licensed.
+No account required. LWLabel is MIT-licensed and is based on the open-source ZPLab project (MIT). It is not affiliated with or endorsed by Zebra Technologies.

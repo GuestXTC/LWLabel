@@ -4,7 +4,7 @@ name: Release
 # 直接发布成正式 Release，让 releases/latest/download/latest.json 立即可用
 # ——应用内更新读的就是这个地址。
 #
-# 与上游 ZPLab 的差异：上游要出 macOS/Ubuntu/msix/server/web 五套资产，
+# 与上游开源项目 ZPLab（MIT）的差异：上游要出 macOS/Ubuntu/msix/server/web 五套资产，
 # 本仓库只发 Windows；因此去掉了 matrix、msix、server-binaries、upload-web-dist
 # 这几个 job，保留它真正需要的「门禁 → Windows 构建 → 发布」。
 #

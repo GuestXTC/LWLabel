@@ -1,10 +1,10 @@
 [package]
 name = "zplab"
-version = "0.0.43"
+version = "0.0.44"
 description = "LWLabel desktop shell"
-authors = ["u8array"]
+authors = ["GuestXTC"]
 license = "MIT"
-repository = "https://github.com/u8array/ZPLab"
+repository = "https://github.com/GuestXTC/LWLabel"
 edition = "2021"
 
 [lib]

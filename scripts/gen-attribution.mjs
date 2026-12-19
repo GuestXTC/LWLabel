@@ -23,7 +23,8 @@ const DATA_DIR = join(ROOT, 'scripts', 'data');
 
 const PREAMBLE = `# Third-party licenses
 
-ZPLab's own source is under the license in \`LICENSE\`. This file records
+LWLabel's own source is under the license in \`LICENSE\`; see \`NOTICE.md\` for
+copyright and modification notices. This file records
 third-party material redistributed in the built app (\`dist/\`), the MCP sidecar
 and the REST server, with their attribution terms. It ships in \`dist/\`, in the
 server archives and in the image, so the notices accompany the code and fonts

@@ -28,8 +28,9 @@ tests/fixtures/__diffs__/
 tests/fixtures/__shape_diffs__/
 tests/fixtures/__text_diffs__/
 
-# Local scratch (font subsets, Labelary validation outputs, etc.)
+# Local scratch (font subsets, Zebra/Windows font probes, Labelary outputs, etc.)
 tmp/
+font-test/
 
 # Editor directories and files
 .vscode/*

@@ -9,6 +9,10 @@ export const REPO_URL = 'https://github.com/GuestXTC/LWLabel';
  *  allowlist in src-tauri/capabilities/default.json (opener:allow-open-url). */
 export const RELEASES_URL = 'https://github.com/GuestXTC/LWLabel/releases/latest';
 
+/** Third-party and project license notices. Kept in sync with the opener
+ *  capability allowlist in src-tauri/capabilities/default.json. */
+export const LICENSES_URL = 'https://github.com/GuestXTC/LWLabel/blob/main/THIRD-PARTY-LICENSES.md';
+
 /** The desktop webview sandboxes window.open, so external links route through
  *  the opener plugin (dynamic import keeps it out of the web bundle). */
 export function openExternal(url: string): void {

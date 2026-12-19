@@ -11,7 +11,7 @@ import type { ThemePreference } from "../../store/slices/uiSlice";
 import { GitHubIcon } from "../ui/GitHubIcon";
 import type { LocaleCode } from "../../locales";
 import { chromeLocaleOptions, isChromeLocale } from "../../locales/chrome";
-import { openExternal, REPO_URL } from "../../lib/openExternal";
+import { LICENSES_URL, openExternal, REPO_URL } from "../../lib/openExternal";
 import { ServerSettingsSection } from "./ServerSettingsSection";
 import { ShortcutsSection } from "./ShortcutsSection";
 
@@ -199,6 +199,18 @@ export function AppSettingsTab() {
         >
           <GitHubIcon className="w-3.5 h-3.5" />
           GitHub
+        </a>
+        <a
+          href={LICENSES_URL}
+          target="_blank"
+          rel="noopener noreferrer"
+          onClick={(e) => {
+            e.preventDefault();
+            openExternal(LICENSES_URL);
+          }}
+          className="text-[10px] font-mono text-muted hover:text-text transition-colors self-start"
+        >
+          Licenses &amp; notices
         </a>
       </section>
 
