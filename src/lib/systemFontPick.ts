@@ -38,7 +38,6 @@ const CURATED_BUNDLED: readonly { file: string; label: string }[] = [
   { file: 'SarasaMonoSC-Bold.ttf', label: 'Sarasa Mono SC Bold' },
   { file: 'ResourceHanRoundedCN-Regular.ttf', label: 'Resource Han Rounded CN Regular' },
   { file: 'ResourceHanRoundedCN-Bold.ttf', label: 'Resource Han Rounded CN Bold' },
-  { file: 'LXGWNeoXiHei-Regular.ttf', label: 'LXGW Neo XiHei Regular' },
   { file: 'ZhuqueFangsong-Regular.ttf', label: 'Zhuque Fangsong Regular' },
   { file: 'ZCOOLQingKeHuangYou-Regular.ttf', label: 'ZCOOL QingKe HuangYou' },
 ];

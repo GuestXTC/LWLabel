@@ -74,9 +74,9 @@ jobs:
 
           $deadline = (Get-Date).AddSeconds(90)
           do {
-            if ((Get-Date) -gt $deadline) { throw 'ZPLab did not start' }
+            if ((Get-Date) -gt $deadline) { throw 'LWLabel did not start' }
             Start-Sleep -Seconds 2
-            $proc = Get-Process ZPLab -ErrorAction Ignore | Select-Object -First 1
+            $proc = Get-Process LWLabel -ErrorAction Ignore | Select-Object -First 1
           } until ($proc)
           # The handle must be open before the process exits for ExitCode to stay readable.
           $null = $proc.Handle
@@ -89,12 +89,12 @@ jobs:
           $mainWindow = [System.Windows.Automation.AndCondition]::new([System.Windows.Automation.Condition[]]@(
             [System.Windows.Automation.PropertyCondition]::new($ae::ProcessIdProperty, $proc.Id),
             [System.Windows.Automation.PropertyCondition]::new($ae::ControlTypeProperty, [System.Windows.Automation.ControlType]::Window),
-            [System.Windows.Automation.PropertyCondition]::new($ae::NameProperty, 'ZPLab')))
+            [System.Windows.Automation.PropertyCondition]::new($ae::NameProperty, 'LWLabel')))
           # en.ts palette.searchPlaceholder. The runner's UI language is English.
           $search = [System.Windows.Automation.PropertyCondition]::new($ae::NameProperty, "Search objects$([char]0x2026)")
           $lastError = $null
           do {
-            if ($proc.HasExited) { throw "ZPLab exited with code $($proc.ExitCode)" }
+            if ($proc.HasExited) { throw "LWLabel exited with code $($proc.ExitCode)" }
             if ((Get-Date) -gt $deadline) { throw "no palette search field, the frontend did not render. Last UIA error: $lastError" }
             Start-Sleep -Seconds 2
             # The tree is rebuilt while WebView2 mounts.

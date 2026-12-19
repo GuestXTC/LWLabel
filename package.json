@@ -1,7 +1,7 @@
 {
   "name": "lwlabel",
   "private": true,
-  "version": "0.0.43",
+  "version": "0.0.44",
   "type": "module",
   "packageManager": "pnpm@10.30.3",
   "engines": {

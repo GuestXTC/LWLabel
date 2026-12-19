@@ -6,7 +6,7 @@ import { useT } from "../../hooks/useT";
 import { getDocuments, subscribeDocuments } from "../../lib/documentTabs";
 import { docTabsStrings } from "../../locales/docTabsStrings";
 
-/** 打印预览右栏（仿驰腾）：标签信息 + 标签预览。
+/** 打印预览右栏：标签信息 + 标签预览。
  *  预览图默认「适应预览区」——按可用宽高自动算缩放，始终整张显示、不改比例；
  *  ＋/－ 在自适应倍数上加减，⤢ 回到自适应。 */
 interface Props {

@@ -6,7 +6,7 @@ import { useChrome } from "../../hooks/useChrome";
 /**
  * 自绘标题栏（桌面版）：窗口去掉了系统标题栏（tauri.conf 的 decorations:false），
  * 由这一行接管「拖动窗口 / 双击最大化 / 最小化 / 最大化 / 关闭」。
- * 左侧是应用图标 + 名称，紧接着就是文档标签——和驰腾一样，标签不单独占一行。
+ * 左侧是应用图标 + 名称，紧接着就是文档标签，标签不单独占一行。
  */
 export function TitleBar() {
   const c = useChrome();

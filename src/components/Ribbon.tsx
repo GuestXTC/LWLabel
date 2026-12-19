@@ -142,7 +142,7 @@ function UpdateHint() {
   );
 }
 
-/** 顶部图标工具条（仿驰腾）：左侧大图标动作，中段撤销/表格，右侧快捷属性与打印。 */
+/** 顶部图标工具条：左侧大图标动作，中段撤销/表格，右侧快捷属性与打印。 */
 export function Ribbon(actions: RibbonActions) {
   const c = useChrome();
   const [tableDialog, setTableDialog] = useState<{ targetId?: string; initial?: TableProps } | null>(null);

@@ -1,44 +1,46 @@
-LWLabel 内置字体说明
-==========================
+LWLabel bundled font notices
+============================
 
-本目录下的字体随软件一起分发，全部允许商用与再分发；文件已按标签常用字符集
-（ASCII + 常用标点 + GB2312 全部汉字）子集化，并统一转换为 TrueType(glyf) 轮廓，
-以便通过 ZPL ~DY 上传到打印机。
+The fonts in this directory are distributed with LWLabel. Their files have been
+subsetted to ASCII + common punctuation + GB2312 Han characters and converted to
+TrueType (glyf) outlines for ZPL ~DY uploads. Each font remains under its own
+license and copyright notice below.
 
-思源黑体 / 思源宋体 (Noto Sans SC / Noto Serif SC)
-  作者：Adobe / Google
-  许可：SIL Open Font License 1.1
-  来源：https://github.com/notofonts/noto-cjk
+Noto Sans SC / Noto Serif SC
+  Authors: Adobe / Google
+  Copyright: see the embedded copyright notices and OFL.txt
+  License: SIL Open Font License 1.1
+  Source:  https://github.com/notofonts/noto-cjk
 
-未来荧黑 (Glow Sans SC)
-  作者：Celestial Phineas 等
-  许可：SIL Open Font License 1.1
-  来源：https://github.com/welai/glow-sans
+Glow Sans SC
+  Authors: Celestial Phineas and contributors
+  Copyright © 2020 Celestial Phineas
+  License: MIT (full text in LICENSE-MIT-GlowSans.txt)
+  Source:  https://github.com/welai/glow-sans
 
-更纱黑体 (Sarasa Gothic, Mono SC)
-  作者：Belleve Invis
-  许可：SIL Open Font License 1.1
-  来源：https://github.com/be5invis/Sarasa-Gothic
+Sarasa Gothic (Mono SC)
+  Authors: Belleve Invis and contributors
+  Copyright: see the embedded copyright notice and OFL.txt
+  License: SIL Open Font License 1.1
+  Source:  https://github.com/be5invis/Sarasa-Gothic
 
-资源圆体 (Resource Han Rounded CN)
-  作者：Cyano Hao（基于 Adobe Source Han Sans）
-  许可：SIL Open Font License 1.1
-  来源：https://github.com/CyanoHao/Resource-Han-Rounded
+Resource Han Rounded CN
+  Authors: Cyano Hao (based on Adobe Source Han Sans)
+  Copyright: see the embedded copyright notice and OFL.txt
+  License: SIL Open Font License 1.1
+  Source:  https://github.com/CyanoHao/Resource-Han-Rounded
 
-霞鹜新晰黑 (LXGW Neo XiHei)
-  作者：LXGW（基于 IPAex Gothic）
-  许可：IPA Font License Agreement v1.0
-  来源：https://github.com/lxgw/LxgwNeoXiHei
+Zhuque Fangsong
+  Authors: TrionesType (璇玑造字)
+  Copyright 2023 JadeFoci
+  License: SIL Open Font License 1.1
+  Source:  https://github.com/TrionesType/zhuque
 
-朱雀仿宋 (Zhuque Fangsong)
-  作者：璇玑造字 (TrionesType)
-  许可：SIL Open Font License 1.1
-  来源：https://github.com/TrionesType/zhuque
+ZCOOL QingKe HuangYou
+  Authors: ZCOOL / QingKe
+  Copyright 2018 The ZCOOL QingKe HuangYou Project Authors
+  License: SIL Open Font License 1.1
+  Source:  https://github.com/google/fonts/tree/main/ofl/zcoolqingkehuangyou
 
-站酷庆科黄油体 (ZCOOL QingKe HuangYou)
-  作者：站酷 (ZCOOL) / 庆科
-  许可：SIL Open Font License 1.1
-  来源：https://github.com/google/fonts/tree/main/ofl/zcoolqingkehuangyou
-
-SIL OFL 1.1 全文见同目录 OFL.txt；IPA Font License v1.0 全文见
-同目录 LICENSE-IPA-LXGWNeoXiHei.txt。
+SIL OFL 1.1 notices and full text: OFL.txt.
+Glow Sans SC MIT license full text: LICENSE-MIT-GlowSans.txt.

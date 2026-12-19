@@ -70,7 +70,7 @@
     "homepage": "https://github.com/GuestXTC/LWLabel",
     "category": "Productivity",
     "shortDescription": "LWLabel 标签设计器",
-    "longDescription": "支持所有标签打印机的可视化标签设计器（ZPL / TSPL / 系统驱动），支持表格对象，所见即所印。",
+    "longDescription": "支持 ZPL / TSPL 兼容标签打印机与系统打印驱动的可视化标签设计器，支持表格对象，所见即所印；基于开源项目 ZPLab（MIT）二次开发。",
     "macOS": {
       "signingIdentity": "-",
       "entitlements": "entitlements.plist"

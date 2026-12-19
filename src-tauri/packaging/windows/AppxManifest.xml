@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Identity comes from the Partner Center product identity.
+<!-- Identity comes from the maintainer's Partner Center product identity.
+     Replace Publisher with the Publisher CN shown in your own Partner Center
+     account before building/submitting to the Microsoft Store.
      build-msix.mjs stamps Version from package.json. -->
 <Package
   xmlns="http://schemas.microsoft.com/appx/manifest/foundation/windows10"
@@ -7,13 +9,13 @@
   xmlns:rescap="http://schemas.microsoft.com/appx/manifest/foundation/windows10/restrictedcapabilities"
   IgnorableNamespaces="uap rescap">
   <Identity
-    Name="u8array.LWLabel"
-    Publisher="CN=A10112AA-798A-4AA4-9DA8-62D37845A2C4"
+    Name="GuestXTC.LWLabel"
+    Publisher="CN=00000000-0000-0000-0000-000000000000"
     Version="0.0.0.0"
     ProcessorArchitecture="x64" />
   <Properties>
     <DisplayName>LWLabel</DisplayName>
-    <PublisherDisplayName>u8array</PublisherDisplayName>
+    <PublisherDisplayName>GuestXTC</PublisherDisplayName>
     <Logo>Assets\StoreLogo.png</Logo>
   </Properties>
   <Dependencies>

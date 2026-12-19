@@ -7,7 +7,7 @@ import { PrintQueueButton } from "../PrintJobs/PrintQueueButton";
 import { typeLabelFor } from "../../registry/palettePresets";
 import { isGroup, type LabelObject } from "@zplab/core/types/Group";
 
-/** 底部状态栏（仿驰腾）：就绪 / 打印机 / 标签尺寸 / 选中数量。 */
+/** 底部状态栏：就绪 / 打印机 / 标签尺寸 / 选中数量。 */
 export function StatusBar() {
   const c = useChrome();
   const t = useT();
