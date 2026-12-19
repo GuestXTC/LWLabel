@@ -7,7 +7,7 @@
 | 渠道 | 地址 |
 | --- | --- |
 | GitHub Releases | <https://github.com/GuestXTC/LWLabel/releases/latest> |
-| 当前版本直链 | <https://github.com/GuestXTC/LWLabel/releases/download/v0.0.36/LWLabel_0.0.36_x64-setup.exe> |
+| 当前版本直链 | <https://github.com/GuestXTC/LWLabel/releases/download/v0.0.37/LWLabel_0.0.37_x64-setup.exe> |
 | 更新清单 | <https://github.com/GuestXTC/LWLabel/releases/latest/download/latest.json> |
 | Gitee 仓库 | <https://gitee.com/GuestXTC/LWLabel> |
 
@@ -15,7 +15,7 @@
 
 | 版本 | 安装包 | 主要变更 |
 | --- | --- | --- |
-| 0.0.36（0.36） | `LWLabel_0.0.36_x64-setup.exe` | 模板库新增「本地模板」：选择一个本地文件夹即可递归读取目录中的 `.lw` / `.json` 设计作为模板，支持按名称/目录搜索、打开模板；「用当前设计新建模板」与「保存当前设计到此模板」会把 `.lw` 文件直接保存回该目录，子目录自动创建；记住上次目录，桌面端原生选目录并做授权与路径安全校验，Chrome/Edge 网页版走本地文件夹权限 |
+| 0.0.37（0.36） | `LWLabel_0.0.37_x64-setup.exe` | 模板库新增「本地模板」：选择一个本地文件夹即可递归读取目录中的 `.lw` / `.json` 设计作为模板，支持按名称/目录搜索、打开模板；「用当前设计新建模板」与「保存当前设计到此模板」会把 `.lw` 文件直接保存回该目录，子目录自动创建；记住上次目录，桌面端原生选目录并做授权与路径安全校验，Chrome/Edge 网页版走本地文件夹权限 |
 | 0.0.35（0.35） | `LWLabel_0.0.35_x64-setup.exe` | 修复「文本当变量」6 项逻辑问题：重命名文本变量联动引用与公式、多标行按所在标签解析、overlay 回放页文本源变更失效、循环/超深依赖缓存顺序、首个同名文本源误报重复；文本源展开贯通导出/预检/打印提问/旋转二维码/尺寸与边界计算，预览与多页导出的日期时间统一取同一时刻 |
 | 0.0.34（0.34） | `LWLabel_0.0.34_x64-setup.exe` | 文本对象可当变量用：给文本/条码命名后，其他对象可用 `«名称»` 引用，也可在 `fx` 公式里直接写名称套函数（如 `upper(品名)`、`left(品名, 8)`）；文本递归引用带环保护；导出 ZPL 时内联文本引用并按行计算 `fx` 公式变量，单值/批量一致；属性面板新增名称提示与校验，插入变量菜单列出文本变量 |
 | 0.0.33（0.33） | `LWLabel_0.0.33_x64-setup.exe` | 更换全新品牌 logo（深灰蓝圆角方形「标签 + LW」标识）：Windows 安装/卸载程序图标与窗口任务栏图标、macOS 图标、MSIX 磁贴、桌面标题栏标识、网页 favicon 与 README logo 全部同步替换 |
