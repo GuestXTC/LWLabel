@@ -160,10 +160,18 @@ fn list_in_root(root: &Path) -> Result<Vec<LocalTemplateFile>, String> {
 
 fn read_in_root(root: &Path, relative: &str) -> Result<String, String> {
   let parts = validate_relative(relative)?;
-  let mut path = root.to_path_buf();
-  for part in parts {
-    path.push(part);
+  let (file_name, parents) = parts.split_last().expect("validated non-empty");
+  let mut dir = root.to_path_buf();
+  // Check every intermediate component explicitly: symlink_metadata on the
+  // final path alone would follow a symlinked parent directory outside root.
+  for part in parents {
+    dir.push(part);
+    let meta = fs::symlink_metadata(&dir).map_err(|e| e.to_string())?;
+    if meta.file_type().is_symlink() || !meta.is_dir() {
+      return Err("Template path is not a regular folder.".into());
+    }
   }
+  let path = dir.join(file_name);
   let meta = fs::symlink_metadata(&path).map_err(|e| e.to_string())?;
   if meta.file_type().is_symlink() || !meta.is_file() {
     return Err("Template file is not readable.".into());
@@ -313,8 +321,10 @@ mod tests {
     let outside = scratch("outside");
     fs::write(outside.join("secret.lw"), "secret").unwrap();
     symlink(&outside, root.join("link")).unwrap();
+    symlink(outside.join("secret.lw"), root.join("alias.lw")).unwrap();
     assert!(write_in_root(&root, "link/x.lw", "x").is_err());
     assert!(read_in_root(&root, "link/secret.lw").is_err());
+    assert!(read_in_root(&root, "alias.lw").is_err());
     let files = list_in_root(&root).unwrap();
     assert!(files.is_empty());
   }
