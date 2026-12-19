@@ -5,6 +5,7 @@ import { effectiveDpmm, type LabelConfig } from "@zplab/core/types/LabelConfig";
 import type { ColumnMapping, Variable } from "@zplab/core/types/Variable";
 import type { LeafObject } from "@zplab/core/registry/leafObject";
 import type { MeasuredFootprint } from "@zplab/core/lib/objectBounds";
+import { textSourcesOf } from "@zplab/core/lib/textSource";
 import type { PrintTransport } from "./printTarget";
 import type { PreflightIssue, PreflightReport } from "./preflightApi";
 
@@ -257,6 +258,7 @@ export function runLocalPreflight(
     const ctx = {
       label: pageLabelConfig(state.label, page),
       variables: state.variables,
+      sources: textSourcesOf(page.objects, state.variables),
       ...(measured && measured.size > 0 ? { measured } : {}),
     };
     for (const finding of computePreflight(pageLeaves, ctx, "mm")) {

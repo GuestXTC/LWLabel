@@ -101,9 +101,8 @@ export function textSourceIssue(
   if (!isValidTextSourceName(trimmed)) return "invalid";
   if (variables.some((v) => v.name.trim() === trimmed)) return "variable";
   for (const obj of walkObjects(objects)) {
-    if (obj.id === selfId) continue;
     if (CONTENT_LEAF(obj) === undefined) continue;
-    if ((obj.name ?? "").trim() === trimmed) return "duplicate";
+    if ((obj.name ?? "").trim() === trimmed) return obj.id === selfId ? null : "duplicate";
   }
   return null;
 }

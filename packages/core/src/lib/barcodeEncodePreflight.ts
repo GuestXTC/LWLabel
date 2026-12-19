@@ -6,6 +6,7 @@ import { isBlankBarcodeContent } from "../registry/contentSpec";
 import { isBarcode } from "./objectBounds";
 import { PREFLIGHT_SEVERITY, type PreflightFinding } from "./preflight";
 import type { Variable } from "../types/Variable";
+import { expandTextSources, type TextSources } from "./textSource";
 import {
   applyBindingToObject,
   getObjectStringContent,
@@ -19,6 +20,7 @@ export interface EncodeEnv {
   variables: readonly Variable[];
   active: ActiveRow | null;
   clock?: ClockResolveCtx;
+  sources?: TextSources;
 }
 
 export interface EncodeVerdict {
@@ -37,6 +39,7 @@ export function resolveForEncode(leaf: LeafObject, env: EncodeEnv): LeafObject {
     "preview",
     env.clock,
     ctrlParityFor(leaf),
+    env.sources,
   );
 }
 
@@ -56,11 +59,13 @@ export function barcodeEncodeFindingsCore(
     if (!isBarcode(leaf)) continue;
     const resolved = resolveForEncode(leaf, env);
     const printed = getObjectStringContent(resolved) ?? "";
+    const rawPrinted = getObjectStringContent(asEmitted(leaf)) ?? "";
+    const expandedRaw = env.sources ? expandTextSources(rawPrinted, env.sources) : rawPrinted;
     if (isBlankBarcodeContent(printed)) {
       // A literal-blank field is already owned by computePreflight's
       // emptyContent (see asEmitted); a BARCODE whose marker resolves empty
       // is raw-nonempty there, yet renders as sample bars, so surface it here.
-      if (!isBlankBarcodeContent(getObjectStringContent(asEmitted(leaf)))) {
+      if (!isBlankBarcodeContent(expandedRaw)) {
         findings.push({ objectId: leaf.id, kind: "emptyContent", severity: PREFLIGHT_SEVERITY.emptyContent });
       }
       continue;
@@ -73,13 +78,13 @@ export function barcodeEncodeFindingsCore(
     // double report. Marker content isn't skipped: the producer guards it out.
     if (
       resolved.type === "maxicode" &&
-      maxicodeScmOwnedByPreflight(getObjectStringContent(leaf) ?? "", resolved.props as MaxicodeProps)
+      maxicodeScmOwnedByPreflight(expandedRaw, resolved.props as MaxicodeProps)
     ) {
       continue;
     }
     // Static unparsed GS1 is owned by gs1ContentUnparsed (see
     // gs1StaticUnparsed); a second renderFailed would contradict it.
-    if (gs1StaticUnparsed(leaf.type, leaf.props, getObjectStringContent(leaf) ?? "")) {
+    if (gs1StaticUnparsed(leaf.type, leaf.props, expandedRaw)) {
       continue;
     }
     const verdict = encode(leaf, resolved);

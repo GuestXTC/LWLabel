@@ -4,6 +4,8 @@ import { importZplText } from "./zplImportService";
 import { getAllLeaves, type LabelObject } from "../types/Group";
 import type { LabelConfig, PageLabel } from "../types/LabelConfig";
 import type { Variable } from "../types/Variable";
+import { rotatedQrGraphic } from "./qrGraphic";
+import { textSourcesOf } from "./textSource";
 
 const label: LabelConfig = { widthMm: 60, heightMm: 40, dpmm: 8 };
 
@@ -75,5 +77,31 @@ describe("text sources and expr variables on ZPL export", () => {
       ["cd-34", "CD-34", "S:cd-34!"],
     ]);
     expect(zpl).toContain("S:#1#");
+  });
+
+  it("asks a prompt on a variable read only through a named text source", () => {
+    const variables = [v("v1", "SKU", 1, { defaultValue: "A-1", prompt: "SKU?" })];
+    const source = { ...text("No. «SKU»", "Title"), includeInExport: false } as LabelObject;
+    const out = generateZPL(label, [source, text("«Title»")], variables);
+    expect(out).toContain('^FN1"SKU?"');
+    expect(out).toContain("No.");
+    expect(out).not.toContain("«");
+  });
+
+  it("resolves a rotated QR through a text source before emitting its ^GFA", () => {
+    const qr = {
+      id: "qr",
+      type: "qrcode",
+      x: 20,
+      y: 20,
+      rotation: 0,
+      props: { content: "«Title»", magnification: 3, errorCorrection: "M", model: 2, rotation: "R" },
+    } as unknown as LabelObject;
+    const source = text("hello world", "Title");
+    const sources = textSourcesOf([source, qr], []);
+    const expected = rotatedQrGraphic(qr as unknown as { type: string; props: object }, [], undefined, sources);
+    expect(expected).not.toBeNull();
+    const out = generateZPL(label, [source, qr], []);
+    expect(out).toContain(expected!.gfa);
   });
 });

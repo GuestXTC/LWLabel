@@ -31,6 +31,7 @@ import {
 } from "./variableBinding";
 import { asEmitted, ctrlParityFor } from "../registry";
 import type { Variable } from "../types/Variable";
+import type { TextSources } from "./textSource";
 import { qrBwipOptions } from "./qrGraphic";
 import {
   barSubRect,
@@ -1175,6 +1176,7 @@ export function resolveForMeasure<T extends LabelObject>(
   obj: T,
   variables: readonly Variable[],
   clock?: ClockResolveCtx,
+  sources?: TextSources,
 ): T {
-  return applyBindingToObject(asEmitted(obj), variables, null, "preview", clock, ctrlParityFor(obj));
+  return applyBindingToObject(asEmitted(obj), variables, null, "preview", clock, ctrlParityFor(obj), sources);
 }

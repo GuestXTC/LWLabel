@@ -1,8 +1,9 @@
 import { cloneTree, getAllLeaves, isGroup, isRepeating, selectedTopObjects, pageLabelConfig, withRepeatMark, withoutRepeat, type LabelObject, type LeafObject, type Page } from "../types/Group";
 import type { LabelConfig, PageLabel } from "../types/LabelConfig";
 import { baseVariableOf, labelIndexOf, type DesignVariable, type PrintedVariable } from "../types/Variable";
-import { extractTemplateRefs } from "./fnTemplate";
+import { extractTemplateRefs, renameTemplateMarkers } from "./fnTemplate";
 import { recordsPerPrint, variablesOnRow } from "./labelsAcross";
+import { expandTextSources, textSourceEntries, textSourcesOf, type TextSources } from "./textSource";
 import { renameLeafMarkers } from "./templateObjects";
 import { emittedAnchorDots } from "./emittedAnchor";
 import { boxIntersection, labelRectsDots, objectBoundsDots, type BoundingBoxDots, type ObjectBoundsCtx } from "./objectBounds";
@@ -13,10 +14,14 @@ import { isRepeatCopy, repeatCopyId } from "./repeatCopyId";
 import { propsOnRow } from "../registry";
 
 /** The page and the variables of its design, with any value typed for the print. */
-export type RepeatCtx = Required<Pick<ObjectBoundsCtx, "label">> & { variables: readonly DesignVariable[] };
+export type RepeatCtx = Required<Pick<ObjectBoundsCtx, "label">> & {
+  variables: readonly DesignVariable[];
+  sources?: TextSources;
+  now?: Date;
+};
 
 /** The page and the variables its fields measure with. */
-type MeasureCtx = Required<Pick<ObjectBoundsCtx, "label" | "variables">>;
+type MeasureCtx = Required<Pick<ObjectBoundsCtx, "label" | "variables">> & Pick<ObjectBoundsCtx, "sources" | "now">;
 
 const hasRow = (label: PageLabel): boolean => labelRectsDots(label).length > 1;
 
@@ -28,10 +33,12 @@ function namesOnLabel(printed: readonly PrintedVariable[], labelIndex: number): 
 }
 
 /** The box a leaf prints in, with its markers resolved and a barcode measured. */
-function printedBox(leaf: LeafObject, { label, variables }: MeasureCtx): BoundingBoxDots {
-  const bounds = measuredBoundsDots(leaf, label, variables);
+function printedBox(leaf: LeafObject, { label, variables, sources, now }: MeasureCtx): BoundingBoxDots {
+  const at = now ?? new Date();
+  const clock = clockCtxFromLabel(label, at);
+  const bounds = measuredBoundsDots(leaf, label, variables, sources, clock);
   const measured = bounds ? new Map([[leaf.id, bounds]]) : undefined;
-  return objectBoundsDots(resolveForMeasure(leaf, variables, clockCtxFromLabel(label)), { label, measured });
+  return objectBoundsDots(resolveForMeasure(leaf, variables, clock, sources), { label, measured, sources, now: at });
 }
 
 /** The last index the predicate holds for, -1 where it holds for none. */
@@ -145,16 +152,43 @@ export function inPrintOrder(objects: LabelObject[], given: RepeatCtx, reach?: n
   const separate = isSeparate(given.label);
   if (!separate && !objects.some(isRepeating)) return { objects, variables };
   // A field of another label measures with the variable of that label.
-  const ctx = { ...given, variables };
-  const names = labelRectsDots(ctx.label).map((_, k) => namesOnLabel(variables, k));
-  const readsOwnRecord = withRowRecord(names);
+  const sources = given.sources ?? textSourcesOf(objects, variables);
+  const ctx: MeasureCtx = { ...given, variables, sources, now: given.now ?? new Date() };
+  const labels = labelRectsDots(ctx.label);
+  const names = labels.map((_, k) => namesOnLabel(variables, k));
+  // Named text sources are page definitions, but on a separate row their raw
+  // content mentions the design's variable names. Inline them per label with
+  // that label's variable copies, so a source referenced from label 2 reads
+  // label 2's record instead of label 1's. Nested sources follow through the
+  // same per-label map.
+  const sourceEntries = textSourceEntries(objects, given.variables);
+  const sourceNames = new Set(sourceEntries.map((e) => e.name));
+  const sourceMaps: TextSources[] = names.map((onLabel) => ({
+    byName: new Map(sourceEntries.map((e) => [e.name, renameTemplateMarkers(e.content, onLabel)])),
+  }));
+  const inlineSources = (leaf: LeafObject, labelIndex: number): LeafObject => {
+    const map = sourceMaps[labelIndex];
+    if (!map || map.byName.size === 0) return leaf;
+    const content = getObjectStringContent(leaf);
+    if (content === undefined || !content.includes("«")) return leaf;
+    const next = expandTextSources(content, map);
+    if (next === content) return leaf;
+    return { ...leaf, props: { ...(leaf as { props: object }).props, content: next } } as LeafObject;
+  };
+  const renameOwnRecord = withRowRecord(names);
+  const readsOwnRecord: ForLabel = (leaf, labelIndex, labelCount, at) =>
+    inlineSources(renameOwnRecord(leaf, labelIndex, labelCount, at), labelIndex);
   const repeated = dirtiedWhereChanged((leaf, ...at) => readsOwnRecord(withRowCounter(leaf, ...at), ...at));
   const read = new Set(names.flatMap((onLabel) => [...onLabel.keys()]));
   const reaches: Reaches = reach === undefined ? everyLabel : (labelIndex) => labelIndex < reach;
   const own: OwnLabel = {
     forLabel: dirtiedWhereChanged(readsOwnRecord),
     reaches,
-    needsHome: (leaf) => reach !== undefined || extractTemplateRefs(getObjectStringContent(leaf) ?? "").some((name) => read.has(name)),
+    needsHome: (leaf) =>
+      reach !== undefined ||
+      extractTemplateRefs(getObjectStringContent(leaf) ?? "").some(
+        (name) => read.has(name) || sourceNames.has(name),
+      ),
   };
   const printed = objects.flatMap((o) => {
     if (isRepeating(o)) return withLeafCopies(o, ctx, repeated, reaches);
@@ -165,8 +199,8 @@ export function inPrintOrder(objects: LabelObject[], given: RepeatCtx, reach?: n
 }
 
 /** The page with its objects as the liner prints them, and the row it prints. */
-export function printedPage<P extends Page>(page: P, label: LabelConfig, variables: readonly DesignVariable[]): { page: P; row: PrintedRow } {
-  const row = printedRow(page.objects, { label: pageLabelConfig(label, page), variables });
+export function printedPage<P extends Page>(page: P, label: LabelConfig, variables: readonly DesignVariable[], now?: Date): { page: P; row: PrintedRow } {
+  const row = printedRow(page.objects, { label: pageLabelConfig(label, page), variables, ...(now ? { now } : {}) });
   return { page: row.objects === page.objects ? page : { ...page, objects: row.objects }, row };
 }
 

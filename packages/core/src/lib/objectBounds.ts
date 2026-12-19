@@ -32,6 +32,7 @@ import { mmToDots } from "./coordinates";
 import { acrossLayoutDots } from "./labelsAcross";
 import { QR_FT_MODULE_OFFSET } from "./bwipConstants";
 import { qrByHeight } from "./qrBy";
+import { expandTextSources, type TextSources } from "./textSource";
 
 export interface BoundingBoxDots {
   x: number;
@@ -49,6 +50,10 @@ export interface ObjectBoundsCtx {
    *  size isn't purely computable (barcodes, single-line text). Keyed by obj.id.
    *  The FT anchor uses uprightBar*Dots; barHeightDots is the legacy fallback. */
   measured?: ReadonlyMap<string, MeasuredFootprint>;
+  /** Text sources for resolving `«source»` markers in content estimates. */
+  sources?: TextSources;
+  /** Shared instant for one measurement pass, so clock/date fields agree. */
+  now?: Date;
 }
 
 /** One measured footprint, in dots, already rotated. Single shape for every
@@ -102,8 +107,10 @@ function fallbackSizeDots(
 function singleLineEstimate(
   obj: LeafObject & { props: { content: string; fontHeight: number; fontWidth: number; rotation: ZplRotation } },
   deviceFontId?: string,
+  sources?: TextSources,
 ): { width: number; height: number } {
-  const { content, fontHeight, fontWidth, rotation } = obj.props;
+  const { fontHeight, fontWidth, rotation } = obj.props;
+  const content = sources ? expandTextSources(obj.props.content, sources) : obj.props.content;
   // Blank keeps the raw-height placeholder the canvas draws (prints nothing,
   // and the off-label check skips it); printed content uses the effective
   // cell so device fonts don't over-report by the snap delta.
@@ -360,7 +367,7 @@ function objectBoxDots(obj: LabelObject, ctx: ObjectBoundsCtx): BoundingBoxDots 
         blockLineWidthDots(ch, fontHeight, p.fontWidth ?? 0, p.fontId);
       const b = layoutPathText(
         {
-          content: p.content,
+          content: ctx.sources ? expandTextSources(p.content, ctx.sources) : p.content,
           fontHeight: p.fontHeight,
           fontWidth: p.fontWidth,
           radius: p.radius,
@@ -400,7 +407,7 @@ function objectBoxDots(obj: LabelObject, ctx: ObjectBoundsCtx): BoundingBoxDots 
       // fallback estimate computes upright and rotates itself.
       const fp =
         ctx.measured?.get(obj.id) ??
-        singleLineEstimate(obj, resolveDeviceFontId(p.fontId, p.printerFontName, ctx.label));
+        singleLineEstimate(obj, resolveDeviceFontId(p.fontId, p.printerFontName, ctx.label), ctx.sources);
       const off = rotatedLineOffset(p.rotation, fp.width, fp.height);
       return { x: obj.x + off.x, y: obj.y + off.y, width: fp.width, height: fp.height };
     }

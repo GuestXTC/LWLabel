@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { computePreflight, markerValueFindings, suppressPristineEmpty, type PreflightFinding } from "@zplab/core/lib/preflight";
+import { computePreflight, markerValueFindings, suppressPristineEmpty, templateFieldFindings, gs1NormalizationFindings, type PreflightFinding } from "@zplab/core/lib/preflight";
+import { textSourcesOf } from "@zplab/core/lib/textSource";
 import { getEntry } from "@zplab/core/registry";
 import type { ObjectBoundsCtx } from "@zplab/core/lib/objectBounds";
 import type { LabelObject } from "@zplab/core/types/Group";
@@ -1098,5 +1099,81 @@ describe("barcode quiet zone", () => {
 
   it("only checks Code 128", () => {
     expect(find(code128At(0, 100, "N", "code39"), "barcodeQuietZone")).toBeUndefined();
+  });
+});
+
+describe("text sources in preflight", () => {
+  const textLeaf = (id: string, content: string, name?: string): LeafObject =>
+    ({
+      id,
+      type: "text",
+      x: 10,
+      y: 10,
+      rotation: 0,
+      ...(name ? { name } : {}),
+      props: { content, fontHeight: 30, fontWidth: 0, rotation: "N", reverse: false },
+    }) as LabelObject as LeafObject;
+  const qrLeaf = (id: string, content: string): LeafObject =>
+    ({
+      id,
+      type: "qrcode",
+      x: 10,
+      y: 10,
+      rotation: 0,
+      props: { content, magnification: 3, errorCorrection: "M", model: 2, rotation: "N" },
+    }) as LabelObject as LeafObject;
+  const ssid = { id: "s", name: "ssid", fnNumber: 1, defaultValue: "A/B?C" };
+
+  it("expands a source before judging empty content and marker values", () => {
+    const emptySource = textLeaf("src0", "", "Empty");
+    const emptyField = textLeaf("f0", "«Empty»");
+    const emptySources = textSourcesOf([emptySource, emptyField], []);
+    expect(computePreflight([emptyField], { label, sources: emptySources }, "mm").map((f) => f.kind)).toContain("emptyContent");
+
+    const linkSource = textLeaf("src1", "https://id.gs1.org/01/09506000134352/10/«ssid»", "Link");
+    const linkField = qrLeaf("q", "«Link»");
+    const linkSources = textSourcesOf([linkSource, linkField], [ssid]);
+    const marker = markerValueFindings([linkField], { variables: [ssid], dataset: null, columnMapping: null, sources: linkSources });
+    expect(marker).toHaveLength(1);
+    expect(marker[0]?.kind).toBe("markerValueUnsafe");
+  });
+
+  it("invalidates cached marker findings when a source's content changes", () => {
+    const field = qrLeaf("q", "«Title»");
+    const unsafe = textLeaf("src1", "https://id.gs1.org/01/09506000134352/10/«ssid»", "Title");
+    const safe = textLeaf("src2", "hello «ssid»", "Title");
+    const deps = { variables: [ssid], dataset: null, columnMapping: null };
+    expect(markerValueFindings([field], { ...deps, sources: textSourcesOf([unsafe, field], [ssid]) })).toHaveLength(1);
+    expect(
+      markerValueFindings([field], { ...deps, sources: textSourcesOf([safe, field], [ssid]) }),
+    ).toEqual([]);
+  });
+
+  it("expands a source before template-field and GS1 checks", () => {
+    const mixedSource = textLeaf("src", "No «ssid»", "Title");
+    const field = textLeaf("f", "«Title»");
+    const sources = textSourcesOf([mixedSource, field], [ssid]);
+    expect(templateFieldFindings([field], [ssid], sources).map((f) => f.kind)).toEqual(["printerSupportLimited"]);
+
+    const gs1Source = textLeaf("gsrc", "X«ssid»", "GS");
+    const gs1 = {
+      id: "bc",
+      type: "code128",
+      x: 10,
+      y: 10,
+      rotation: 0,
+      props: {
+        content: "«GS»",
+        height: 80,
+        moduleWidth: 2,
+        printInterpretation: false,
+        printInterpretationAbove: false,
+        checkDigit: false,
+        rotation: "N",
+        gs1: true,
+      },
+    } as unknown as LeafObject;
+    const gs1Sources = textSourcesOf([gs1Source, gs1], [ssid]);
+    expect(gs1NormalizationFindings([gs1], gs1Sources).map((f) => f.kind)).toEqual(["gs1ValueInvalid"]);
   });
 });

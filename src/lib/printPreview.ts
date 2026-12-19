@@ -36,9 +36,10 @@ export function buildPreviewZpl(
   opts: { blankSamples?: boolean } = {},
 ): string {
   // The row comes first, as a field takes the record of the label it lies on.
-  const row = printedRow(objects, { label, variables }, labelsReached(label, active));
+  const now = new Date();
+  const row = printedRow(objects, { label, variables, now }, labelsReached(label, active));
   const sources = textSourcesOf(row.objects, row.variables);
-  const substituted = applyBindingToTree(row.objects, row.variables, active, "preview", clockCtxFromLabel(label), ctrlParityFor, sources);
+  const substituted = applyBindingToTree(row.objects, row.variables, active, "preview", clockCtxFromLabel(label, now), ctrlParityFor, sources);
   const previewed = opts.blankSamples ? withBlankSamples(substituted) : substituted;
   // A preview is never re-imported, so nothing but printer bytes goes to the renderer,
   // and a render must print, so the format is not stored (^DF prints nothing, p.1704) and nothing is asked.

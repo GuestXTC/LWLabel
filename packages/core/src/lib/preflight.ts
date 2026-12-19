@@ -33,6 +33,7 @@ import { designIdOf, exportableCopies, isRepeatCopy } from "./repeatCopyId";
 import type { PrintedRow } from "./repeatCopies";
 import type { ColumnMapping, Variable } from "../types/Variable";
 import type { Unit } from "./units";
+import { expandTextSources, expandTextSourcesInObjects, type TextSources } from "./textSource";
 import {
   PREFLIGHT_KINDS,
   PREFLIGHT_SEVERITIES,
@@ -61,13 +62,14 @@ interface MarkerValueDeps {
   variables: readonly Variable[];
   dataset: { headers: readonly string[]; rows: readonly (readonly string[])[] } | null;
   columnMapping: ColumnMapping | null;
+  sources?: TextSources;
 }
 
 // Per-leaf cache: the row-walk over a large CSV must not rerun every render.
 // 键里放的是这个字段真正读到的变量与一次打印读几条记录，所以改别的变量不会让它失效。
 const markerValueCache = new WeakMap<
   LeafObject,
-  Omit<MarkerValueDeps, "variables"> & { refs: readonly (Variable | undefined)[]; perPrint: number; findings: PreflightFinding[] }
+  Omit<MarkerValueDeps, "variables"> & { content: string; refs: readonly (Variable | undefined)[]; perPrint: number; findings: PreflightFinding[] }
 >();
 
 const sameVariable = (a: Variable | undefined, b: Variable | undefined): boolean =>
@@ -90,9 +92,20 @@ export function markerValueFindings(
   });
   const byName = new Map(deps.variables.map((v) => [v.name, v]));
   const perPrint = recordsRead(deps.variables);
+  const now = new Date();
+  // Text-source references inline first so every value and slot check below
+  // judges what prints, not the «source» reference itself.
+  const scanned = deps.sources ? (expandTextSourcesInObjects(leaves, deps.sources) as LeafObject[]) : leaves;
+  const scannedOf = new Map<LeafObject, LeafObject>();
+  leaves.forEach((leaf, i) => {
+    const s = scanned[i];
+    if (s) scannedOf.set(leaf, s);
+  });
+  const contentOf = (leaf: LeafObject): string | undefined => getObjectStringContent(scannedOf.get(leaf) ?? leaf);
   for (const leaf of leaves) {
-    const content = getObjectStringContent(leaf);
-    if (content === undefined || !hasTemplateMarkers(content)) continue;
+    const content = contentOf(leaf);
+    if (content === undefined) continue;
+    if (!hasTemplateMarkers(content)) continue;
     const leafEntry = getEntry(leaf.type);
     const gs1Data = isGs1Active(leafEntry, leaf.props);
     const typed = !gs1Data && !!leafEntry?.typedContent;
@@ -108,6 +121,7 @@ export function markerValueFindings(
     const hit = markerValueCache.get(leaf);
     if (
       hit &&
+      hit.content === content &&
       hit.dataset === deps.dataset &&
       hit.columnMapping === deps.columnMapping &&
       hit.perPrint === perPrint &&
@@ -127,7 +141,7 @@ export function markerValueFindings(
         const rows = deps.dataset && deps.columnMapping ? recordsReadBy([content], deps.variables, deps.dataset) : [];
         const details: string[] = [];
         for (const rowIdx of rows) {
-          const resolved = resolveForRow(content, rowIdx, deps.variables, deps.dataset, deps.columnMapping);
+          const resolved = resolveForRow(content, rowIdx, deps.variables, deps.dataset, deps.columnMapping, now);
           const at = rowIdx < 0 ? "defaults" : `row ${rowIdx + 1}`;
           const segs = parseGs1ToSegments(resolved);
           if (segs === null || segs.length === 0) {
@@ -162,7 +176,7 @@ export function markerValueFindings(
           outer: for (const rowIdx of rows) {
             for (const seg of segments) {
               if (!hasTemplateMarkers(seg.value)) continue;
-              const resolved = resolveForRow(seg.value, rowIdx, deps.variables, deps.dataset, deps.columnMapping);
+              const resolved = resolveForRow(seg.value, rowIdx, deps.variables, deps.dataset, deps.columnMapping, now);
               const at = rowIdx < 0 ? "defaults" : `row ${rowIdx + 1}`;
               const err = validateGs1SegmentResolved(seg.ai, seg.value, resolved, false);
               if (err) details.push(`${at}: (${seg.ai}) ${err}`);
@@ -216,7 +230,7 @@ export function markerValueFindings(
         ));
       }
     }
-    markerValueCache.set(leaf, { refs, perPrint, dataset: deps.dataset, columnMapping: deps.columnMapping, findings });
+    markerValueCache.set(leaf, { content, refs, perPrint, dataset: deps.dataset, columnMapping: deps.columnMapping, findings });
     out.push(...findings);
   }
   // ^FN slot-value checks (cross-leaf state, so outside the per-leaf cache):
@@ -261,7 +275,7 @@ export function markerValueFindings(
     }
   };
   const plainLeaf = (leaf: LeafObject) => usesPlainCode128Escape(getEntry(leaf.type), leaf.props);
-  const buckets = fnConsumerBuckets(leaves, deps.variables);
+  const buckets = fnConsumerBuckets(scanned, deps.variables);
   slotValueWarnings(
     buckets.modeDShared,
     isModeDLeaf,
@@ -286,7 +300,7 @@ export function markerValueFindings(
     c0Message,
   );
   // No value predicate: divergence is already decided per value in slotEncodingConflicts.
-  const conflicts = slotEncodingConflicts(leaves, deps.variables, (v) => subsOf(v).raw, buckets);
+  const conflicts = slotEncodingConflicts(scanned, deps.variables, (v) => subsOf(v).raw, buckets);
   slotValueWarnings(
     conflicts.fns,
     (leaf) => conflicts.consumerIds.has(leaf.id),
@@ -299,9 +313,9 @@ export function markerValueFindings(
   const invMessage = (names: string) =>
     `">" before an invocation character in ${names} prints as a barcode invocation, not text`;
   const templateLeaf = (leaf: LeafObject) =>
-    plainLeaf(leaf) && !isLoneMarker(getObjectStringContent(leaf) ?? "");
+    plainLeaf(leaf) && !isLoneMarker(contentOf(leaf) ?? "");
   const loneLeaf = (leaf: LeafObject) =>
-    plainLeaf(leaf) && isLoneMarker(getObjectStringContent(leaf) ?? "");
+    plainLeaf(leaf) && isLoneMarker(contentOf(leaf) ?? "");
   slotValueWarnings(
     buckets.plainExclusive,
     templateLeaf,
@@ -366,7 +380,10 @@ export function computePreflight(
   unit: Unit,
 ): PreflightFinding[] {
   const findings: PreflightFinding[] = [];
-  for (const leaf of leaves) {
+  // Resolve named text sources first so every check below sees what prints:
+  // control characters, empty values and rotated-QR markers may live in a source.
+  const scannedLeaves = ctx.sources ? expandTextSourcesInObjects(leaves, ctx.sources) : leaves;
+  for (const leaf of scannedLeaves) {
     // An unregistered type has no emitter/bounds producer, so it prints
     // nothing; flag it and skip the checks that dereference the entry.
     const entry = getEntry(leaf.type);
@@ -491,12 +508,16 @@ const gs1DataChars = (s: string): string =>
 /** The catalog silently normalizes what it can parse: a 13-digit GTIN grows a
  *  computed check digit, stray characters vanish. Rewriting caller data without
  *  a word is worse than refusing it, so the difference is reported. */
-export function gs1NormalizationFindings(leaves: readonly LeafObject[]): PreflightFinding[] {
+export function gs1NormalizationFindings(
+  leaves: readonly LeafObject[],
+  sources?: TextSources,
+): PreflightFinding[] {
   const out: PreflightFinding[] = [];
   for (const leaf of leaves) {
     const carrier = gs1CarrierFor(leaf.type);
     if (!carrier || !isGs1Active(getEntry(leaf.type), leaf.props)) continue;
-    const content = getObjectStringContent(leaf) ?? "";
+    const raw = getObjectStringContent(leaf) ?? "";
+    const content = sources ? expandTextSources(raw, sources) : raw;
     if (content === "") continue;
     // ^BR ships the content verbatim on every path (no fd transform), so
     // neither a rewrite nor a derivability demand ever applies to it; a
@@ -550,11 +571,13 @@ const FE_PRINTERS = "ZD421C/D, ZD621D/T, ZT411/421, ZT510, ZT610/620";
 export function templateFieldFindings(
   leaves: readonly LeafObject[],
   variables: readonly Variable[],
+  sources?: TextSources,
 ): PreflightFinding[] {
   const out: PreflightFinding[] = [];
   for (const leaf of leaves) {
-    const content = getObjectStringContent(leaf);
-    if (content === undefined) continue;
+    const raw = getObjectStringContent(leaf);
+    if (raw === undefined) continue;
+    const content = sources ? expandTextSources(raw, sources) : raw;
     const field = classifyField(content, variables);
     // refs empty means no marker names a variable (clock token, control chip,
     // orphan): markersToEmbeds arms no ^FE for any of those.

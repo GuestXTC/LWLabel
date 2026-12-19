@@ -83,7 +83,7 @@ function ContentBuilder({ objectId }: { objectId: string }) {
   const tc = t.contentBuilder;
   const L = (k: string): string => (t.contentBuilder as Record<string, string>)[k] ?? k;
   const closeContentBuilder = useLabelStore((s) => s.closeContentBuilder);
-  const { variables, resolveDefaults } = usePreviewBinding();
+  const { variables, resolveDefaults, sources } = usePreviewBinding();
   const updateObject = useLabelStore((s) => s.updateObject);
 
   // Parse the object's current content once (lazy) to seed the draft.
@@ -133,7 +133,7 @@ function ContentBuilder({ objectId }: { objectId: string }) {
   // only: later CSV re-imports aren't re-checked here.
   const dataset = useLabelStore((s) => s.dataset);
   const columnMapping = useLabelStore((s) => s.columnMapping);
-  const markerErrors = typedContentMarkerFindings(type, fields, variables, dataset, columnMapping);
+  const markerErrors = typedContentMarkerFindings(type, fields, variables, dataset, columnMapping, sources);
   const valid = isContentComplete(type, validationFields, fields) && Object.keys(markerErrors).length === 0;
   const resolveCtrl = target ? objectResolvesCtrl(target) : false;
   const ec = recommendedEc(resolveDefaults(content, { resolveCtrl }));

@@ -22,21 +22,28 @@ export interface ClockResolveCtx {
 /** Builds a ClockResolveCtx from the label's ^SO offsets. */
 export function clockCtxFromLabel(
   label: Pick<LabelConfig, "secondaryClockOffset" | "tertiaryClockOffset">,
+  now: Date = new Date(),
 ): ClockResolveCtx {
   return {
+    now,
     secondaryOffset: label.secondaryClockOffset,
     tertiaryOffset: label.tertiaryClockOffset,
   };
 }
 
 /** Lazy channel dates for resolveMarkerChain: `new Date()` only runs when a
- *  clock marker actually exists. */
+ *  clock marker actually exists, and is captured once for the whole context. */
 export function clockDatesThunk(clock?: ClockResolveCtx): () => ChannelDates {
-  return () => clock?.dates ?? channelDatesFrom(
-    clock?.now ?? new Date(),
-    clock?.secondaryOffset,
-    clock?.tertiaryOffset,
-  );
+  let cached = clock?.dates;
+  return () => {
+    if (cached) return cached;
+    cached = channelDatesFrom(
+      clock?.now ?? new Date(),
+      clock?.secondaryOffset,
+      clock?.tertiaryOffset,
+    );
+    return cached;
+  };
 }
 
 /** Where the emitter turns a chip into a byte, so preview resolution mirrors it. `byte` resolves
@@ -114,12 +121,14 @@ export function resolveContentPreview(
 ): string {
   const byName = new Map(variables.map((v) => [v.name, v]));
   const ctrl: CtrlParity = (opts?.resolveCtrl ?? true) ? "byte" : "literal";
-  const src = textSourceLookup(opts?.sources, clock, ctrl);
-  const valueOf = makeVariableValueOf(variables, (v) => v.defaultValue, "preview", clock?.now, src);
+  const now = clock?.now ?? new Date();
+  const shared: ClockResolveCtx = { ...clock, now };
+  const src = textSourceLookup(opts?.sources, shared, ctrl);
+  const valueOf = makeVariableValueOf(variables, (v) => v.defaultValue, "preview", now, src);
   return resolveMarkerChain(
     content,
     (name) => (byName.has(name) || src?.has(name) ? valueOf(name) : undefined),
-    clockDatesThunk(clock),
+    clockDatesThunk(shared),
     ctrl,
   );
 }

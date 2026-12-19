@@ -334,14 +334,14 @@ export const LabelCanvas = forwardRef<LabelCanvasHandle, Props>(function LabelCa
   // bottom-anchored objects so the canvas matches the emitted ^LL.
   const { label, objects } = useMemo(() => {
     if (!rawLabel.autoLength) return { label: rawLabel, objects: rawObjects };
-    const ctx = { label: rawLabel, measured: measuredSnapshot, variables: renderVariables };
+    const ctx = { label: rawLabel, measured: measuredSnapshot, variables: renderVariables, sources: previewBinding.sources, now: previewBinding.clock.now };
     const boundsOf = (o: LabelObject) => objectBoundsDots(o, ctx);
     const marginDots = mmToDots(rawLabel.autoLengthMarginMm ?? 0, rawLabel.dpmm);
     const lengthDots = autoLabelLengthDots(rawObjects, marginDots, boundsOf);
     const heightMm = lengthDots / rawLabel.dpmm;
     const resolved = resolveBottomAnchors(rawObjects, lengthDots, boundsOf);
     return { label: { ...rawLabel, heightMm }, objects: resolved === rawObjects ? rawObjects : [...resolved] };
-  }, [rawLabel, rawObjects, measuredSnapshot, renderVariables]);
+  }, [rawLabel, rawObjects, measuredSnapshot, renderVariables, previewBinding.sources, previewBinding.clock]);
   usePathTextRasterSync();
   // Raw dataset/mapping (not just the active row): markerValueFindings
   // validates marker values across ALL rows, since any row prints.
@@ -604,7 +604,7 @@ export const LabelCanvas = forwardRef<LabelCanvasHandle, Props>(function LabelCa
     const { variables: vars, clock } = previewBinding;
     const probe = (o: LabelObject, ctx?: ProbeCtx) => {
       if (isGroup(o)) return null;
-      const resolved = resolveForMeasure(o, ctx?.variables ?? vars, clock);
+      const resolved = resolveForMeasure(o, ctx?.variables ?? vars, clock, ctx?.sources ?? previewBinding.sources);
       // A ctx measures print-true at one pixel per dot, like the sidecar. The zoom view quantizes modules to whole pixels.
       const dpmm = ctx ? effectiveDpmm(ctx.label) : effDpmm;
       return measureBarcodeFootprintDots(resolved as LeafObject, ctx ? dpmm : scale, dpmm);
@@ -784,7 +784,13 @@ export const LabelCanvas = forwardRef<LabelCanvasHandle, Props>(function LabelCa
   // settled footprint changes; the changing snapshot reference is the signal.
   // Render variables: anchor/preflight geometry must follow the shadow's
   // document like the objects do (live `variables` stays for the copy actions).
-  const frameCtx = { label, measured: measuredSnapshot, variables: renderVariables };
+  const frameCtx = {
+    label,
+    measured: measuredSnapshot,
+    variables: renderVariables,
+    sources: previewBinding.sources,
+    now: previewBinding.clock.now,
+  };
   // 按打印顺序画：一排多栏时每个标签各画一份，副本的 id 带 LabelMark。
   const drawn = inPrintOrder(objects, frameCtx, labelsReached(label, previewBinding.active));
   const renderedLeaves = useMemo(() => visibleLeaves(drawn.objects), [drawn]);
@@ -868,6 +874,7 @@ export const LabelCanvas = forwardRef<LabelCanvasHandle, Props>(function LabelCa
             variables: previewBinding.variables,
             dataset,
             columnMapping,
+            sources: previewBinding.sources,
           }),
         ],
         pristineEmptyIds,

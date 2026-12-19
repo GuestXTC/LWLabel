@@ -184,6 +184,54 @@ export function formulaRefs(src: string): string[] {
   return [...names];
 }
 
+/** Rename variable references in a formula body in one pass. String literals,
+ *  numbers and function names stay untouched; invalid syntax is edited
+ *  lexically so a partially typed formula is not corrupted. */
+export function renameFormulaRefs(src: string, renames: ReadonlyMap<string, string>): string {
+  if (renames.size === 0) return src;
+  let out = '';
+  let changed = false;
+  let i = 0;
+  while (i < src.length) {
+    const ch = src.charAt(i);
+    if (ch === '"' || ch === "'") {
+      const quote = ch;
+      let j = i + 1;
+      while (j < src.length) {
+        const c = src.charAt(j);
+        if (c === '\\' && j + 1 < src.length) {
+          j += 2;
+          continue;
+        }
+        j++;
+        if (c === quote) break;
+      }
+      out += src.slice(i, j);
+      i = j;
+      continue;
+    }
+    if (/[\p{L}_]/u.test(ch)) {
+      let j = i + 1;
+      while (j < src.length && /[\p{L}\p{N}_]/u.test(src.charAt(j))) j++;
+      const name = src.slice(i, j);
+      let k = j;
+      while (k < src.length && /[ \t\n\r]/.test(src.charAt(k))) k++;
+      const renamed = src.charAt(k) === '(' ? undefined : renames.get(name);
+      if (renamed !== undefined) {
+        out += renamed;
+        changed = true;
+      } else {
+        out += name;
+      }
+      i = j;
+      continue;
+    }
+    out += ch;
+    i++;
+  }
+  return changed ? out : src;
+}
+
 import {
   addDate,
   dateWholeDiff,

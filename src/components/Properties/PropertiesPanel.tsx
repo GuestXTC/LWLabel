@@ -167,6 +167,14 @@ export function PropertiesPanel({ canvasRef }: PropertiesPanelProps) {
   // through to LabelConfigPanel.
   const firstId = selectedIds[0];
   const obj = firstId !== undefined ? findObjectById(objects, firstId) : undefined;
+  // Buffer the name field and commit on blur/Enter: a text source's name is
+  // its reference identifier, so renaming one keystroke at a time would churn
+  // marker rewrites and lose the old name while the field is cleared.
+  const [nameDraft, setNameDraft] = useState<{ id: string; value: string } | null>(null);
+  const commitName = (id: string, value: string) => {
+    if (nameDraft?.id === id) updateObject(id, { name: value || undefined });
+    setNameDraft(null);
+  };
   const handleAlign = (op: AlignOp, ref: AlignRef) =>
     canvasRef.current?.alignSelection(op, ref);
   const handleDistribute = (axis: DistributeAxis) =>
@@ -243,7 +251,8 @@ export function PropertiesPanel({ canvasRef }: PropertiesPanelProps) {
   const typeLabel = groupRow ? t.types.group : typeLabelFor(obj.type, t);
   // Any content-bearing leaf can be named and then referenced as a text variable.
   const contentLeaf = !groupRow && getObjectStringContent(obj) !== undefined;
-  const nameIssue = contentLeaf ? textSourceIssue(obj.name ?? "", objects, variables, obj.id) : null;
+  const shownName = nameDraft?.id === obj.id ? nameDraft.value : (obj.name ?? '');
+  const nameIssue = contentLeaf ? textSourceIssue(shownName, objects, variables, obj.id) : null;
   const switchTargets = groupRow ? [] : symbologyTargets(obj);
   // An ancestor lock blocks convertObjectType too, so the select must reflect it.
   const switchLocked = !!obj.locked || hasLockedAncestor(objects, obj.id);
@@ -276,11 +285,13 @@ export function PropertiesPanel({ canvasRef }: PropertiesPanelProps) {
               type="text"
               className={inputCls}
               aria-label={t.properties.name}
-              value={obj.name ?? ''}
+              value={shownName}
               placeholder={typeLabel}
-              onChange={(e) =>
-                updateObject(obj.id, { name: e.target.value || undefined })
-              }
+              onChange={(e) => setNameDraft({ id: obj.id, value: e.target.value })}
+              onBlur={(e) => commitName(obj.id, e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter") e.currentTarget.blur();
+              }}
             />
             {contentLeaf && !nameIssue && (
               <p className="text-[10px] leading-snug text-muted mt-1.5">{textSourceTexts.nameHint}</p>

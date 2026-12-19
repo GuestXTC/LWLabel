@@ -6,7 +6,8 @@ import { effectiveDpmm, type LabelConfig } from "../types/LabelConfig";
 import type { Variable } from "../types/Variable";
 import { measureBarcodeBoundsWith, measureBarcodeFootprintDotsWith, resolveForMeasure, type BwipEngine } from "./barcodeDims";
 import type { MeasuredFootprint } from "./objectBounds";
-import { clockCtxFromLabel, getObjectStringContent } from "./variableBinding";
+import { clockCtxFromLabel, getObjectStringContent, type ClockResolveCtx } from "./variableBinding";
+import type { TextSources } from "./textSource";
 
 /** Rotated visual footprint in exact dots. */
 export interface Footprint {
@@ -23,16 +24,28 @@ const engine = bwipjs as unknown as BwipEngine;
 const memo = new WeakMap<object, { content: string | undefined; dpmm: number; fp: Footprint | null }>();
 
 /** The measured-bounds record of a barcode, null for a group or when the kernel cannot measure the object. */
-export function measuredBoundsDots(obj: LabelObject, label: MeasureLabel, variables: readonly Variable[]): MeasuredFootprint | null {
+export function measuredBoundsDots(
+  obj: LabelObject,
+  label: MeasureLabel,
+  variables: readonly Variable[],
+  sources?: TextSources,
+  clock?: ClockResolveCtx,
+): MeasuredFootprint | null {
   if (isGroup(obj)) return null;
-  const resolved = resolveForMeasure(obj, variables, clockCtxFromLabel(label));
+  const resolved = resolveForMeasure(obj, variables, clock ?? clockCtxFromLabel(label), sources);
   return measureBarcodeBoundsWith(engine, resolved, effectiveDpmm(label));
 }
 
 /** Printed footprint of the object in dots, null for a group or when the kernel cannot measure it. */
-export function footprintDots(obj: LabelObject, label: MeasureLabel, variables: readonly Variable[]): Footprint | null {
+export function footprintDots(
+  obj: LabelObject,
+  label: MeasureLabel,
+  variables: readonly Variable[],
+  sources?: TextSources,
+  clock?: ClockResolveCtx,
+): Footprint | null {
   if (isGroup(obj)) return null;
-  const resolved = resolveForMeasure(obj, variables, clockCtxFromLabel(label));
+  const resolved = resolveForMeasure(obj, variables, clock ?? clockCtxFromLabel(label), sources);
   const content = getObjectStringContent(resolved);
   const dpmm = effectiveDpmm(label);
   const hit = memo.get(obj.props);
@@ -47,8 +60,10 @@ export function printerAnchoredX(
   obj: LabelObject,
   label: MeasureLabel & Pick<LabelConfig, "emit1dZJustify">,
   variables: readonly Variable[],
+  sources?: TextSources,
+  clock?: ClockResolveCtx,
 ): number | null {
   if (!label.emit1dZJustify || !BARCODE_1D_TYPES.has(obj.type) || !verifiedZJustifyCombo(obj)) return null;
-  const fp = footprintDots(obj, label, variables);
+  const fp = footprintDots(obj, label, variables, sources, clock);
   return fp ? obj.x + fp.w : null;
 }
