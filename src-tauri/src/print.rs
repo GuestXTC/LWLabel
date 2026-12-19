@@ -105,15 +105,17 @@ async fn send_bytes_tcp_inner(
       Ok(mut stream) => {
         match write_all_timeout(&mut stream, bytes).await {
           Ok(()) => {
-            audit_tcp(host, port, preview, "sent", attempts, started, None, None, origin);
+            audit_tcp(
+              host, port, preview, "sent", attempts, started, None, None, origin,
+            );
             return Ok(TcpSendResult::Sent);
           }
           Err(e) => {
             // Keep the payload: the operator can reprint it without rebuilding.
             // Binary payloads (TSPL BITMAP) are not stored as UTF-8 text.
-            let payload = std::str::from_utf8(bytes)
-              .ok()
-              .and_then(|text| print_log::save_payload(text).map(|p| p.to_string_lossy().into_owned()));
+            let payload = std::str::from_utf8(bytes).ok().and_then(|text| {
+              print_log::save_payload(text).map(|p| p.to_string_lossy().into_owned())
+            });
             audit_tcp(
               host,
               port,
@@ -320,7 +322,11 @@ pub async fn probe_network_printer(host: String, port: u16) -> NetworkProbe {
   let host = host.trim().to_string();
   if host.is_empty() || host.contains('/') || host.contains(char::is_whitespace) || port == 0 {
     return NetworkProbe::Invalid {
-      message: if port == 0 { "invalid port".to_string() } else { "invalid host".to_string() },
+      message: if port == 0 {
+        "invalid port".to_string()
+      } else {
+        "invalid host".to_string()
+      },
     };
   }
   match tokio::time::timeout(
