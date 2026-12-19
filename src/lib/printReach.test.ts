@@ -19,18 +19,18 @@ afterEach(() => vi.unstubAllEnvs());
 
 describe("printReach", () => {
   it("names no server when neither the build nor this install names one", async () => {
-    expect((await build(undefined)).printReach).toEqual({ desktop: false, server: false });
-    expect((await build("  ")).printReach).toEqual({ desktop: false, server: false });
+    expect((await build(undefined)).printReach).toEqual({ desktop: false, server: false, direct: false });
+    expect((await build("  ")).printReach).toEqual({ desktop: false, server: false, direct: false });
   });
 
   it("reaches the server the build names", async () => {
-    expect((await build(" /api/v1/ ")).printReach).toEqual({ desktop: false, server: true });
+    expect((await build(" /api/v1/ ")).printReach).toEqual({ desktop: false, server: true, direct: false });
   });
 
   it("lets the desktop shell reach a server of its own", async () => {
     const offline = await build(undefined, true);
     expect(offline.printReach.server).toBe(false);
     offline.useLabelStore.setState({ serverUrl: "http://192.168.1.10:8787/api/v1" });
-    expect(offline.printReach).toEqual({ desktop: true, server: true });
+    expect(offline.printReach).toEqual({ desktop: true, server: true, direct: false });
   });
 });

@@ -12,7 +12,7 @@ LWLabel 是一个可视化标签设计器，同时也是一个 ZPL 编辑器。�
 
 ## 亮点
 
-- **支持所有打印机**：Zebra 走 ZPL（网络 / USB / 系统打印队列），QR-588 等 TSPL 机型走内置 TSPL 直发，其它品牌只要有 Windows 驱动就能通过系统打印队列输出。
+- **支持所有打印机**：Zebra 走 ZPL（网络 / USB / 系统打印队列），QR-588 等 TSPL 机型走内置 TSPL 直发；Windows 无驱动 USB 直连与蓝牙 SPP 串口直连，移动端浏览器支持 WebUSB / Web Bluetooth 直连，其它品牌只要有 Windows 驱动就能通过系统打印队列输出。
 - **支持表格**：表格是独立对象，整张表由一个 Canvas 一次绘制完成。可以拖内部竖线改列宽、拖横线改行高，右键合并 / 拆分单元格，单元格里直接写文字。
 - **能打开 `.ddl` / `.xtc` 老文件**：两者都能直接打开转成可编辑设计（文字、条线、框、条码 / 二维码、表格网格都还原；内嵌图片暂不导入）；安装后 `.xtc` 文件可直接双击用 LWLabel 打开。
 - **所见即所印**：画布用系统原字体渲染，打印时不再替换字体，避免「屏幕上好好的、打出来字叠在一起」。
@@ -27,13 +27,13 @@ LWLabel 是一个可视化标签设计器，同时也是一个 ZPL 编辑器。�
 
 ## 安装包下载
 
-当前版本 **0.0.40（0.40）**（Windows x64，NSIS 安装程序）：
+当前版本 **0.0.41（0.41）**（Windows x64，NSIS 安装程序）：
 
 - GitHub Releases（推荐）：<https://github.com/GuestXTC/LWLabel/releases/latest>
-- 直链：<https://github.com/GuestXTC/LWLabel/releases/download/v0.0.40/LWLabel_0.0.40_x64-setup.exe>
+- 直链：<https://github.com/GuestXTC/LWLabel/releases/download/v0.0.41/LWLabel_0.0.41_x64-setup.exe>
 - Gitee 仓库：<https://gitee.com/GuestXTC/LWLabel>（发行版页，包以 GitHub Releases 为准）
 
-Release 同时附带 `latest.json` 与 `LWLabel_0.0.40_x64-setup.exe.sig`，应用内「检查更新」会读取 `releases/latest/download/latest.json` 并校验签名。
+Release 同时附带 `latest.json` 与 `LWLabel_0.0.41_x64-setup.exe.sig`，应用内「检查更新」会读取 `releases/latest/download/latest.json` 并校验签名。
 
 版本说明见 [`VERSIONS.md`](VERSIONS.md)。版本号每次提交加 0.01（0.01 → 0.02 → 0.03……），界面显示取末位。
 
@@ -41,7 +41,7 @@ Release 同时附带 `latest.json` 与 `LWLabel_0.0.40_x64-setup.exe.sig`，应�
 
 ```powershell
 # 静默安装（覆盖升级）
-.\LWLabel_0.0.40_x64-setup.exe /S
+.\LWLabel_0.0.41_x64-setup.exe /S
 ```
 
 首次运行若被 SmartScreen 拦截，点「更多信息 → 仍要运行」即可（当前发布的安装包尚未做代码签名）。

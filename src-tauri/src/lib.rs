@@ -54,6 +54,7 @@ pub fn run(_: PgEnvCleared) {
       print_log::print_log_payload,
       usb::list_usb_printers,
       usb::send_zpl_usb,
+      usb::send_raw_usb,
       usb::query_zpl_usb,
       usb::setup_usb_access,
       system_fonts::list_system_fonts,

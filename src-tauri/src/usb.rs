@@ -1,6 +1,7 @@
 // Direct USB transport for label printers. Linux writes the kernel usblp char
-// device; macOS drives the printer interface via IOKit (nusb), which also gives
-// a read channel for bidirectional queries (^HY preview). Windows has neither.
+// device; macOS drives the printer interface via IOKit (nusb); Windows uses the
+// in-box usbprint device interface (no vendor driver or queue needed) and also
+// lists paired Bluetooth SPP virtual COM ports as part of the same direct path.
 
 /// One USB printer for the picker. `id` is stable across replug (by serial, or
 /// by a port-stable fallback when the device has no serial); the caller
@@ -12,7 +13,7 @@ pub struct UsbPrinter {
   pub vendor_id: String, // lowercase hex, so comparisons need no folding
 }
 
-#[cfg(any(target_os = "linux", target_os = "macos"))]
+#[cfg(any(target_os = "linux", target_os = "macos", windows))]
 impl UsbPrinter {
   /// `serial` must be non-empty (callers fall back to a port-stable id) so
   /// identical models can't collide on "vid:pid:".
@@ -32,21 +33,21 @@ impl UsbPrinter {
   }
 }
 
-#[cfg(any(target_os = "linux", target_os = "macos"))]
+#[cfg(any(target_os = "linux", target_os = "macos", windows))]
 const ZEBRA_VENDOR_ID: &str = "0a5f";
 
 // The printer may consume slowly while storing a ~DY download, so far above
 // the TCP socket timeout.
-#[cfg(any(target_os = "linux", target_os = "macos"))]
+#[cfg(any(target_os = "linux", target_os = "macos", windows))]
 const SEND_TIMEOUT: std::time::Duration = std::time::Duration::from_secs(60);
 
 /// Zebra vendor first, then by name, so the label printer beats an office one.
-#[cfg(any(target_os = "linux", target_os = "macos"))]
+#[cfg(any(target_os = "linux", target_os = "macos", windows))]
 fn zebra_first(a: &UsbPrinter, b: &UsbPrinter) -> std::cmp::Ordering {
   (a.vendor_id != ZEBRA_VENDOR_ID, &a.name).cmp(&(b.vendor_id != ZEBRA_VENDOR_ID, &b.name))
 }
 
-#[cfg(any(target_os = "linux", target_os = "macos"))]
+#[cfg(any(target_os = "linux", target_os = "macos", windows))]
 #[derive(Debug, serde::Serialize)]
 #[serde(tag = "kind", rename_all = "snake_case")]
 pub enum UsbSendResult {
@@ -58,7 +59,7 @@ pub enum UsbSendResult {
 }
 
 /// Serialized like TcpQueryResult, which shares only the Done shape.
-#[cfg(any(target_os = "linux", target_os = "macos"))]
+#[cfg(any(target_os = "linux", target_os = "macos", windows))]
 #[derive(Debug, serde::Serialize)]
 #[serde(tag = "kind", rename_all = "snake_case")]
 pub enum UsbQueryResult {
@@ -69,19 +70,19 @@ pub enum UsbQueryResult {
   NotFound,
 }
 
-#[cfg(not(any(target_os = "linux", target_os = "macos")))]
+#[cfg(not(any(target_os = "linux", target_os = "macos", windows)))]
 #[tauri::command]
 pub async fn list_usb_printers() -> Result<Vec<UsbPrinter>, String> {
   Ok(Vec::new())
 }
 
-#[cfg(not(any(target_os = "linux", target_os = "macos")))]
+#[cfg(not(any(target_os = "linux", target_os = "macos", windows)))]
 #[tauri::command]
 pub async fn send_zpl_usb(_device: String, _zpl: String) -> Result<(), String> {
   Err("USB transport is not supported on this platform".to_string())
 }
 
-#[cfg(not(any(target_os = "linux", target_os = "macos")))]
+#[cfg(not(any(target_os = "linux", target_os = "macos", windows)))]
 #[tauri::command]
 pub async fn query_zpl_usb(
   _device: String,
@@ -92,10 +93,583 @@ pub async fn query_zpl_usb(
   Err("USB query is not supported on this platform".to_string())
 }
 
+#[cfg(not(any(target_os = "linux", target_os = "macos", windows)))]
+#[tauri::command]
+pub async fn send_raw_usb(_device: String, _data: Vec<u8>) -> Result<(), String> {
+  Err("USB transport is not supported on this platform".to_string())
+}
+
 #[cfg(not(target_os = "linux"))]
 #[tauri::command]
 pub async fn setup_usb_access() -> Result<(), String> {
   Err("USB setup is Linux only".to_string())
+}
+
+#[cfg(windows)]
+mod windows {
+  use super::{zebra_first, UsbPrinter, UsbQueryResult, UsbSendResult, SEND_TIMEOUT};
+  use crate::transport::{blocking, ChunkSink, ReplyEnd, StreamDone};
+  use std::mem::size_of;
+  use std::sync::atomic::{AtomicBool, Ordering};
+  use std::time::{Duration, Instant};
+  use windows_sys::core::GUID;
+  use windows_sys::Win32::Devices::Communication::SetupComm;
+  use windows_sys::Win32::Devices::DeviceAndDriverInstallation::*;
+  use windows_sys::Win32::Foundation::*;
+  use windows_sys::Win32::Storage::FileSystem::*;
+  use windows_sys::Win32::System::Registry::{
+    RegCloseKey, RegEnumValueW, RegOpenKeyExW, HKEY, HKEY_LOCAL_MACHINE, KEY_READ, REG_SZ,
+  };
+  use windows_sys::Win32::System::Threading::{CreateEventW, ResetEvent, WaitForSingleObject};
+  use windows_sys::Win32::System::IO::{CancelIoEx, GetOverlappedResult, OVERLAPPED};
+
+  // GUID_DEVINTERFACE_USBPRINT: the in-box usbprint.sys interface every USB
+  // printer-class (07) function exposes without a vendor driver or print queue.
+  const USBPRINT_GUID: GUID = GUID::from_u128(0x28d78fad_5a12_11d1_ae5b_0000f803a8c2);
+  const MAX_RESPONSE_BYTES: usize = 8 * 1024 * 1024;
+  const MAX_READ_DEADLINE: Duration = Duration::from_secs(600);
+  const WRITE_CHUNK: usize = 32 * 1024;
+  const READ_CHUNK: usize = 64 * 1024;
+
+  #[derive(Clone, Copy, PartialEq, Eq)]
+  enum DirectKind {
+    UsbPrint,
+    BluetoothSerial,
+  }
+
+  struct DirectDevice {
+    printer: UsbPrinter,
+    path: String,
+    kind: DirectKind,
+  }
+
+  fn wide(s: &str) -> Vec<u16> {
+    s.encode_utf16().chain(std::iter::once(0)).collect()
+  }
+
+  fn from_wide(buf: &[u16]) -> String {
+    let len = buf.iter().position(|&c| c == 0).unwrap_or(buf.len());
+    String::from_utf16_lossy(&buf[..len])
+  }
+
+  unsafe fn read_wide_ptr(ptr: *const u16) -> String {
+    let mut len = 0usize;
+    while len < 32_768 && *ptr.add(len) != 0 {
+      len += 1;
+    }
+    String::from_utf16_lossy(std::slice::from_raw_parts(ptr, len))
+  }
+
+  fn fnv1a(bytes: &[u8]) -> u64 {
+    let mut hash = 0xcbf29ce484222325u64;
+    for &b in bytes {
+      hash ^= u64::from(b);
+      hash = hash.wrapping_mul(0x100000001b3);
+    }
+    hash
+  }
+
+  fn hex4(lower: &str, key: &str) -> Option<String> {
+    let at = lower.find(key)? + key.len();
+    let value = lower.get(at..at + 4)?;
+    value
+      .bytes()
+      .all(|b| b.is_ascii_hexdigit())
+      .then(|| value.to_string())
+  }
+
+  /// Parses the interface path usbprint exposes:
+  /// `\\?\usb#vid_0a5f&pid_0166#<serial>#{28d78fad-...}`.
+  pub(super) fn parse_usb_path(path: &str) -> (String, String, String) {
+    let lower = path.to_ascii_lowercase();
+    let vid = hex4(&lower, "vid_").unwrap_or_else(|| "0000".to_string());
+    let pid = hex4(&lower, "pid_").unwrap_or_else(|| "0000".to_string());
+    let serial = path
+      .split('#')
+      .nth(2)
+      .map(str::trim)
+      .filter(|s| !s.is_empty())
+      .map(str::to_string)
+      .unwrap_or_else(|| format!("loc:{:016x}", fnv1a(path.as_bytes())));
+    (vid, pid, serial)
+  }
+
+  unsafe fn device_property(
+    hdev: HDEVINFO,
+    info: *const SP_DEVINFO_DATA,
+    property: u32,
+  ) -> Option<String> {
+    let mut reg_type = 0u32;
+    let mut needed = 0u32;
+    let mut buf = [0u8; 1024];
+    if SetupDiGetDeviceRegistryPropertyW(
+      hdev,
+      info,
+      property,
+      &mut reg_type,
+      buf.as_mut_ptr(),
+      buf.len() as u32,
+      &mut needed,
+    ) == 0
+    {
+      return None;
+    }
+    if needed < 2 {
+      return None;
+    }
+    let words = std::slice::from_raw_parts(
+      buf.as_ptr() as *const u16,
+      (needed as usize / 2).min(buf.len() / 2),
+    );
+    let value = from_wide(words);
+    let value = value.trim();
+    (!value.is_empty()).then(|| value.to_string())
+  }
+
+  fn usbprint_devices() -> Vec<DirectDevice> {
+    let mut out = Vec::new();
+    unsafe {
+      let hdev = SetupDiGetClassDevsW(
+        &USBPRINT_GUID,
+        std::ptr::null(),
+        std::ptr::null_mut(),
+        DIGCF_PRESENT | DIGCF_DEVICEINTERFACE,
+      );
+      if hdev == -1isize {
+        return out;
+      }
+      let mut seen = std::collections::HashSet::new();
+      let mut index = 0u32;
+      loop {
+        let mut iface: SP_DEVICE_INTERFACE_DATA = std::mem::zeroed();
+        iface.cbSize = size_of::<SP_DEVICE_INTERFACE_DATA>() as u32;
+        if SetupDiEnumDeviceInterfaces(hdev, std::ptr::null(), &USBPRINT_GUID, index, &mut iface)
+          == 0
+        {
+          break;
+        }
+        index += 1;
+        let mut needed = 0u32;
+        SetupDiGetDeviceInterfaceDetailW(
+          hdev,
+          &iface,
+          std::ptr::null_mut(),
+          0,
+          &mut needed,
+          std::ptr::null_mut(),
+        );
+        if needed == 0 {
+          continue;
+        }
+        let mut buf = vec![0u8; needed as usize];
+        let detail = buf.as_mut_ptr() as *mut SP_DEVICE_INTERFACE_DETAIL_DATA_W;
+        (*detail).cbSize = size_of::<SP_DEVICE_INTERFACE_DETAIL_DATA_W>() as u32;
+        let mut devinfo: SP_DEVINFO_DATA = std::mem::zeroed();
+        devinfo.cbSize = size_of::<SP_DEVINFO_DATA>() as u32;
+        if SetupDiGetDeviceInterfaceDetailW(hdev, &iface, detail, needed, &mut needed, &mut devinfo)
+          == 0
+        {
+          continue;
+        }
+        let path = read_wide_ptr(std::ptr::addr_of!((*detail).DevicePath) as *const u16);
+        let (vid, pid, serial) = parse_usb_path(&path);
+        let friendly = device_property(hdev, &devinfo, SPDRP_FRIENDLYNAME)
+          .or_else(|| device_property(hdev, &devinfo, SPDRP_DEVICEDESC))
+          .unwrap_or_else(|| "USB Printer".to_string());
+        let mut printer = UsbPrinter::new(
+          vid.clone(),
+          &pid,
+          &serial,
+          &friendly,
+          &format!("({vid}:{pid})"),
+        );
+        if !seen.insert(printer.id.clone()) {
+          printer.id = format!("{}#loc:{:016x}", printer.id, fnv1a(path.as_bytes()));
+        }
+        out.push(DirectDevice {
+          printer,
+          path,
+          kind: DirectKind::UsbPrint,
+        });
+      }
+      SetupDiDestroyDeviceInfoList(hdev);
+    }
+    out
+  }
+
+  /// Paired Bluetooth printers appear in Windows as Standard Serial over
+  /// Bluetooth (SPP) COM ports under `\Device\BthModemN`.
+  fn bluetooth_serial_devices() -> Vec<DirectDevice> {
+    let mut out = Vec::new();
+    unsafe {
+      let subkey = wide("HARDWARE\\DEVICEMAP\\SERIALCOMM");
+      let mut hkey: HKEY = std::ptr::null_mut();
+      if RegOpenKeyExW(HKEY_LOCAL_MACHINE, subkey.as_ptr(), 0, KEY_READ, &mut hkey) != ERROR_SUCCESS
+      {
+        return out;
+      }
+      let mut seen = std::collections::HashSet::new();
+      let mut index = 0u32;
+      loop {
+        let mut name_buf = [0u16; 256];
+        let mut name_len = name_buf.len() as u32;
+        let mut data_buf = [0u8; 512];
+        let mut data_len = data_buf.len() as u32;
+        let mut reg_type = 0u32;
+        let rc = RegEnumValueW(
+          hkey,
+          index,
+          name_buf.as_mut_ptr(),
+          &mut name_len,
+          std::ptr::null(),
+          &mut reg_type,
+          data_buf.as_mut_ptr(),
+          &mut data_len,
+        );
+        index += 1;
+        if rc == ERROR_NO_MORE_ITEMS {
+          break;
+        }
+        if rc != ERROR_SUCCESS || reg_type != REG_SZ {
+          continue;
+        }
+        let device_name = from_wide(&name_buf);
+        if !device_name.to_ascii_lowercase().contains("bthmodem") {
+          continue;
+        }
+        let port = from_wide(std::slice::from_raw_parts(
+          data_buf.as_ptr() as *const u16,
+          data_len as usize / 2,
+        ))
+        .trim()
+        .to_ascii_uppercase();
+        if !port.starts_with("COM") || !seen.insert(port.clone()) {
+          continue;
+        }
+        out.push(DirectDevice {
+          printer: UsbPrinter {
+            id: format!("bth:{port}"),
+            name: format!("Bluetooth SPP ({port})"),
+            vendor_id: "0000".to_string(),
+          },
+          path: format!("\\\\.\\{port}"),
+          kind: DirectKind::BluetoothSerial,
+        });
+      }
+      RegCloseKey(hkey);
+    }
+    out
+  }
+
+  fn enumerate() -> Vec<DirectDevice> {
+    let mut all = usbprint_devices();
+    all.extend(bluetooth_serial_devices());
+    all.sort_by(|a, b| zebra_first(&a.printer, &b.printer));
+    all
+  }
+
+  pub(super) fn list() -> Result<Vec<UsbPrinter>, String> {
+    Ok(enumerate().into_iter().map(|d| d.printer).collect())
+  }
+
+  fn resolve(id: &str) -> Option<DirectDevice> {
+    enumerate().into_iter().find(|d| d.printer.id == id)
+  }
+
+  enum OpenFailure {
+    NotFound,
+    Message(String),
+  }
+
+  struct Handle {
+    h: HANDLE,
+    event: HANDLE,
+  }
+
+  // The raw handle is only used from the single blocking task that opened it.
+  unsafe impl Send for Handle {}
+
+  impl Drop for Handle {
+    fn drop(&mut self) {
+      unsafe {
+        CloseHandle(self.h);
+        if !self.event.is_null() {
+          CloseHandle(self.event);
+        }
+      }
+    }
+  }
+
+  fn open_failure(code: u32) -> OpenFailure {
+    match code {
+      2 | 3 | 433 | 1167 | 1168 => OpenFailure::NotFound,
+      5 => OpenFailure::Message("设备被占用或无权访问（可能已被系统打印队列占用）".to_string()),
+      32 => OpenFailure::Message("设备正被其他程序使用".to_string()),
+      _ => OpenFailure::Message(format!("打开设备失败（Windows 错误 {code}）")),
+    }
+  }
+
+  fn open_device(path: &str, kind: DirectKind, read_back: bool) -> Result<Handle, OpenFailure> {
+    let path = wide(path);
+    let access = if read_back {
+      GENERIC_READ | GENERIC_WRITE
+    } else {
+      GENERIC_WRITE
+    };
+    let share = if kind == DirectKind::BluetoothSerial {
+      0
+    } else {
+      FILE_SHARE_READ | FILE_SHARE_WRITE
+    };
+    let h = unsafe {
+      CreateFileW(
+        path.as_ptr(),
+        access,
+        share,
+        std::ptr::null(),
+        OPEN_EXISTING,
+        FILE_ATTRIBUTE_NORMAL | FILE_FLAG_OVERLAPPED,
+        std::ptr::null_mut(),
+      )
+    };
+    if h == INVALID_HANDLE_VALUE {
+      return Err(open_failure(unsafe { GetLastError() }));
+    }
+    let event = unsafe { CreateEventW(std::ptr::null(), 1, 0, std::ptr::null()) };
+    if event.is_null() {
+      let code = unsafe { GetLastError() };
+      unsafe { CloseHandle(h) };
+      return Err(OpenFailure::Message(format!(
+        "创建 I/O 事件失败（Windows 错误 {code}）"
+      )));
+    }
+    if kind == DirectKind::BluetoothSerial {
+      unsafe {
+        SetupComm(h, 64 * 1024, 64 * 1024);
+      }
+    }
+    Ok(Handle { h, event })
+  }
+
+  fn write_all(handle: &Handle, data: &[u8]) -> Result<(), String> {
+    let mut offset = 0usize;
+    while offset < data.len() {
+      let chunk = (data.len() - offset).min(WRITE_CHUNK);
+      unsafe {
+        ResetEvent(handle.event);
+        let mut ov: OVERLAPPED = std::mem::zeroed();
+        ov.hEvent = handle.event;
+        let mut written = 0u32;
+        let ok = WriteFile(
+          handle.h,
+          data.as_ptr().add(offset),
+          chunk as u32,
+          &mut written,
+          &mut ov,
+        );
+        if ok == 0 {
+          let err = GetLastError();
+          if err != ERROR_IO_PENDING {
+            return Err(format!("写入打印机失败（Windows 错误 {err}）"));
+          }
+          let wait = WaitForSingleObject(handle.event, SEND_TIMEOUT.as_millis() as u32);
+          if wait != WAIT_OBJECT_0 {
+            CancelIoEx(handle.h, &ov);
+            let mut drained = 0u32;
+            GetOverlappedResult(handle.h, &ov, &mut drained, 1);
+            return Err("write timed out".to_string());
+          }
+          if GetOverlappedResult(handle.h, &ov, &mut written, 0) == 0 {
+            let err = GetLastError();
+            return Err(format!("写入打印机失败（Windows 错误 {err}）"));
+          }
+        }
+        if written == 0 {
+          return Err("write returned 0 bytes".to_string());
+        }
+        offset += written as usize;
+      }
+    }
+    Ok(())
+  }
+
+  fn send_blocking(device: &str, data: &[u8]) -> Result<UsbSendResult, String> {
+    let Some(found) = resolve(device) else {
+      return Ok(UsbSendResult::NotFound);
+    };
+    let handle = match open_device(&found.path, found.kind, false) {
+      Ok(h) => h,
+      Err(OpenFailure::NotFound) => return Ok(UsbSendResult::NotFound),
+      Err(OpenFailure::Message(message)) => return Err(message),
+    };
+    write_all(&handle, data)?;
+    Ok(UsbSendResult::Sent)
+  }
+
+  fn finish(end: ReplyEnd, sink: &mut ChunkSink<'_>) -> Result<UsbQueryResult, String> {
+    Ok(UsbQueryResult::Done(StreamDone {
+      end,
+      chunks: sink.finish()?,
+    }))
+  }
+
+  pub(super) fn query_blocking(
+    device: &str,
+    data: &[u8],
+    deadline: Duration,
+    stop: &AtomicBool,
+    sink: &mut ChunkSink<'_>,
+  ) -> Result<UsbQueryResult, String> {
+    let Some(found) = resolve(device) else {
+      return Ok(UsbQueryResult::NotFound);
+    };
+    let handle = match open_device(&found.path, found.kind, true) {
+      Ok(h) => h,
+      Err(OpenFailure::NotFound) => return Ok(UsbQueryResult::NotFound),
+      Err(OpenFailure::Message(message)) => return Err(message),
+    };
+    write_all(&handle, data)?;
+    let until = Instant::now() + deadline.min(MAX_READ_DEADLINE);
+    let mut buf = vec![0u8; READ_CHUNK];
+    let mut total = 0usize;
+    loop {
+      if stop.load(Ordering::Relaxed) {
+        return finish(ReplyEnd::Stopped, sink);
+      }
+      let now = Instant::now();
+      if now >= until {
+        return finish(ReplyEnd::Deadline, sink);
+      }
+      let mut ov: OVERLAPPED = unsafe { std::mem::zeroed() };
+      ov.hEvent = handle.event;
+      let mut read = 0u32;
+      let ok = unsafe {
+        ResetEvent(handle.event);
+        ReadFile(
+          handle.h,
+          buf.as_mut_ptr(),
+          buf.len() as u32,
+          &mut read,
+          &mut ov,
+        )
+      };
+      if ok == 0 {
+        let err = unsafe { GetLastError() };
+        if err != ERROR_IO_PENDING {
+          return finish(ReplyEnd::Lost, sink);
+        }
+        loop {
+          if stop.load(Ordering::Relaxed) {
+            unsafe {
+              CancelIoEx(handle.h, &ov);
+              let mut drained = 0u32;
+              GetOverlappedResult(handle.h, &ov, &mut drained, 1);
+            }
+            return finish(ReplyEnd::Stopped, sink);
+          }
+          let now = Instant::now();
+          if now >= until {
+            unsafe {
+              CancelIoEx(handle.h, &ov);
+              let mut drained = 0u32;
+              GetOverlappedResult(handle.h, &ov, &mut drained, 1);
+            }
+            return finish(ReplyEnd::Deadline, sink);
+          }
+          let remain = until
+            .saturating_duration_since(now)
+            .as_millis()
+            .clamp(1, 250) as u32;
+          let wait = unsafe { WaitForSingleObject(handle.event, remain) };
+          if wait == WAIT_OBJECT_0 {
+            let mut got = 0u32;
+            if unsafe { GetOverlappedResult(handle.h, &ov, &mut got, 0) } != 0 {
+              read = got;
+              break;
+            }
+            let err = unsafe { GetLastError() };
+            if err == 995 {
+              return finish(
+                if stop.load(Ordering::Relaxed) {
+                  ReplyEnd::Stopped
+                } else if Instant::now() >= until {
+                  ReplyEnd::Deadline
+                } else {
+                  ReplyEnd::Lost
+                },
+                sink,
+              );
+            }
+            return finish(ReplyEnd::Lost, sink);
+          }
+          if wait == WAIT_TIMEOUT {
+            continue;
+          }
+          unsafe {
+            CancelIoEx(handle.h, &ov);
+            let mut drained = 0u32;
+            GetOverlappedResult(handle.h, &ov, &mut drained, 1);
+          }
+          return finish(ReplyEnd::Lost, sink);
+        }
+      }
+      if read > 0 {
+        total += read as usize;
+        if total > MAX_RESPONSE_BYTES {
+          return Err("response too large".to_string());
+        }
+        sink.push(&buf[..read as usize])?;
+      } else {
+        std::thread::sleep(Duration::from_millis(20));
+      }
+    }
+  }
+
+  pub(super) async fn send(device: &str, data: &[u8]) -> Result<UsbSendResult, String> {
+    let device = device.to_string();
+    let data = data.to_vec();
+    blocking(move || send_blocking(&device, &data)).await?
+  }
+}
+
+#[cfg(windows)]
+#[tauri::command]
+pub async fn list_usb_printers() -> Result<Vec<UsbPrinter>, String> {
+  crate::transport::blocking(windows::list).await?
+}
+
+#[cfg(windows)]
+#[tauri::command]
+pub async fn send_zpl_usb(device: String, zpl: String) -> Result<UsbSendResult, String> {
+  crate::transport::check_payload(zpl.len())?;
+  windows::send(&device, zpl.as_bytes()).await
+}
+
+#[cfg(windows)]
+#[tauri::command]
+pub async fn send_raw_usb(device: String, data: Vec<u8>) -> Result<UsbSendResult, String> {
+  crate::transport::check_payload(data.len())?;
+  windows::send(&device, &data).await
+}
+
+#[cfg(windows)]
+#[tauri::command]
+pub async fn query_zpl_usb(
+  device: String,
+  zpl: String,
+  deadline_ms: u64,
+  on_chunk: tauri::ipc::Channel<String>,
+  stops: tauri::State<'_, crate::transport::QueryStops>,
+) -> Result<UsbQueryResult, String> {
+  crate::transport::check_payload(zpl.len())?;
+  let stop = stops.begin(on_chunk.id());
+  let flag = stop.flag.clone();
+  let deadline = std::time::Duration::from_millis(deadline_ms);
+  crate::transport::blocking(move || {
+    let mut sink = crate::transport::ChunkSink::new(&on_chunk);
+    windows::query_blocking(&device, zpl.as_bytes(), deadline, &flag, &mut sink)
+  })
+  .await?
 }
 
 #[cfg(target_os = "macos")]
@@ -239,6 +813,13 @@ pub async fn list_usb_printers() -> Result<Vec<UsbPrinter>, String> {
 pub async fn send_zpl_usb(device: String, zpl: String) -> Result<UsbSendResult, String> {
   crate::transport::check_payload(zpl.len())?;
   macos::send(&device, zpl.as_bytes()).await
+}
+
+#[cfg(target_os = "macos")]
+#[tauri::command]
+pub async fn send_raw_usb(device: String, data: Vec<u8>) -> Result<UsbSendResult, String> {
+  crate::transport::check_payload(data.len())?;
+  macos::send(&device, &data).await
 }
 
 #[cfg(target_os = "macos")]
@@ -387,6 +968,28 @@ pub async fn send_zpl_usb(device: String, zpl: String) -> Result<UsbSendResult, 
       .write(true)
       .open(&path)
       .and_then(|mut f| f.write_all(zpl.as_bytes()));
+    match result {
+      Ok(()) => Ok(UsbSendResult::Sent),
+      Err(e) => classify_lp_io_err(e, UsbSendResult::PermissionDenied, UsbSendResult::NotFound),
+    }
+  })
+  .await?
+}
+
+#[cfg(target_os = "linux")]
+#[tauri::command]
+pub async fn send_raw_usb(device: String, data: Vec<u8>) -> Result<UsbSendResult, String> {
+  check_payload(data.len())?;
+  blocking(move || {
+    let path = match resolve_node(Path::new(USBMISC_ROOT), Path::new(DEV_USB_ROOT), &device) {
+      Ok(p) => p,
+      Err(r) => return Ok(r),
+    };
+    use std::io::Write;
+    let result = std::fs::OpenOptions::new()
+      .write(true)
+      .open(&path)
+      .and_then(|mut f| f.write_all(&data));
     match result {
       Ok(()) => Ok(UsbSendResult::Sent),
       Err(e) => classify_lp_io_err(e, UsbSendResult::PermissionDenied, UsbSendResult::NotFound),
@@ -581,7 +1184,7 @@ async fn query_lp(
   ))
 }
 
-#[cfg(all(test, any(target_os = "linux", target_os = "macos")))]
+#[cfg(all(test, any(target_os = "linux", target_os = "macos", windows)))]
 mod tests {
   use super::*;
 
@@ -629,6 +1232,27 @@ mod tests {
     ];
     printers.sort_by(zebra_first);
     assert_eq!(printers[0].vendor_id, "0a5f");
+  }
+
+  #[cfg(windows)]
+  #[test]
+  fn parses_usbprint_interface_path() {
+    let path = r"\\?\usb#vid_0a5f&pid_0166#d4j260700032#{28d78fad-5a12-11d1-ae5b-0000f803a8c2}";
+    let (vid, pid, serial) = windows::parse_usb_path(path);
+    assert_eq!(vid, "0a5f");
+    assert_eq!(pid, "0166");
+    assert_eq!(serial, "d4j260700032");
+  }
+
+  #[cfg(windows)]
+  #[test]
+  fn serialless_usbprint_path_falls_back_to_location_id() {
+    let path = r"\\?\usb#vid_04b8&pid_0202##{28d78fad-5a12-11d1-ae5b-0000f803a8c2}";
+    let (vid, pid, serial) = windows::parse_usb_path(path);
+    assert_eq!(vid, "04b8");
+    assert_eq!(pid, "0202");
+    assert!(serial.starts_with("loc:"));
+    assert_ne!(serial, "loc:");
   }
 }
 

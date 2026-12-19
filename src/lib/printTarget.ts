@@ -23,6 +23,8 @@ export type PrintTarget = PrinterBinding;
 export interface PrintReach {
   desktop: boolean;
   server: boolean;
+  /** Browser WebUSB / Web Bluetooth direct path (mobile Chrome, Bluefy). */
+  direct?: boolean;
 }
 
 export const DEFAULT_PRINT_PORT = 9100;
@@ -55,12 +57,19 @@ interface DevicesPresent {
 /** The ways a build can ever offer, in the order they are listed. The web build no longer offers the
  *  closed-source Zebra Browser Print agent; its label path is the universal system print dialog. */
 export function reachableTransports(reach: PrintReach): PrintTransport[] {
-  return ["network", ...(reach.desktop ? (["local", "usb"] as const) : []), ...(reach.server ? (["server"] as const) : [])];
+  return [
+    "network",
+    ...(reach.desktop ? (["local", "usb"] as const) : reach.direct === true ? (["usb"] as const) : []),
+    ...(reach.server ? (["server"] as const) : []),
+  ];
 }
 
-/** The ways a build offers, a device way only while its list has something to offer. */
+/** The ways a build offers, a device way only while its list has something to offer. The browser direct
+ *  way stays visible before pairing so its picker can be reached and asked for a device. */
 export function offeredTransports(reach: PrintReach, present: DevicesPresent): PrintTransport[] {
-  return reachableTransports(reach).filter((way) => way === "network" || way === "browserprint" || present[way]);
+  return reachableTransports(reach).filter(
+    (way) => way === "network" || way === "browserprint" || present[way] || (way === "usb" && reach.direct === true),
+  );
 }
 
 /** The ways the output dialog offers. Only a label that can be drawn gates the system dialog. */

@@ -1,6 +1,7 @@
 import { isDesktopShell } from "./platform";
 import type { PrintReach } from "./printTarget";
 import { currentServerBase } from "./serverEndpoint";
+import { webDirectSupported } from "./webDirectPrint";
 
 /**
  * What this install reaches, as live getters: the server flag follows the
@@ -14,5 +15,8 @@ export const printReach: PrintReach = {
   },
   get server() {
     return currentServerBase() !== undefined;
+  },
+  get direct() {
+    return !isDesktopShell && webDirectSupported();
   },
 };

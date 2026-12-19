@@ -25,7 +25,7 @@ export interface PrintWays {
 export function usePrintWays(source: OutputSource, facts: OutputFacts): PrintWays {
   const bp = useBrowserPrintDevices();
   const local = useLocalPrinters(printReach.desktop);
-  const usb = useUsbPrinters(printReach.desktop);
+  const usb = useUsbPrinters(printReach.desktop || printReach.direct === true);
   const server = useServerPrinters(printReach.server);
   const transport = useLabelStore((s) => s.printTarget.transport);
   const printWay = useLabelStore((s) => s.outputChoice.printWay);
