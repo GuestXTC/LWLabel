@@ -2,17 +2,18 @@
 import { describe, it, expect, afterEach, vi, beforeEach } from "vitest";
 import { renderHook, cleanup, waitFor, fireEvent } from "@testing-library/react";
 import { useDesignFileActions } from "./useDesignFileActions";
-import { activeDocument, ensureActiveDocument, getDocuments, markSaved, newDocument, renameActive } from "../lib/documentTabs";
+import { activeDocument, ensureActiveDocument, getDocuments, markSaved, newDocument, openDocument, renameActive } from "../lib/documentTabs";
 import { useLabelStore } from "../store/labelStore";
 import { DEFAULT_PRINT_TARGET } from "../lib/printTarget";
 
 const { seen, saveTextFileAs, writeTextFileAt } = vi.hoisted(() => {
-  const seen: { filename?: string; text?: string; path?: string | null } = {};
+  const seen: { filename?: string; directory?: string; text?: string; path?: string | null } = {};
   return {
     seen,
     // 默认用户在对话框里取消：返回 null，标签名与路径都不该被改动。
-    saveTextFileAs: vi.fn(async (text: string | ((path: string) => string), opts: { filename: string }) => {
+    saveTextFileAs: vi.fn(async (text: string | ((path: string) => string), opts: { filename: string; directory?: string }) => {
       seen.filename = opts.filename;
+      seen.directory = opts.directory;
       seen.text = typeof text === "function" ? text(seen.path ?? "C:\\out\\label.lw") : text;
       return seen.path ?? null;
     }),
@@ -26,6 +27,7 @@ vi.mock("../lib/fileDialogs", () => ({
   saveTextFileAs,
   writeTextFileAt,
   basename: (p: string) => p.split(/[\\/]/).pop() ?? p,
+  dirname: (p: string) => p.split(/[\\/]/).slice(0, -1).join(p.includes("\\") ? "\\" : "/") || undefined,
   pickFileText: vi.fn(),
   pickViaMenu: vi.fn(),
   saveErrorMessage: "Could not save the file.",
@@ -39,6 +41,7 @@ beforeEach(() => {
   saveTextFileAs.mockClear();
   writeTextFileAt.mockClear();
   seen.filename = undefined;
+  seen.directory = undefined;
   seen.text = undefined;
   seen.path = null;
   useLabelStore.setState({ printTarget: DEFAULT_PRINT_TARGET });
@@ -88,9 +91,19 @@ describe("useDesignFileActions", () => {
     result.current.handleSaveAs();
     await waitFor(() => expect(saveTextFileAs).toHaveBeenCalled());
     expect(seen.filename).toBe("Original.lw");
+    expect(seen.directory).toBe("C:\\out");
     expect((JSON.parse(seen.text ?? "{}") as { schemaVersion?: number }).schemaVersion).toBeTypeOf("number");
     expect(activeDocument()?.name).toBe("Original.lw");
     expect(activeDocument()?.path).toBe("C:\\out\\Original.lw");
+  });
+
+  it("starts Save in the source folder when the opened format is not overwritten in place", async () => {
+    openDocument("旧工程.ddl", () => undefined, "<ddl/>", undefined, "D:\\来源");
+    const { result } = renderHook(() => useDesignFileActions());
+    result.current.handleSave();
+    await waitFor(() => expect(saveTextFileAs).toHaveBeenCalled());
+    expect(seen.filename).toBe("旧工程.lw");
+    expect(seen.directory).toBe("D:\\来源");
   });
 
   it("binds Ctrl+Shift+S to Save As and Ctrl+S to Save", async () => {

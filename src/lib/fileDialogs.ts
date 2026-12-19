@@ -53,6 +53,21 @@ export const saveErrorMessage = 'Could not save the file.';
 
 export const basename = (path: string) => path.split(/[\\/]/).pop() ?? path;
 
+/** 文件所在目录；没有目录部分（只有文件名）时返回 undefined。 */
+export function dirname(path: string): string | undefined {
+  const i = Math.max(path.lastIndexOf('\\'), path.lastIndexOf('/'));
+  if (i < 0) return undefined;
+  if (i === 0) return path[0];
+  // Windows 盘符根目录（C:\file.lw）要保留结尾的反斜杠。
+  if (i === 2 && path[1] === ':') return path.slice(0, 3);
+  return path.slice(0, i);
+}
+
+function joinPath(dir: string, name: string): string {
+  const sep = dir.includes('\\') ? '\\' : '/';
+  return /[\\/]$/.test(dir) ? `${dir}${name}` : `${dir}${sep}${name}`;
+}
+
 /** File-menu entry point shared by open/import: native dialog on desktop,
  *  hidden input on web. `pick` returns null on cancel; a read failure rejects
  *  and routes to onError. */
@@ -111,6 +126,12 @@ export async function pickFileBytes(filter: FileFilter): Promise<{ name: string;
 interface SaveOptions {
   filename: string;
   filters: [FileFilter, ...FileFilter[]];
+  /** 桌面端保存对话框的起始目录；网页版忽略。 */
+  directory?: string;
+}
+
+function desktopDefaultPath(opts: SaveOptions): string {
+  return opts.directory ? joinPath(opts.directory, opts.filename) : opts.filename;
 }
 
 /** The first filter is the default type. Returns true when a file was written and
@@ -118,7 +139,7 @@ interface SaveOptions {
 export async function saveFile(blob: Blob, opts: SaveOptions): Promise<boolean> {
   if (!isDesktopShell) return saveInBrowser(blob, opts);
   const { save } = await import('@tauri-apps/plugin-dialog');
-  const path = await save({ defaultPath: opts.filename, filters: nativeFilters(opts.filters) });
+  const path = await save({ defaultPath: desktopDefaultPath(opts), filters: nativeFilters(opts.filters) });
   if (!path) return false;
   const { writeFile } = await import('@tauri-apps/plugin-fs');
   await writeFile(path, new Uint8Array(await blob.arrayBuffer()));
@@ -140,7 +161,7 @@ export async function saveTextFileAs(text: string | ((path: string) => string), 
     return (await saveInBrowser(blob, opts)) ? opts.filename : null;
   }
   const { save } = await import('@tauri-apps/plugin-dialog');
-  const path = await save({ defaultPath: opts.filename, filters: nativeFilters(opts.filters) });
+  const path = await save({ defaultPath: desktopDefaultPath(opts), filters: nativeFilters(opts.filters) });
   if (!path) return null;
   const body = resolveText(text, path);
   await writeBlobToPath(new Blob([body], { type: opts.filters[0].mimeType }), path);

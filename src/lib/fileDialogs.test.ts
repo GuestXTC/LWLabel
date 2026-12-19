@@ -1,6 +1,8 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import {
   saveTextFile,
+  saveTextFileAs,
+  dirname,
   pickFileText,
   acceptAttr,
   ZPL_SAVE_FILTERS,
@@ -42,6 +44,53 @@ describe("saveTextFile on the desktop", () => {
     save.mockResolvedValue(null);
     expect(await saveTextFile("x", { filename: "label.zpl", filters: [ZPL_FILTER] })).toBe(false);
     expect(writeFile).not.toHaveBeenCalled();
+  });
+
+  it("starts the save dialog in the given directory", async () => {
+    save.mockResolvedValue("D:\\工作\\label.lw");
+    expect(await saveTextFile("{}", { filename: "label.lw", directory: "D:\\工作", filters: DESIGN_SAVE_FILTERS })).toBe(true);
+    expect(save).toHaveBeenCalledWith({
+      defaultPath: "D:\\工作\\label.lw",
+      filters: [
+        { name: "LWLabel 设计文件 (.lw)", extensions: ["lw"] },
+        { name: "PRN", extensions: ["prn"] },
+        { name: "旧版 XTC 标签 (.xtc)", extensions: ["xtc"] },
+      ],
+    });
+  });
+});
+
+describe("directory helpers", () => {
+  it("reads the directory of Windows, POSIX and bare paths", () => {
+    expect(dirname("D:\\工作\\标签.lw")).toBe("D:\\工作");
+    expect(dirname("C:\\标签.lw")).toBe("C:\\");
+    expect(dirname("/home/me/labels/a.lw")).toBe("/home/me/labels");
+    expect(dirname("/a.lw")).toBe("/");
+    expect(dirname("标签.lw")).toBeUndefined();
+  });
+
+  it("suggests the file name inside the opened file's directory for Save As", async () => {
+    save.mockResolvedValue("D:\\工作\\标签.lw");
+    expect(
+      await saveTextFileAs("{}", { filename: "标签.lw", directory: "D:\\工作", filters: DESIGN_SAVE_FILTERS }),
+    ).toBe("D:\\工作\\标签.lw");
+    expect(save).toHaveBeenCalledWith({
+      defaultPath: "D:\\工作\\标签.lw",
+      filters: [
+        { name: "LWLabel 设计文件 (.lw)", extensions: ["lw"] },
+        { name: "PRN", extensions: ["prn"] },
+        { name: "旧版 XTC 标签 (.xtc)", extensions: ["xtc"] },
+      ],
+    });
+    expect(writeFile).toHaveBeenCalledWith("D:\\工作\\标签.lw", new TextEncoder().encode("{}"));
+  });
+
+  it("joins a directory with or without a trailing separator", async () => {
+    save.mockResolvedValue("/tmp/标签.lw");
+    await saveTextFileAs("{}", { filename: "标签.lw", directory: "/tmp/", filters: DESIGN_SAVE_FILTERS });
+    expect(save).toHaveBeenLastCalledWith(expect.objectContaining({ defaultPath: "/tmp/标签.lw" }));
+    await saveTextFileAs("{}", { filename: "标签.lw", directory: "/tmp", filters: DESIGN_SAVE_FILTERS });
+    expect(save).toHaveBeenLastCalledWith(expect.objectContaining({ defaultPath: "/tmp/标签.lw" }));
   });
 });
 

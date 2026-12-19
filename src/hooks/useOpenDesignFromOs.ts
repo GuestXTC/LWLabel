@@ -5,7 +5,7 @@ import { isDesktopShell } from "../lib/platform";
 import { openLabelFileText, editableOpenedPath } from "../lib/openLabelFile";
 import { prefetchSystemFonts } from "../lib/systemFontPick";
 import { openDocument } from "../lib/documentTabs";
-import { basename } from "../lib/fileDialogs";
+import { basename, dirname } from "../lib/fileDialogs";
 
 // 动态 import 放在模块级的 loader 里，钩子内部只调函数（react-hooks 规则不接受
 // 钩子体内的 import 表达式，也顺带把 Tauri 包挡在 web 主包之外）。
@@ -50,7 +50,7 @@ export function useOpenDesignFromOs(): void {
         // 只有「本应用自己存的 .lw/.prn/.zpl 设计」和可回写的旧工程 .xtc 才记路径，
         // 保存时才能原位覆盖；裸 ZPL / .ddl / .json 打开后保存走另存为。
         const remember = editableOpenedPath(path, text);
-        openDocument(basename(path), openLabelFileText, text, remember);
+        openDocument(basename(path), openLabelFileText, text, remember, dirname(path));
       } catch {
         useLabelStore.getState().setUserError(designFileErrors.parse_error);
       }

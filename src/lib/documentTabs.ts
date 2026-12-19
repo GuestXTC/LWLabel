@@ -16,6 +16,8 @@ export interface DocumentTab {
   name: string;
   /** 最近一次保存到磁盘的完整路径；没有就是「还没落过盘」。 */
   path?: string;
+  /** 打开文件所在目录：即使该格式不能原位覆盖（.ddl/.json/裸 ZPL），保存对话框也从这里开始。 */
+  openedDir?: string;
   /** 该文档的设计 JSON（与 .lw / .prn 文件内容一致）。 */
   design: string;
   /** 首次载入/切换过程中不算修改。 */
@@ -146,7 +148,7 @@ export function newDocument(): void {
  * 打开一份文件：内容交给 openLabelFileText 分流（JSON 设计 / 原始 ZPL），
  * 载入完成后把结果登记成新标签。
  */
-export function openDocument(name: string, open: (text: string) => void, text: string, path?: string): void {
+export function openDocument(name: string, open: (text: string) => void, text: string, path?: string, openedDir?: string): void {
   writeActive();
   const errBefore = useLabelStore.getState().userError;
   // 导入本身会改 store：这一小段必须按「载入」处理，否则订阅里的按需登记
@@ -167,7 +169,7 @@ export function openDocument(name: string, open: (text: string) => void, text: s
     return;
   }
   const id = newId();
-  tabs = [...tabs, { id, name, path, design, dirty: false }];
+  tabs = [...tabs, { id, name, path, openedDir, design, dirty: false }];
   activeId = id;
   clearCloudLink();
   emit();
