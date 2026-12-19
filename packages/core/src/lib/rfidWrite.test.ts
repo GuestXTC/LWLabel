@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { generateMultiPageZPL } from "./zplGenerator";
+import { generateBatchZpl, generateMultiPageZPL } from "./zplGenerator";
 import { resolveRfidData, rfidWriteCommand, sanitizeRfidData } from "./rfidWrite";
 import { importZplText } from "./zplImportService";
+import { designAsPageLabel } from "../types/LabelConfig";
 
 const sheet = { widthMm: 100, heightMm: 60, dpmm: 8 };
 
@@ -32,6 +33,21 @@ describe("rfidWrite", () => {
       { objects: [] },
     ], [{ id: "v1", name: "epc", fnNumber: 1, defaultValue: "00112233" } as never]);
     expect(zpl).toContain("^RFW,H,0,8,E^FD00112233^FS");
+  });
+
+  it("encodes each record's own value in a batch job", () => {
+    const variables = [{ id: "v1", name: "epc", fnNumber: 1, defaultValue: "00000000" }] as never;
+    const objects = [{ id: "t1", type: "text", x: 10, y: 10, props: { content: "«epc»", fontHeight: 20, fontWidth: 20 } }] as never;
+    const zpl = generateBatchZpl(
+      designAsPageLabel({ ...sheet, rfidWrite: { ...base, data: "«epc»" } } as never),
+      objects,
+      variables,
+      { headers: ["EPC"], rows: [["a1b2"], ["c3d4"]] },
+      { bindings: { v1: "EPC" } },
+    );
+    expect(zpl).toContain("^RFW,H,0,8,E^FDA1B2^FS");
+    expect(zpl).toContain("^RFW,H,0,8,E^FDC3D4^FS");
+    expect(zpl).not.toContain("^RFW,H,0,8,E^FD00000000^FS");
   });
 
   it("emits prepeel on ^MM and cut-after-void on ^PQ, and imports them back", () => {

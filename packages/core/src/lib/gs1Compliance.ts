@@ -43,7 +43,10 @@ export interface Gs1ComplianceOptions {
 
 export const GS1_UDI_AI = ["01", "17", "10", "21"] as const;
 export const GS1_UDI_PRODUCTION_AIS: ReadonlySet<string> = new Set(["10", "17", "21"]);
-export const GS1_EXPIRY_AIS: ReadonlySet<string> = new Set(["11", "13", "15", "17"]);
+/** Only dates that mark a deadline: (15) best before and (17) expiration.
+ *  (11) production date and (13) packaging date are in the past by design and
+ *  must not be reported as expired. */
+export const GS1_EXPIRY_AIS: ReadonlySet<string> = new Set(["15", "17"]);
 
 /** Days until a GS1 YYMMDD date, where DD=00 means "end of that month". */
 export function gs1DateDaysUntil(value: string, today: Date): number | null {

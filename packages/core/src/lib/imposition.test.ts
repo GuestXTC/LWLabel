@@ -94,5 +94,10 @@ describe("planImposition", () => {
     const none = planImpositionRun({ ...a4, labelWidthMm: 300, labelHeightMm: 400 }, 23);
     expect(none.sheetsNeeded).toBe(0);
     expect(none.savedSheets).toBe(0);
+    // Zero labels: no sheet is produced, so no sheet has a partial fill either.
+    const empty = planImpositionRun({ ...a4, ...label, marginMm: 2, gapXMm: 2, gapYMm: 2 }, 0);
+    expect(empty.sheetsNeeded).toBe(0);
+    expect(empty.lastSheetCount).toBe(0);
+    expect(empty.paperSavePct).toBe(0);
   });
 });

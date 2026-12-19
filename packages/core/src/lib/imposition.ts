@@ -223,7 +223,7 @@ export function planImpositionRun(request: ImpositionRequest, totalLabels: numbe
   const plan = planImposition(request);
   const total = Math.max(0, Math.trunc(totalLabels));
   const sheetsNeeded = plan.perSheet > 0 ? Math.ceil(total / plan.perSheet) : 0;
-  const lastSheetCount = plan.perSheet > 0 ? total - (sheetsNeeded - 1) * plan.perSheet : 0;
+  const lastSheetCount = sheetsNeeded > 0 ? total - (sheetsNeeded - 1) * plan.perSheet : 0;
   const savedSheets = sheetsNeeded > 0 ? Math.max(0, total - sheetsNeeded) : 0;
   const paperSavePct = total > 0 && sheetsNeeded > 0 ? (savedSheets / total) * 100 : 0;
   return { ...plan, totalLabels: total, sheetsNeeded, lastSheetCount, savedSheets, paperSavePct };

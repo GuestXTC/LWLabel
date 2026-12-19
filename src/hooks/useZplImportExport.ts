@@ -106,7 +106,10 @@ export function useZplImportExport(canvasRef: RefObject<LabelCanvasHandle | null
       captureCanvas: async (dots) => (await canvasRef.current?.captureLabelDots(dots)) ?? null,
     });
     const override = getPrinterOverride(localPrinterOverrideKey(printerSystemName));
-    const shifted = shiftMono(raster, mmToDotsAtDpi(override.offsetXMm, reportedDpi), mmToDotsAtDpi(override.offsetYMm, reportedDpi));
+    // Offsets are shifted on the same dpmm grid the raster was rendered on
+    // (e.g. 12 dpmm = 304.8 dpi for a 300 dpi head), not the rounded dpi.
+    const rasterDpi = label.dpmm * 25.4;
+    const shifted = shiftMono(raster, mmToDotsAtDpi(override.offsetXMm, rasterDpi), mmToDotsAtDpi(override.offsetYMm, rasterDpi));
     const script = tsplFromMono(shifted, {
       widthMm: label.widthMm,
       heightMm: label.heightMm,
