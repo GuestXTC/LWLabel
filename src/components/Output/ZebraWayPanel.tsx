@@ -18,6 +18,7 @@ import { printQueue } from "../../lib/printQueue";
 import { printQueueStrings } from "../../locales/printQueueStrings";
 import { printAuditStrings } from "../../locales/printAuditStrings";
 import type { LocalChannel } from "../../lib/printChannel";
+import { applyZplOffset, getPrinterOverride, localPrinterOverrideKey, mmToDotsAtDpi, networkPrinterOverrideKey } from "../../lib/printerOverrides";
 import { printerCommandSet } from "../../lib/tspl";
 import { sendZplServer } from "../../lib/serverPrint";
 import { sendZplUsb, setupUsbAccess } from "../../lib/usbPrint";
@@ -111,7 +112,13 @@ export function ZebraWayPanel({ zpl, way, devices, query, onBeforeSend, onPrintI
     if (onBeforeSend && !(await onBeforeSend())) return;
     const target = useLabelStore.getState().printTarget;
     setNetStatus({ type: "sending" });
-    const result = await sendViaNetwork(target.host, target.port, zpl(), currentPrintOrigin());
+    const override = getPrinterOverride(networkPrinterOverrideKey(target.host, target.port));
+    const payload = applyZplOffset(
+      zpl(),
+      mmToDotsAtDpi(override.offsetXMm, 203),
+      mmToDotsAtDpi(override.offsetYMm, 203),
+    );
+    const result = await sendViaNetwork(target.host, target.port, payload, currentPrintOrigin());
     switch (result.kind) {
       case "sent":
         setNetStatus({ type: "success", message: t.zebraPrint.success });
@@ -211,11 +218,16 @@ export function ZebraWayPanel({ zpl, way, devices, query, onBeforeSend, onPrintI
     // 默认本地发送也走队列：入队即返回，底部「队列」显示发送进度与失败原因；
     // 后面的编辑不会改变已入队作业的 ZPL 快照。
     const s = useLabelStore.getState();
+    const localOverride = getPrinterOverride(localPrinterOverrideKey(local.selectedId));
     printQueue.enqueue({
       title: `${s.label.widthMm}×${s.label.heightMm} mm`,
       printer: local.selectedId,
       kind: "zpl",
-      payload: zpl(),
+      payload: applyZplOffset(
+        zpl(),
+        mmToDotsAtDpi(localOverride.offsetXMm, 203),
+        mmToDotsAtDpi(localOverride.offsetYMm, 203),
+      ),
       source: currentPrintOrigin(),
     });
     setLocalStatus({ type: "success", message: printQueueStrings(s.locale).queuedFmt });

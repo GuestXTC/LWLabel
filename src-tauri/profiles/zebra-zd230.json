@@ -1,12 +1,46 @@
 {
   "id": "zebra-zd230",
   "vendor": "Zebra",
-  "match": { "usbVid": "0A5F", "driverPattern": "ZDesigner*ZD230*", "queuePattern": "*ZD230*" },
-  "pdl": ["zpl"],
-  "dpi": [203, 300],
+  "match": {
+    "usbVid": "0A5F",
+    "driverPattern": "ZDesigner*ZD230*",
+    "queuePattern": "*ZD230*"
+  },
+  "pdl": [
+    "zpl"
+  ],
+  "dpi": [
+    203,
+    300
+  ],
   "maxWidthMm": 104,
-  "features": { "cutter": true, "peeler": false, "blackMark": true, "rfid": false },
-  "port": { "raw": 9100, "usb": true },
+  "features": {
+    "cutter": true,
+    "peeler": false,
+    "blackMark": true,
+    "rfid": false
+  },
+  "port": {
+    "raw": 9100,
+    "usb": true
+  },
   "rawPassthrough": true,
-  "notes": "原生 ZPL；USB 直连与 RAW 透传均可用"
+  "notes": "原生 ZPL；USB 直连与 RAW 透传均可用",
+  "defaults": {
+    "density": 8,
+    "speed": 4
+  },
+  "calibration": {
+    "native": true,
+    "commands": [
+      "~JC"
+    ],
+    "newline": "none",
+    "fallback": "manual"
+  },
+  "status": {
+    "dialect": "zpl",
+    "query": true
+  },
+  "quirks": []
 }

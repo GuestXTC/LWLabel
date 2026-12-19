@@ -34,6 +34,80 @@ pub struct Port {
   pub usb: bool,
 }
 
+#[derive(Debug, Clone, Default, Deserialize, Serialize, PartialEq)]
+#[serde(rename_all = "camelCase")]
+pub struct ProfileDefaults {
+  #[serde(default, skip_serializing_if = "Option::is_none")]
+  pub speed: Option<u32>,
+  #[serde(default, skip_serializing_if = "Option::is_none")]
+  pub density: Option<u32>,
+  #[serde(default, skip_serializing_if = "Option::is_none")]
+  pub width_mm: Option<f64>,
+  #[serde(default, skip_serializing_if = "Option::is_none")]
+  pub height_mm: Option<f64>,
+  #[serde(default, skip_serializing_if = "Option::is_none")]
+  pub gap_mm: Option<f64>,
+  #[serde(default, skip_serializing_if = "Option::is_none")]
+  pub offset_x_mm: Option<f64>,
+  #[serde(default, skip_serializing_if = "Option::is_none")]
+  pub offset_y_mm: Option<f64>,
+}
+
+#[derive(Debug, Clone, Deserialize, Serialize, PartialEq)]
+#[serde(rename_all = "camelCase")]
+pub struct Calibration {
+  pub native: bool,
+  #[serde(default)]
+  pub commands: Vec<String>,
+  /// `none` or `crlf`; TSPL commands need a line terminator, ZPL commands do not.
+  #[serde(default = "default_calibration_newline")]
+  pub newline: String,
+  /// `manual` offers the feed-button fallback, `none` disables it.
+  #[serde(default = "default_calibration_fallback")]
+  pub fallback: String,
+}
+
+fn default_calibration_newline() -> String {
+  "none".to_string()
+}
+fn default_calibration_fallback() -> String {
+  "manual".to_string()
+}
+
+impl Default for Calibration {
+  fn default() -> Self {
+    Self {
+      native: false,
+      commands: Vec::new(),
+      newline: default_calibration_newline(),
+      fallback: default_calibration_fallback(),
+    }
+  }
+}
+
+#[derive(Debug, Clone, Deserialize, Serialize, PartialEq)]
+#[serde(rename_all = "camelCase")]
+pub struct StatusSupport {
+  /// `zpl`, `tspl`, or `none`.
+  #[serde(default = "default_status_dialect")]
+  pub dialect: String,
+  #[serde(default)]
+  pub query: bool,
+}
+
+fn default_status_dialect() -> String {
+  "none".to_string()
+}
+
+impl Default for StatusSupport {
+  fn default() -> Self {
+    Self {
+      dialect: default_status_dialect(),
+      query: false,
+    }
+  }
+}
+
 #[derive(Debug, Clone, Deserialize, Serialize, PartialEq)]
 #[serde(rename_all = "camelCase")]
 pub struct Profile {
@@ -47,6 +121,14 @@ pub struct Profile {
   pub features: Features,
   pub port: Port,
   pub raw_passthrough: bool,
+  #[serde(default)]
+  pub defaults: ProfileDefaults,
+  #[serde(default)]
+  pub calibration: Calibration,
+  #[serde(default)]
+  pub status: StatusSupport,
+  #[serde(default)]
+  pub quirks: Vec<String>,
   #[serde(default, skip_serializing_if = "Option::is_none")]
   pub notes: Option<String>,
 }
@@ -391,6 +473,30 @@ mod tests {
       unrecognised > 0,
       "expected at least one queue outside the table (HP / virtual / Nantian)"
     );
+  }
+
+  #[test]
+  fn builtin_profiles_carry_protocol_defaults_calibration_and_status() {
+    let profiles = builtin();
+    let by = |id: &str| profiles.iter().find(|p| p.id == id).unwrap();
+    let zebra = by("zebra-zd230");
+    assert_eq!(zebra.defaults.density, Some(8));
+    assert!(zebra.calibration.native);
+    assert_eq!(zebra.calibration.commands, vec!["~JC"]);
+    assert_eq!(zebra.status.dialect, "zpl");
+    assert!(zebra.status.query);
+
+    let qr = by("qr588");
+    assert_eq!(qr.defaults.gap_mm, Some(2.0));
+    assert!(qr.calibration.native);
+    assert_eq!(qr.calibration.newline, "crlf");
+    assert_eq!(qr.calibration.commands, vec!["GAPDETECT"]);
+    assert_eq!(qr.status.dialect, "tspl");
+    assert!(!qr.status.query);
+
+    let brother = by("brother-ql800");
+    assert!(!brother.calibration.native);
+    assert_eq!(brother.status.dialect, "none");
   }
 
   #[test]

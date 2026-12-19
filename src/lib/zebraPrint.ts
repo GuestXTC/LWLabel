@@ -105,5 +105,46 @@ async function sendViaNetworkTcp(
   }
 }
 
+async function sendRawViaNetworkWeb(
+  ip: string,
+  port: number,
+  data: Uint8Array,
+): Promise<NetworkPrintResult> {
+  try {
+    const res = await fetch(`http://${ip}:${port}`, {
+      method: "POST",
+      body: data as unknown as BodyInit,
+      headers: { "Content-Type": "application/octet-stream" },
+      signal: AbortSignal.timeout(4000),
+    });
+    return { kind: "responded", status: res.status };
+  } catch (e) {
+    if (isConnectionRefused(e)) return { kind: "refused" };
+    return { kind: "no_response" };
+  }
+}
+
+async function sendRawViaNetworkTcp(
+  ip: string,
+  port: number,
+  data: Uint8Array,
+  origin?: PrintOrigin,
+): Promise<NetworkPrintResult> {
+  try {
+    const { invoke } = await import("@tauri-apps/api/core");
+    return await invoke<NetworkPrintResult>("send_raw_tcp", {
+      host: ip,
+      port,
+      data: Array.from(data),
+      ...originArgs(origin),
+    });
+  } catch {
+    return { kind: "error" };
+  }
+}
+
 /** `origin` only reaches the audit log; the browser transport has no log. */
 export const sendViaNetwork = isDesktopShell ? sendViaNetworkTcp : sendViaNetworkWeb;
+
+/** Sends raw bytes such as TSPL BITMAP payloads to a network printer. */
+export const sendRawViaNetwork = isDesktopShell ? sendRawViaNetworkTcp : sendRawViaNetworkWeb;

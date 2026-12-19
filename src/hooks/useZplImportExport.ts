@@ -21,6 +21,7 @@ import { sendGdiLocal } from "../lib/localPrint";
 import { currentPrintOrigin } from "../lib/printOrigin";
 import { printQueue } from "../lib/printQueue";
 import { pickChannel, resolvePrinterProfile, type LocalChannel } from "../lib/printChannel";
+import { applyZplOffset, getPrinterOverride, localPrinterOverrideKey, mmToDotsAtDpi, shiftMono } from "../lib/printerOverrides";
 import { errorMessage } from "../lib/errorMessage";
 import type { LabelCanvasHandle } from "../components/Canvas/LabelCanvas";
 
@@ -99,10 +100,14 @@ export function useZplImportExport(canvasRef: RefObject<LabelCanvasHandle | null
       printTarget: s.printTarget,
       captureCanvas: async (dots) => (await canvasRef.current?.captureLabelDots(dots)) ?? null,
     });
-    const script = tsplFromMono(raster, {
+    const override = getPrinterOverride(localPrinterOverrideKey(printerSystemName));
+    const dpi = label.dpmm * 25.4;
+    const shifted = shiftMono(raster, mmToDotsAtDpi(override.offsetXMm, dpi), mmToDotsAtDpi(override.offsetYMm, dpi));
+    const script = tsplFromMono(shifted, {
       widthMm: label.widthMm,
       heightMm: label.heightMm,
       copies: s.label.printQuantity ?? 1,
+      density: override.density,
     });
     printQueue.enqueue({
       title: `TSPL ${label.widthMm}×${label.heightMm} mm`,
@@ -129,8 +134,10 @@ export function useZplImportExport(canvasRef: RefObject<LabelCanvasHandle | null
       printTarget: s.printTarget,
       captureCanvas: async (dots) => (await canvasRef.current?.captureLabelDots(dots)) ?? null,
     });
+    const override = getPrinterOverride(localPrinterOverrideKey(printerSystemName));
+    const shifted = shiftMono(raster, mmToDotsAtDpi(override.offsetXMm, dpi), mmToDotsAtDpi(override.offsetYMm, dpi));
     const dots = dotsAt(dpi, page.widthMm, page.heightMm);
-    const packed = packDibRows(scaleMono(raster, dots.width, dots.height));
+    const packed = packDibRows(scaleMono(shifted, dots.width, dots.height));
     const result = await sendGdiLocal(printerSystemName, packed, dots.width, dots.height, dpi, currentPrintOrigin());
     if (result.kind === "error") throw new Error(result.message);
   };
@@ -140,6 +147,10 @@ export function useZplImportExport(canvasRef: RefObject<LabelCanvasHandle | null
   const handlePrintChannel = async (printerSystemName: string, asked: LocalChannel, profileId: string): Promise<"queued" | "sent"> => {
     const resolution = await resolvePrinterProfile(printerSystemName, profileId || undefined);
     const channel = pickChannel(asked, resolution.channel);
+    const override = getPrinterOverride(localPrinterOverrideKey(printerSystemName));
+    const dpi = resolution.profile?.dpi?.[0] ?? 203;
+    const applyOffset = (zpl: string): string =>
+      applyZplOffset(zpl, mmToDotsAtDpi(override.offsetXMm, dpi), mmToDotsAtDpi(override.offsetYMm, dpi));
     if (channel === "gdi") {
       await handlePrintGdi(printerSystemName, resolution.profile?.dpi?.[0] ?? 203);
       return "sent";
@@ -158,7 +169,7 @@ export function useZplImportExport(canvasRef: RefObject<LabelCanvasHandle | null
         title,
         printer: printerSystemName,
         kind: "raw",
-        payload: new TextEncoder().encode(currentZpl()),
+        payload: new TextEncoder().encode(applyOffset(currentZpl())),
         source: currentPrintOrigin(),
       });
       return "queued";
@@ -167,7 +178,7 @@ export function useZplImportExport(canvasRef: RefObject<LabelCanvasHandle | null
       title,
       printer: printerSystemName,
       kind: "zpl",
-      payload: currentZpl(),
+      payload: applyOffset(currentZpl()),
       source: currentPrintOrigin(),
     });
     return "queued";

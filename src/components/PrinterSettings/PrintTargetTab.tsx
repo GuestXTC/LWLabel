@@ -8,7 +8,9 @@ import { effectiveTransport, offeredTransports, reachableTransports, type PrintT
 import { failureText } from "../../lib/printerStatusText";
 import { wayHint, wayLabel } from "../../lib/printWayText";
 import { saveServerToken } from "../../lib/serverPrint";
-import { listProfiles, resolvePrinterProfile, type LocalChannel, type PrinterProfile, type ProfileResolution } from "../../lib/printChannel";
+import { listProfiles, pickChannel, resolvePrinterProfile, type LocalChannel, type PrinterProfile, type ProfileResolution } from "../../lib/printChannel";
+import { localPrinterOverrideKey } from "../../lib/printerOverrides";
+import { PrinterDoctorPanel, NetworkPrinterDoctor } from "./PrinterDoctorPanel";
 import { printChannelStringsFor } from "../../locales/printChannelStrings";
 import { pickerOptions, useBrowserPrintDevices, useLocalPrinters, useServerPrinters, useUsbPrinters, type DeviceListState } from "../../hooks/usePrintDevices";
 import { AdoptSettingsDialog } from "../Output/AdoptSettingsDialog";
@@ -136,6 +138,12 @@ function LocalChannelPicker({ printer }: { printer: string }) {
       <span className="text-[10px] text-muted max-w-md">
         {resolved?.profile ? `${loc.resolved}: ${resolved.profile.id} · ${resolved.channel}` : loc.noProfile}
       </span>
+      {printer && resolved && (
+        <PrinterDoctorPanel
+          base={{ kind: "local", printer, profile: resolved.profile, channel: pickChannel(channel, resolved.channel) }}
+          overrideKey={localPrinterOverrideKey(printer)}
+        />
+      )}
     </section>
   );
 }
@@ -145,6 +153,8 @@ export function PrintTargetTab() {
   const t = useT();
   const loc = t.printerSettings.printTarget;
   const transport = useLabelStore((s) => s.printTarget.transport);
+  const netHost = useLabelStore((s) => s.printTarget.host);
+  const netPort = useLabelStore((s) => s.printTarget.port);
   const setPrintTarget = useLabelStore((s) => s.setPrintTarget);
   const readPrinterSettings = useLabelStore((s) => s.readPrinterSettings);
   const reading = useLabelStore((s) => s.printerReading) !== undefined;
@@ -205,6 +215,7 @@ export function PrintTargetTab() {
           <h3 className={sectionHeadingCls}>{loc.addressHeading}</h3>
           <PrinterAddressFields />
           <span className="text-[10px] text-muted max-w-md">{loc.addressHint}</span>
+          {way === "network" && <NetworkPrinterDoctor host={netHost} port={netPort} />}
         </section>
       )}
 

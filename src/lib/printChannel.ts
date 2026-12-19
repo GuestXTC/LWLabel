@@ -4,6 +4,28 @@ import { isDesktopShell } from "./platform";
 export type LocalChannel = "auto" | "native" | "raw" | "gdi";
 export type ResolvedChannel = Exclude<LocalChannel, "auto">;
 
+export interface ProfileDefaults {
+  speed?: number;
+  density?: number;
+  widthMm?: number;
+  heightMm?: number;
+  gapMm?: number;
+  offsetXMm?: number;
+  offsetYMm?: number;
+}
+
+export interface ProfileCalibration {
+  native: boolean;
+  commands: string[];
+  newline: "none" | "crlf";
+  fallback: "manual" | "none";
+}
+
+export interface ProfileStatusSupport {
+  dialect: "zpl" | "tspl" | "none";
+  query: boolean;
+}
+
 /** Mirrors the Rust `Profile` DTO (src-tauri/src/profiles/mod.rs). */
 export interface PrinterProfile {
   id: string;
@@ -14,6 +36,10 @@ export interface PrinterProfile {
   features: { cutter: boolean; peeler: boolean; blackMark: boolean; rfid: boolean };
   port: { raw: number; usb: boolean };
   rawPassthrough: boolean;
+  defaults?: ProfileDefaults;
+  calibration?: ProfileCalibration;
+  status?: ProfileStatusSupport;
+  quirks?: string[];
   notes?: string;
 }
 

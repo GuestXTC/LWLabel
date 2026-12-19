@@ -85,18 +85,14 @@ fn validate(host: &str, port: u16, zpl_len: usize) -> Result<(), String> {
   check_payload(zpl_len)
 }
 
-#[tauri::command]
-pub async fn send_zpl_tcp(
-  host: String,
+async fn send_bytes_tcp_inner(
+  host: &str,
   port: u16,
-  zpl: String,
-  origin: Option<PrintOrigin>,
+  bytes: &[u8],
+  preview: &str,
+  origin: &PrintOrigin,
 ) -> Result<TcpSendResult, String> {
-  let host = host.trim().to_string();
-  validate(&host, port, zpl.len())?;
   let started = Instant::now();
-  let origin = origin.unwrap_or_default().sanitized();
-
   // Retry the connect only. Dropping the stream closes it (FIN), which the
   // printer reads as job end; no explicit shutdown, so a printer that RSTs
   // after reading can't fail the send. Once bytes went out, a write failure is
@@ -105,28 +101,29 @@ pub async fn send_zpl_tcp(
   let mut last: Option<ConnectError> = None;
   for attempt in 0..=CONNECT_RETRIES {
     attempts = attempt + 1;
-    match connect(&host, port).await {
+    match connect(host, port).await {
       Ok(mut stream) => {
-        match write_all_timeout(&mut stream, zpl.as_bytes()).await {
+        match write_all_timeout(&mut stream, bytes).await {
           Ok(()) => {
-            audit_tcp(
-              &host, port, &zpl, "sent", attempts, started, None, None, &origin,
-            );
+            audit_tcp(host, port, preview, "sent", attempts, started, None, None, origin);
             return Ok(TcpSendResult::Sent);
           }
           Err(e) => {
             // Keep the payload: the operator can reprint it without rebuilding.
-            let payload = print_log::save_payload(&zpl).map(|p| p.to_string_lossy().into_owned());
+            // Binary payloads (TSPL BITMAP) are not stored as UTF-8 text.
+            let payload = std::str::from_utf8(bytes)
+              .ok()
+              .and_then(|text| print_log::save_payload(text).map(|p| p.to_string_lossy().into_owned()));
             audit_tcp(
-              &host,
+              host,
               port,
-              &zpl,
+              preview,
               "error",
               attempts,
               started,
               Some(e.clone()),
               payload,
-              &origin,
+              origin,
             );
             return Err(e);
           }
@@ -146,17 +143,45 @@ pub async fn send_zpl_tcp(
     _ => (TcpSendResult::Unreachable, "unreachable"),
   };
   audit_tcp(
-    &host,
+    host,
     port,
-    &zpl,
+    preview,
     kind,
     attempts,
     started,
     Some(format!("connect failed after {attempts} attempts")),
     None,
-    &origin,
+    origin,
   );
   Ok(result)
+}
+
+#[tauri::command]
+pub async fn send_zpl_tcp(
+  host: String,
+  port: u16,
+  zpl: String,
+  origin: Option<PrintOrigin>,
+) -> Result<TcpSendResult, String> {
+  let host = host.trim().to_string();
+  validate(&host, port, zpl.len())?;
+  let origin = origin.unwrap_or_default().sanitized();
+  send_bytes_tcp_inner(&host, port, zpl.as_bytes(), &zpl, &origin).await
+}
+
+/// Sends arbitrary bytes (e.g. TSPL text + BITMAP binary block) to a raw TCP printer.
+#[tauri::command]
+pub async fn send_raw_tcp(
+  host: String,
+  port: u16,
+  data: Vec<u8>,
+  origin: Option<PrintOrigin>,
+) -> Result<TcpSendResult, String> {
+  let host = host.trim().to_string();
+  validate(&host, port, data.len())?;
+  let origin = origin.unwrap_or_default().sanitized();
+  let preview = String::from_utf8_lossy(&data);
+  send_bytes_tcp_inner(&host, port, &data, &preview, &origin).await
 }
 
 /// Connect failures mirror TcpSendResult, so the UI reuses its wording.
@@ -276,6 +301,37 @@ fn port_kind(port: &str) -> &'static str {
     "legacy"
   } else {
     "local"
+  }
+}
+
+#[derive(serde::Serialize)]
+#[serde(tag = "kind", rename_all = "snake_case")]
+pub enum NetworkProbe {
+  Connected,
+  Refused,
+  Unreachable,
+  Invalid { message: String },
+}
+
+/// Diagnostic-only TCP reachability check (no bytes sent). Keeps the 1.5 s
+/// budget shorter than a print job; a stopped printer should not stall the wizard.
+#[tauri::command]
+pub async fn probe_network_printer(host: String, port: u16) -> NetworkProbe {
+  let host = host.trim().to_string();
+  if host.is_empty() || host.contains('/') || host.contains(char::is_whitespace) || port == 0 {
+    return NetworkProbe::Invalid {
+      message: if port == 0 { "invalid port".to_string() } else { "invalid host".to_string() },
+    };
+  }
+  match tokio::time::timeout(
+    Duration::from_millis(1500),
+    tokio::net::TcpStream::connect((host.as_str(), port)),
+  )
+  .await
+  {
+    Ok(Ok(_stream)) => NetworkProbe::Connected,
+    Ok(Err(e)) if e.kind() == std::io::ErrorKind::ConnectionRefused => NetworkProbe::Refused,
+    Ok(Err(_)) | Err(_) => NetworkProbe::Unreachable,
   }
 }
 
