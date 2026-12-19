@@ -126,11 +126,14 @@ export function findDuplicateCodes(state: FirstArticleState): DuplicateCode[] {
       if (!entry?.zplCmd?.startsWith("^B")) continue;
       const value = normalize(resolveForRow(raw, rowIndex, state.variables, dataset, state.columnMapping));
       if (value === "") continue;
-      const hit = seen.get(value);
+      // Key by barcode object: two fields printing the same value on one label
+      // are not a cross-row duplicate-code hazard.
+      const key = `${leaf.id}\u0000${value}`;
+      const hit = seen.get(key);
       if (hit) {
-        hit.rows.push(rowIndex + 1);
+        if (!hit.rows.includes(rowIndex + 1)) hit.rows.push(rowIndex + 1);
       } else {
-        seen.set(value, { value, type: leaf.type, objectId: leaf.id, rows: [rowIndex + 1] });
+        seen.set(key, { value, type: leaf.type, objectId: leaf.id, rows: [rowIndex + 1] });
       }
     }
   }

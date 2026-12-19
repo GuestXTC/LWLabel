@@ -112,6 +112,28 @@ describe("HotFolderService", () => {
     expect(service.status()[0]?.last?.outcome).toBe("exported");
   });
 
+  it("keeps sibling folders whose names share a prefix independent", async () => {
+    const root = await tempRoot();
+    const outA = join(root, "out-a");
+    const outB = join(root, "out-b");
+    const first = ruleAt(root, { id: "a", dir: join(root, "in"), outDir: outA, archiveDir: join(root, "done-a"), errorDir: join(root, "err-a") });
+    const second = ruleAt(root, { id: "b", dir: join(root, "in2"), outDir: outB, archiveDir: join(root, "done-b"), errorDir: join(root, "err-b") });
+    await mkdir(first.dir, { recursive: true });
+    await mkdir(second.dir, { recursive: true });
+    await writeFile(join(second.dir, "job.zpl"), ZPL, "utf8");
+    const service = new HotFolderService([first, second], { log: () => undefined });
+
+    // The first rule's scan must not drop the pending entry of the second
+    // folder just because "in2" starts with "in".
+    await service.scanOnce(1_000);
+    expect(service.status().find((s) => s.id === "a")?.pending).toBe(0);
+    expect(service.status().find((s) => s.id === "b")?.pending).toBe(1);
+
+    await service.scanOnce(1_200);
+    expect(await readFile(join(outB, "job.zpl"), "utf8")).toBe(ZPL);
+    expect(service.status().find((s) => s.id === "b")).toMatchObject({ processed: 1, failed: 0, pending: 0 });
+  });
+
   it("resends a modified file only after it becomes stable again", async () => {
     const root = await tempRoot();
     const rule = ruleAt(root);

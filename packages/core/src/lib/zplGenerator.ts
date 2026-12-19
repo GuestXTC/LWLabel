@@ -1192,13 +1192,19 @@ export function generateBatchZpl(
   const row = emittedRow(objects, { label, variables }, undefined, now);
   const shippedFonts = new Set<string>();
   const { template, path, recalls: planned } = planRecalls(label, row, dataset, columnMapping, shippedFonts, now);
-  const stores = recallOnlyPath(label) === undefined;
+  // A tag payload built from «variable» markers has to be resolved per record.
+  // The stored format only carries the design defaults, so those jobs don't
+  // store one: each print is a complete block with its own payload. The
+  // template preamble (uploads, immediate commands) still ships once as lead.
+  const dynamicRfid = label.rfidWrite !== undefined && /«[^»]+»/.test(label.rfidWrite.data);
+  const stores = recallOnlyPath(label) === undefined && !dynamicRfid;
   const recalls = stores ? planned : heldRecalls(label, row, design, dataset, columnMapping, now);
   const shippedUploads = new Set(template.uploads);
   const blocks = printsOf(dataset.rows, recordsPerPrint(label)).map((records, i) => {
     // The job asks once, in its first block.
     const block = i === 0 ? 'first' : 'repeat';
     const print = { headers: dataset.headers, records, mapping: columnMapping };
+    if (dynamicRfid) return shortRowBlock(label, objects, variables, print, records.length, block, shippedUploads, shippedFonts, now);
     const reach = labelsReached(label, print);
     if (reach !== undefined) return shortRowBlock(label, objects, variables, print, reach, block, shippedUploads, shippedFonts, now);
     return recallBlock(path, recallFields(recalls, records), recallHostCommands(label, block));

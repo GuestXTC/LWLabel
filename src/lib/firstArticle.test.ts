@@ -72,6 +72,29 @@ describe("firstArticle", () => {
     expect(findDuplicateCodes(state())).toEqual([]);
   });
 
+  it("does not flag two barcode fields that repeat one value on the same label", () => {
+    const twoFields = state({
+      pages: [
+        {
+          objects: [
+            { id: "bc1", type: "code128", x: 10, y: 10, props: { content: "«sku»" } } as never,
+            { id: "bc2", type: "code128", x: 10, y: 60, props: { content: "«sku»" } } as never,
+          ],
+        },
+      ],
+      dataset: { headers: ["SKU"], rows: [["A-001"], ["B-002"]], activeRowIndex: 0 },
+    });
+    expect(findDuplicateCodes(twoFields)).toEqual([]);
+    const repeated = state({
+      ...twoFields,
+      dataset: { headers: ["SKU"], rows: [["A-001"], ["B-002"], ["A-001"]], activeRowIndex: 0 },
+    });
+    expect(findDuplicateCodes(repeated)).toEqual([
+      { value: "A-001", type: "code128", objectId: "bc1", rows: [1, 3] },
+      { value: "A-001", type: "code128", objectId: "bc2", rows: [1, 3] },
+    ]);
+  });
+
   it("rejects scanning the same code twice in one session", () => {
     const expected = firstArticleExpected(state());
     expect(verifyFirstArticle(expected, "B-002", { seen: [] })).toMatchObject({ ok: true });

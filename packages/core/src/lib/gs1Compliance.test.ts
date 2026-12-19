@@ -56,6 +56,12 @@ describe("GS1 / UDI compliance", () => {
 
     const expired = gs1Compliance(`(01)${gtin}(17)250101(10)LOT`, { today });
     expect(expired.issues.map((i) => i.code)).toContain("expired");
+
+    // Production / packaging dates are past dates by definition, never an expiry.
+    const produced = gs1Compliance(`(01)${gtin}(11)260101(13)260102(17)270601(10)LOT`, { today });
+    expect(produced.issues.filter((i) => i.code === "expired" || i.code === "expiringSoon")).toEqual([]);
+    const bestBefore = gs1Compliance(`(01)${gtin}(15)250101(10)LOT`, { today });
+    expect(bestBefore.issues.map((i) => i.code)).toContain("expired");
     expect(formatGs1Hri("not-gs1")).toBeNull();
   });
 });
