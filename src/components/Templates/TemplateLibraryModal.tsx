@@ -12,6 +12,7 @@ import { designFileFromText } from "../../lib/templateImport";
 import { DESIGN_OPEN_FILTER, pickFileText } from "../../lib/fileDialogs";
 import { DialogShell } from "../ui/DialogShell";
 import { DialogHeader } from "../ui/DialogHeader";
+import { LocalTemplatePanel } from "./LocalTemplatePanel";
 
 /** The library drawer; renders nothing while closed, so its state resets each open. */
 export function TemplateLibraryModal() {
@@ -42,6 +43,36 @@ const statusClass = (status: TemplateSummary["status"]): string =>  status === "
 function Drawer({ t, onClose }: { t: TemplateStrings; onClose: () => void }) {
   const titleId = useId();
   const subtitleId = useId();
+  const [tab, setTab] = useState<"local" | "cloud">("local");
+  return (
+    <DialogShell onClose={onClose} labelledBy={titleId} describedBy={subtitleId} boxClassName="bg-surface border border-border rounded-lg shadow-2xl w-[960px] max-w-[96vw] h-[82vh] max-h-[88vh] flex flex-col overflow-hidden">
+      <DialogHeader titleId={titleId} subtitleId={subtitleId} title={t.title} subtitle={t.openReplaces} onClose={onClose} closeLabel={t.close} />
+      <div role="tablist" aria-label={t.title} className="flex shrink-0 items-center gap-1 border-b border-border px-4">
+        <button
+          type="button"
+          role="tab"
+          aria-selected={tab === "local"}
+          onClick={() => setTab("local")}
+          className={`-mb-px border-b-2 px-2.5 py-2 text-xs ${tab === "local" ? "border-accent font-medium text-text" : "border-transparent text-muted hover:text-text"}`}
+        >
+          {t.localTab}
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={tab === "cloud"}
+          onClick={() => setTab("cloud")}
+          className={`-mb-px border-b-2 px-2.5 py-2 text-xs ${tab === "cloud" ? "border-accent font-medium text-text" : "border-transparent text-muted hover:text-text"}`}
+        >
+          {t.cloudTab}
+        </button>
+      </div>
+      {tab === "local" ? <LocalTemplatePanel t={t} onClose={onClose} /> : <CloudTemplatePanel t={t} onClose={onClose} />}
+    </DialogShell>
+  );
+}
+
+function CloudTemplatePanel({ t, onClose }: { t: TemplateStrings; onClose: () => void }) {
   const [state, setState] = useState<"loading" | "ready" | "failed">("loading");
   const [failure, setFailure] = useState<TemplateFailure | null>(null);
   const [rows, setRows] = useState<TemplateSummary[]>([]);
@@ -434,8 +465,7 @@ function Drawer({ t, onClose }: { t: TemplateStrings; onClose: () => void }) {
   };
 
   return (
-    <DialogShell onClose={onClose} labelledBy={titleId} describedBy={subtitleId} boxClassName="bg-surface border border-border rounded-lg shadow-2xl w-[960px] max-w-[96vw] h-[82vh] max-h-[88vh] flex flex-col overflow-hidden">
-      <DialogHeader titleId={titleId} subtitleId={subtitleId} title={t.title} subtitle={t.openReplaces} onClose={onClose} closeLabel={t.close} />
+    <>
       <div className="flex items-center gap-2 border-b border-border px-4 py-2.5">
         <input
           value={query}
@@ -503,6 +533,6 @@ function Drawer({ t, onClose }: { t: TemplateStrings; onClose: () => void }) {
       {notice && (
         <div className="border-t border-border px-4 py-2 text-xs text-amber-700 dark:text-amber-400">{notice}</div>
       )}
-    </DialogShell>
+    </>
   );
 }

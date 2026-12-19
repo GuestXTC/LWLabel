@@ -43,6 +43,11 @@ impl PathGrants {
       || self.persistent.lock().unwrap().contains(&probe)
   }
 
+  /// Persist a directory picked by a native dialog (local template library).
+  pub fn grant_persistent(&self, canon: PathBuf) {
+    self.grant(GrantKind::Persistent, canon);
+  }
+
   fn grant(&self, kind: GrantKind, canon: PathBuf) {
     match kind {
       GrantKind::Persistent => {

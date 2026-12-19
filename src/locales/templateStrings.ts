@@ -47,6 +47,25 @@ export interface TemplateStrings {
   cloudSync: string;
   cloudUnlink: string;
   cloudConflict: string;
+  localTab: string;
+  cloudTab: string;
+  localChooseDir: string;
+  localChangeDir: string;
+  localDirHint: string;
+  localNoDir: string;
+  localUnsupported: string;
+  localEmpty: string;
+  localSelectHint: string;
+  localSaveCurrent: string;
+  localSavedFmt: string;
+  localReadFailedFmt: string;
+  localWriteFailedFmt: string;
+  localDirFailedFmt: string;
+  localOverwriteConfirm: string;
+  localInvalidName: string;
+  localFolderPlaceholder: string;
+  localRelativePath: string;
+  modified: string;
 }
 
 const en: TemplateStrings = {
@@ -90,6 +109,25 @@ const en: TemplateStrings = {
   cloudSync: "Sync now",
   cloudUnlink: "Unlink",
   cloudConflict: "The cloud copy moved on (or the name is taken). Refresh the list, then try again.",
+  localTab: "Local templates",
+  cloudTab: "Cloud templates",
+  localChooseDir: "Choose template folder",
+  localChangeDir: "Change folder",
+  localDirHint: "Reads .lw / .json designs in this folder and its subfolders.",
+  localNoDir: "No template folder chosen yet. Pick a local folder and its .lw / .json designs will appear here.",
+  localUnsupported: "This browser cannot read or write local folders. Use the desktop app or Chrome / Edge.",
+  localEmpty: "No templates in this folder yet. Save the current design as the first one.",
+  localSelectHint: "Select a template to open it or overwrite it with the current design.",
+  localSaveCurrent: "Save current design to this template",
+  localSavedFmt: "Saved to {path}",
+  localReadFailedFmt: "Could not read the template: {message}",
+  localWriteFailedFmt: "Could not write the template: {message}",
+  localDirFailedFmt: "Could not use that folder: {message}",
+  localOverwriteConfirm: "{name} already exists in this folder. Overwrite it?",
+  localInvalidName: "Enter a template name.",
+  localFolderPlaceholder: "Subfolder, e.g. /shipping (optional)",
+  localRelativePath: "Relative path",
+  modified: "Modified",
 };
 
 const zhHans: TemplateStrings = {
@@ -133,6 +171,25 @@ const zhHans: TemplateStrings = {
   cloudSync: "立即同步",
   cloudUnlink: "解除关联",
   cloudConflict: "云端副本已更新（或名称已占用）。请先刷新列表再试。",
+  localTab: "本地模板",
+  cloudTab: "云端模板",
+  localChooseDir: "选择模板目录",
+  localChangeDir: "更换目录",
+  localDirHint: "读取此目录及子目录中的 .lw / .json 设计文件",
+  localNoDir: "还没有选择模板目录。选择一个本地文件夹后，其中的 .lw / .json 设计文件会显示在这里。",
+  localUnsupported: "当前浏览器不支持读写本地目录，请使用桌面版或 Chrome / Edge。",
+  localEmpty: "这个目录里还没有模板。把当前设计存成第一个吧。",
+  localSelectHint: "选择一个模板，可以打开它，或把当前设计保存覆盖它。",
+  localSaveCurrent: "保存当前设计到此模板",
+  localSavedFmt: "已保存到 {path}",
+  localReadFailedFmt: "读取模板失败：{message}",
+  localWriteFailedFmt: "保存模板失败：{message}",
+  localDirFailedFmt: "无法使用该目录：{message}",
+  localOverwriteConfirm: "目录里已经有 {name}，要覆盖它吗？",
+  localInvalidName: "请输入模板名称。",
+  localFolderPlaceholder: "子目录，例如 /箱贴（可留空）",
+  localRelativePath: "相对路径",
+  modified: "修改时间",
 };
 
 const zhHant: TemplateStrings = {
@@ -176,6 +233,25 @@ const zhHant: TemplateStrings = {
   cloudSync: "立即同步",
   cloudUnlink: "解除關聯",
   cloudConflict: "雲端副本已更新（或名稱已佔用）。請先重新整理清單再試。",
+  localTab: "本機範本",
+  cloudTab: "雲端範本",
+  localChooseDir: "選擇範本目錄",
+  localChangeDir: "更換目錄",
+  localDirHint: "讀取此目錄及子目錄中的 .lw / .json 設計檔",
+  localNoDir: "還沒有選擇範本目錄。選擇一個本機資料夾後，其中的 .lw / .json 設計檔會顯示在這裡。",
+  localUnsupported: "目前瀏覽器不支援讀寫本機目錄，請使用桌面版或 Chrome / Edge。",
+  localEmpty: "這個目錄裡還沒有範本。把目前設計存成第一個吧。",
+  localSelectHint: "選擇一個範本，可以開啟它，或把目前設計儲存覆蓋它。",
+  localSaveCurrent: "儲存目前設計到此範本",
+  localSavedFmt: "已儲存到 {path}",
+  localReadFailedFmt: "讀取範本失敗：{message}",
+  localWriteFailedFmt: "儲存範本失敗：{message}",
+  localDirFailedFmt: "無法使用該目錄：{message}",
+  localOverwriteConfirm: "目錄裡已經有 {name}，要覆蓋它嗎？",
+  localInvalidName: "請輸入範本名稱。",
+  localFolderPlaceholder: "子目錄，例如 /箱貼（可留空）",
+  localRelativePath: "相對路徑",
+  modified: "修改時間",
 };
 
 const byLocale: Partial<Record<ChromeLocale, TemplateStrings>> = {
