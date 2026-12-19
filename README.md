@@ -2,133 +2,131 @@
 
 <img src="docs/logo.png" alt="LWLabel logo" width="96" align="right" />
 
-LWLabel 是一个可视化标签设计器，同时也是一个 ZPL 编辑器。可以跑在浏览器里，也可以作为桌面程序使用（Tauri 2 + React + Rust）。
+LWLabel is a visual label designer and ZPL editor. It runs in the browser and as a desktop application (Tauri 2 + React + Rust).
 
-把对象拖到画布上、改属性、然后复制或导出 ZPL。导入的 ZPL 会作为可编辑的源保留下来。
+Drag objects onto the canvas, edit their properties, then copy or export the ZPL. Imported ZPL is kept as an editable source.
 
-本项目基于开源项目 **ZPLab**（MIT，作者 u8array）二次开发，在原版基础上重做了打印链路、表格对象和界面，面向「所见即所印」的实际贴标场景。版权与署名要求见下方「版权与署名」一节。
+This project is built on the open-source **ZPLab** project (MIT, by u8array). In this edition, the printing pipeline, table object, and user interface have been reworked for real-world "what you see is what you print" labeling. See "Copyright and attribution" below for license and credit requirements.
 
 ---
 
-## 亮点
+## Highlights
 
-- **支持所有打印机**：Zebra 走 ZPL（网络 / USB / 系统打印队列），QR-588 等 TSPL 机型走内置 TSPL 直发；Windows 无驱动 USB 直连与蓝牙 SPP 串口直连，移动端浏览器支持 WebUSB / Web Bluetooth 直连，其它品牌只要有 Windows 驱动就能通过系统打印队列输出。
-- **支持表格**：表格是独立对象，整张表由一个 Canvas 一次绘制完成。可以拖内部竖线改列宽、拖横线改行高，右键合并 / 拆分单元格，单元格里直接写文字。
-- **能打开 `.ddl` / `.xtc` 老文件**：两者都能直接打开转成可编辑设计（文字、条线、框、条码 / 二维码、表格网格都还原；内嵌图片暂不导入）；安装后 `.xtc` 文件可直接双击用 LWLabel 打开。
-- **所见即所印**：画布用系统原字体渲染，打印时不再替换字体，避免「屏幕上好好的、打出来字叠在一起」。
-- 可视化画布：图层、对齐参考线、文本、序列号、28 种条码、形状、图片和图形符号。
-- 可编辑的 ZPL 源码，并附带每条 ZPL II 命令的参考。
-- 变量、CSV、Excel 和数据库批量。
-- GS1 与 EAN/UPC 内容构建器，带校验。
-- QR / Data Matrix / Aztec 内容构建器：网址、Wi-Fi、联系人、邮件、电话、短信、坐标，以及 QR 与 Data Matrix 上的 GS1 Digital Link。
-- 37 种界面语言，浅色 / 深色主题。
-- 桌面端内置 MCP 服务，可接本地 AI 助手。
-- **内置 AI 助手**：接入在线（DeepSeek、通义千问 DashScope 兼容模式、硅基流动、OpenRouter、Kimi、智谱、OpenAI 等）与本地（LM Studio、Ollama，OpenAI 兼容 `/v1`，只需改 Base URL）方案；模型只输出受约束的模板 JSON / 结构化变更操作 / 字段映射，经 LWLabel 的 Schema、越界与重叠检查、序列化和 ZPL 渲染校验后落到画布，修改可一步撤销；支持流式输出、自动回退备用方案、密钥存入系统凭据库、独立配置向量模型与 token 消耗估算。
+- **Works with all printers**: Zebra printers use ZPL (network / USB / system print queue); TSPL models such as the QR-588 use the built-in TSPL direct sender. Windows supports driverless direct USB and Bluetooth SPP serial connections, and mobile browsers support WebUSB / Web Bluetooth direct printing. Other brands can print through the system print queue as long as a Windows driver is installed.
+- **Tables**: a table is a standalone object drawn in a single Canvas pass. Drag inner vertical lines to change column widths, drag horizontal lines to change row heights, right-click to merge / split cells, and type text directly into cells.
+- **Opens legacy `.ddl` / `.xtc` files**: both can be opened directly and converted into an editable design (text, lines, boxes, barcodes / 2D codes, and table grids are restored; embedded images are not imported yet). Once installed, `.xtc` files can be opened by double-clicking them with LWLabel.
+- **What you see is what you print**: the canvas renders with the original system fonts, and printing no longer substitutes fonts, avoiding the classic "looks fine on screen, prints with overlapping characters" problem.
+- Visual canvas: layers, alignment guides, text, serial numbers, 28 barcode types, shapes, images, and graphic symbols.
+- Editable ZPL source with a reference entry for every ZPL II command.
+- Variables, CSV, Excel, and database batch data.
+- GS1 and EAN/UPC content builders with validation.
+- QR / Data Matrix / Aztec content builders: URLs, Wi-Fi, contacts, email, phone, SMS, coordinates, and GS1 Digital Link for QR and Data Matrix.
+- 37 UI languages, light / dark themes.
+- Built-in MCP server on desktop for connecting local AI assistants.
+- **Built-in AI assistant**: supports online providers (DeepSeek, Qwen DashScope-compatible mode, SiliconFlow, OpenRouter, Kimi, Zhipu, OpenAI, etc.) and local runtimes (LM Studio, Ollama; OpenAI-compatible `/v1`, just change the Base URL). The model only outputs constrained template JSON / structured edit operations / field mappings, which are validated by LWLabel's schema, out-of-bounds and overlap checks, serialization, and ZPL rendering before touching the canvas; edits can be undone in one step. Supports streaming output, automatic fallback providers, API keys stored in the system credential store, a separately configured vector model, and token usage estimation.
 
-## 安装包下载
+## Installer download
 
-当前版本 **0.0.43（0.42）**（Windows x64，NSIS 安装程序）：
+Current version **0.0.43 (0.43)** (Windows x64, NSIS installer):
 
-- GitHub Releases（推荐）：<https://github.com/GuestXTC/LWLabel/releases/latest>
-- 直链：<https://github.com/GuestXTC/LWLabel/releases/download/v0.0.43/LWLabel_0.0.43_x64-setup.exe>
-- Gitee 仓库：<https://gitee.com/GuestXTC/LWLabel>（发行版页，包以 GitHub Releases 为准）
+- GitHub Releases (recommended): <https://github.com/GuestXTC/LWLabel/releases/latest>
+- Direct link: <https://github.com/GuestXTC/LWLabel/releases/download/v0.0.43/LWLabel_0.0.43_x64-setup.exe>
+- Gitee mirror: <https://gitee.com/GuestXTC/LWLabel> (releases page; installers are published on GitHub Releases)
 
-Release 同时附带 `latest.json` 与 `LWLabel_0.0.43_x64-setup.exe.sig`，应用内「检查更新」会读取 `releases/latest/download/latest.json` 并校验签名。
+Each release also includes `latest.json` and `LWLabel_0.0.43_x64-setup.exe.sig`. The in-app "Check for updates" reads `releases/latest/download/latest.json` and verifies the signature.
 
-版本说明见 [`VERSIONS.md`](VERSIONS.md)。版本号每次提交加 0.01（0.01 → 0.02 → 0.03……），界面显示取末位。
+See [`VERSIONS.md`](VERSIONS.md) for release notes. The version number increases by 0.01 on every commit (0.01 → 0.02 → 0.03 ...); the UI displays the trailing part.
 
-**LWLabel标签软件交流qq群：69909136**
+**LWLabel user QQ group: 69909136**
 
 ```powershell
-# 静默安装（覆盖升级）
+# Silent install (in-place upgrade)
 .\LWLabel_0.0.43_x64-setup.exe /S
 ```
 
-首次运行若被 SmartScreen 拦截，点「更多信息 → 仍要运行」即可（SignPath Foundation 签名接入完成前发布的安装包尚未做代码签名；接入后只有签名后的安装包才会发布）。
+If SmartScreen blocks the first launch, click "More info → Run anyway". Installers published before SignPath Foundation signing is enabled are not code-signed yet; once enabled, only signed installers will be released.
 
-## Code signing policy（代码签名策略）
+## Code signing policy
 
 Free code signing provided by SignPath.io, certificate by SignPath Foundation.
 
-本仓库已向 SignPath Foundation 提交免费代码签名申请；接入后，Windows 安装包由 SignPath Foundation 提供免费代码签名。只有在本仓库的 GitHub Actions（GitHub 托管 runner）上构建、并由同一次运行产出的安装包才会被提交签名；每一次签名请求都要人工审批。
+This repository has applied to SignPath Foundation for free code signing. Once onboarded, Windows installers are code signed for free by SignPath Foundation. Only installers built on this repository's GitHub Actions (GitHub-hosted runners) and produced by the same workflow run are submitted for signing; every signing request requires manual approval.
 
-- **Authors / Committers（作者与提交者）**：GuestXTC（[@GuestXTC](https://github.com/GuestXTC)）— 负责开发、构建、测试并提交签名请求。
-- **Reviewers（审核人）**：GuestXTC — 审核外部提交的变更。
-- **Approvers（审批人）**：GuestXTC — 在 SignPath 后台逐条人工审批或拒绝签名请求。
-- **构建系统**：GitHub Actions，`windows-latest` 托管 runner；产物先 `upload-artifact`，再由独立的签名 job 取回签名。
-- **签名策略**：正式发布使用 `release-signing`（需人工审批）；试签使用 `test-signing`。
-- **产物流向**：未签名安装包 → workflow artifact → SignPath 签名 → 校验 → 只有签名后的安装包才会挂到 Release / 提供下载。
-- **本地与内网构建**：不经过 SignPath，用 `scripts/sign-windows.ps1` 做自签名；目标机器需把 `LWLabel-selfsigned.cer` 导入「受信任的根证书颁发机构」才会显示发布者。
-- **隐私政策**：[PRIVACY.md](PRIVACY.md)。本程序不会向其他联网系统传输信息，除非用户或安装/操作人员明确要求（例如已配置的 AI 服务、数据源、打印服务器或 GitHub 更新检查，详见隐私政策）。
-- **集成细节**：见 [`docs/code-signing.md`](docs/code-signing.md)。
+- **Authors / Committers**: GuestXTC ([@GuestXTC](https://github.com/GuestXTC)) — develops, builds, tests, and submits signing requests.
+- **Reviewers**: GuestXTC — reviews external contributions.
+- **Approvers**: GuestXTC — manually approves or rejects each signing request in the SignPath portal.
+- **Build system**: GitHub Actions, `windows-latest` hosted runner; artifacts are first uploaded with `upload-artifact`, then retrieved by a separate signing job.
+- **Signing policies**: `release-signing` (manual approval) for official releases; `test-signing` for test signatures.
+- **Artifact flow**: unsigned installer → workflow artifact → SignPath signing → verification → only the signed installer is attached to the Release / offered for download.
+- **Local and intranet builds**: do not go through SignPath; use `scripts/sign-windows.ps1` for self-signing. Target machines must import `LWLabel-selfsigned.cer` into "Trusted Root Certification Authorities" to show the publisher.
+- **Privacy policy**: [PRIVACY.md](PRIVACY.md). This program will not transfer any information to other networked systems unless specifically requested by the user or the person installing or operating it (for example, configured AI services, data sources, print servers, or GitHub update checks; see the privacy policy for details).
+- **Integration details**: see [`docs/code-signing.md`](docs/code-signing.md).
 
-## 快速上手
+## Quick start
 
-### 1. 先设标签
+### 1. Set up the label
 
-点空白画布取消选中，然后在 **属性** 页设置标签尺寸和打印分辨率。分辨率要和打印机一致，多数机型是 8 dot/mm（203 dpi），另有 6（152 dpi）、12（300 dpi）、24（600 dpi）。
+Click an empty area of the canvas to deselect, then set the label size and print resolution on the **Properties** tab. The resolution must match the printer; most models use 8 dot/mm (203 dpi), with 6 (152 dpi), 12 (300 dpi), and 24 (600 dpi) also available.
 
-### 2. 加对象
+### 2. Add objects
 
-从左侧对象栏拖到画布，或双击直接放到中心。
+Drag objects from the left object bar onto the canvas, or double-click to place them in the center.
 
 <details>
-<summary>对象栏里的条码</summary>
+<summary>Barcodes in the object bar</summary>
 
-**一维：** Code 128、GS1-128、Code 39、Code 93、EAN-13、EAN-8、UPC-A、UPC-E、UPC/EAN 扩展、GS1 Databar、交叉二五码
+**1D:** Code 128, GS1-128, Code 39, Code 93, EAN-13, EAN-8, UPC-A, UPC-E, UPC/EAN extensions, GS1 Databar, Interleaved 2 of 5
 
-**二维：** QR Code、Data Matrix、GS1 DataMatrix、PDF417、MicroPDF417、Aztec、Maxicode、CODABLOCK
+**2D:** QR Code, Data Matrix, GS1 DataMatrix, PDF417, MicroPDF417, Aztec, MaxiCode, CODABLOCK
 
-**传统码制：** Codabar、Code 11、Code 49、工业二五码、标准二五码、LOGMARS、MSI、Plessey、Planet Code、POSTNET、TLC39
+**Legacy symbologies:** Codabar, Code 11, Code 49, Industrial 2 of 5, Standard 2 of 5, LOGMARS, MSI, Plessey, Planet Code, POSTNET, TLC39
 
 </details>
 
-### 3. 改属性
+### 3. Edit properties
 
-选中对象后在 **属性** 页改内容、尺寸、字体和条码参数。Shift 点选或框选可以多选，位置和尺寸的改动会作用到所有选中对象。
+Select an object and edit its content, size, font, and barcode parameters on the **Properties** tab. Shift-click or marquee-select to select multiple objects; position and size changes apply to all selected objects.
 
-表格的编辑方式不同：选中表格后，**按在格子里拖 = 移动整张表**，**按在内部线上拖 = 改列宽 / 行高**，右键菜单可以合并、拆分单元格。
+Tables are edited differently: with a table selected, **dragging inside a cell moves the whole table**, **dragging an inner line changes column width / row height**, and the right-click menu merges or splits cells.
 
-### 4. 打印或导出
+### 4. Print or export
 
-底部 **ZPL** 面板实时显示生成的指令，**复制** 直接进剪贴板，**输出** 打开输出对话框。
+The **ZPL** panel at the bottom shows the generated commands in real time. **Copy** puts them on the clipboard; **Output** opens the output dialog.
 
-- **文件 → 导出 ZPL**：存 `.zpl`，或另存为 `.prn`
-- **文件 → 输出**：两种去向
-  - **打印**：Zebra 走网络、服务器打印，或桌面端的系统队列 / USB；TSPL 机型走内置直发；网页版与其它打印机使用「系统打印」，交给操作系统的打印对话框按驱动输出，不需要安装 Zebra Browser Print 代理
-  - **文件**：导出 **PDF**（每个标签页一页）或 **PNG**（当前标签的画布快照）
+- **File → Export ZPL**: save as `.zpl`, or save as `.prn`
+- **File → Output**: two destinations
+  - **Print**: Zebra printers go over the network, through the server, or through the desktop system queue / USB; TSPL models use the built-in direct sender; the web version and other printers use "System Print", handing output to the operating system's print dialog and driver — no Zebra Browser Print agent required
+  - **File**: export **PDF** (one page per label page) or **PNG** (a canvas snapshot of the current label)
 
-### 5. 保存设计
+### 5. Save the design
 
-**文件 → 保存设计** 默认写一个 `.lw`（内容是设计 JSON），也可以在同一对话框里选 `.prn`——两者字节完全一致，只是扩展名不同。文件包含导入的源和编辑器设置：分组、对象名、锁定与可见性、导出排除项、变量绑定。打开时按内容判断，旧的 `.prn` / `.zpl` / `.json` 设计也能直接打开，`.ddl` / `.xtc` 同样按内容识别后导入。
+**File → Save Design** writes a `.lw` file by default (the content is the design JSON); you can also choose `.prn` in the same dialog — both are byte-for-byte identical and differ only in extension. The file contains the imported source and editor settings: groups, object names, lock and visibility, export exclusions, and variable bindings. Files are identified by content when opened, so old `.prn` / `.zpl` / `.json` designs open directly, and `.ddl` / `.xtc` files are also recognized and imported.
 
-> 打开支持 `.ddl` / `.xtc` / `.zpl` / `.prn`（以及旧的 `.json`）；保存默认 `.lw`，可选 `.prn`（同内容）或 `.xtc`（旧版工程）。除这些之外不再支持其它格式。
-> JSON同源的标签软件如下，理论上AI都可以适配
-> 
+> Opening supports `.ddl` / `.xtc` / `.zpl` / `.prn` (plus legacy `.json`); saving defaults to `.lw`, with `.prn` (same content) or `.xtc` (legacy project) as options. No other formats are supported.
+> Label software built on JSON is listed below; in theory AI can adapt any of them:
 >
-> - TagSpaces：跨平台文件打标，标签存 sidecar json
-> - MizTagger：Windows 资源管理器右键打标，数据 json 保存
-> - Taganrog：单二进制跨平台，标签库整体 json
-> - Labelme：图像标注，输出 json 标注文件
-> - Label Studio：标注平台，支持 json 导入导出标注
-> - 百川标签工具：标签模板用 json，兼容 ZPL/TSPL
-> - JetLabel：Mac 标签工具，支持 json 数据源
-> - Trilium Notes：知识库，标签属性可导出 json
-> - `.ddl` 标签文件：旧标签软件导出的 XML 备份
-> - TagStudio：文件图库标签管理，元数据开放可 json 导出
->   
+> - TagSpaces: cross-platform file tagging with sidecar JSON
+> - MizTagger: Windows Explorer right-click tagging with JSON data
+> - Taganrog: single-binary cross-platform tool with a single JSON tag library
+> - Labelme: image annotation with JSON annotation output
+> - Label Studio: annotation platform with JSON import/export
+> - Baichuan Label Tool: JSON label templates, compatible with ZPL/TSPL
+> - JetLabel: Mac label tool with JSON data sources
+> - Trilium Notes: knowledge base with JSON-exportable tag attributes
+> - `.ddl` label files: XML backups exported by legacy label software
+> - TagStudio: file gallery tag manager with open metadata and JSON export
 
-## 从源码构建
+## Build from source
 
 ```bash
 pnpm install
-pnpm dev                              # 本地开发
-pnpm tauri build --bundles nsis       # 打 Windows 安装包
+pnpm dev                              # local development
+pnpm tauri build --bundles nsis       # build the Windows installer
 ```
 
-环境：Node 20+、pnpm 9+、Rust stable；Windows 上 `pnpm tauri build` 会自动准备 NSIS。
+Requirements: Node 20+, pnpm 9+, Rust stable. On Windows, `pnpm tauri build` prepares NSIS automatically.
 
-校验：
+Checks:
 
 ```bash
 pnpm exec tsc -b
@@ -136,11 +134,11 @@ pnpm exec eslint src
 pnpm exec vitest run
 ```
 
-## 自托管
+## Self-hosting
 
-`docker/` 下有现成的 compose 配置，也可直接把 `dist/` 静态托管。Web 版通过「系统打印」对话框、网络直连或服务器打印机输出，不再依赖 Zebra Browser Print 代理。
+Ready-to-use compose configuration is available under `docker/`, or you can serve the `dist/` folder as static files. The web version prints through the "System Print" dialog, direct network connections, or a server printer — no Zebra Browser Print agent required.
 
-## ZPL 命令覆盖
+## ZPL command coverage
 
 <!-- coverage:start (generated from packages/core/src/catalog/commands.json by scripts/gen-coverage.mjs; run `pnpm coverage:gen`) -->
 132 of the 225 ZPL II commands are modelled in the browser. 15 more work with a connected printer on desktop and server. 2 more are planned for every build. 55 need a connected printer and are planned for desktop and server. See per-command coverage: [docs/zpl-coverage.md](docs/zpl-coverage.md).
@@ -163,18 +161,17 @@ pnpm exec vitest run
 | Hardware / Host comm / RFID / Network | 11 / 89 |
 <!-- coverage:end -->
 
-## 版权与署名
+## Copyright and attribution
 
-本仓库是 **二次开发版**，请把下面的关系说清楚，避免把改动算到原作者头上：
+This repository is a **secondary development** of an upstream project. Please state the relationship clearly so changes are not attributed to the original author:
 
-- **上游项目**：ZPLab，作者 u8array，MIT 协议。原始版权声明保留在 [`LICENSE`](LICENSE)（`Copyright (c) 2026 u8array`），本仓库未修改该文件。
-- **本定制版的改动**：打印链路重做（内置 TSPL 直发、系统原字体打印）、表格独立对象与手写 Canvas 绘制、界面按驰腾重排、新增 `.ddl` / `.xtc` 导入（转 ZPL 后走既有导入管线）、设计文件默认扩展名先改为 `.prn`、0.0.3 起改为 `.lw`（`.prn` 仍可另存，内容一致）等，均由本定制版作者完成，**不是上游作者的成果**。
-- **分发要求**：按 MIT 协议，再分发时须同时保留 `LICENSE` 与上述版权声明；对外介绍时请写「基于开源项目 ZPLab（MIT）二次开发」。
-- **商标**：Zebra 是 Zebra Technologies Corp. 的商标，本项目与其无隶属、无背书关系；其它商标归各自所有者。
+- **Upstream project**: ZPLab, by u8array, MIT license. The original copyright notice is kept in [`LICENSE`](LICENSE) (`Copyright (c) 2026 u8array`); this repository has not modified that file.
+- **Changes in this edition**: reworked printing pipeline (built-in TSPL direct sender, system-font printing), standalone table object drawn on a hand-written Canvas, UI re-laid out around the Chiteng workflow, new `.ddl` / `.xtc` import (converted to ZPL and fed into the existing import pipeline), the default design extension first changed to `.prn` and then to `.lw` since 0.0.3 (`.prn` can still be saved with identical content), etc. All of these were made by the authors of this edition and are **not** the work of the upstream author.
+- **Distribution requirements**: under the MIT license, redistributions must keep both `LICENSE` and the copyright notice above; external descriptions should say "based on the open-source ZPLab project (MIT)".
+- **Trademarks**: Zebra is a trademark of Zebra Technologies Corp. This project is not affiliated with or endorsed by Zebra; other trademarks belong to their respective owners.
 
-## 赞助
+## Sponsoring
 
-感谢您的赞助！如果这个定制版帮你省了事，可以扫码请作者喝杯咖啡。
+Thank you for your support! If this edition saved you some work, scan the code to buy the author a coffee.
 
-<img src="docs/sponsor-wechat.jpg" alt="微信支付赞赏码" width="260" />
-
+<img src="docs/sponsor-wechat.jpg" alt="WeChat Pay sponsorship QR code" width="260" />
