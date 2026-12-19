@@ -8,6 +8,7 @@ import type { MeasuredFootprint } from "@zplab/core/lib/objectBounds";
 import { textSourcesOf } from "@zplab/core/lib/textSource";
 import type { PrintTransport } from "./printTarget";
 import type { PreflightIssue, PreflightReport } from "./preflightApi";
+import { isIntegerDensityRatio } from "./printDpi";
 
 /** The slice of the live document the desktop check needs. Structural on
  *  purpose so tests can build it without the whole label store. */
@@ -93,6 +94,8 @@ const MESSAGES: Partial<Record<PreflightKind, string>> = {
   gs1ContentUnparsed: "GS1 内容无法分段，会按原文发送",
   previewApproximate: "预览与实际符号近似，打印本身不受影响",
   printerSupportLimited: "该码制在部分打印机上可能不输出",
+  cjkFontMissing: "中文字体缺失：内置字体不含中文，请改用中文字体或位图输出",
+  gs1Compliance: "GS1 / UDI 合规提示：有效期已过期或临近，请核对日期",
   qrRotatedStatic: "旋转二维码会烘焙为静态图，变量不再逐张替换",
   qrRotatedModel2: "旋转的 Model 1 二维码会按 Model 2 输出",
   maxicodeModeMissingScm: "MaxiCode 模式 2/3 缺少结构化承运信息",
@@ -215,8 +218,7 @@ function dpiIssue(state: LocalPreflightState, printer: LocalPreflightPrinter | u
   const templateDpi = Math.round(effectiveDpmm(state.label) * 25.4);
   const dpi = printer?.dpi;
   if (!dpi || templateDpi === Math.round(dpi)) return null;
-  const ratio = dpi / templateDpi;
-  const multiple = Math.abs(ratio - Math.round(ratio)) < 0.02 || Math.abs(1 / ratio - Math.round(1 / ratio)) < 0.02;
+  const multiple = isIntegerDensityRatio(templateDpi, Math.round(dpi));
   if (multiple) return null;
   return {
     rule: "dpiMismatch",

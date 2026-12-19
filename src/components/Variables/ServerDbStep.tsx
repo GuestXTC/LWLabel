@@ -6,12 +6,12 @@ import { formatTemplate } from '../../lib/formatTemplate';
 import { inputCls } from '../Properties/styles';
 import { Select } from '../ui/Select';
 import { NetworkDbFields } from '../db/NetworkDbFields';
-import type { DbQuery, NetworkDbProfile } from '../../lib/db';
+import type { DbQuery, NetworkDbDriver, NetworkDbProfile } from '../../lib/db';
 import { QueryFields } from '../db/QueryFields';
 import { EMPTY_QUERY, queryOf, type QueryDraft } from '../db/queryDraft';
 
 interface Props {
-  driver: 'postgres' | 'mysql';
+  driver: NetworkDbDriver;
   onBack: () => void;
   /** Runs the actual fetch (the wizard marks a success as its own load);
    *  true once the dataset applied. */

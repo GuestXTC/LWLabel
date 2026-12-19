@@ -45,6 +45,16 @@ import {
   type RfidPositionMode,
 } from "@zplab/core/lib/rfidPosition";
 import { RegionFocus } from "./printerIllustration";
+import { deviceControlStrings } from "../../locales/deviceControlStrings";
+import {
+  RFID_WRITE_BANKS,
+  RFID_WRITE_BLOCK_RANGE,
+  RFID_WRITE_FORMATS,
+  RFID_WRITE_LENGTH_RANGE,
+  RFID_WRITE_OPERATIONS,
+  type RfidWriteBank,
+} from "@zplab/core/types/LabelConfig";
+import { rfidWriteCommand, sanitizeRfidData, type RfidWriteConfig } from "@zplab/core/lib/rfidWrite";
 
 type LocRfid = ReturnType<typeof useT>["printerSettings"]["rfid"];
 
@@ -80,7 +90,28 @@ export function RfidTab() {
   const label = useLabelStore((s) => s.label);
   const setLabelConfig = useLabelStore((s) => s.setLabelConfig);
   const startRfidPositionPick = useLabelStore((s) => s.startRfidPositionPick);
+  const locale = useLabelStore((s) => s.locale);
   const loc = t.printerSettings.rfid;
+  const dc = deviceControlStrings(locale);
+  const write = label.rfidWrite;
+  const defaultWrite: RfidWriteConfig = {
+    operation: "W",
+    format: "H",
+    block: 0,
+    length: 8,
+    bank: "E",
+    data: "",
+  };
+  const updateWrite = (patch: Partial<RfidWriteConfig>) =>
+    setLabelConfig({ rfidWrite: { ...(write ?? defaultWrite), ...patch } });
+  const bankLabels: Record<RfidWriteBank, string> = {
+    E: dc.bankE,
+    A: dc.bankA,
+    "0": dc.bank0,
+    "1": dc.bank1,
+    "2": dc.bank2,
+    "3": dc.bank3,
+  };
 
   const epcBits = label.rfidEpcBits;
   const partitions = label.rfidEpcPartitions;
@@ -433,6 +464,113 @@ export function RfidTab() {
           <ZplFieldHint>{loc.powerHint}</ZplFieldHint>
         </ZplField>
       </RegionFocus>
+
+      {/* Tag encoding (^RF): the data field follows ^RF directly; variables
+          in «name» form are resolved from the current row at print time. */}
+      <section className="flex flex-col gap-4 border-t border-border pt-4">
+        <h3 className={sectionHeadingCls}>{dc.rfidHeading}</h3>
+        <ZplCheckbox
+          text={dc.rfidEnable}
+          command="^RF"
+          checked={write !== undefined}
+          onChange={(v) => setLabelConfig({ rfidWrite: v ? defaultWrite : undefined })}
+        />
+        {write && (
+          <>
+            <div className={`grid grid-cols-2 ${fieldGridCols}`}>
+              <ZplSubField label={dc.rfidOperation} className={fieldGridCell}>
+                {(id) => (
+                  <Select
+                    id={id}
+                    value={write.operation}
+                    onChange={(v) => updateWrite({ operation: v })}
+                    groups={[
+                      {
+                        options: RFID_WRITE_OPERATIONS.map((op) => ({
+                          value: op,
+                          label: op === "W" ? dc.rfidOpW : dc.rfidOpL,
+                        })),
+                      },
+                    ]}
+                  />
+                )}
+              </ZplSubField>
+              <ZplSubField label={dc.rfidFormat} className={fieldGridCell}>
+                {(id) => (
+                  <Select
+                    id={id}
+                    value={write.format}
+                    onChange={(format) => updateWrite({ format, data: sanitizeRfidData(format, write.data) })}
+                    groups={[
+                      {
+                        options: RFID_WRITE_FORMATS.map((format) => ({
+                          value: format,
+                          label:
+                            format === "H" ? dc.rfidFormatH : format === "A" ? dc.rfidFormatA : dc.rfidFormatE,
+                        })),
+                      },
+                    ]}
+                  />
+                )}
+              </ZplSubField>
+              <ZplSubField label={dc.rfidBank} className={fieldGridCell}>
+                {(id) => (
+                  <Select
+                    id={id}
+                    value={write.bank}
+                    onChange={(bank) => updateWrite({ bank })}
+                    groups={[
+                      { options: RFID_WRITE_BANKS.map((bank) => ({ value: bank, label: bankLabels[bank] })) },
+                    ]}
+                  />
+                )}
+              </ZplSubField>
+              <ZplSubField label={dc.rfidBlock} className={fieldGridCell}>
+                {(id) => (
+                  <BoundedIntControl
+                    id={id}
+                    ariaLabel={dc.rfidBlock}
+                    min={RFID_WRITE_BLOCK_RANGE.min}
+                    max={RFID_WRITE_BLOCK_RANGE.max}
+                    value={write.block}
+                    onChange={(block) => updateWrite({ block: block ?? RFID_WRITE_BLOCK_RANGE.min })}
+                  />
+                )}
+              </ZplSubField>
+              <ZplSubField label={dc.rfidLength} className={fieldGridCell}>
+                {(id) => (
+                  <BoundedIntControl
+                    id={id}
+                    ariaLabel={dc.rfidLength}
+                    min={RFID_WRITE_LENGTH_RANGE.min}
+                    max={RFID_WRITE_LENGTH_RANGE.max}
+                    value={write.length}
+                    onChange={(length) => updateWrite({ length: length ?? RFID_WRITE_LENGTH_RANGE.min })}
+                  />
+                )}
+              </ZplSubField>
+              <ZplSubField label={dc.rfidData} className={fieldGridCell}>
+                {(id) => (
+                  <SafeStringInput
+                    id={id}
+                    value={write.data}
+                    sanitize={(raw) => sanitizeRfidData(write.format, raw)}
+                    onChange={(data) => updateWrite({ data })}
+                    placeholder={dc.rfidDataPlaceholder}
+                  />
+                )}
+              </ZplSubField>
+            </div>
+            <ZplField>
+              <span className={labelCls}>{dc.rfidPreview}</span>
+              <code className="block truncate rounded border border-border bg-surface-2 px-2 py-1 font-mono text-[11px] text-muted">
+                {rfidWriteCommand(write)}
+              </code>
+              <ZplFieldHint>{dc.rfidHint}</ZplFieldHint>
+            </ZplField>
+          </>
+        )}
+      </section>
     </div>
   );
 }

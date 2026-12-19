@@ -3,7 +3,7 @@ import { newId } from '@zplab/core/lib/ids';
 import { useLabelStore } from '../store/labelStore';
 import { dbListTables, dbPasswordCred, dbSetPassword, enqueueCredWrite } from '../lib/db';
 import { deleteCredential } from '../lib/credentialStore';
-import type { DbQuery, DbSslMode, NetworkDbProfile } from '../lib/db';
+import type { DbQuery, DbSslMode, NetworkDbDriver, NetworkDbProfile } from '../lib/db';
 
 /** The endpoint form draft: a network profile minus identity. sslMode is
  *  required here (the form always shows a concrete selection). */
@@ -14,7 +14,7 @@ export type NetworkDbDraft = Omit<NetworkDbProfile, 'id' | 'name' | 'driver' | '
 /** Guided network-DB connect lifecycle: Connect stores a typed password
  *  endpoint-bound and lists tables; loadTable persists the profile only on
  *  a successful load, and a stored password is deleted on unmount otherwise. */
-export function useServerDbConnectActions(driver: 'postgres' | 'mysql') {
+export function useServerDbConnectActions(driver: NetworkDbDriver) {
   const addDbProfile = useLabelStore((s) => s.addDbProfile);
   const [profileId] = useState(newId);
   const [fields, setFields] = useState<NetworkDbDraft>({

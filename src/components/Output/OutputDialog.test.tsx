@@ -5,6 +5,7 @@ import { importZplText } from "@zplab/core/lib/zplImportService";
 import { useLabelStore } from "../../store/labelStore";
 import { fallbackTranslations as en } from "../../locales";
 import { formatTemplate } from "../../lib/formatTemplate";
+import type { Page } from "@zplab/core/types/Group";
 import { BASE_STATE, batch, batchScope, everything, loc, printButton, showDialog } from "./OutputDialog.testkit";
 
 // The printer ways and the printer render only exist in the desktop shell.
@@ -242,6 +243,35 @@ describe("OutputDialog", () => {
     });
 
     expect(r.props.onExportPdf).toHaveBeenCalledWith("batch");
+  });
+
+  it("passes the imposition layout only when tiling is switched on", () => {
+    act(() => {
+      useLabelStore.getState().setOutputChoice({ kind: "file", fileFormat: "pdf" });
+      useLabelStore.setState({ label: { ...useLabelStore.getState().label, widthMm: 100, heightMm: 50 } });
+      useLabelStore.setState({ pages: [{ objects: [] }] as Page[], currentPageIndex: 0 });
+    });
+    const plain = showDialog();
+    act(() => {
+      fireEvent.click(plain.getByText(en.app.exportPdf));
+    });
+    expect(plain.props.onExportPdf).toHaveBeenCalledWith("design");
+    cleanup();
+
+    const tiled = showDialog();
+    const toggle = tiled.container.querySelector<HTMLInputElement>("section input[type=checkbox]");
+    expect(toggle).not.toBeNull();
+    act(() => {
+      fireEvent.click(toggle!);
+    });
+    expect(tiled.container.textContent).toContain("10 per sheet");
+    act(() => {
+      fireEvent.click(tiled.getByText(en.app.exportPdf));
+    });
+    expect(tiled.props.onExportPdf).toHaveBeenCalledWith(
+      "design",
+      expect.objectContaining({ sheetWidthMm: 210, sheetHeightMm: 297, labelWidthMm: 100, labelHeightMm: 50, allowRotate: true, optimizeMargins: true }),
+    );
   });
 
   it("saves a PNG from the canvas and remembers the format", () => {

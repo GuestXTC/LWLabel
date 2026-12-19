@@ -117,6 +117,7 @@ export const createLabelConfigSlice: StateCreator<LabelState, [], [], LabelConfi
       variables: variables ?? [],
       columnMapping: columnMapping ?? null,
       dataset: null,
+      datasetRowSelection: null,
       dataSourceRef: dataSource ?? null,
       printForm: printForm ?? null,
       printerNotice: null,

@@ -1,7 +1,7 @@
 import { inputCls } from '../Properties/styles';
 import { Select } from '../ui/Select';
 import { useT } from '../../hooks/useT';
-import type { DbSslMode } from '../../lib/db';
+import type { DbSslMode, NetworkDbDriver } from '../../lib/db';
 
 export interface NetworkDbFieldValues {
   host: string;
@@ -12,7 +12,7 @@ export interface NetworkDbFieldValues {
 }
 
 interface Props {
-  driver: 'postgres' | 'mysql';
+  driver: NetworkDbDriver;
   value: NetworkDbFieldValues;
   onChange: (patch: Partial<NetworkDbFieldValues>) => void;
   /** Consumer-specific password field, rendered between user and SSL (the
@@ -42,7 +42,7 @@ export function NetworkDbFields({ driver, value, onChange, children }: Props) {
           <input
             type="number"
             className={inputCls}
-            placeholder={driver === 'postgres' ? '5432' : '3306'}
+            placeholder={driver === 'postgres' ? '5432' : driver === 'mssql' ? '1433' : '3306'}
             value={value.port ?? ''}
             onChange={(e) => {
               const n = parseInt(e.target.value, 10);

@@ -5,6 +5,7 @@ import {
   ChevronRightIcon,
   CircleStackIcon,
   Cog6ToothIcon,
+  FunnelIcon,
   InformationCircleIcon,
   PlusIcon,
   TableCellsIcon,
@@ -46,6 +47,8 @@ import { PROMPT_MAX_LENGTH } from '@zplab/core/types/Variable';
 import { formulaStrings, type FormulaStrings } from '../../locales/formulaStrings';
 import { VariableSourceBadge } from './VariableSourceBadge';
 import { PrintFormDesignerDialog } from './PrintFormDesignerDialog';
+import { DatasetBrowserModal } from './DatasetBrowserModal';
+import { datasetBrowserStrings } from '../../locales/datasetBrowserStrings';
 import { DateFnPalette } from './DateFnPalette';
 import { printFormStrings } from '../../locales/printFormStrings';
 import { ClipboardDocumentListIcon } from '@heroicons/react/16/solid';
@@ -55,6 +58,7 @@ export function VariablesPanel() {
   const tv = t.variables;
   const locale = useLabelStore((s) => s.locale);
   const fx = formulaStrings(locale);
+  const qb = datasetBrowserStrings(locale);
   const variables = useLabelStore((s) => s.variables);
   const showZpl = useLabelStore((s) => s.showZplCommands);
   const pages = useLabelStore((s) => s.pages);
@@ -63,6 +67,7 @@ export function VariablesPanel() {
   const updateVariable = useLabelStore((s) => s.updateVariable);
   const removeVariable = useLabelStore((s) => s.removeVariable);
   const dataset = useLabelStore((s) => s.dataset);
+  const datasetRowSelection = useLabelStore((s) => s.datasetRowSelection);
   const columnMapping = useLabelStore((s) => s.columnMapping);
   const clearDataset = useLabelStore((s) => s.clearDataset);
   const setActiveRow = useLabelStore((s) => s.setActiveRow);
@@ -104,7 +109,13 @@ export function VariablesPanel() {
 
   const [pendingDelete, setPendingDelete] = useState<Variable | null>(null);
   const [formDesignerOpen, setFormDesignerOpen] = useState(false);
+  const [browserOpen, setBrowserOpen] = useState(false);
   const pf = printFormStrings(locale);
+  const selectedBatchRows = dataset
+    ? datasetRowSelection === null
+      ? dataset.rows.length
+      : Math.min(datasetRowSelection.length, dataset.rows.length)
+    : 0;
 
   // Per-row local rejection state. The store silently no-ops invalid
   // updates (collision / range), so the input would visually snap back
@@ -309,6 +320,15 @@ export function VariablesPanel() {
             >
               {datasetDisplayName(dataset.source)}
             </span>
+            <Tooltip content={qb.open}>
+              <button
+                onClick={() => setBrowserOpen(true)}
+                aria-label={qb.open}
+                className="shrink-0 text-muted hover:text-text transition-colors"
+              >
+                <FunnelIcon className="w-3.5 h-3.5" />
+              </button>
+            </Tooltip>
             <Tooltip content={tv.csvBadgeConfigureMapping}>
               <button
                 onClick={openMappingModal}
@@ -335,6 +355,22 @@ export function VariablesPanel() {
               .replace('{mapped}', String(mappedCount))
               .replace('{total}', String(variables.length))}
           </p>
+          {datasetRowSelection !== null && (
+            <div className="flex items-center gap-1.5 rounded bg-accent/10 px-1.5 py-1 text-accent">
+              <span className="flex-1 min-w-0 truncate">
+                {qb.subsetActiveFmt
+                  .replace('{n}', String(selectedBatchRows))
+                  .replace('{total}', String(dataset.rows.length))}
+              </span>
+              <button
+                type="button"
+                onClick={() => setBrowserOpen(true)}
+                className="shrink-0 underline decoration-dotted hover:no-underline"
+              >
+                {qb.open}
+              </button>
+            </div>
+          )}
           {/* Narrowed by shape: a zpl source carries no truncation flag. */}
           {'truncated' in dataset.source && dataset.source.truncated && (
             <p className="text-amber-400">
@@ -512,6 +548,8 @@ export function VariablesPanel() {
           onCancel={() => setDiscardToken(null)}
         />
       )}
+
+      {browserOpen && dataset && <DatasetBrowserModal onClose={() => setBrowserOpen(false)} />}
 
       {formDesignerOpen && <PrintFormDesignerDialog onClose={() => setFormDesignerOpen(false)} />}
     </div>

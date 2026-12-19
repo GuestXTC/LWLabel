@@ -15,6 +15,7 @@ import { useSqliteConnectActions } from '../../hooks/useSqliteConnectActions';
 import { useDbConnectActions } from '../../hooks/useDbConnectActions';
 import { isCurrentDataContext, settleDatasetReplace } from '../../store/datasetActions';
 import { isDesktopShell } from '../../lib/platform';
+import type { NetworkDbDriver } from '../../lib/db';
 import { acceptAttr, CSV_FILTER } from '../../lib/fileDialogs';
 import { DialogShell } from '../ui/DialogShell';
 import { CsvImportConfirmDialog } from './CsvImportConfirmDialog';
@@ -43,7 +44,7 @@ export function ConnectDataWizard() {
   const { openExcelPicker, pendingExcel, loadSheet, cancelExcelImport } = useExcelImportActions();
   const { openSqlitePicker, pendingSqlite, loadTable, cancelSqliteImport } = useSqliteConnectActions();
   const { loadFromDb } = useDbConnectActions();
-  const [serverDriver, setServerDriver] = useState<'postgres' | 'mysql' | null>(null);
+  const [serverDriver, setServerDriver] = useState<NetworkDbDriver | null>(null);
   const [done, setDone] = useState(false);
   // The wizard is a transaction over the data context: only Finish commits,
   // any abort restores this snapshot, guarded so a foreign load or document
@@ -184,7 +185,7 @@ function SourceStep({
   onPickCsv: () => void;
   onPickExcel: () => void;
   onPickSqlite: () => void;
-  onPickServer: (driver: 'postgres' | 'mysql') => void;
+  onPickServer: (driver: NetworkDbDriver) => void;
 }) {
   const tc = useT().connectData;
   return (
@@ -211,6 +212,11 @@ function SourceStep({
           icon={<CircleStackIcon className="w-4 h-4" />}
           label={tc.postgres}
           onClick={isDesktopShell ? () => onPickServer('postgres') : undefined}
+        />
+        <SourceCard
+          icon={<CircleStackIcon className="w-4 h-4" />}
+          label="SQL Server (MSSQL)"
+          onClick={isDesktopShell ? () => onPickServer('mssql') : undefined}
         />
       </div>
     </div>

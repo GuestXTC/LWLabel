@@ -2,6 +2,7 @@ import {
   AdjustmentsHorizontalIcon,
   ArrowsPointingInIcon,
   CircleStackIcon,
+  ClipboardDocumentCheckIcon,
   ClipboardDocumentListIcon,
   Cog6ToothIcon,
   DocumentArrowDownIcon,
@@ -12,6 +13,7 @@ import {
   LinkIcon,
   MoonIcon,
   PlusIcon,
+  PrinterIcon,
   QueueListIcon,
   RectangleGroupIcon,
   Squares2X2Icon,
@@ -43,6 +45,10 @@ export interface MenuBarProps {
   onImportCsv: () => void;
   onConnectData: () => void;
   onOutput: () => void;
+  onPrintStation: () => void;
+  printStationLabel: string;
+  onFirstArticle: () => void;
+  firstArticleLabel: string;
   onPrinterSettings: () => void;
   onOutputSettings: () => void;
   onAddPage: () => void;
@@ -120,6 +126,8 @@ export function MenuBar(p: MenuBarProps) {
           <MenuColumn>
             <GroupLabel>{c.groupPrint}</GroupLabel>
             <DropdownItem icon={EyeIcon} onClick={p.onOutput}>{c.printPreview}</DropdownItem>
+            <DropdownItem icon={PrinterIcon} onClick={p.onPrintStation}>{p.printStationLabel}</DropdownItem>
+            <DropdownItem icon={ClipboardDocumentCheckIcon} onClick={p.onFirstArticle}>{p.firstArticleLabel}</DropdownItem>
             <DropdownItem icon={Cog6ToothIcon} onClick={p.onPrinterSettings}>{c.printerSettings}</DropdownItem>
             <DropdownItem icon={AdjustmentsHorizontalIcon} onClick={p.onOutputSettings}>{c.outputSettings}</DropdownItem>
             <div className="mx-1 my-1.5 border-t border-border" />

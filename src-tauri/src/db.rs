@@ -11,6 +11,8 @@ use sqlx::mysql::{MySqlConnectOptions, MySqlConnection, MySqlSslMode};
 use sqlx::postgres::{PgConnectOptions, PgConnection, PgSslMode};
 use sqlx::sqlite::{SqliteConnectOptions, SqliteConnection};
 use sqlx::{ConnectOptions, Connection, Executor};
+use tiberius::{AuthMethod, Client as TiberiusClient, Config as TiberiusConfig};
+use tokio_util::compat::{Compat, TokioAsyncWriteCompatExt};
 
 use crate::credentials;
 use crate::dataset::{Rows, ROW_CAP};
@@ -27,6 +29,10 @@ const MAX_FETCH_BYTES: usize = 128 * 1024 * 1024;
 enum DbError {
   #[error(transparent)]
   Sqlx(#[from] sqlx::Error),
+  #[error(transparent)]
+  Tiberius(#[from] tiberius::error::Error),
+  #[error(transparent)]
+  Io(#[from] std::io::Error),
   #[error(transparent)]
   Cred(#[from] credentials::CredError),
   #[error("connection timed out")]
@@ -130,6 +136,32 @@ impl From<SslMode> for MySqlSslMode {
 
 const PG_DEFAULT_PORT: u16 = 5432;
 const MYSQL_DEFAULT_PORT: u16 = 3306;
+const MSSQL_DEFAULT_PORT: u16 = 1433;
+
+type MssqlClient = TiberiusClient<Compat<tokio::net::TcpStream>>;
+
+/// Map the shared TLS selector onto TDS encryption. SQL Server always performs
+/// a login TLS handshake when a TLS backend is present, so self-signed server
+/// certificates are accepted for every mode except `verify-full` (which keeps
+/// full chain + hostname validation).
+fn apply_mssql_ssl(config: &mut TiberiusConfig, mode: SslMode) {
+  use tiberius::EncryptionLevel;
+  match mode {
+    SslMode::Disable => {
+      config.encryption(EncryptionLevel::NotSupported);
+      config.trust_cert();
+    }
+    SslMode::Prefer => {
+      config.encryption(EncryptionLevel::On);
+      config.trust_cert();
+    }
+    SslMode::Require => {
+      config.encryption(EncryptionLevel::Required);
+      config.trust_cert();
+    }
+    SslMode::VerifyFull => config.encryption(EncryptionLevel::Required),
+  }
+}
 
 /// Every environment variable sqlx-postgres reads at the version the test below pins.
 const INHERITED_PG_ENV: [&str; 13] = [
@@ -188,12 +220,23 @@ pub enum DbSpec {
     #[serde(default)]
     ssl_mode: SslMode,
   },
+  #[serde(rename_all = "camelCase")]
+  Mssql {
+    host: String,
+    port: Option<u16>,
+    database: String,
+    user: String,
+    profile_id: String,
+    #[serde(default)]
+    ssl_mode: SslMode,
+  },
 }
 
 enum DbConn {
   Sqlite(SqliteConnection),
   Postgres(PgConnection),
   Mysql(MySqlConnection),
+  Mssql(Box<MssqlClient>),
 }
 
 /// Identifier-quoting and text-cast flavour.
@@ -202,6 +245,7 @@ enum Dialect {
   Ansi,
   MySql,
   Sqlite,
+  Mssql,
 }
 
 impl DbConn {
@@ -210,6 +254,7 @@ impl DbConn {
       DbConn::Mysql(_) => Dialect::MySql,
       DbConn::Sqlite(_) => Dialect::Sqlite,
       DbConn::Postgres(_) => Dialect::Ansi,
+      DbConn::Mssql(_) => Dialect::Mssql,
     }
   }
 }
@@ -263,6 +308,23 @@ fn password_binding(spec: &DbSpec) -> Option<(&str, String)> {
       endpoint_id(
         host,
         port.unwrap_or(MYSQL_DEFAULT_PORT),
+        *ssl_mode,
+        user,
+        database,
+      ),
+    )),
+    DbSpec::Mssql {
+      profile_id,
+      host,
+      port,
+      ssl_mode,
+      user,
+      database,
+    } => Some((
+      profile_id,
+      endpoint_id(
+        host,
+        port.unwrap_or(MSSQL_DEFAULT_PORT),
         *ssl_mode,
         user,
         database,
@@ -356,22 +418,60 @@ async fn connect(spec: &DbSpec) -> Result<DbConn, DbError> {
         conn.execute("SET SESSION TRANSACTION READ ONLY").await?;
         Ok(DbConn::Mysql(conn))
       }
+      DbSpec::Mssql {
+        host,
+        port,
+        database,
+        user,
+        ssl_mode,
+        ..
+      } => {
+        let port = port.unwrap_or(MSSQL_DEFAULT_PORT);
+        let mut cfg = TiberiusConfig::new();
+        cfg.host(host);
+        cfg.port(port);
+        cfg.database(database);
+        cfg.application_name("LWLabel");
+        cfg.authentication(AuthMethod::sql_server(
+          user,
+          password.clone().unwrap_or_default(),
+        ));
+        // SQL Server's ApplicationIntent=ReadOnly hint; the server rejects
+        // writes for routes that honour it, while the API itself only issues
+        // composed SELECTs.
+        cfg.readonly(true);
+        apply_mssql_ssl(&mut cfg, *ssl_mode);
+        let tcp = tokio::net::TcpStream::connect((host.as_str(), port)).await?;
+        tcp.set_nodelay(true)?;
+        let client = TiberiusClient::connect(cfg, tcp.compat_write()).await?;
+        Ok(DbConn::Mssql(Box::new(client)))
+      }
     }
   };
   with_timeout(CONNECT_TIMEOUT, DbError::ConnectTimeout, connect).await
 }
 
 async fn close(conn: DbConn) {
-  let _ = match conn {
-    DbConn::Sqlite(c) => c.close().await,
-    DbConn::Postgres(c) => c.close().await,
-    DbConn::Mysql(c) => c.close().await,
-  };
+  match conn {
+    DbConn::Sqlite(c) => {
+      let _ = c.close().await;
+    }
+    DbConn::Postgres(c) => {
+      let _ = c.close().await;
+    }
+    DbConn::Mysql(c) => {
+      let _ = c.close().await;
+    }
+    DbConn::Mssql(c) => {
+      let _ = c.close().await;
+    }
+  }
 }
 
 fn quote_ident(dialect: Dialect, name: &str) -> String {
   match dialect {
     Dialect::MySql => format!("`{}`", name.replace('`', "``")),
+    Dialect::Mssql => format!("[{}]", name.replace(']', "]]")),
     Dialect::Ansi | Dialect::Sqlite => format!("\"{}\"", name.replace('"', "\"\"")),
   }
 }
@@ -381,6 +481,7 @@ fn quote_ident(dialect: Dialect, name: &str) -> String {
 fn text_cell(dialect: Dialect, quoted_ident: &str) -> String {
   match dialect {
     Dialect::MySql => format!("COALESCE(CAST({quoted_ident} AS CHAR), '')"),
+    Dialect::Mssql => format!("COALESCE(CAST({quoted_ident} AS NVARCHAR(MAX)), N'')"),
     Dialect::Ansi => format!("COALESCE(CAST({quoted_ident} AS TEXT), '')"),
     // SQLite casts a REAL with 17 digits, so 0.1 + 0.2 prints as 0.30000000000000004.
     Dialect::Sqlite => format!(
@@ -446,6 +547,34 @@ impl_text_query!(text_query_sqlite, SqliteConnection);
 impl_text_query!(text_query_pg, PgConnection);
 impl_text_query!(text_query_mysql, MySqlConnection);
 
+/// SQL Server counterpart to `text_query_*`: stream rows from tiberius with
+/// the same byte budget. Every selected column is cast to NVARCHAR(MAX), so a
+/// `&str` decode is lossless.
+async fn text_query_mssql(
+  conn: &mut MssqlClient,
+  sql: &str,
+  binds: &[&str],
+  width: usize,
+) -> Result<Vec<Vec<String>>, DbError> {
+  use futures_util::TryStreamExt;
+  let params: Vec<&dyn tiberius::ToSql> = binds.iter().map(|b| b as &dyn tiberius::ToSql).collect();
+  let stream = conn.query(sql, &params).await?;
+  let mut rows = stream.into_row_stream();
+  let mut out: Vec<Vec<String>> = Vec::new();
+  let mut bytes: usize = 0;
+  while let Some(row) = rows.try_next().await? {
+    let mut cells = Vec::with_capacity(width);
+    for i in 0..width {
+      let value: Option<&str> = row.try_get(i)?;
+      cells.push(value.unwrap_or("").to_string());
+    }
+    bytes = bytes.saturating_add(cells.iter().map(|c| c.len()).sum());
+    check_fetch_budget(bytes)?;
+    out.push(cells);
+  }
+  Ok(out)
+}
+
 /// Run a SELECT whose every column is already cast to text.
 async fn text_query(
   conn: &mut DbConn,
@@ -457,6 +586,7 @@ async fn text_query(
     DbConn::Sqlite(c) => text_query_sqlite(c, sql, binds, width).await,
     DbConn::Postgres(c) => text_query_pg(c, sql, binds, width).await,
     DbConn::Mysql(c) => text_query_mysql(c, sql, binds, width).await,
+    DbConn::Mssql(c) => text_query_mssql(c, sql, binds, width).await,
   }
 }
 
@@ -475,6 +605,10 @@ async fn list_tables(conn: &mut DbConn) -> Result<Vec<String>, DbError> {
     DbConn::Mysql(_) => {
       "SELECT CAST(table_name AS CHAR) FROM information_schema.tables \
        WHERE table_schema = DATABASE() ORDER BY 1"
+    }
+    DbConn::Mssql(_) => {
+      "SELECT name FROM sys.objects \
+       WHERE type IN ('U','V') AND is_ms_shipped = 0 AND schema_id = SCHEMA_ID() ORDER BY name"
     }
   };
   Ok(
@@ -499,6 +633,12 @@ async fn list_columns(conn: &mut DbConn, table: &str) -> Result<Vec<String>, DbE
       "SELECT CAST(column_name AS CHAR) FROM information_schema.columns \
        WHERE table_schema = DATABASE() AND table_name = ? \
        ORDER BY ordinal_position"
+    }
+    DbConn::Mssql(_) => {
+      "SELECT CAST(c.name AS NVARCHAR(MAX)) FROM sys.columns c \
+       JOIN sys.objects o ON o.object_id = c.object_id \
+       WHERE o.name = @P1 AND o.type IN ('U','V') AND o.schema_id = SCHEMA_ID() \
+       ORDER BY c.column_id"
     }
   };
   Ok(
@@ -565,6 +705,7 @@ fn where_clause(
       Dialect::Sqlite => format!("?{n}"),
       Dialect::Ansi => format!("${n}"),
       Dialect::MySql => "?".to_string(),
+      Dialect::Mssql => format!("@P{n}"),
     };
     let (expr, bind) = match filter.op.as_str() {
       "eq" => (format!("{cell} = {placeholder}"), filter.value.clone()),
@@ -641,11 +782,18 @@ async fn fetch_table(
   let limit = query
     .and_then(|q| q.limit)
     .map_or(ROW_CAP, |n| (n.max(1) as usize).min(ROW_CAP));
-  let sql = format!(
-    "SELECT {select_list} FROM {}{clause} ORDER BY {order_by} LIMIT {}",
-    quote_ident(dialect, table),
-    limit + 1,
-  );
+  let sql = match dialect {
+    Dialect::Mssql => format!(
+      "SELECT TOP ({}) {select_list} FROM {}{clause} ORDER BY {order_by}",
+      limit + 1,
+      quote_ident(dialect, table),
+    ),
+    _ => format!(
+      "SELECT {select_list} FROM {}{clause} ORDER BY {order_by} LIMIT {}",
+      quote_ident(dialect, table),
+      limit + 1,
+    ),
+  };
   let bind_refs = binds.iter().map(String::as_str).collect::<Vec<_>>();
   let mut rows = text_query(conn, &sql, &bind_refs, headers.len()).await?;
   let truncated = rows.len() > ROW_CAP;
@@ -901,6 +1049,7 @@ mod tests {
   fn quoting_and_cast_follow_the_dialect() {
     assert_eq!(quote_ident(Dialect::Ansi, "a\"b"), "\"a\"\"b\"");
     assert_eq!(quote_ident(Dialect::MySql, "a`b"), "`a``b`");
+    assert_eq!(quote_ident(Dialect::Mssql, "a]b"), "[a]]b]");
     assert_eq!(
       text_cell(Dialect::Ansi, "\"c\""),
       "COALESCE(CAST(\"c\" AS TEXT), '')"
@@ -909,6 +1058,52 @@ mod tests {
       text_cell(Dialect::MySql, "`c`"),
       "COALESCE(CAST(`c` AS CHAR), '')"
     );
+    assert_eq!(
+      text_cell(Dialect::Mssql, "[c]"),
+      "COALESCE(CAST([c] AS NVARCHAR(MAX)), N'')"
+    );
+  }
+
+  #[test]
+  fn mssql_filters_bind_at_placeholders_and_escape_like() {
+    let headers = vec!["sku".to_string(), "qty".to_string()];
+    let filters = vec![
+      DbFilter {
+        column: "sku".into(),
+        op: "contains".into(),
+        value: "50%".into(),
+      },
+      DbFilter {
+        column: "qty".into(),
+        op: "eq".into(),
+        value: "2".into(),
+      },
+    ];
+    let (sql, binds) = where_clause(Dialect::Mssql, &headers, &filters).unwrap();
+    assert_eq!(
+      sql,
+      "COALESCE(CAST([sku] AS NVARCHAR(MAX)), N'') LIKE @P1 ESCAPE '\\' AND COALESCE(CAST([qty] AS NVARCHAR(MAX)), N'') = @P2"
+    );
+    assert_eq!(binds, vec!["%50\\%%", "2"]);
+  }
+
+  #[test]
+  fn mssql_spec_binds_password_to_endpoint() {
+    let spec: DbSpec = serde_json::from_str(
+      r#"{"driver":"mssql","host":"h","database":"d","user":"u","profileId":"p3","sslMode":"verify-full"}"#,
+    )
+    .unwrap();
+    assert!(matches!(
+      spec,
+      DbSpec::Mssql {
+        port: None,
+        ssl_mode: SslMode::VerifyFull,
+        ..
+      }
+    ));
+    let (profile_id, endpoint) = password_binding(&spec).unwrap();
+    assert_eq!(profile_id, "p3");
+    assert_eq!(endpoint, "h|1433|verify-full|u|d");
   }
 
   #[test]
@@ -1060,7 +1255,7 @@ mod tests {
           .execute(c)
           .await
           .err(),
-        DbConn::Sqlite(_) => unreachable!(),
+        DbConn::Sqlite(_) | DbConn::Mssql(_) => unreachable!(),
       };
       assert!(write.is_some(), "write must fail on a read-only session");
       close(conn).await;

@@ -75,6 +75,33 @@ describe('PrintQueue', () => {
     expect(q.getSnapshot()[0]?.source?.fileName).toBe('箱贴-越阳');
   });
 
+  it('pauses queued jobs after a failure when pauseOnFailure is enabled', async () => {
+    const gates: Gate[] = [];
+    const q = new PrintQueue(
+      () => {
+        const g = gate();
+        gates.push(g);
+        return g.promise;
+      },
+      { pauseOnFailure: true },
+    );
+    q.enqueue(input('A'));
+    q.enqueue(input('B'));
+    await flush();
+    gateAt(gates, 0).resolve({ kind: 'error', message: 'paper jam' });
+    await flush();
+    expect(q.getPaused()).toBe(true);
+    expect(gates).toHaveLength(1);
+    expect(q.getSnapshot().map((j) => j.status)).toEqual(['failed', 'queued']);
+    q.resume();
+    await flush();
+    expect(q.getPaused()).toBe(false);
+    expect(gates).toHaveLength(2);
+    gateAt(gates, 1).resolve({ kind: 'sent' });
+    await flush();
+    expect(q.getSnapshot().map((j) => j.status)).toEqual(['failed', 'done']);
+  });
+
   it('parks a failed job and keeps draining the rest', async () => {
     const gates: Gate[] = [];
     const q = new PrintQueue(() => {

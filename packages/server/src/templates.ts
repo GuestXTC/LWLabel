@@ -13,6 +13,9 @@ export interface Template {
   dpi: number;
   status: TemplateStatus;
   currentVersion: number;
+  /** Templates sharing a group id are size variants of one master design. */
+  variantGroup: string | null;
+  variantLabel: string | null;
   createdAt: string;
   updatedAt: string;
 }
@@ -52,6 +55,8 @@ interface TemplateRow {
   dpi: number;
   status: string;
   current_ver: number;
+  variant_group: string | null;
+  variant_label: string | null;
   created_at: string;
   updated_at: string;
 }
@@ -66,7 +71,8 @@ interface VersionRow {
   created_at: string;
 }
 
-const TEMPLATE_COLUMNS = "id, name, folder, width_mm, height_mm, dpi, status, current_ver, created_at, updated_at";
+const TEMPLATE_COLUMNS =
+  "id, name, folder, width_mm, height_mm, dpi, status, current_ver, variant_group, variant_label, created_at, updated_at";
 const VERSION_COLUMNS = "id, template_id, version, note, author, sha256, created_at";
 
 const asTemplate = (row: TemplateRow): Template => ({
@@ -78,6 +84,8 @@ const asTemplate = (row: TemplateRow): Template => ({
   dpi: row.dpi,
   status: row.status as TemplateStatus,
   currentVersion: row.current_ver,
+  variantGroup: row.variant_group ?? null,
+  variantLabel: row.variant_label ?? null,
   createdAt: row.created_at,
   updatedAt: row.updated_at,
 });
@@ -138,6 +146,8 @@ export interface NewTemplateInput {
   designFile: DesignFileJson;
   note?: string;
   author?: string;
+  variantGroup?: string;
+  variantLabel?: string;
 }
 
 /** Creates a template and its first version in one transaction. */
@@ -148,9 +158,20 @@ export function createTemplate(db: Db, input: NewTemplateInput): Template {
   db.exec("BEGIN");
   try {
     db.prepare(
-      `INSERT INTO templates (id, name, folder, width_mm, height_mm, dpi, status, current_ver, created_at, updated_at)
-       VALUES (?, ?, ?, ?, ?, ?, 'draft', 1, ?, ?)`,
-    ).run(id, input.name, input.folder ?? "/", widthMm, heightMm, dpi, now, now);
+      `INSERT INTO templates (id, name, folder, width_mm, height_mm, dpi, status, current_ver, variant_group, variant_label, created_at, updated_at)
+       VALUES (?, ?, ?, ?, ?, ?, 'draft', 1, ?, ?, ?, ?)`,
+    ).run(
+      id,
+      input.name,
+      input.folder ?? "/",
+      widthMm,
+      heightMm,
+      dpi,
+      input.variantGroup ?? null,
+      input.variantLabel ?? null,
+      now,
+      now,
+    );
     insertVersion(db, id, 1, JSON.stringify(input.designFile), input.note ?? null, input.author ?? null, now);
     db.exec("COMMIT");
   } catch (err) {
@@ -242,6 +263,9 @@ export interface NewVersionInput {
 export function addVersion(db: Db, templateId: string, input: NewVersionInput): TemplateVersion {
   const template = templateRow(db, templateId);
   if (template.status === "archived") throw new TemplateError("conflict", "an archived template takes no new versions");
+  if (template.status === "approved") {
+    throw new TemplateError("conflict", "an approved template is locked; switch it back to draft before editing");
+  }
   const version = template.current_ver + 1;
   const now = new Date().toISOString();
   const designJson = JSON.stringify(input.designFile);
@@ -270,6 +294,9 @@ export function getVersion(db: Db, templateId: string, version: number): Version
 export function rollback(db: Db, templateId: string, version: number): TemplateVersion {
   const template = templateRow(db, templateId);
   if (template.status === "archived") throw new TemplateError("conflict", "an archived template takes no new versions");
+  if (template.status === "approved") {
+    throw new TemplateError("conflict", "an approved template is locked; switch it back to draft before rolling back");
+  }
   const source = versionRow(db, templateId, version);
   const next = template.current_ver + 1;
   const now = new Date().toISOString();
@@ -290,4 +317,141 @@ export function publishTemplate(db: Db, id: string): Template {
   if (row.status === "archived") throw new TemplateError("conflict", "an archived template cannot be published");
   if (row.status === "approved") return asTemplate(row);
   return updateTemplate(db, id, { status: "approved" });
+}
+
+/** The size-variant family of a template: the master itself plus every
+ *  template created with the same variant group. */
+export function listVariants(db: Db, templateId: string): Template[] {
+  const template = templateRow(db, templateId);
+  const group = template.variant_group ?? template.id;
+  const rows = db
+    .prepare(
+      `SELECT ${TEMPLATE_COLUMNS} FROM templates
+       WHERE status != 'archived' AND (id = ? OR variant_group = ?)
+       ORDER BY width_mm ASC, height_mm ASC, name ASC`,
+    )
+    .all(group, group) as unknown as TemplateRow[];
+  return rows.map(asTemplate);
+}
+
+export interface FieldChange {
+  path: string;
+  from: unknown;
+  to: unknown;
+}
+
+export interface ObjectChange {
+  id: string;
+  type: string;
+  fields: FieldChange[];
+}
+
+export interface VersionDiff {
+  templateId: string;
+  fromVersion: number;
+  toVersion: number;
+  identical: boolean;
+  labelChanges: FieldChange[];
+  variables: { added: string[]; removed: string[]; changed: string[] };
+  added: { id: string; type: string }[];
+  removed: { id: string; type: string }[];
+  changed: ObjectChange[];
+}
+
+interface LooseDesign {
+  label?: Record<string, unknown>;
+  pages?: { objects?: unknown[] }[];
+  variables?: { id?: string; name?: string; defaultValue?: unknown }[];
+}
+
+function collectObjects(design: LooseDesign): Map<string, { id: string; type: string; fields: Record<string, unknown> }> {
+  const map = new Map<string, { id: string; type: string; fields: Record<string, unknown> }>();
+  const visit = (nodes: unknown[] | undefined) => {
+    if (!Array.isArray(nodes)) return;
+    for (const node of nodes) {
+      if (!node || typeof node !== "object") continue;
+      const rec = node as Record<string, unknown>;
+      const { children, ...rest } = rec;
+      const id = typeof rec.id === "string" ? rec.id : `#${map.size}`;
+      map.set(id, { id, type: typeof rec.type === "string" ? rec.type : "unknown", fields: rest });
+      if (Array.isArray(children)) visit(children);
+    }
+  };
+  for (const page of design.pages ?? []) visit(page?.objects);
+  return map;
+}
+
+function fieldDiffs(before: Record<string, unknown>, after: Record<string, unknown>): FieldChange[] {
+  const keys = new Set([...Object.keys(before), ...Object.keys(after)]);
+  keys.delete("id");
+  keys.delete("type");
+  const out: FieldChange[] = [];
+  for (const key of [...keys].sort()) {
+    const a = before[key];
+    const b = after[key];
+    if (JSON.stringify(a) === JSON.stringify(b)) continue;
+    out.push({ path: key, from: a ?? null, to: b ?? null });
+  }
+  return out;
+}
+
+/** Structural diff between two stored versions: label settings, variables and
+ *  object-level additions / removals / property changes. */
+export function diffVersions(db: Db, templateId: string, fromVersion: number, toVersion: number): VersionDiff {
+  const from = getVersion(db, templateId, fromVersion);
+  const to = getVersion(db, templateId, toVersion);
+  const a = from.designFile as unknown as LooseDesign;
+  const b = to.designFile as unknown as LooseDesign;
+  const labelChanges = fieldDiffs(a.label ?? {}, b.label ?? {});
+  const objsA = collectObjects(a);
+  const objsB = collectObjects(b);
+  const added: { id: string; type: string }[] = [];
+  const removed: { id: string; type: string }[] = [];
+  const changed: ObjectChange[] = [];
+  for (const [id, objB] of objsB) {
+    const objA = objsA.get(id);
+    if (!objA) {
+      added.push({ id: objB.id, type: objB.type });
+      continue;
+    }
+    const fields = fieldDiffs(objA.fields, objB.fields);
+    if (fields.length > 0 || objA.type !== objB.type) {
+      if (objA.type !== objB.type) fields.unshift({ path: "type", from: objA.type, to: objB.type });
+      changed.push({ id: objB.id, type: objB.type, fields });
+    }
+  }
+  for (const [id, objA] of objsA) if (!objsB.has(id)) removed.push({ id: objA.id, type: objA.type });
+
+  const varsA = new Map((a.variables ?? []).map((v) => [v.id ?? v.name ?? "", v]));
+  const varsB = new Map((b.variables ?? []).map((v) => [v.id ?? v.name ?? "", v]));
+  const varAdded: string[] = [];
+  const varRemoved: string[] = [];
+  const varChanged: string[] = [];
+  for (const [id, vb] of varsB) {
+    const label = vb.name ?? id;
+    const va = varsA.get(id);
+    if (!va) varAdded.push(label);
+    else if (JSON.stringify(va) !== JSON.stringify(vb)) varChanged.push(label);
+  }
+  for (const [id, va] of varsA) if (!varsB.has(id)) varRemoved.push(va.name ?? id);
+
+  const identical =
+    labelChanges.length === 0 &&
+    added.length === 0 &&
+    removed.length === 0 &&
+    changed.length === 0 &&
+    varAdded.length === 0 &&
+    varRemoved.length === 0 &&
+    varChanged.length === 0;
+  return {
+    templateId,
+    fromVersion,
+    toVersion,
+    identical,
+    labelChanges,
+    variables: { added: varAdded, removed: varRemoved, changed: varChanged },
+    added,
+    removed,
+    changed,
+  };
 }

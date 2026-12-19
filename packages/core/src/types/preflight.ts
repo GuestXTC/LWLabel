@@ -55,6 +55,12 @@ export const PREFLIGHT_SEVERITY = {
   // A legacy/niche symbology whose ZPL is valid but may print nothing, see
   // limitedSupportPreflight.
   printerSupportLimited: 'warning',
+  // CJK text emitted with a built-in ZPL face or an unmapped alias: the
+  // printer has no glyphs for it unless regional firmware supplies them.
+  cjkFontMissing: 'warning',
+  // GS1 / UDI semantic checks: expired or near-expiry dates and invalid
+  // application-identifier structure (the barcode still prints).
+  gs1Compliance: 'warning',
   // A rotated QR prints as a static graphic: variable/serial values are baked
   // at export, the printer no longer substitutes them per label.
   qrRotatedStatic: 'warning',

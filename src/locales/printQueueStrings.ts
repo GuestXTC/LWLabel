@@ -28,6 +28,26 @@ const S = {
     'zh-hans': '清除已完成',
     'zh-hant': '清除已完成',
   },
+  pause: {
+    en: 'Pause',
+    'zh-hans': '暂停',
+    'zh-hant': '暫停',
+  },
+  resume: {
+    en: 'Resume',
+    'zh-hans': '继续',
+    'zh-hant': '繼續',
+  },
+  paused: {
+    en: 'paused',
+    'zh-hans': '已暂停',
+    'zh-hant': '已暫停',
+  },
+  pausedHint: {
+    en: 'A job failed — the queue is paused. Check the printer, then resume.',
+    'zh-hans': '打印失败，队列已暂停；检查打印机后点击「继续」。',
+    'zh-hant': '列印失敗，佇列已暫停；檢查印表機後點擊「繼續」。',
+  },
   cancel: {
     en: 'Cancel',
     'zh-hans': '取消',

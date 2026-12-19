@@ -74,6 +74,14 @@ CREATE TABLE printers_cfg (
 );
 `,
   },
+  {
+    version: 2,
+    sql: `
+ALTER TABLE templates ADD COLUMN variant_group TEXT;
+ALTER TABLE templates ADD COLUMN variant_label TEXT;
+CREATE INDEX templates_variant_group ON templates (variant_group);
+`,
+  },
 ];
 
 /** The open handle; every store module takes one of these. */

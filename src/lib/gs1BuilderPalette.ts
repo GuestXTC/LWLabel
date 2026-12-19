@@ -34,7 +34,7 @@ export const GS1_COMMON_AIS: ReadonlySet<string> = new Set([
  *  against the gs1builder locale block. AIs are curated to be modelable and
  *  req-satisfiable so a preset never seeds an unappliable segment. */
 export interface Gs1BuilderPreset {
-  nameKey: "presetShipping" | "presetBatch" | "presetSerial";
+  nameKey: "presetShipping" | "presetBatch" | "presetSerial" | "presetUdi";
   ais: readonly string[];
 }
 
@@ -42,6 +42,7 @@ export const GS1_BUILDER_PRESETS: readonly Gs1BuilderPreset[] = [
   { nameKey: "presetShipping", ais: ["00", "401", "403"] },
   { nameKey: "presetBatch", ais: ["01", "10", "17"] },
   { nameKey: "presetSerial", ais: ["01", "21"] },
+  { nameKey: "presetUdi", ais: ["01", "17", "10", "21"] },
 ];
 
 /** Carriers whose encoder enforces the dictionary's req associations

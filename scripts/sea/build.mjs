@@ -13,6 +13,8 @@ const pkgDir = process.cwd();
 const { values } = parseArgs({
   options: {
     name: { type: "string" },
+    // Entry module relative to the package root; defaults to the server/MCP entrypoint.
+    entry: { type: "string", default: "src/index.ts" },
     // Stop after the CJS bundle, which the container runs with its own node.
     "bundle-only": { type: "boolean", default: false },
     // Node to clone for the target arch, as an env for the CI cross legs.
@@ -47,7 +49,7 @@ const exe = join(outDir, exeName);
 // The server reports the release version from /health.
 const { version } = JSON.parse(readFileSync(join(rootDir, "package.json"), "utf8"));
 runBin("esbuild/bin/esbuild", [
-  join(pkgDir, "src", "index.ts"),
+  join(pkgDir, values.entry),
   "--bundle",
   "--platform=node",
   "--format=cjs",
