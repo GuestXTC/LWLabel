@@ -1,12 +1,44 @@
 {
   "id": "godex-g500",
   "vendor": "Godex",
-  "match": { "driverPattern": "Godex*G500*", "queuePattern": "*G500*" },
-  "pdl": ["zpl", "epl"],
-  "dpi": [203, 300],
+  "match": {
+    "driverPattern": "Godex*G500*",
+    "queuePattern": "*G500*"
+  },
+  "pdl": [
+    "zpl",
+    "epl"
+  ],
+  "dpi": [
+    203,
+    300
+  ],
   "maxWidthMm": 108,
-  "features": { "cutter": true, "peeler": false, "blackMark": true, "rfid": false },
-  "port": { "raw": 9100, "usb": true },
+  "features": {
+    "cutter": true,
+    "peeler": false,
+    "blackMark": true,
+    "rfid": false
+  },
+  "port": {
+    "raw": 9100,
+    "usb": true
+  },
   "rawPassthrough": true,
-  "notes": "支持 ZPL/EPL 双指令集"
+  "notes": "支持 ZPL/EPL 双指令集",
+  "defaults": {
+    "density": 8,
+    "speed": 4
+  },
+  "calibration": {
+    "native": false,
+    "commands": [],
+    "newline": "none",
+    "fallback": "manual"
+  },
+  "status": {
+    "dialect": "zpl",
+    "query": false
+  },
+  "quirks": []
 }

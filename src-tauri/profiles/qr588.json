@@ -1,12 +1,45 @@
 {
   "id": "qr588",
   "vendor": "QR",
-  "match": { "driverPattern": "*QR-588*", "queuePattern": "*QR-588*" },
-  "pdl": ["tspl"],
-  "dpi": [203],
+  "match": {
+    "driverPattern": "*QR-588*",
+    "queuePattern": "*QR-588*"
+  },
+  "pdl": [
+    "tspl"
+  ],
+  "dpi": [
+    203
+  ],
   "maxWidthMm": 72,
-  "features": { "cutter": false, "peeler": false, "blackMark": false, "rfid": false },
-  "port": { "raw": 9100, "usb": true },
+  "features": {
+    "cutter": false,
+    "peeler": false,
+    "blackMark": false,
+    "rfid": false
+  },
+  "port": {
+    "raw": 9100,
+    "usb": true
+  },
   "rawPassthrough": true,
-  "notes": "50X40 / 100X70 标签；TSPL，USB 直连"
+  "notes": "50X40 / 100X70 标签；TSPL，USB 直连",
+  "defaults": {
+    "density": 8,
+    "speed": 4,
+    "gapMm": 2
+  },
+  "calibration": {
+    "native": true,
+    "commands": [
+      "GAPDETECT"
+    ],
+    "newline": "crlf",
+    "fallback": "manual"
+  },
+  "status": {
+    "dialect": "tspl",
+    "query": false
+  },
+  "quirks": []
 }

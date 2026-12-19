@@ -38,12 +38,14 @@ pub fn run(_: PgEnvCleared) {
     })
     .invoke_handler(tauri::generate_handler![
       print::send_zpl_tcp,
+      print::send_raw_tcp,
       print::query_zpl_tcp,
       transport::query_stop,
       print::list_printers,
       print::send_zpl_local,
       print::send_raw_local,
       print::probe_local_printer,
+      print::probe_network_printer,
       gdi::print_gdi_bitmap,
       profiles::list_profiles,
       profiles::resolve_printer_profile,

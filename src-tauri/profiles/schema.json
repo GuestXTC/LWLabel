@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://labelxtcforge.local/profiles/schema.json",
   "title": "LWLabel printer profile",
-  "description": "One device capability table entry: how a printer is recognized, what page description languages it takes, and what the chassis can do.",
+  "description": "One device capability table entry: how a printer is recognized, what page description languages it takes, what the chassis can do, and the protocol defaults the printer doctor uses.",
   "type": "object",
   "additionalProperties": false,
   "required": ["id", "vendor", "match", "pdl", "dpi", "maxWidthMm", "features", "port", "rawPassthrough"],
@@ -52,6 +52,57 @@
       }
     },
     "rawPassthrough": { "type": "boolean", "description": "True when the vendor driver passes RAW bytes untouched." },
+    "defaults": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Default print parameters used by the test page and calibration wizard. User calibration overrides live outside the built-in table.",
+      "properties": {
+        "speed": { "type": "integer", "minimum": 1, "maximum": 20 },
+        "density": { "type": "integer", "minimum": 0, "maximum": 15 },
+        "widthMm": { "type": "number", "exclusiveMinimum": 0 },
+        "heightMm": { "type": "number", "exclusiveMinimum": 0 },
+        "gapMm": { "type": "number", "minimum": 0, "maximum": 25.4 },
+        "offsetXMm": { "type": "number", "minimum": -50, "maximum": 50 },
+        "offsetYMm": { "type": "number", "minimum": -50, "maximum": 50 }
+      }
+    },
+    "calibration": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Native media-sensor calibration sequence. Commands are protocol bytes sent verbatim; a printer that does not implement them falls back to the manual feed-button procedure and software offset.",
+      "required": ["native"],
+      "properties": {
+        "native": { "type": "boolean" },
+        "commands": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 },
+          "description": "Calibration commands in protocol order, e.g. ~JC for ZPL or GAPDETECT for TSPL."
+        },
+        "newline": {
+          "enum": ["none", "crlf"],
+          "description": "Terminator appended to every command. ZPL uses none; TSPL uses crlf."
+        },
+        "fallback": {
+          "enum": ["manual", "none"],
+          "description": "What the wizard offers when the native command is unsupported or fails."
+        }
+      }
+    },
+    "status": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Protocol status dialect the diagnostic layer may query. query=false means the model is not known to answer status commands.",
+      "required": ["dialect", "query"],
+      "properties": {
+        "dialect": { "enum": ["zpl", "tspl", "none"] },
+        "query": { "type": "boolean" }
+      }
+    },
+    "quirks": {
+      "type": "array",
+      "items": { "type": "string", "pattern": "^[a-z0-9-]+$" },
+      "description": "Machine-readable workarounds selected by id. Unknown ids are ignored by the runtime."
+    },
     "notes": { "type": "string" }
   }
 }

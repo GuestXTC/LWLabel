@@ -7,7 +7,7 @@
 | 渠道 | 地址 |
 | --- | --- |
 | GitHub Releases | <https://github.com/GuestXTC/LWLabel/releases/latest> |
-| 当前版本直链 | <https://github.com/GuestXTC/LWLabel/releases/download/v0.0.39/LWLabel_0.0.39_x64-setup.exe> |
+| 当前版本直链 | <https://github.com/GuestXTC/LWLabel/releases/download/v0.0.40/LWLabel_0.0.40_x64-setup.exe> |
 | 更新清单 | <https://github.com/GuestXTC/LWLabel/releases/latest/download/latest.json> |
 | Gitee 仓库 | <https://gitee.com/GuestXTC/LWLabel> |
 
@@ -15,6 +15,7 @@
 
 | 版本 | 安装包 | 主要变更 |
 | --- | --- | --- |
+| 0.0.40（0.40） | `LWLabel_0.0.40_x64-setup.exe` | 打印机档案库、测试页、一键校准与打印诊断：10 个内置设备档案升级到 v2（默认参数、原生校准指令、状态查询、quirks）；按目标 DPI 输出整数点阵测试页并生成 SVG 预览；支持原生 ZPL/TSPL 传感器校准、手动测量回填、按设备保存软件偏移并应用到本地与网络打印；打印诊断覆盖队列、网络连通性、设备档案、通道、校准状态、偏移和协议状态解析；补齐网络 TSPL 测试页（RAW TCP 二进制发送） |
 | 0.0.39（0.38） | `LWLabel_0.0.39_x64-setup.exe` | 修复打开文件后保存目录不对：保存/另存为对话框默认定位到当前打开文件所在目录；打开 `.ddl`、`.json`、裸 ZPL 等不可原位覆盖格式时也会记住来源目录，首次保存默认落在原目录并命名为 `.lw`；补充路径处理与目录回退测试 |
 | 0.0.38（0.37） | `LWLabel_0.0.38_x64-setup.exe` | 移除 Labelary 在线服务：预览选项只保留「已连接的打印机」与内置画布，默认使用内置；删除在线渲染请求、API 地址与密钥设置、同意弹窗、凭据存储及相关 Rust 命令，清理 37 种语言文案与隐私说明；旧会话自动迁移并清理遗留配置 |
 | 0.0.37（0.36） | `LWLabel_0.0.37_x64-setup.exe` | 模板库新增「本地模板」：选择一个本地文件夹即可递归读取目录中的 `.lw` / `.json` 设计作为模板，支持按名称/目录搜索、打开模板；「用当前设计新建模板」与「保存当前设计到此模板」会把 `.lw` 文件直接保存回该目录，子目录自动创建；记住上次目录，桌面端原生选目录并做授权与路径安全校验，Chrome/Edge 网页版走本地文件夹权限 |
