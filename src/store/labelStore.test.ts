@@ -2498,6 +2498,19 @@ describe('dataset', () => {
     expect(state().datasetRowSelection).toBeNull();
   });
 
+  it('selectBatchInputs keeps activeRowIndex pointing at the same record inside the subset', () => {
+    const varId = defined(state().addVariable({ name: 'sku' }));
+    state().loadDataset(sampleResult);
+    state().setColumnMapping({ bindings: { [varId]: 'sku' }, headerSnapshot: ['sku'] });
+    state().setActiveRow(2); // third record, "C3"
+    state().setDatasetRowSelection([0, 2]);
+    // "C3" is now the second row of the narrowed dataset.
+    expect(selectBatchInputs(state())?.dataset.activeRowIndex).toBe(1);
+    // When the active record is outside the subset, the first selected row is used.
+    state().setDatasetRowSelection([0, 1]);
+    expect(selectBatchInputs(state())?.dataset.activeRowIndex).toBe(0);
+  });
+
   it('loadFetchedDataset forces mapping review for a headerless mapping', async () => {
     const varId = defined(state().addVariable({ name: 'sku' }));
     // Headerless CSV mapping, compatible only by column count.

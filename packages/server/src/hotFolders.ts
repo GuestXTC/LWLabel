@@ -1,6 +1,6 @@
 import { copyFile, mkdir, readFile, readdir, rename, stat, unlink, writeFile } from "node:fs/promises";
 import { existsSync } from "node:fs";
-import { basename, dirname, extname, resolve } from "node:path";
+import { basename, dirname, extname, isAbsolute, relative, resolve } from "node:path";
 import { z } from "zod";
 import { exportZpl, schemaToolError, type ToolError } from "@zplab/headless";
 import { parseBatchData, type BatchData } from "./batchData.js";
@@ -114,6 +114,13 @@ interface RuleState {
   last?: HotFolderEvent;
 }
 
+
+/** Whether a path lives inside a watched directory. A plain prefix check would
+ *  treat `<root>/in2/job.zpl` as part of `<root>/in`. */
+function isInsideDir(dir: string, file: string): boolean {
+  const rel = relative(dir, file);
+  return rel !== "" && !rel.startsWith("..") && !isAbsolute(rel);
+}
 
 async function uniquePath(dir: string, name: string): Promise<string> {
   const first = resolve(dir, name);
@@ -257,7 +264,7 @@ export class HotFolderService {
     const pendingByRule = new Map<string, number>();
     for (const [file, state] of this.pending) {
       void state;
-      const rule = this.rules.find((r) => file.startsWith(r.dir));
+      const rule = this.rules.find((r) => isInsideDir(r.dir, file));
       if (rule) pendingByRule.set(rule.id, (pendingByRule.get(rule.id) ?? 0) + 1);
     }
     return this.rules.map((rule) => {
@@ -320,7 +327,7 @@ export class HotFolderService {
         await this.processOne(rule, file);
       }
       for (const file of [...this.pending.keys()]) {
-        if (file.startsWith(rule.dir) && !seen.has(file)) this.pending.delete(file);
+        if (isInsideDir(rule.dir, file) && !seen.has(file)) this.pending.delete(file);
       }
     }
   }

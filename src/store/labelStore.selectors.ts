@@ -220,10 +220,13 @@ export const selectBatchInputs = (
     return acc;
   }, []);
   if (rows.length === 0) return null;
+  // activeRowIndex indexes the narrowed rows, not the original dataset: keep
+  // pointing at the same record when it is selected, else start at the first.
+  const activePosition = selection.indexOf(dataset.activeRowIndex);
   const selectedDataset: Dataset = {
     ...dataset,
     rows,
-    activeRowIndex: Math.max(0, Math.min(dataset.activeRowIndex, rows.length - 1)),
+    activeRowIndex: activePosition >= 0 ? activePosition : 0,
   };
   return { dataset: selectedDataset, mapping: columnMapping };
 };
