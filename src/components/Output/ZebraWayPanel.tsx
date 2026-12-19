@@ -21,7 +21,7 @@ import type { LocalChannel } from "../../lib/printChannel";
 import { applyZplOffset, getPrinterOverride, localPrinterOverrideKey, mmToDotsAtDpi, networkPrinterOverrideKey } from "../../lib/printerOverrides";
 import { printerCommandSet } from "../../lib/tspl";
 import { sendZplServer } from "../../lib/serverPrint";
-import { sendZplUsb, setupUsbAccess } from "../../lib/usbPrint";
+import { requestWebDirectPrinter, sendZplUsb, setupUsbAccess } from "../../lib/usbPrint";
 import { pickerOptions } from "../../hooks/usePrintDevices";
 import type { PrintDeviceLists } from "../../hooks/usePrintWays";
 import { PrinterAddressFields } from "../PrinterSettings/PrinterAddressFields";
@@ -283,6 +283,16 @@ export function ZebraWayPanel({ zpl, way, devices, query, onBeforeSend, onPrintI
     }
   }
 
+  async function handleWebDirectRequest(kind: "usb" | "bluetooth") {
+    setUsbStatus({ type: "idle" });
+    try {
+      const device = await requestWebDirectPrinter(kind);
+      if (device) await usb.refresh();
+    } catch (e) {
+      setUsbStatus({ type: "error", message: errorMessage(e) });
+    }
+  }
+
   const onReadFailure = (failure: PrinterQueryFailure) => {
     if (failure.kind !== "permission_denied") return;
     setUsbNeedsSetup(true);
@@ -371,16 +381,34 @@ export function ZebraWayPanel({ zpl, way, devices, query, onBeforeSend, onPrintI
       sendLabel: usbStatus.type === "sending" ? t.zebraPrint.sending : t.zebraPrint.send,
       sendDisabled: !usb.selectedId || usb.options.length === 0 || usb.loading || usbStatus.type === "sending" || locked,
       status: usbViewStatus,
-      extra: usbNeedsSetup ? (
-        <button
-          onClick={handleUsbSetup}
-          className="px-3 py-1.5 text-xs font-mono rounded border border-border text-muted hover:text-text hover:bg-surface-2 transition-colors"
-        >
-          {t.zebraPrint.usbSetupAccess}
-        </button>
-      ) : (
-        addressCheck(usbStatus.type === "sending")
-      ),
+      extra:
+        printReach.direct === true ? (
+          <div className="flex flex-wrap gap-2">
+            <button
+              onClick={() => { void handleWebDirectRequest("usb"); }}
+              title={`${t.zebraPrint.discover} USB`}
+              className="px-3 py-1.5 text-xs font-mono rounded border border-border text-muted hover:text-text hover:bg-surface-2 transition-colors"
+            >
+              + USB
+            </button>
+            <button
+              onClick={() => { void handleWebDirectRequest("bluetooth"); }}
+              title={`${t.zebraPrint.discover} Bluetooth`}
+              className="px-3 py-1.5 text-xs font-mono rounded border border-border text-muted hover:text-text hover:bg-surface-2 transition-colors"
+            >
+              + Bluetooth
+            </button>
+          </div>
+        ) : usbNeedsSetup ? (
+          <button
+            onClick={handleUsbSetup}
+            className="px-3 py-1.5 text-xs font-mono rounded border border-border text-muted hover:text-text hover:bg-surface-2 transition-colors"
+          >
+            {t.zebraPrint.usbSetupAccess}
+          </button>
+        ) : (
+          addressCheck(usbStatus.type === "sending")
+        ),
     },
     {
       key: "server",

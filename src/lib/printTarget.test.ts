@@ -3,6 +3,7 @@ import { carriesReply, DEFAULT_PRINT_TARGET, effectiveTransport, needsRawChannel
 
 const DESKTOP = { desktop: true, server: false };
 const WEB = { desktop: false, server: false };
+const DIRECT = { desktop: false, server: false, direct: true };
 const SERVED = { desktop: false, server: true };
 
 function storageOf(entries: Record<string, string>) {
@@ -28,11 +29,15 @@ describe("printTarget", () => {
     expect(offeredTransports(DESKTOP, all)).toEqual(["network", "local", "usb"]);
     expect(offeredTransports(SERVED, all)).toEqual(["network", "server"]);
     expect(offeredTransports(SERVED, none)).toEqual(["network"]);
+    // In a browser with WebUSB/Web Bluetooth the direct way stays reachable before pairing.
+    expect(offeredTransports(DIRECT, none)).toEqual(["network", "usb"]);
+    expect(offeredTransports(DIRECT, all)).toEqual(["network", "usb"]);
   });
 
   it("lists the ways a build can ever offer, whatever its device lists hold", () => {
     expect(reachableTransports(WEB)).toEqual(["network"]);
     expect(reachableTransports(DESKTOP)).toEqual(["network", "local", "usb"]);
+    expect(reachableTransports(DIRECT)).toEqual(["network", "usb"]);
     expect(reachableTransports(SERVED)).toEqual(["network", "server"]);
   });
 

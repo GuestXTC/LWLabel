@@ -34,11 +34,14 @@ export function isLikelyZebra(p: UsbPrinter): boolean {
   return p.vendor_id.toLowerCase() === "0a5f";
 }
 
-/** Desktop shell only (web and Windows return nothing). */
+/** Desktop shell or a browser with WebUSB/Web Bluetooth (mobile Chrome/Bluefy). */
 export async function listUsbPrinters(): Promise<UsbPrinter[]> {
-  if (!isDesktopShell) return [];
-  const { invoke } = await import("@tauri-apps/api/core");
-  return await invoke<UsbPrinter[]>("list_usb_printers");
+  if (isDesktopShell) {
+    const { invoke } = await import("@tauri-apps/api/core");
+    return await invoke<UsbPrinter[]>("list_usb_printers");
+  }
+  const { listWebDirectPrinters } = await import("./webDirectPrint");
+  return await listWebDirectPrinters();
 }
 
 /** Desktop guard + lazy Tauri import; a rejection folds into the union's
@@ -56,8 +59,28 @@ async function invokeUsbCommand<R>(
   }
 }
 
-export function sendZplUsb(id: string, zpl: string): Promise<UsbPrintResult> {
-  return invokeUsbCommand<UsbPrintResult>("send_zpl_usb", { device: id, zpl });
+export async function sendZplUsb(id: string, zpl: string): Promise<UsbPrintResult> {
+  if (!isDesktopShell) {
+    const { sendWebDirectPrinter } = await import("./webDirectPrint");
+    return await sendWebDirectPrinter(id, new TextEncoder().encode(zpl));
+  }
+  return await invokeUsbCommand<UsbPrintResult>("send_zpl_usb", { device: id, zpl });
+}
+
+/** Raw bytes (TSPL bitmap, ESC/POS, calibration) over the same direct path. */
+export async function sendRawUsb(id: string, data: Uint8Array): Promise<UsbPrintResult> {
+  if (!isDesktopShell) {
+    const { sendWebDirectPrinter } = await import("./webDirectPrint");
+    return await sendWebDirectPrinter(id, data);
+  }
+  return await invokeUsbCommand<UsbPrintResult>("send_raw_usb", { device: id, data: Array.from(data) });
+}
+
+/** Adds one authorized WebUSB/Web Bluetooth printer from a browser user gesture. */
+export async function requestWebDirectPrinter(kind: "usb" | "bluetooth"): Promise<UsbPrinter | null> {
+  if (isDesktopShell) return null;
+  const { requestWebDirectPrinter: request } = await import("./webDirectPrint");
+  return await request(kind);
 }
 
 export function queryZplUsb(id: string, zpl: string, deadlineMs: number, onChunk: Channel<string>): Promise<UsbQueryResult> {
