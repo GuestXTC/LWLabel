@@ -58,6 +58,10 @@ export interface TemplateStrings {
   localEmpty: string;
   localSelectHint: string;
   localSaveCurrent: string;
+  localUploadToCloud: string;
+  localUploading: string;
+  localUploadedFmt: string;
+  localUploadDesignOnly: string;
   localSavedFmt: string;
   localReadFailedFmt: string;
   localWriteFailedFmt: string;
@@ -131,8 +135,12 @@ const en: TemplateStrings = {
   localNoDir: "No template folder chosen yet. Pick a local folder and its .lw / .json designs will appear here.",
   localUnsupported: "This browser cannot read or write local folders. Use the desktop app or Chrome / Edge.",
   localEmpty: "No templates in this folder yet. Save the current design as the first one.",
-  localSelectHint: "Select a template to open it or overwrite it with the current design.",
+  localSelectHint: "Select a template to open it, upload it to the cloud library, or overwrite it with the current design.",
   localSaveCurrent: "Save current design to this template",
+  localUploadToCloud: "Upload to cloud templates",
+  localUploading: "Uploading…",
+  localUploadedFmt: "Uploaded to cloud templates: {name}",
+  localUploadDesignOnly: "Could not upload: this file is not a valid saved design or raw ZPL. Open legacy .ddl / .xtc files on the canvas and save them as .lw first.",
   localSavedFmt: "Saved to {path}",
   localReadFailedFmt: "Could not read the template: {message}",
   localWriteFailedFmt: "Could not write the template: {message}",
@@ -206,8 +214,12 @@ const zhHans: TemplateStrings = {
   localNoDir: "还没有选择模板目录。选择一个本地文件夹后，其中的 .lw / .json 设计文件会显示在这里。",
   localUnsupported: "当前浏览器不支持读写本地目录，请使用桌面版或 Chrome / Edge。",
   localEmpty: "这个目录里还没有模板。把当前设计存成第一个吧。",
-  localSelectHint: "选择一个模板，可以打开它，或把当前设计保存覆盖它。",
+  localSelectHint: "选择一个模板，可以打开它、上传到云端模板，或用当前设计覆盖它。",
   localSaveCurrent: "保存当前设计到此模板",
+  localUploadToCloud: "上传到云端模板",
+  localUploading: "上传中…",
+  localUploadedFmt: "已上传到云端模板：{name}",
+  localUploadDesignOnly: "无法上传：这不是有效的保存设计或 ZPL 文本。旧版 .ddl / .xtc 请先在画布中打开，再另存为 .lw。",
   localSavedFmt: "已保存到 {path}",
   localReadFailedFmt: "读取模板失败：{message}",
   localWriteFailedFmt: "保存模板失败：{message}",
@@ -281,8 +293,12 @@ const zhHant: TemplateStrings = {
   localNoDir: "還沒有選擇範本目錄。選擇一個本機資料夾後，其中的 .lw / .json 設計檔會顯示在這裡。",
   localUnsupported: "目前瀏覽器不支援讀寫本機目錄，請使用桌面版或 Chrome / Edge。",
   localEmpty: "這個目錄裡還沒有範本。把目前設計存成第一個吧。",
-  localSelectHint: "選擇一個範本，可以開啟它，或把目前設計儲存覆蓋它。",
+  localSelectHint: "選擇一個範本，可以開啟它、上傳到雲端範本，或用目前設計覆蓋它。",
   localSaveCurrent: "儲存目前設計到此範本",
+  localUploadToCloud: "上傳到雲端範本",
+  localUploading: "上傳中…",
+  localUploadedFmt: "已上傳到雲端範本：{name}",
+  localUploadDesignOnly: "無法上傳：這不是有效的儲存設計或 ZPL 文字。舊版 .ddl / .xtc 請先在畫布中開啟，再另存為 .lw。",
   localSavedFmt: "已儲存到 {path}",
   localReadFailedFmt: "讀取範本失敗：{message}",
   localWriteFailedFmt: "儲存範本失敗：{message}",

@@ -1,12 +1,14 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { ArrowPathIcon, FolderOpenIcon, PlusIcon } from "@heroicons/react/24/outline";
+import { ArrowPathIcon, CloudArrowUpIcon, FolderOpenIcon, PlusIcon } from "@heroicons/react/24/outline";
 import { serializeDesign } from "@lwlabel/core/lib/designFile";
 import { useLabelStore } from "../../store/labelStore";
 import type { TemplateStrings } from "../../locales/templateStrings";
 import * as local from "../../lib/localTemplateApi";
 import type { LocalTemplateEntry } from "../../lib/localTemplateApi";
+import * as cloudApi from "../../lib/templateApi";
 import { openDocument } from "../../lib/documentTabs";
 import { openLabelFileText } from "../../lib/openLabelFile";
+import { designFileFromText } from "../../lib/templateImport";
 
 type LoadState = "idle" | "loading" | "ready" | "failed";
 
@@ -39,6 +41,7 @@ export function LocalTemplatePanel({ t, onClose }: { t: TemplateStrings; onClose
   const [query, setQuery] = useState("");
   const [selected, setSelected] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [uploading, setUploading] = useState(false);
   const [notice, setNotice] = useState("");
   const [creating, setCreating] = useState(false);
   const [draftName, setDraftName] = useState("");
@@ -140,6 +143,35 @@ export function LocalTemplatePanel({ t, onClose }: { t: TemplateStrings; onClose
       setNotice(t.localReadFailedFmt.replace("{message}", errorMessage(err)));
     }
     setBusy(false);
+  };
+
+  const uploadEntry = async (entry: LocalTemplateEntry) => {
+    if (!dir) return;
+    setBusy(true);
+    setUploading(true);
+    setNotice("");
+    try {
+      const text = await local.readLocalTemplate(dir, entry.path);
+      const designFile = designFileFromText(text);
+      if (!designFile) {
+        setNotice(t.localUploadDesignOnly);
+      } else {
+        const result = await cloudApi.createTemplate({
+          name: entry.name,
+          folder: entry.folder,
+          designFile,
+        });
+        setNotice(
+          result.kind === "ok"
+            ? t.localUploadedFmt.replace("{name}", result.value.name)
+            : cloudApi.failureText(result, t),
+        );
+      }
+    } catch (err) {
+      setNotice(t.localReadFailedFmt.replace("{message}", errorMessage(err)));
+    }
+    setBusy(false);
+    setUploading(false);
   };
 
   const overwriteEntry = async (entry: LocalTemplateEntry) => {
@@ -320,6 +352,15 @@ export function LocalTemplatePanel({ t, onClose }: { t: TemplateStrings; onClose
                   className="rounded bg-accent px-2.5 py-1 text-xs text-white disabled:opacity-40"
                 >
                   {t.open}
+                </button>
+                <button
+                  type="button"
+                  disabled={busy}
+                  onClick={() => void uploadEntry(selectedRow)}
+                  className="flex items-center gap-1 rounded border border-border px-2.5 py-1 text-xs text-text hover:bg-surface-2 disabled:opacity-40"
+                >
+                  <CloudArrowUpIcon className="h-3.5 w-3.5" />
+                  {uploading ? t.localUploading : t.localUploadToCloud}
                 </button>
                 <button
                   type="button"
