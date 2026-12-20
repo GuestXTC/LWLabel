@@ -12,4 +12,16 @@ describe("desktop CSP", () => {
       expect(fontSrc, `${key} font-src`).toContain("data:");
     }
   });
+
+  it("allows the configured http/https server and printer addresses", () => {
+    const conf = JSON.parse(readFileSync("src-tauri/tauri.conf.json", "utf8"));
+    for (const key of ["csp", "devCsp"]) {
+      const csp: string = conf.app.security[key];
+      const connectSrc = csp.split(";").map((d) => d.trim()).find((d) => d.startsWith("connect-src"));
+      const tokens = (connectSrc ?? "").split(/\s+/);
+      expect(tokens, `${key} connect-src http`).toContain("http:");
+      expect(tokens, `${key} connect-src https`).toContain("https:");
+      expect(tokens, `${key} connect-src ipc`).toContain("ipc:");
+    }
+  });
 });
