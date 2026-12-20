@@ -124,7 +124,7 @@ jobs:
             "$VERSION" "$STAGE/$EXE.sig" "$EXE" "$STAGE/notes.md" "$STAGE/latest.json"
           ls -l "$STAGE"
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: nsis-${{ env.VERSION }}
           path: ${{ runner.temp }}/release/*
