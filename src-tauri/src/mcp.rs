@@ -567,8 +567,7 @@ mod tests {
 
   #[test]
   fn passthrough_line_matches_only_its_own_event_with_an_id() {
-    let raster =
-      r#"{"lwlabelEvent":"rasterRequest","id":7,"dataUrl":"data:image/png;base64,AA","widthDots":8}"#;
+    let raster = r#"{"lwlabelEvent":"rasterRequest","id":7,"dataUrl":"data:image/png;base64,AA","widthDots":8}"#;
     let edit = r#"{"lwlabelEvent":"editRequest","id":9,"operations":[{"op":"remove","id":"a"}]}"#;
     assert_eq!(
       passthrough_request_line(raster, "rasterRequest"),
@@ -579,10 +578,11 @@ mod tests {
       Some(edit.to_string())
     );
     assert!(passthrough_request_line(edit, "rasterRequest").is_none());
-    assert!(
-      passthrough_request_line(r#"{"lwlabelEvent":"designRequest","id":7}"#, "rasterRequest")
-        .is_none()
-    );
+    assert!(passthrough_request_line(
+      r#"{"lwlabelEvent":"designRequest","id":7}"#,
+      "rasterRequest"
+    )
+    .is_none());
     assert!(
       passthrough_request_line(r#"{"lwlabelEvent":"rasterRequest"}"#, "rasterRequest").is_none()
     );
@@ -682,7 +682,10 @@ mod tests {
       design_request_id(r#"{"lwlabelEvent":"designRequest","id":7}"#),
       Some(7)
     );
-    assert_eq!(design_request_id(r#"{"lwlabelEvent":"designRequest"}"#), None);
+    assert_eq!(
+      design_request_id(r#"{"lwlabelEvent":"designRequest"}"#),
+      None
+    );
     assert_eq!(
       design_request_id(r#"{"lwlabelEvent":"openDraft","id":7}"#),
       None

@@ -55,6 +55,53 @@ describe("template routes", () => {
     expect(badVersion.status).toBe(400);
   });
 
+  it("stores only canonical design data and strips crafted payload fields", async () => {
+    const crafted = {
+      ...designFile,
+      payload: "MZ pretend executable",
+      pages: [
+        {
+          ...designFile.pages[0],
+          hidden: "<script>alert(1)</script>",
+          objects: [
+            {
+              id: "t1",
+              type: "text",
+              x: 10,
+              y: 10,
+              rotation: 0,
+              extra: "drop me",
+              props: { content: "HELLO", _gfaCache: "^GFA,999,999,1,FF", evil: "MZ payload" },
+            },
+          ],
+        },
+      ],
+    };
+    const created = await call("POST", "/templates", { name: "clean", designFile: crafted });
+    expect(created.status).toBe(200);
+    const id = created.json.id as string;
+    const detail = await call("GET", `/templates/${id}`);
+    expect(JSON.stringify(detail.json)).not.toContain("pretend");
+    expect(JSON.stringify(detail.json)).not.toContain("script");
+    expect(JSON.stringify(detail.json)).not.toContain("_gfaCache");
+    expect(JSON.stringify(detail.json)).not.toContain("evil");
+    expect(JSON.stringify(detail.json)).toContain("HELLO");
+
+    const added = await call("POST", `/templates/${id}/versions`, { designFile: crafted });
+    expect(added.status).toBe(200);
+    const version = await call("GET", `/templates/${id}/versions/2`);
+    expect(JSON.stringify(version.json)).not.toContain("MZ payload");
+    expect(JSON.stringify(version.json)).toContain("HELLO");
+  });
+
+  it("refuses unknown object types in cloud templates", async () => {
+    const unknown = {
+      ...designFile,
+      pages: [{ objects: [{ id: "x1", type: "virus", x: 0, y: 0, rotation: 0, props: {} }] }],
+    };
+    expect((await call("POST", "/templates", { name: "x", designFile: unknown })).status).toBe(400);
+  });
+
   it("lists newest first and hides archived templates", async () => {
     const a = await create("A");
     await create("B");

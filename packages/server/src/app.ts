@@ -5,6 +5,7 @@ import { cors } from "hono/cors";
 import { HTTPException } from "hono/http-exception";
 import { stream } from "hono/streaming";
 import {
+  canonicalCloudTemplateDesign,
   createDraft,
   createDraftShape,
   designFileEnvelopeSchema,
@@ -18,7 +19,7 @@ import {
   importZplReportSchema,
   INSIDE_DESIGN_FILE,
   INSIDE_OBJECT_ENTRY,
-  parseEnvelope,
+  MAX_CLOUD_TEMPLATE_BYTES,
   patchDesign,
   patchDesignShape,
   schemaResultSchema,
@@ -215,18 +216,19 @@ const designFileSchema = z
   .custom<DesignFileJson>((value) => typeof value === "object" && value !== null && "label" in value)
   .meta({ type: "object", additionalProperties: {}, description: "A LWLabel design file, with its label and pages" });
 
-/** Inputs must be an actual LWLabel label design, not arbitrary JSON or raw ZPL. */
+/** Inputs must be a canonical LWLabel label design, not arbitrary JSON, raw ZPL or binary data. */
 function isLabelDesignFile(value: unknown): value is DesignFileJson {
-  if (!value || typeof value !== "object" || Array.isArray(value)) return false;
-  const parsed = parseEnvelope(value as DesignFileJson);
-  if (!parsed.ok) return false;
-  const { widthMm, heightMm, dpmm } = parsed.value.label;
-  return parsed.value.pages.length > 0 && widthMm > 0 && heightMm > 0 && dpmm > 0;
+  return canonicalCloudTemplateDesign(value).ok;
 }
 
 const designFileInputSchema = designFileSchema.refine(isLabelDesignFile, {
-  message: "designFile must be a valid LWLabel label design with a positive label size and at least one page",
+  message: `designFile must be a valid LWLabel label design (up to ${MAX_CLOUD_TEMPLATE_BYTES} bytes) with a positive label size and at least one page`,
 });
+
+function canonicalTemplateInput<T extends { designFile: DesignFileJson }>(input: T): T | null {
+  const canonical = canonicalCloudTemplateDesign(input.designFile);
+  return canonical.ok ? { ...input, designFile: canonical.value } : null;
+}
 
 const templateSchema = z.object({
   id: z.string(),
@@ -840,7 +842,9 @@ export function createApp({ token, readonlyToken, version, printers, db, corsOri
     return c.json({ templates: listTemplates(db, { folder, q, status }) }, 200);
   });
   app.openapi(templateRoutes.create, (c) => {
-    const made = createTemplate(db, c.req.valid("json"));
+    const input = canonicalTemplateInput(c.req.valid("json"));
+    if (!input) return c.json(toolError("designFile must be a valid LWLabel label design"), 400);
+    const made = createTemplate(db, input);
     audit(c.get("role"), "template.create", "template", made.id, made.name);
     return c.json(made, 200);
   });
@@ -860,7 +864,8 @@ export function createApp({ token, readonlyToken, version, printers, db, corsOri
   app.openapi(templateRoutes.versions, (c) => c.json({ versions: listVersions(db, c.req.valid("param").id) }, 200));
   app.openapi(templateRoutes.addVersion, (c) => {
     const { id } = c.req.valid("param");
-    const input = c.req.valid("json");
+    const input = canonicalTemplateInput(c.req.valid("json"));
+    if (!input) return c.json(toolError("designFile must be a valid LWLabel label design"), 400);
     const made = addVersion(db, id, input);
     audit(c.get("role"), "template.version", "template", id, `v${made.version}${input.note ? `: ${input.note}` : ""}`, input.author ?? null);
     return c.json(made, 200);

@@ -308,7 +308,7 @@ export function reconstructLegacyHeads(pages: DesignFilePage[], label?: { jmDens
   });
 }
 
-interface SerializedDesign {
+export interface SerializedDesign {
   schemaVersion: number;
   label: LabelConfig;
   pages: DesignFilePage[];

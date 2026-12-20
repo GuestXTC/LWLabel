@@ -40,6 +40,13 @@ export {
   patchOperationsSchema,
   type PatchOp,
 } from "./patchOps.js";
+export {
+  canonicalCloudTemplateDesign,
+  canonicalCloudTemplateDesignFromText,
+  MAX_CLOUD_TEMPLATE_BYTES,
+  type CloudTemplateDesignError,
+  type CloudTemplateDesignResult,
+} from "@lwlabel/core/lib/cloudTemplateDesign";
 export { reportFor, type BoundReport } from "./report.js";
 export {
   PREFLIGHT_RULES,

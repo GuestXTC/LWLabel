@@ -13,6 +13,7 @@ export const LOCAL_TEMPLATE_DIR_KEY = "zpl-local-template-dir";
 
 const MAX_DEPTH = 4;
 const MAX_FILES = 1000;
+export const MAX_LOCAL_TEMPLATE_FILE_BYTES = 20 * 1024 * 1024;
 const TEMPLATE_EXTENSIONS = new Set(["lw", "json"]);
 const WINDOWS_RESERVED = /^(con|prn|aux|nul|com[1-9]|lpt[1-9])$/i;
 
@@ -315,6 +316,7 @@ async function listBrowserTemplates(root: BrowserDirectoryHandle): Promise<Local
       } else if (isLocalTemplateFileName(entry.name)) {
         try {
           const file = await entry.getFile();
+          if (file.size > MAX_LOCAL_TEMPLATE_FILE_BYTES) continue;
           files.push({ path: [...prefix, entry.name].join("/"), text: await file.text(), modifiedMs: file.lastModified });
         } catch {
           // Skip files the browser refuses to read; keep the rest of the folder usable.
@@ -344,7 +346,9 @@ async function browserFileHandle(root: BrowserDirectoryHandle, relative: string)
 export async function readLocalTemplate(dir: string, path: string): Promise<string> {
   if (isDesktopShell) return invoke<string>("read_local_template", { dir, path });
   const handle = await browserFileHandle(await requireBrowserDir(), path);
-  return (await handle.getFile()).text();
+  const file = await handle.getFile();
+  if (file.size > MAX_LOCAL_TEMPLATE_FILE_BYTES) throw new Error("Template file is too large.");
+  return file.text();
 }
 
 export async function writeLocalTemplate(dir: string, path: string, text: string): Promise<void> {
