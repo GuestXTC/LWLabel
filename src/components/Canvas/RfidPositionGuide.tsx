@@ -5,7 +5,7 @@ import {
   RFID_POSITION_DEFAULT,
   rfidPositionOf,
   rfidPositionValue,
-} from "@zplab/core/lib/rfidPosition";
+} from "@lwlabel/core/lib/rfidPosition";
 import { useLabelStore } from "../../store/labelStore";
 import { CAPTURE_CHROME } from "../../lib/canvasImage";
 

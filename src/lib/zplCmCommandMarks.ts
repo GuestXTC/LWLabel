@@ -1,6 +1,6 @@
 import { RangeSetBuilder, type Extension } from '@codemirror/state';
 import { Decoration, EditorView, type DecorationSet } from '@codemirror/view';
-import { catalogRow } from '@zplab/core/catalog';
+import { catalogRow } from '@lwlabel/core/catalog';
 import { commandOccurrences } from './zplLanguage';
 
 const MARK = Decoration.mark({ class: 'cm-zplCommandMatch' });

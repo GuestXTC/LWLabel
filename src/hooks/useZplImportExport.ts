@@ -6,14 +6,14 @@ import {
   selectCanBatchExport,
   useLabelStore,
 } from "../store/labelStore";
-import { generateMultiPageZPL } from "@zplab/core/lib/zplGenerator";
+import { generateMultiPageZPL } from "@lwlabel/core/lib/zplGenerator";
 import { sendZpl } from "../lib/sendZpl";
 import { generateSetupScript, setupFormatBlocks } from "../lib/zplSetupScript";
 import { printErrorMessage, printLabel, printReplaced } from "../lib/printSheet";
 import { saveTextFile, saveErrorMessage, ZPL_SAVE_FILTERS } from "../lib/fileDialogs";
 import { saveLabelImage } from "../lib/saveLabelImage";
 import { currentPageLabel } from "../store/labelStore.selectors";
-import { buildActiveRow } from "@zplab/core/lib/variableBinding";
+import { buildActiveRow } from "@lwlabel/core/lib/variableBinding";
 import { renderLabelImageUrl, renderLabelMono } from "../lib/labelImage";
 import { tsplFromMono } from "../lib/tspl";
 import { dotsAt, packDibRows, scaleMono } from "../lib/localBitmap";

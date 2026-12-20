@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
-import { deriveBlockTextPatch, FB_DEFAULTS } from "@zplab/core/lib/textBlock";
-import { getEntry } from "@zplab/core/registry";
-import type { TextProps } from "@zplab/core/registry/text";
+import { deriveBlockTextPatch, FB_DEFAULTS } from "@lwlabel/core/lib/textBlock";
+import { getEntry } from "@lwlabel/core/registry";
+import type { TextProps } from "@lwlabel/core/registry/text";
 
 const H = 30;
 const W = 0;

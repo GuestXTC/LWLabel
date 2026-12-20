@@ -4,8 +4,8 @@ import { render, cleanup } from "@testing-library/react";
 import { Stage, Layer } from "react-konva";
 import type Konva from "konva";
 import { BarcodeObject } from "./BarcodeObject";
-import type { LeafObject } from "@zplab/core/registry";
-import type { LabelObject } from "@zplab/core/types/Group";
+import type { LeafObject } from "@lwlabel/core/registry";
+import type { LabelObject } from "@lwlabel/core/types/Group";
 import { stubKonvaCanvas2d } from "../../test/helpers";
 
 beforeAll(stubKonvaCanvas2d);

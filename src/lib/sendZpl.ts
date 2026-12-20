@@ -1,6 +1,6 @@
-import { generateBatchZpl, generateMultiPageZPL } from "@zplab/core/lib/zplGenerator";
-import { zplForExport } from "@zplab/core/lib/zplLabelMeta";
-import { recallOnlyPath } from "@zplab/core/lib/storedFormat";
+import { generateBatchZpl, generateMultiPageZPL } from "@lwlabel/core/lib/zplGenerator";
+import { zplForExport } from "@lwlabel/core/lib/zplLabelMeta";
+import { recallOnlyPath } from "@lwlabel/core/lib/storedFormat";
 import {
   currentObjects,
   currentPageLabel,

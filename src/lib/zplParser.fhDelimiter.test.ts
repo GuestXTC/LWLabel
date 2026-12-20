@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { getObjectStringContent } from '@zplab/core/lib/variableBinding';
+import { getObjectStringContent } from '@lwlabel/core/lib/variableBinding';
 import { findingsOf, parseSingle } from '../test/helpers';
 
 // ZD230-measured (2026-09-14): `^FH` followed by a line break still decodes the next ^FD with

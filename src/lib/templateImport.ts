@@ -1,5 +1,5 @@
-import { serializeDesign } from "@zplab/core/lib/designFile";
-import { importZplText, routeSetupCommands } from "@zplab/core/lib/zplImportService";
+import { serializeDesign } from "@lwlabel/core/lib/designFile";
+import { importZplText, routeSetupCommands } from "@lwlabel/core/lib/zplImportService";
 import { classifyLabelFile } from "./openLabelFile";
 import { useLabelStore } from "../store/labelStore";
 

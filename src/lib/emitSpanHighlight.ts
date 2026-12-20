@@ -1,4 +1,4 @@
-import type { EmitSpan } from "@zplab/core/lib/zplGenerator";
+import type { EmitSpan } from "@lwlabel/core/lib/zplGenerator";
 
 /** Zero-based line indices of `text` that the given objects' spans touch. */
 export function spanCoveredLines(

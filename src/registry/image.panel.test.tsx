@@ -1,23 +1,23 @@
 // @vitest-environment jsdom
 import { describe, it, expect, afterEach, beforeEach, vi } from "vitest";
 import { render, cleanup, act, fireEvent, waitFor } from "@testing-library/react";
-import { putImage, removeImage } from "@zplab/core/lib/imageCache";
+import { putImage, removeImage } from "@lwlabel/core/lib/imageCache";
 
 // jsdom loads no image, so a real encode would sit out the 15 s decode timeout.
-vi.mock("@zplab/core/lib/imageToZpl", async (importOriginal) => {
+vi.mock("@lwlabel/core/lib/imageToZpl", async (importOriginal) => {
   const real = await importOriginal<typeof ImageToZpl>();
   return { ...real, imageToGFA: vi.fn(async () => ({ zpl: "^GFA,4,4,1,00FFFF00" })) };
 });
-import type * as ImageToZpl from "@zplab/core/lib/imageToZpl";
+import type * as ImageToZpl from "@lwlabel/core/lib/imageToZpl";
 import { imagePanel } from "./image.panel";
 import { useLabelStore } from "../store/labelStore";
-import type { ImageProps } from "@zplab/core/registry/image";
-import type { LabelObjectBase } from "@zplab/core/types/LabelObject";
-import type * as ImageRegistry from "@zplab/core/registry/image";
-import { ObjectRegistry } from "@zplab/core/registry";
+import type { ImageProps } from "@lwlabel/core/registry/image";
+import type { LabelObjectBase } from "@lwlabel/core/types/LabelObject";
+import type * as ImageRegistry from "@lwlabel/core/registry/image";
+import { ObjectRegistry } from "@lwlabel/core/registry";
 
 const { verdict } = vi.hoisted(() => ({ verdict: vi.fn<() => { fit: "tooLarge" | "unshippable" } | undefined>(() => undefined) }));
-vi.mock("@zplab/core/registry/image", async (importOriginal) => {
+vi.mock("@lwlabel/core/registry/image", async (importOriginal) => {
   const real = await importOriginal<typeof ImageRegistry>();
   return { ...real, setupGraphicOf: (p: Parameters<typeof real.setupGraphicOf>[0]) => verdict() ?? real.setupGraphicOf(p) };
 });

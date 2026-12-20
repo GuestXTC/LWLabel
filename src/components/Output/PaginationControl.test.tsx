@@ -5,7 +5,7 @@ import { PaginationControl } from "./PaginationControl";
 import { useGlobalShortcuts } from "../../hooks/useGlobalShortcuts";
 import { useLabelStore } from "../../store/labelStore";
 import { fallbackTranslations as en } from "../../locales";
-import type { Page } from "@zplab/core/types/Group";
+import type { Page } from "@lwlabel/core/types/Group";
 
 afterEach(cleanup);
 

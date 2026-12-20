@@ -9,8 +9,8 @@ import {
   type PrintFormField,
   type PrintFormFieldType,
   PRINT_FORM_FIELD_TYPES,
-} from '@zplab/core/types/PrintForm';
-import { availableVariablesForForm } from '@zplab/core/lib/printForm';
+} from '@lwlabel/core/types/PrintForm';
+import { availableVariablesForForm } from '@lwlabel/core/lib/printForm';
 import { useLabelStore } from '../../store/labelStore';
 import { DialogShell } from '../ui/DialogShell';
 import { inputCls, primaryButtonCls } from '../ui/formStyles';

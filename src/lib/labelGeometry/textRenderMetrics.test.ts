@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
-import { computeTextRenderMetrics, getTextRenderMetrics } from "@zplab/core/lib/labelGeometry/textRenderMetrics";
-import type { LabelObject } from "@zplab/core/types/Group";
-import type { LabelConfig } from "@zplab/core/types/LabelConfig";
+import { computeTextRenderMetrics, getTextRenderMetrics } from "@lwlabel/core/lib/labelGeometry/textRenderMetrics";
+import type { LabelObject } from "@lwlabel/core/types/Group";
+import type { LabelConfig } from "@lwlabel/core/types/LabelConfig";
 
 const textObj = (fontId?: string): LabelObject =>
   ({
@@ -87,7 +87,7 @@ describe("computeTextRenderMetrics fontStyle", () => {
         content: "X", fontHeight: 30, fontWidth: 0, printerFontName: "MISSING.TTF",
       }).fontStyle,
     ).toBe("bold");
-    const { loadFontBytes, removeFont } = await import("@zplab/core/lib/fontCache");
+    const { loadFontBytes, removeFont } = await import("@lwlabel/core/lib/fontCache");
     await loadFontBytes(new Uint8Array([1, 2, 3]), "DINALTERNATE.TTF");
     try {
       expect(

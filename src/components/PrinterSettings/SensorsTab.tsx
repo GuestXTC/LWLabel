@@ -8,8 +8,8 @@ import {
   SENSOR_SLOTS,
   type SensorSlotField,
   XS_SLOTS,
-} from "@zplab/core/types/PrinterProfile";
-import { YES_NO_VALUES } from "@zplab/core/types/typeHelpers";
+} from "@lwlabel/core/types/PrinterProfile";
+import { YES_NO_VALUES } from "@lwlabel/core/types/typeHelpers";
 import {
   BoundedIntControl,
   ZplBoundedIntInput,

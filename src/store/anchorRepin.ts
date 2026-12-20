@@ -1,9 +1,9 @@
-import type { LabelObject } from "@zplab/core/types/Group";
-import type { ObjectChanges } from "@zplab/core/types/LabelObject";
-import { anchorRepin as coreAnchorRepin, type BarcodeFootprint } from "@zplab/core/lib/anchorRepin";
-import type { PageLabel } from "@zplab/core/types/LabelConfig";
-import type { Variable } from "@zplab/core/types/Variable";
-import type { TextSources } from "@zplab/core/lib/textSource";
+import type { LabelObject } from "@lwlabel/core/types/Group";
+import type { ObjectChanges } from "@lwlabel/core/types/LabelObject";
+import { anchorRepin as coreAnchorRepin, type BarcodeFootprint } from "@lwlabel/core/lib/anchorRepin";
+import type { PageLabel } from "@lwlabel/core/types/LabelConfig";
+import type { Variable } from "@lwlabel/core/types/Variable";
+import type { TextSources } from "@lwlabel/core/lib/textSource";
 
 /** The page and variables a probe measures under when they differ from the canvas's. */
 export interface ProbeCtx {

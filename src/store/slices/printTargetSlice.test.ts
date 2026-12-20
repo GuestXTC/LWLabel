@@ -1,7 +1,7 @@
 import { describe, expect, it, vi, afterEach } from "vitest";
 import { useLabelStore } from "../labelStore";
 import { DEFAULT_PRINT_TARGET } from "../../lib/printTarget";
-import type { PrinterBinding } from "@zplab/core/types/PrinterBinding";
+import type { PrinterBinding } from "@lwlabel/core/types/PrinterBinding";
 import { listLocalPrinters } from "../../lib/localPrint";
 import { listUsbPrinters } from "../../lib/usbPrint";
 

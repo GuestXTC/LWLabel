@@ -1,5 +1,5 @@
 import { iconLibraryTitle, LIBRARY_ICONS, type LibraryIcon } from '../../registry/iconLibrary';
-import { iconStrokeDots } from '@zplab/core/lib/vectorRaster';
+import { iconStrokeDots } from '@lwlabel/core/lib/vectorRaster';
 import { useLabelStore, currentPageLabel } from '../../store/labelStore';
 
 interface IconText { title: string; hint: string; close: string }

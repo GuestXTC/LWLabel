@@ -1,6 +1,6 @@
 import { useT } from "../../hooks/useT";
 import { useLabelStore } from "../../store/labelStore";
-import { BACKFEED_PERCENT_VALUES, BACKFEED_SEQUENCE_VALUES, MAX_LABEL_LENGTH_RANGE, SLEW_DOT_ROWS_RANGE, MEDIA_FEED_VALUES, MEDIA_MODE_VALUES, MEDIA_TRACKING_VALUES, MEDIA_TYPE_VALUES, isBackfeedSequence, type BackfeedPercent, type BackfeedSequence, type MediaFeedMode, type MediaMode, type MediaTracking, type MediaType } from "@zplab/core/types/LabelConfig";
+import { BACKFEED_PERCENT_VALUES, BACKFEED_SEQUENCE_VALUES, MAX_LABEL_LENGTH_RANGE, SLEW_DOT_ROWS_RANGE, MEDIA_FEED_VALUES, MEDIA_MODE_VALUES, MEDIA_TRACKING_VALUES, MEDIA_TYPE_VALUES, isBackfeedSequence, type BackfeedPercent, type BackfeedSequence, type MediaFeedMode, type MediaMode, type MediaTracking, type MediaType } from "@lwlabel/core/types/LabelConfig";
 import { RegionFocus } from "./printerIllustration";
 import {
   ZplBoundedIntInput,

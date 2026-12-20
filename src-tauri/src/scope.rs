@@ -225,7 +225,7 @@ mod tests {
   use super::*;
 
   fn scratch(name: &str) -> PathBuf {
-    let dir = std::env::temp_dir().join("zplab-path-grants");
+    let dir = std::env::temp_dir().join("lwlabel-path-grants");
     std::fs::create_dir_all(&dir).unwrap();
     let file = dir.join(name);
     std::fs::write(&file, b"x").unwrap();
@@ -252,7 +252,7 @@ mod tests {
       .parent()
       .unwrap()
       .join("..")
-      .join("zplab-path-grants")
+      .join("lwlabel-path-grants")
       .join("granted.db");
     assert!(grants.is_granted(&dodged.to_string_lossy()));
     assert!(!grants.is_granted(&scratch("other.db").to_string_lossy()));
@@ -263,7 +263,7 @@ mod tests {
     let file = scratch("reloaded.db");
     let canon = canon(&file).unwrap();
     let store = std::env::temp_dir()
-      .join("zplab-path-grants")
+      .join("lwlabel-path-grants")
       .join("store.json");
     let mut set = HashSet::new();
     set.insert(canon);
@@ -298,7 +298,7 @@ mod tests {
       .parent()
       .unwrap()
       .join("..")
-      .join("zplab-path-grants")
+      .join("lwlabel-path-grants")
       .join("same.db");
     assert!(same_file(
       &file.to_string_lossy(),
@@ -348,7 +348,7 @@ mod tests {
       .parent()
       .unwrap()
       .join("..")
-      .join("zplab-path-grants")
+      .join("lwlabel-path-grants")
       .join("shared.db");
     // A sibling profile under another spelling of the same live file.
     assert!(still_referenced(

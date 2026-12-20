@@ -1,11 +1,11 @@
 import { useState } from 'react';
-import type { PrintFormDefinition, PrintFormField } from '@zplab/core/types/PrintForm';
+import type { PrintFormDefinition, PrintFormField } from '@lwlabel/core/types/PrintForm';
 import {
   initialFormAnswers,
   validateFormAnswers,
   type FormAnswers,
-} from '@zplab/core/lib/printForm';
-import type { Variable } from '@zplab/core/types/Variable';
+} from '@lwlabel/core/lib/printForm';
+import type { Variable } from '@lwlabel/core/types/Variable';
 import { inputCls, primaryButtonCls } from '../ui/formStyles';
 import { printFormStrings } from '../../locales/printFormStrings';
 import { useLabelStore } from '../../store/labelStore';

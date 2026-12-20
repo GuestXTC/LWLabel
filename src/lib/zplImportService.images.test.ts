@@ -1,13 +1,13 @@
 import { describe, it, expect, vi } from 'vitest';
-import { parseZPL } from '@zplab/core/lib/zplParser';
-import { importZplText } from '@zplab/core/lib/zplImportService';
-import { getAllImages, getImage } from '@zplab/core/lib/imageCache';
+import { parseZPL } from '@lwlabel/core/lib/zplParser';
+import { importZplText } from '@lwlabel/core/lib/zplImportService';
+import { getAllImages, getImage } from '@lwlabel/core/lib/imageCache';
 import { exportPrinterImpact } from './exportImpact';
-import type * as ImageCache from '@zplab/core/lib/imageCache';
-import type * as ImportReport from '@zplab/core/lib/importReport';
+import type * as ImageCache from '@lwlabel/core/lib/imageCache';
+import type * as ImportReport from '@lwlabel/core/lib/importReport';
 
 const { owners, boom } = vi.hoisted(() => ({ owners: { staged: [] as string[], released: [] as string[] }, boom: { on: false } }));
-vi.mock('@zplab/core/lib/imageCache', async (importOriginal) => {
+vi.mock('@lwlabel/core/lib/imageCache', async (importOriginal) => {
   const real = await importOriginal<typeof ImageCache>();
   return {
     ...real,
@@ -15,7 +15,7 @@ vi.mock('@zplab/core/lib/imageCache', async (importOriginal) => {
     releaseStaged: (owner: string) => { owners.released.push(owner); real.releaseStaged(owner); },
   };
 });
-vi.mock('@zplab/core/lib/importReport', async (importOriginal) => {
+vi.mock('@lwlabel/core/lib/importReport', async (importOriginal) => {
   const real = await importOriginal<typeof ImportReport>();
   return { ...real, reportOf: (...args: Parameters<typeof real.reportOf>) => { if (boom.on) throw new Error('boom'); return real.reportOf(...args); } };
 });

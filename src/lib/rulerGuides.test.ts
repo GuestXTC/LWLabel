@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import type { ViewRotation } from "@zplab/core/registry/rotation";
+import type { ViewRotation } from "@lwlabel/core/registry/rotation";
 import { guideMmOnDot, guideNear, guideSnapLinesDots, guideSnapLinesStage, guidesAfterDrop, guidesAfterEdit, guideToStage, stageRulerGuides, stageToGuide, withGuide, withoutGuide, NO_RULER_GUIDES, type RulerGuideView } from "./rulerGuides";
 import { axisReversal, isAxisSwapped } from "../components/Canvas/rotationGeometry";
 import { rulerReadingMm } from "../components/Canvas/rulerGeometry";

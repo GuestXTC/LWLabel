@@ -1,5 +1,5 @@
 import { createHash, randomUUID } from "node:crypto";
-import type { DesignFileJson } from "@zplab/headless";
+import type { DesignFileJson } from "@lwlabel/headless";
 import type { Db } from "./db.js";
 
 export type TemplateStatus = "draft" | "approved" | "archived";

@@ -16,7 +16,7 @@ import {
   SERIAL_PROTOCOL_VALUES,
   SERIAL_STOP_BITS_VALUES,
   type PrinterProfile,
-} from "@zplab/core/types/PrinterProfile";
+} from "@lwlabel/core/types/PrinterProfile";
 import { ZplCommandLabel, ZplEnumSubCustomSelect, ZplField, ZplFieldHint } from "./zplFieldPrimitives";
 import { fieldGridCols, fieldGridCell } from "../ui/formStyles";
 

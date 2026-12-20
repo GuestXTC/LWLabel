@@ -32,7 +32,7 @@ export function exportPrintRows(rows: readonly Row[], t: PrintJobsStrings): Prom
       .map(cell)
       .join(","),
   );
-  const name = `zplab-print-log-${new Date().toISOString().slice(0, 10)}.csv`;
+  const name = `lwlabel-print-log-${new Date().toISOString().slice(0, 10)}.csv`;
   return saveTextFile([head, ...lines].join("\n"), {
     filename: name,
     filters: [{ name: "CSV", extensions: ["csv"], mimeType: "text/csv" }],

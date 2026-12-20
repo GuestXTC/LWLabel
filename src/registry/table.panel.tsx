@@ -3,10 +3,10 @@ import { useLabelStore } from '../store/labelStore';
 import { labelCls } from '../components/Properties/styles';
 import { SectionCard } from '../components/Properties/SectionCard';
 import { inputCls } from '../components/ui/formStyles';
-import type { TableProps } from '@zplab/core/registry/table';
-import { colWidthsOf, rowHeightsOf, tableSize } from '@zplab/core/lib/tableGeometry';
-import { effectiveDpmm } from '@zplab/core/types/LabelConfig';
-import { dotsToUnit, unitLabel, unitToMm } from '@zplab/core/lib/units';
+import type { TableProps } from '@lwlabel/core/registry/table';
+import { colWidthsOf, rowHeightsOf, tableSize } from '@lwlabel/core/lib/tableGeometry';
+import { effectiveDpmm } from '@lwlabel/core/types/LabelConfig';
+import { dotsToUnit, unitLabel, unitToMm } from '@lwlabel/core/lib/units';
 import { currentPageLabel } from '../store/labelStore.selectors';
 import { objectEditorStrings } from '../locales/objectEditorStrings';
 

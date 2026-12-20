@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { ArrowPathIcon, FolderOpenIcon, PlusIcon } from "@heroicons/react/24/outline";
-import { serializeDesign } from "@zplab/core/lib/designFile";
+import { serializeDesign } from "@lwlabel/core/lib/designFile";
 import { useLabelStore } from "../../store/labelStore";
 import type { TemplateStrings } from "../../locales/templateStrings";
 import * as local from "../../lib/localTemplateApi";

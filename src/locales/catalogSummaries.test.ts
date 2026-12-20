@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { ZPL_COMMANDS, commandId } from "@zplab/core/catalog";
+import { ZPL_COMMANDS, commandId } from "@lwlabel/core/catalog";
 import { LOCALE_CODES } from ".";
 import { CATALOG_SUMMARY_LOCALES, loadCatalogSummaries } from "./catalogSummaries";
 import { referenceHash, referenceTokens, textHash } from "../../scripts/catalog-reference-hash.mjs";

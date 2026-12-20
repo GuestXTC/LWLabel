@@ -1,8 +1,8 @@
 import { describe, it, expect } from "vitest";
 
-import { ObjectRegistry, type LeafObject } from "@zplab/core/registry";
-import type { PageLabel } from "@zplab/core/types/LabelConfig";
-import { barBoxDots, objectBoundsDots } from "@zplab/core/lib/objectBounds";
+import { ObjectRegistry, type LeafObject } from "@lwlabel/core/registry";
+import type { PageLabel } from "@lwlabel/core/types/LabelConfig";
+import { barBoxDots, objectBoundsDots } from "@lwlabel/core/lib/objectBounds";
 import { computeAlignDeltas } from "./align";
 import { buildAlignSelection } from "./alignSelection";
 

@@ -2,7 +2,7 @@
 import { describe, it, expect, afterEach } from "vitest";
 import { useState } from "react";
 import { render, cleanup, fireEvent } from "@testing-library/react";
-import type { LabelConfig } from "@zplab/core/types/LabelConfig";
+import type { LabelConfig } from "@lwlabel/core/types/LabelConfig";
 import { AcrossFields } from "./AcrossFields";
 
 afterEach(cleanup);

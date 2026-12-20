@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { parseStoragePath, formatStoragePath, recallCandidates, recallKeys, sanitizeStorageName, storageKey, storedFormatKey, storagePathMatcher, storageRefMatchesPath, uploadedGraphicPath } from "@zplab/core/lib/storagePath";
+import { parseStoragePath, formatStoragePath, recallCandidates, recallKeys, sanitizeStorageName, storageKey, storedFormatKey, storagePathMatcher, storageRefMatchesPath, uploadedGraphicPath } from "@lwlabel/core/lib/storagePath";
 
 describe("storagePath", () => {
   it("parses device:name without extension", () => {

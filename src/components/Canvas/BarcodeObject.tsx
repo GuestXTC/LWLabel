@@ -2,11 +2,11 @@ import React, { useEffect } from "react";
 import { useNodeDraggable } from "./hooks/useNodeDraggable";
 import { Image as KImage, Group, Rect, Shape, Text } from "react-konva";
 import { HriOverlay } from "./hriOverlayNode";
-import { BARCODE_1D_TYPES, ObjectRegistry, getEntry, isGs1Active, objectResolvesCtrl } from "@zplab/core/registry";
-import { dotsToPx, mmToDots, pxToDots } from "@zplab/core/lib/coordinates";
-import { barcodeFtAnchorOffset, qrPrintsAsGraphic, rightAnchorShiftDots } from "@zplab/core/lib/objectBounds";
-import { qrByHeight } from "@zplab/core/registry/qrcode";
-import { designIdOf } from "@zplab/core/lib/repeatCopyId";
+import { BARCODE_1D_TYPES, ObjectRegistry, getEntry, isGs1Active, objectResolvesCtrl } from "@lwlabel/core/registry";
+import { dotsToPx, mmToDots, pxToDots } from "@lwlabel/core/lib/coordinates";
+import { barcodeFtAnchorOffset, qrPrintsAsGraphic, rightAnchorShiftDots } from "@lwlabel/core/lib/objectBounds";
+import { qrByHeight } from "@lwlabel/core/registry/qrcode";
+import { designIdOf } from "@lwlabel/core/lib/repeatCopyId";
 import { useColorScheme, CANVAS_WARNING } from "../../hooks/useColorScheme";
 import { useFontCacheVersion } from "../../hooks/useFontCacheVersion";
 import { editHandlers, selectionHandlers, useBlankFieldWarns, PLACEHOLDER_DASH, PLACEHOLDER_STROKE_PX, type KonvaObjectProps } from "./konvaObjectProps";
@@ -21,17 +21,17 @@ import {
   type BarcodeDisplaySize,
   type EanUpcType,
 } from "./bwipHelpers";
-import { resolveHriAbove, gs1HriFontDots, hriText } from "@zplab/core/lib/barcodeHri";
-import { gs1CarrierFor, planGs1Fd } from "@zplab/core/lib/gs1Plan";
-import type { HriFormatProps } from "@zplab/core/types/ZplEmit";
-import { isBlankBarcodeContent } from "@zplab/core/registry/contentSpec";
-import { placeholderContentFor, samplePropsFor } from "@zplab/core/registry/placeholderContent";
-import { getObjectStringContent } from "@zplab/core/lib/variableBinding";
-import { hasTemplateMarkers } from "@zplab/core/lib/fnTemplate";
-import { hasControlMarkers } from "@zplab/core/types/controlKey";
-import { stripHriControlBytes } from "@zplab/core/registry/hriFormatters";
-import { objectRotation } from "@zplab/core/registry/rotation";
-import { maxicodeScmOwnedByPreflight, type MaxicodeProps } from "@zplab/core/registry/maxicode";
+import { resolveHriAbove, gs1HriFontDots, hriText } from "@lwlabel/core/lib/barcodeHri";
+import { gs1CarrierFor, planGs1Fd } from "@lwlabel/core/lib/gs1Plan";
+import type { HriFormatProps } from "@lwlabel/core/types/ZplEmit";
+import { isBlankBarcodeContent } from "@lwlabel/core/registry/contentSpec";
+import { placeholderContentFor, samplePropsFor } from "@lwlabel/core/registry/placeholderContent";
+import { getObjectStringContent } from "@lwlabel/core/lib/variableBinding";
+import { hasTemplateMarkers } from "@lwlabel/core/lib/fnTemplate";
+import { hasControlMarkers } from "@lwlabel/core/types/controlKey";
+import { stripHriControlBytes } from "@lwlabel/core/registry/hriFormatters";
+import { objectRotation } from "@lwlabel/core/registry/rotation";
+import { maxicodeScmOwnedByPreflight, type MaxicodeProps } from "@lwlabel/core/registry/maxicode";
 import { rotatedGroupTransform } from "./rotatedGroupTransform";
 import { buildEanUpcDigitOverlay } from "./eanUpcDigitNodes";
 import { buildCode1dStartStopGlyphs } from "./code1dHriOverlay";
@@ -47,7 +47,7 @@ import {
   EAN_TEXT_ZONE_DOTS,
   EAN_UPC_TYPES,
   QR_FT_MODULE_OFFSET,
-} from "@zplab/core/lib/bwipConstants";
+} from "@lwlabel/core/lib/bwipConstants";
 
 /** Resolve a registry value that may be a constant or a function of
  *  moduleWidth. Mirrors the pattern formatHri uses for content. */

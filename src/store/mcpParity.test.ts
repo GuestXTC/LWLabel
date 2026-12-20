@@ -3,13 +3,13 @@ import bwipjs from "bwip-js/generic";
 import { applyObjectChanges } from "./labelStore.internals";
 import { useLabelStore } from "./labelStore";
 import { registerBarcodeWidthProber, unregisterBarcodeWidthProber } from "./anchorRepin";
-import { measureBarcodeFootprintDotsWith, resolveForMeasure, type BwipEngine } from "@zplab/core/lib/barcodeDims";
-import type { LeafObject } from "@zplab/core/registry";
-import type { LabelObject } from "@zplab/core/types/Group";
-import type { Variable } from "@zplab/core/types/Variable";
+import { measureBarcodeFootprintDotsWith, resolveForMeasure, type BwipEngine } from "@lwlabel/core/lib/barcodeDims";
+import type { LeafObject } from "@lwlabel/core/registry";
+import type { LabelObject } from "@lwlabel/core/types/Group";
+import type { Variable } from "@lwlabel/core/types/Variable";
 // Test-only: parity between the editor's mutation pipeline and patch_design is
 // exactly what this file pins, and no runtime code imports the facade.
-import { createDraft, patchDesign, type CreateDraftInput } from "@zplab/headless";
+import { createDraft, patchDesign, type CreateDraftInput } from "@lwlabel/headless";
 
 /** One update op, run through both pipelines with the SAME width probe, so a
  *  hook one side skips (normalize, repin) shows as an object diff. */

@@ -4,7 +4,7 @@
 //
 // Convention: store the ALREADY-ROTATED footprint in dots, keyed by obj.id.
 // objectBounds.ts consumes it verbatim, typed as core's MeasuredFootprint.
-import { type MeasuredFootprint } from "@zplab/core/lib/objectBounds";
+import { type MeasuredFootprint } from "@lwlabel/core/lib/objectBounds";
 import { useLabelStore } from "../store/labelStore";
 
 export type { MeasuredFootprint };

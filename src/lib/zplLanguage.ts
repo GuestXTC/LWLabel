@@ -14,8 +14,8 @@ import {
   syntaxTree,
 } from "@codemirror/language";
 import type { EditorState, Transaction, TransactionSpec } from "@codemirror/state";
-import { applyPrefixRemap, PAYLOAD_CMDS, tokenize, type TokenizerChars } from "@zplab/core/lib/zplParser/helpers";
-import { commandBoundaryAt, prefixCharsAt, spellPrefix } from "@zplab/core/lib/zplCanonicalPrefixes";
+import { applyPrefixRemap, PAYLOAD_CMDS, tokenize, type TokenizerChars } from "@lwlabel/core/lib/zplParser/helpers";
+import { commandBoundaryAt, prefixCharsAt, spellPrefix } from "@lwlabel/core/lib/zplCanonicalPrefixes";
 import type { FixPlace } from "./sourceDiagnostics";
 
 // A ~DY/~DG payload can be megabytes on one line; folding keeps the editor

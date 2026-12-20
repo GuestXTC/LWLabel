@@ -1,7 +1,7 @@
 import { Group, Rect, Text } from "react-konva";
-import { layoutPathText } from "@zplab/core/lib/pathTextLayout";
-import { blockLineWidthDots } from "@zplab/core/lib/zebraTextLayout";
-import { dotsToPx } from "@zplab/core/lib/coordinates";
+import { layoutPathText } from "@lwlabel/core/lib/pathTextLayout";
+import { blockLineWidthDots } from "@lwlabel/core/lib/zebraTextLayout";
+import { dotsToPx } from "@lwlabel/core/lib/coordinates";
 import { useNodeDraggable } from "./hooks/useNodeDraggable";
 import { useColorScheme } from "../../hooks/useColorScheme";
 import { selectionHandlers, type KonvaObjectProps } from "./konvaObjectProps";

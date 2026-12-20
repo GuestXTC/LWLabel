@@ -1,6 +1,6 @@
-import { mmToDots } from "@zplab/core/lib/coordinates";
-import type { PdfPage } from "@zplab/core/lib/pdfWriter";
-import type { LabelConfig } from "@zplab/core/types/LabelConfig";
+import { mmToDots } from "@lwlabel/core/lib/coordinates";
+import type { PdfPage } from "@lwlabel/core/lib/pdfWriter";
+import type { LabelConfig } from "@lwlabel/core/types/LabelConfig";
 import { printerPreviewLayout, printerRenderDims } from "./printerPreview";
 import type { PrinterBitmap } from "./zebraGraphic";
 

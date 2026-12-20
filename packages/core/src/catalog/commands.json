@@ -7127,7 +7127,7 @@
             "default": "public"
           }
         ],
-        "example": "^NNZPLab"
+        "example": "^NNLWLabel"
       },
       "support": {
         "web": "no",
@@ -7703,7 +7703,7 @@
             "default": "0"
           }
         ],
-        "example": "^WSZPLab,I,L"
+        "example": "^WSLWLabel,I,L"
       },
       "support": {
         "web": "no",

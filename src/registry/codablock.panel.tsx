@@ -7,7 +7,7 @@ import { SectionCard, StaticSectionCard } from "../components/Properties/Section
 import { ContentEditorButton } from "../components/Properties/ContentEditorButton";
 import { CheckboxRow } from "../components/Properties/CheckboxRow";
 import { fieldGridCols, fieldGridCell } from "../components/ui/formStyles";
-import { CODABLOCK_PROP_SPECS, CODABLOCK_DEFAULT_COLUMNS, CODABLOCK_PREVIEW_COLUMNS_MIN, type CodablockProps } from '@zplab/core/registry/codablock';
+import { CODABLOCK_PROP_SPECS, CODABLOCK_DEFAULT_COLUMNS, CODABLOCK_PREVIEW_COLUMNS_MIN, type CodablockProps } from '@lwlabel/core/registry/codablock';
 
 export const codablockPanel: ObjectTypeUi<CodablockProps> = {
   PropertiesPanel: ({ obj, onChange }) => {

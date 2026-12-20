@@ -6,7 +6,7 @@ import { NumberInput } from "../components/Properties/NumberInput";
 import { UnitNumberInput } from "../components/Properties/UnitNumberInput";
 import { SectionCard, StaticSectionCard } from "../components/Properties/SectionCard";
 import { fieldGridCols, fieldGridCell } from "../components/ui/formStyles";
-import { PDF417_PROP_SPECS, type Pdf417Props } from '@zplab/core/registry/pdf417';
+import { PDF417_PROP_SPECS, type Pdf417Props } from '@lwlabel/core/registry/pdf417';
 
 export const pdf417Panel: ObjectTypeUi<Pdf417Props> = {
   PropertiesPanel: ({ obj, onChange }) => {

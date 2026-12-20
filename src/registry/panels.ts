@@ -1,5 +1,5 @@
 import type { ObjectPanelsMap, ObjectTypeUi } from './panelTypes';
-import type { LeafType } from '@zplab/core/registry/leafObject';
+import type { LeafType } from '@lwlabel/core/registry/leafObject';
 
 import { textPanel } from './text.panel';
 import { richTextPanel } from './richText.panel';

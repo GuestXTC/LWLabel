@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import type { DesignFileJson } from "@zplab/headless";
-import { designFile, demoLabel } from "@zplab/headless/testing";
+import type { DesignFileJson } from "@lwlabel/headless";
+import { designFile, demoLabel } from "@lwlabel/headless/testing";
 import { openDb, type Db } from "./db.js";
 import {
   addVersion,

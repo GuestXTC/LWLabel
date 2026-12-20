@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { STX, ETX } from "@zplab/core/lib/hostStatus.fixture";
+import { STX, ETX } from "@lwlabel/core/lib/hostStatus.fixture";
 import { REPLY_DEADLINE_MS, REPLY_IDLE_MS, queryPrinter } from "./printerQuery";
 import type { ServerQueryResult } from "./serverPrint";
 

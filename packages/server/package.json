@@ -1,21 +1,21 @@
 {
-  "name": "@zplab/server",
+  "name": "@lwlabel/server",
   "private": true,
   "version": "0.0.0",
   "type": "module",
   "scripts": {
     "start": "tsx src/index.ts",
     "cli": "tsx src/cli.ts",
-    "build:bundle": "node ../../scripts/sea/build.mjs --name zplab-server --bundle-only",
-    "build:sea": "node ../../scripts/sea/build.mjs --name zplab-server",
+    "build:bundle": "node ../../scripts/sea/build.mjs --name lwlabel-server --bundle-only",
+    "build:sea": "node ../../scripts/sea/build.mjs --name lwlabel-server",
     "build:cli": "node ../../scripts/sea/build.mjs --name lwlabel --entry src/cli.ts",
     "smoke:sea": "node scripts/smoke-sea.mjs"
   },
   "dependencies": {
     "@hono/node-server": "^2.1.11",
     "@hono/zod-openapi": "^1.6.3",
-    "@zplab/core": "workspace:*",
-    "@zplab/headless": "workspace:*",
+    "@lwlabel/core": "workspace:*",
+    "@lwlabel/headless": "workspace:*",
     "hono": "^4.13.19",
     "zod": "^4.6.7"
   },

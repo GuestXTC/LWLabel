@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { gs1databar } from "@zplab/core/registry/gs1databar";
+import { gs1databar } from "@lwlabel/core/registry/gs1databar";
 
 const ctx = (sx: number, sy: number) => ({ sx, sy, snap: (v: number) => v, nodeHeight: 0, anchor: null });
 const leaf = (props: object) =>

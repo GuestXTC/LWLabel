@@ -9,7 +9,7 @@ vi.mock("@headlessui/react", () => {
   const Stub = () => null;
   return { Listbox: Stub, ListboxButton: Stub, ListboxOptions: Stub, ListboxOption: Stub };
 });
-import { ObjectRegistry, BARCODE_1D_TYPES, STACKED_2D_TYPES } from "@zplab/core/registry";
+import { ObjectRegistry, BARCODE_1D_TYPES, STACKED_2D_TYPES } from "@lwlabel/core/registry";
 import { ObjectPanels } from "./panels";
 
 describe("registry isolation baseline", () => {

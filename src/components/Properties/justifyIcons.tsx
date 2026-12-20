@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import type { TextProps } from "@zplab/core/registry/text";
+import type { TextProps } from "@lwlabel/core/registry/text";
 
 export type Justify = NonNullable<TextProps["blockJustify"]>;
 

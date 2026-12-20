@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import { useLabelStore } from './labelStore';
 import { loadFetchedDataset, settleDatasetReplace } from './datasetActions';
-import type { DatasetInput } from '@zplab/core/types/DataSource';
+import type { DatasetInput } from '@lwlabel/core/types/DataSource';
 
 const fetched = (name: string, headers: string[]): DatasetInput => ({
   headers,

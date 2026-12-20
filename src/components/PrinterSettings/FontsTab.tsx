@@ -1,6 +1,6 @@
 import { useT } from "../../hooks/useT";
 import { useLabelStore } from "../../store/labelStore";
-import { FONT_CACHE_KB_RANGE, FONT_CACHE_TYPE_VALUES } from "@zplab/core/types/PrinterProfile";
+import { FONT_CACHE_KB_RANGE, FONT_CACHE_TYPE_VALUES } from "@lwlabel/core/types/PrinterProfile";
 import { ZplBoundedIntInput, ZplEnumSegmented } from "./zplFieldPrimitives";
 import { FontLinksField } from "./FontLinksField";
 

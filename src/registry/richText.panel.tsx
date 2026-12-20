@@ -1,7 +1,7 @@
 import type { ObjectTypeUi } from "./panelTypes";
 import { useLabelStore } from "../store/labelStore";
 import { richTextStrings } from "../locales/richTextStrings";
-import { makeRunId, type RichTextProps, type RichRun } from "@zplab/core/registry/richText";
+import { makeRunId, type RichTextProps, type RichRun } from "@lwlabel/core/registry/richText";
 import { buttonCls, inputCls, labelCls } from "./../components/ui/formStyles";
 
 const num = (v: string): number => {

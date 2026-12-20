@@ -1,8 +1,8 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { stampDirtyLeaves } from "./dirtyTracking";
 import { useLabelStore } from "./labelStore";
-import type { LabelObject, Page } from "@zplab/core/types/Group";
-import type { Variable } from "@zplab/core/types/Variable";
+import type { LabelObject, Page } from "@lwlabel/core/types/Group";
+import type { Variable } from "@lwlabel/core/types/Variable";
 
 const leaf = (id: string, content: string, name?: string): LabelObject =>
   ({

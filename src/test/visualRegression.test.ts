@@ -28,12 +28,12 @@ import {
   zebraWidthBarGeometry,
   zebraWidthBarText,
   type ZebraWidthBarType,
-} from "@zplab/core/lib/barcodeRawGeometry";
-import { dotsToPx } from "@zplab/core/lib/coordinates";
-import { QR_FT_MODULE_OFFSET, upcSuppTextZoneDots } from "@zplab/core/lib/bwipConstants";
-import { qrPrintsAsGraphic } from "@zplab/core/lib/objectBounds";
-import { qrByHeight } from "@zplab/core/registry/qrcode";
-import { barcodeFtAnchorOffset, isBarcode } from "@zplab/core/lib/objectBounds";
+} from "@lwlabel/core/lib/barcodeRawGeometry";
+import { dotsToPx } from "@lwlabel/core/lib/coordinates";
+import { QR_FT_MODULE_OFFSET, upcSuppTextZoneDots } from "@lwlabel/core/lib/bwipConstants";
+import { qrPrintsAsGraphic } from "@lwlabel/core/lib/objectBounds";
+import { qrByHeight } from "@lwlabel/core/registry/qrcode";
+import { barcodeFtAnchorOffset, isBarcode } from "@lwlabel/core/lib/objectBounds";
 
 const FIXTURES_DIR = path.resolve(
   process.cwd(),

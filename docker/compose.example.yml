@@ -1,16 +1,16 @@
-# The static designer and the server as two services. Export ZPLAB_TOKEN, then:
+# The static designer and the server as two services. Export LWLABEL_TOKEN, then:
 #   docker compose -f compose.example.yml up
 # The designer on 8787 prints through the server and reads the printer's answer. The static designer on 8080 has no such path.
 services:
-  zplab:
+  lwlabel:
     image: ghcr.io/guestxtc/lwlabel:latest
     ports:
       - "8080:8080"
-  zplab-server:
+  lwlabel-server:
     image: ghcr.io/guestxtc/lwlabel-server:latest
     environment:
-      ZPLAB_TOKEN: ${ZPLAB_TOKEN:?export ZPLAB_TOKEN first}
-      # ZPLAB_PRINTERS: '[{"id":"dock","name":"Dock 3","host":"10.0.0.5"}]'
+      LWLABEL_TOKEN: ${LWLABEL_TOKEN:?export LWLABEL_TOKEN first}
+      # LWLABEL_PRINTERS: '[{"id":"dock","name":"Dock 3","host":"10.0.0.5"}]'
     # The token travels in plain text, so only loopback without a TLS proxy in front.
     ports:
       - "127.0.0.1:8787:8787"

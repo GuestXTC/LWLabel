@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { describe, it, expect, afterEach, beforeEach, vi } from "vitest";
 import { render, cleanup, fireEvent, act } from "@testing-library/react";
-import { parseHostStatus } from "@zplab/core/lib/hostStatus";
+import { parseHostStatus } from "@lwlabel/core/lib/hostStatus";
 import { PrinterCheck } from "./PrinterCheck";
 import { useLabelStore } from "../../store/labelStore";
 import { DEFAULT_PRINT_TARGET } from "../../lib/printTarget";

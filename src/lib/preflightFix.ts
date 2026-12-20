@@ -1,5 +1,5 @@
-import { objectBoundsDots } from "@zplab/core/lib/objectBounds";
-import { findObjectById } from "@zplab/core/types/Group";
+import { objectBoundsDots } from "@lwlabel/core/lib/objectBounds";
+import { findObjectById } from "@lwlabel/core/types/Group";
 import { useLabelStore } from "../store/labelStore";
 import type { PreflightIssue, PreflightReport } from "./preflightApi";
 import { clampDelta, pageGeometry } from "./localPreflight";

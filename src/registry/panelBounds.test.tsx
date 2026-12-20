@@ -3,8 +3,8 @@ import { describe, it, expect, afterEach } from "vitest";
 import { render, cleanup } from "@testing-library/react";
 import { qrcodePanel } from "./qrcode.panel";
 import { datamatrixPanel } from "./datamatrix.panel";
-import { qrcode } from "@zplab/core/registry/qrcode";
-import { datamatrix } from "@zplab/core/registry/datamatrix";
+import { qrcode } from "@lwlabel/core/registry/qrcode";
+import { datamatrix } from "@lwlabel/core/registry/datamatrix";
 
 afterEach(cleanup);
 

@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { act } from '@testing-library/react';
-import type { LabelObject, Page } from '@zplab/core/types/Group';
+import type { LabelObject, Page } from '@lwlabel/core/types/Group';
 import { editDelta, type EditDelta } from './historyCoalesce';
 import { useLabelStore } from './labelStore';
 

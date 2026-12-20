@@ -14,7 +14,7 @@ import {
   subscribe,
   fontByteLength,
   MAX_FONT_BYTES,
-} from '@zplab/core/lib/fontCache';
+} from '@lwlabel/core/lib/fontCache';
 
 function clearCache(): void {
   for (const font of getAllFonts()) {
@@ -26,7 +26,7 @@ function clearCache(): void {
 async function bootWithRows(rows: Record<string, object>) {
   for (const [key, row] of Object.entries(rows)) localStorage.setItem(`zpl-font-${key}`, JSON.stringify(row));
   vi.resetModules();
-  return import('@zplab/core/lib/fontCache');
+  return import('@lwlabel/core/lib/fontCache');
 }
 const LEGACY = { id: 'legacy', name: 'LEGACY.TTF', dataUrl: 'data:font/ttf;base64,AAAA', fontFamily: 'zpl-legacy' };
 

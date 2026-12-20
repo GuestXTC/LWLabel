@@ -1,6 +1,6 @@
-import { expandSelection } from "@zplab/core/types/Group";
-import { generateMultiPageZplWithMap } from "@zplab/core/lib/zplGenerator";
-import { sourceEditGate } from "@zplab/core/lib/zplSourceEdit";
+import { expandSelection } from "@lwlabel/core/types/Group";
+import { generateMultiPageZplWithMap } from "@lwlabel/core/lib/zplGenerator";
+import { sourceEditGate } from "@lwlabel/core/lib/zplSourceEdit";
 import { useLabelStore, useCurrentObjects, selectDocumentEmits } from "../store/labelStore";
 import { spanCoveredLines } from "../lib/emitSpanHighlight";
 import { isPureCrlf } from "../lib/sourceOffsets";

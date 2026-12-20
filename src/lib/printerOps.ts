@@ -1,4 +1,4 @@
-import { parseOpsTelemetry, type OpsTelemetry } from "@zplab/core/lib/deviceOps";
+import { parseOpsTelemetry, type OpsTelemetry } from "@lwlabel/core/lib/deviceOps";
 import { answered, queryPrinter, type PrinterOutcome } from "./printerQuery";
 import type { QueryTarget } from "./printTarget";
 

@@ -15,7 +15,7 @@ if (!rootEl) throw new Error('Root element not found');
 // Dev-only handle for probing the store from the browser console / e2e; the
 // release build drops it with the DEV guard.
 if (import.meta.env.DEV) {
-  (window as unknown as { __zplabStore?: typeof useLabelStore }).__zplabStore = useLabelStore;
+  (window as unknown as { __lwlabelStore?: typeof useLabelStore }).__lwlabelStore = useLabelStore;
 }
 const root = createRoot(rootEl);
 

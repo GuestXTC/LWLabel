@@ -1,8 +1,8 @@
-import { getEntry } from '@zplab/core/registry';
-import { getStepRotation, zplRotationForView, type ViewRotation, type ZplRotation } from '@zplab/core/registry/rotation';
-import { objectBoundsDots, type ObjectBoundsCtx } from '@zplab/core/lib/objectBounds';
-import type { PageLabel } from '@zplab/core/types/LabelConfig';
-import type { LabelObject } from '@zplab/core/types/Group';
+import { getEntry } from '@lwlabel/core/registry';
+import { getStepRotation, zplRotationForView, type ViewRotation, type ZplRotation } from '@lwlabel/core/registry/rotation';
+import { objectBoundsDots, type ObjectBoundsCtx } from '@lwlabel/core/lib/objectBounds';
+import type { PageLabel } from '@lwlabel/core/types/LabelConfig';
+import type { LabelObject } from '@lwlabel/core/types/Group';
 
 /** Props patch so a palette spawn lands upright in a rotated canvas view.
  *  Only step-rotation types (text, symbol, barcodes, image) qualify; box/

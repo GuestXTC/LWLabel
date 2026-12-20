@@ -23,7 +23,7 @@ import { useContextMenu } from '../../hooks/useContextMenu';
 import { resolveAddable, type AddableEntry } from '../../registry/palettePresets';
 import { useT } from '../../hooks/useT';
 import { useLabelStore, currentPageLabel, selectEditorFrozen } from '../../store/labelStore';
-import { labelRectsDots, printableRectDots } from '@zplab/core/lib/objectBounds';
+import { labelRectsDots, printableRectDots } from '@lwlabel/core/lib/objectBounds';
 import { centeredSpawnAnchor } from '../../lib/spawn';
 import { DragHandleIcon } from '../ui/DragHandleIcon';
 import { DragChip } from '../ui/DragChip';

@@ -1,7 +1,7 @@
 import { z } from "zod";
-import { wireBounds } from "@zplab/core/types/propSpec";
-import { intInRange } from "@zplab/core/types/typeHelpers";
-import { IMAGE_PROP_SPECS } from "@zplab/core/registry/image";
+import { wireBounds } from "@lwlabel/core/types/propSpec";
+import { intInRange } from "@lwlabel/core/types/typeHelpers";
+import { IMAGE_PROP_SPECS } from "@lwlabel/core/registry/image";
 import type { DesignResponse, EditReceipt, RasterResponse } from "./appBridge.js";
 import {
   captureNotes,
@@ -13,7 +13,7 @@ import {
   type PatchOp,
   type ToolError,
   type BoundReport,
-} from "@zplab/headless";
+} from "@lwlabel/headless";
 
 export type GetCurrentDesignResult = z.infer<typeof designReportSchema> | ToolError;
 

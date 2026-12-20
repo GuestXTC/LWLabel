@@ -20,7 +20,7 @@ import {
   tbBoundsDots,
   tbLineStepDots,
   tbReflowGeometry,
-} from "@zplab/core/lib/zebraTextLayout";
+} from "@lwlabel/core/lib/zebraTextLayout";
 
 describe("tbLineStepDots", () => {
   it("uses the 1.25 ratio (looser than ^FB's 1.0)", () => {

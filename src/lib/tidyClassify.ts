@@ -4,8 +4,8 @@
 // tidy must exclude them. Decoupled from Konva/store; operates on model-space
 // dot bboxes (see objectBounds.ts).
 
-import type { BoundingBoxDots } from "@zplab/core/lib/objectBounds";
-import { SHAPE_PRIMITIVE_TYPES } from "@zplab/core/registry";
+import type { BoundingBoxDots } from "@lwlabel/core/lib/objectBounds";
+import { SHAPE_PRIMITIVE_TYPES } from "@lwlabel/core/registry";
 
 export type TidyClass = "frame" | "divider" | "content";
 

@@ -1,8 +1,8 @@
 import { describe, it, expect, afterEach } from "vitest";
 import { applyObjectChanges } from "./labelStore.internals";
-import { ObjectRegistry } from "@zplab/core/registry";
-import { putImage, removeImage } from "@zplab/core/lib/imageCache";
-import type { LabelObject } from "@zplab/core/types/Group";
+import { ObjectRegistry } from "@lwlabel/core/registry";
+import { putImage, removeImage } from "@lwlabel/core/lib/imageCache";
+import type { LabelObject } from "@lwlabel/core/types/Group";
 
 // The wiring seam between normalizeChanges and the emit fallback: a width
 // change without fresh bytes must reach toZPL as an invalidated cache, but

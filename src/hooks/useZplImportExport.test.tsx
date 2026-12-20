@@ -3,7 +3,7 @@ import { describe, it, expect, beforeEach, afterEach } from "vitest";
 import { renderHook, cleanup } from "@testing-library/react";
 import { useZplImportExport } from "./useZplImportExport";
 import { useLabelStore } from "../store/labelStore";
-import type { Page } from "@zplab/core/types/Group";
+import type { Page } from "@lwlabel/core/types/Group";
 
 const pages: Page[] = [
   {
@@ -37,13 +37,13 @@ describe("direct-print ZPL and the sidecar setting", () => {
   it("hands the printer plain ZPL by default", () => {
     const { result } = renderHook(() => useZplImportExport({ current: null }));
     const zpl = result.current.currentZpl();
-    expect(zpl).not.toContain("ZPLab:");
+    expect(zpl).not.toContain("LWLabel:");
     expect(zpl).toContain("^GFA");
   });
 
   it("keeps the metadata once the user opted in", () => {
     useLabelStore.setState({ keepExportMetadata: true });
     const { result } = renderHook(() => useZplImportExport({ current: null }));
-    expect(result.current.currentZpl()).toContain("^FXZPLab:");
+    expect(result.current.currentZpl()).toContain("^FXLWLabel:");
   });
 });

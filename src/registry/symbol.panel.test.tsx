@@ -4,8 +4,8 @@ import { render, cleanup, act } from "@testing-library/react";
 import { symbolPanel } from "./symbol.panel";
 import { useLabelStore } from "../store/labelStore";
 import { fallbackTranslations as en } from "../locales";
-import type { SymbolProps } from "@zplab/core/registry/symbol";
-import type { LabelObjectBase } from "@zplab/core/types/LabelObject";
+import type { SymbolProps } from "@lwlabel/core/registry/symbol";
+import type { LabelObjectBase } from "@lwlabel/core/types/LabelObject";
 
 afterEach(cleanup);
 beforeEach(() => {

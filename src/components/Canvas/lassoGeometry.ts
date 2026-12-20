@@ -1,5 +1,5 @@
 import type Konva from "konva";
-import type { CornerRadii } from "@zplab/core/lib/shapeGeometry";
+import type { CornerRadii } from "@lwlabel/core/lib/shapeGeometry";
 
 /** Konva node name marking a shape whose interior is click-through. Stamped by
  *  shapeHitProps and the rounded-box ring so both hit rules share one decision;

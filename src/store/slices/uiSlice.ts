@@ -1,7 +1,7 @@
 import type { StateCreator } from 'zustand';
 import { defaultOutputChoice, type OutputChoice, type OutputSource } from '../../lib/outputChoice';
-import type { Unit } from '@zplab/core/lib/units';
-import type { ViewRotation } from '@zplab/core/registry/rotation';
+import type { Unit } from '@lwlabel/core/lib/units';
+import type { ViewRotation } from '@lwlabel/core/registry/rotation';
 import { fallbackTranslations, loadLocale, type LocaleCode, type Translations } from '../../locales';
 import {
   detectLocale,
@@ -15,12 +15,12 @@ import { isDesktopShell } from '../../lib/platform';
 import { normalizeServerUrl } from '../../lib/serverUrl';
 import { generateMcpToken } from '../../lib/mcpServer';
 import { currentObjects, selectEditorFrozen } from '../labelStore.selectors';
-import { findObjectById, hasLockedAncestor } from '@zplab/core/types/Group';
-import { getEntry } from '@zplab/core/registry';
+import { findObjectById, hasLockedAncestor } from '@lwlabel/core/types/Group';
+import { getEntry } from '@lwlabel/core/registry';
 import { NO_RULER_GUIDES, type RulerGuides } from '../../lib/rulerGuides';
-import type { CloudLink } from '@zplab/core/lib/cloudSync';
+import type { CloudLink } from '@lwlabel/core/lib/cloudSync';
 
-import { newId } from "@zplab/core/lib/ids";
+import { newId } from "@lwlabel/core/lib/ids";
 
 /** Credential-store account name for the MCP loopback bearer token. */
 const MCP_TOKEN_CRED = 'mcp-server-token';

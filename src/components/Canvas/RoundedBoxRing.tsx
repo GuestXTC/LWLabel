@@ -1,7 +1,7 @@
 import type Konva from "konva";
 import { Shape } from "react-konva";
-import { dotsToPx, pxToDots } from "@zplab/core/lib/coordinates";
-import { boxCornerRadii, traceRoundedBox, traceRoundedBoxRing } from "@zplab/core/lib/shapeGeometry";
+import { dotsToPx, pxToDots } from "@lwlabel/core/lib/coordinates";
+import { boxCornerRadii, traceRoundedBox, traceRoundedBoxRing } from "@lwlabel/core/lib/shapeGeometry";
 import { HOLLOW_HIT_NAME, hollowRingAttrs, hollowRingSpec } from "./lassoGeometry";
 import { MIN_HIT_STROKE_PX } from "./konvaObjectProps";
 import type { reverseShapeStyle } from "./reverseShapeStyle";

@@ -1,9 +1,9 @@
 import { Fragment, useRef, useState } from "react";
 import { Group, Rect, Shape } from "react-konva";
 import type Konva from "konva";
-import { dotsToPx, pxToDots } from "@zplab/core/lib/coordinates";
-import { colOffsets, colWidthsOf, rowHeightsOf, rowOffsets, tableCellTexts, tableSize } from "@zplab/core/lib/tableGeometry";
-import type { TableProps } from "@zplab/core/registry/table";
+import { dotsToPx, pxToDots } from "@lwlabel/core/lib/coordinates";
+import { colOffsets, colWidthsOf, rowHeightsOf, rowOffsets, tableCellTexts, tableSize } from "@lwlabel/core/lib/tableGeometry";
+import type { TableProps } from "@lwlabel/core/registry/table";
 import { CAPTURE_CHROME } from "../../lib/canvasImage";
 
 import { selectionHandlers } from "./konvaObjectProps";

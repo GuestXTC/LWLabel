@@ -171,7 +171,7 @@ export function parseDigitalLink(uri: string): DigitalLink | null {
   if (!/^https?:\/\//i.test(trimmed)) return null;
   // The URL parser would punycode or refuse a marker in the host, so markers travel as host-safe placeholders
   // whose tag the input provably lacks, in lowercase because the host comes back lowercased.
-  let tag = "zplabm";
+  let tag = "lwlabelm";
   while (trimmed.toLowerCase().includes(tag)) tag += "z";
   const markers: string[] = [];
   const masked = trimmed.replace(/«[^»]*»/g, (m) => `${tag}${markers.push(m) - 1}m`);

@@ -7,9 +7,9 @@ import { openDb } from "./db.js";
 const dirs: string[] = [];
 
 const tempFile = () => {
-  const dir = mkdtempSync(join(tmpdir(), "zplab-db-"));
+  const dir = mkdtempSync(join(tmpdir(), "lwlabel-db-"));
   dirs.push(dir);
-  return join(dir, "zplab.db");
+  return join(dir, "lwlabel.db");
 };
 
 afterEach(() => {

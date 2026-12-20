@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { emittedAnchorDots } from "@zplab/core/lib/emittedAnchor";
-import { generateZPL } from "@zplab/core/lib/zplGenerator";
-import type { ObjectBoundsCtx } from "@zplab/core/lib/objectBounds";
-import type { LabelObject } from "@zplab/core/types/Group";
-import type { PageLabel } from "@zplab/core/types/LabelConfig";
-import type { LeafObject } from "@zplab/core/registry";
+import { emittedAnchorDots } from "@lwlabel/core/lib/emittedAnchor";
+import { generateZPL } from "@lwlabel/core/lib/zplGenerator";
+import type { ObjectBoundsCtx } from "@lwlabel/core/lib/objectBounds";
+import type { LabelObject } from "@lwlabel/core/types/Group";
+import type { PageLabel } from "@lwlabel/core/types/LabelConfig";
+import type { LeafObject } from "@lwlabel/core/registry";
 
 const label = { widthMm: 100, heightMm: 50, dpmm: 8 } as PageLabel;
 const ctx: ObjectBoundsCtx = { label };

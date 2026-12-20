@@ -1,8 +1,8 @@
 // @vitest-environment jsdom
 import { describe, it, expect, afterEach, beforeEach } from "vitest";
 import { render, cleanup, fireEvent, act } from "@testing-library/react";
-import type { LabelObject } from "@zplab/core/types/Group";
-import type { Variable } from "@zplab/core/types/Variable";
+import type { LabelObject } from "@lwlabel/core/types/Group";
+import type { Variable } from "@lwlabel/core/types/Variable";
 import { PrintForm } from "./PrintForm";
 import { PRINT_FORM_ID } from "./printFormSubmit";
 import { useLabelStore } from "../../store/labelStore";

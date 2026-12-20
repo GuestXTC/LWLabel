@@ -1,5 +1,5 @@
 import { useId } from "react";
-import { commandId, commandLabel, type CommandSupport } from "@zplab/core/catalog";
+import { commandId, commandLabel, type CommandSupport } from "@lwlabel/core/catalog";
 import { useT } from "../../hooks/useT";
 import { useCatalogSummaries } from "../../hooks/useCatalogSummaries";
 import type { CatalogSelection } from "../../hooks/useCatalogSelection";

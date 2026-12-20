@@ -1,10 +1,10 @@
 import { useT } from '../hooks/useT';
 import { useLabelStore } from '../store/labelStore';
-import { getEntry, isGs1Active } from '@zplab/core/registry';
+import { getEntry, isGs1Active } from '@lwlabel/core/registry';
 import { StaticSectionCard } from '../components/Properties/SectionCard';
 import { ContentEditorButton } from '../components/Properties/ContentEditorButton';
 import { builderButtonCls } from '../components/ui/formStyles';
-import type { BindableLeaf } from '@zplab/core/lib/variableField';
+import type { BindableLeaf } from '@lwlabel/core/lib/variableField';
 import { Gs1BuilderButton } from './gs1PanelControls';
 
 /** Content section for typed-content carriers: inline chip editor plus the

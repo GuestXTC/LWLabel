@@ -3,9 +3,9 @@
 // stage and the controller stays a thin imperative layer.
 
 import { computeSnap, type SnapGuide, type SnapLines, type SnapRect } from "../../lib/snapGuides";
-import { barBoxDots, printableRectDots, type BoundingBoxDots, type ObjectBoundsCtx } from "@zplab/core/lib/objectBounds";
-import type { PageLabel } from "@zplab/core/types/LabelConfig";
-import { visibleLeaves, type LabelObject } from "@zplab/core/types/Group";
+import { barBoxDots, printableRectDots, type BoundingBoxDots, type ObjectBoundsCtx } from "@lwlabel/core/lib/objectBounds";
+import type { PageLabel } from "@lwlabel/core/types/LabelConfig";
+import { visibleLeaves, type LabelObject } from "@lwlabel/core/types/Group";
 
 /** Printable-area snap rect (dots), the {@link printableRectDots} rect tagged
  *  with the snap id so it shares one source with the out-of-bounds check. */

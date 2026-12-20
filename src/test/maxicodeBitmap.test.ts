@@ -2,8 +2,8 @@ import { describe, it, expect } from "vitest";
 // Node build: the browser entry has no toBuffer, and this pins raw PNG pixels.
 import bwipjs from "bwip-js/node";
 import { PNG } from "pngjs";
-import { BWIP_SCALE } from "@zplab/core/lib/barcodeDims";
-import { MAXICODE_INK_MARGIN_PX } from "@zplab/core/lib/bwipConstants";
+import { BWIP_SCALE } from "@lwlabel/core/lib/barcodeDims";
+import { MAXICODE_INK_MARGIN_PX } from "@lwlabel/core/lib/bwipConstants";
 
 // The maxicode crop is a fixed px rect measured at BWIP_SCALE, so a scale bump
 // or a bwip upgrade that reshapes the bitmap must fail loudly here rather than

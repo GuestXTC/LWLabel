@@ -9,12 +9,12 @@ import {
   shouldShowFallbackTint,
   resolveContentPreview,
   type ActiveRow,
-} from '@zplab/core/lib/variableBinding';
-import { objectResolvesCtrl } from '@zplab/core/registry';
-import { symbolCodeOf, type SymbolProps } from '@zplab/core/registry/symbol';
-import type { ColumnMapping, Variable } from '@zplab/core/types/Variable';
-import type { LabelObject } from '@zplab/core/types/Group';
-import type { AcrossLabel } from '@zplab/core/lib/labelsAcross';
+} from '@lwlabel/core/lib/variableBinding';
+import { objectResolvesCtrl } from '@lwlabel/core/registry';
+import { symbolCodeOf, type SymbolProps } from '@lwlabel/core/registry/symbol';
+import type { ColumnMapping, Variable } from '@lwlabel/core/types/Variable';
+import type { LabelObject } from '@lwlabel/core/types/Group';
+import type { AcrossLabel } from '@lwlabel/core/lib/labelsAcross';
 
 /** A single-label page unless the test asks for a row of separate labels. */
 const pageLabel = (over: Partial<AcrossLabel['labelsAcross']> = {}, count = 1): AcrossLabel =>

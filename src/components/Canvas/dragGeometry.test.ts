@@ -1,10 +1,10 @@
 import { describe, it, expect } from "vitest";
 import { dragSnapTargets, snapToGrid, gridSnapDelta, smartSnapDelta, labelSnapRectDots } from "./dragGeometry";
-import { ObjectRegistry, type LeafObject } from "@zplab/core/registry";
-import type { LabelObject } from "@zplab/core/types/Group";
-import type { BoundingBoxDots } from "@zplab/core/lib/objectBounds";
+import { ObjectRegistry, type LeafObject } from "@lwlabel/core/registry";
+import type { LabelObject } from "@lwlabel/core/types/Group";
+import type { BoundingBoxDots } from "@lwlabel/core/lib/objectBounds";
 import type { SnapRect } from "../../lib/snapGuides";
-import type { PageLabel } from "@zplab/core/types/LabelConfig";
+import type { PageLabel } from "@lwlabel/core/types/LabelConfig";
 
 describe("labelSnapRectDots", () => {
   it("is the plain printable area without ^LS", () => {

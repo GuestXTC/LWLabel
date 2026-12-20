@@ -1,7 +1,7 @@
 /** Heights are exact cell multiples (mag 1-3) plus one off-multiple
  *  case per font that must snap to mag 1, proving our rounding agrees
  *  with the firmware's. */
-import { DEVICE_FONT_CELLS } from '@zplab/core/lib/labelGeometry/deviceFonts';
+import { DEVICE_FONT_CELLS } from '@lwlabel/core/lib/labelGeometry/deviceFonts';
 import { charSlug } from './charSlug';
 
 export interface DeviceFontBoxMatchCase {

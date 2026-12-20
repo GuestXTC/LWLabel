@@ -5,10 +5,10 @@ import { SectionCard } from "./SectionCard";
 import { FieldLabel } from "./ZplCmd";
 import { StoredFormatField } from "./StoredFormatField";
 import { DeliverySelect } from "./DeliverySelect";
-import { storedFormatSlotVariables } from "@zplab/core/lib/zplGenerator";
-import { baseVariableOf } from "@zplab/core/types/Variable";
-import { formatDelivery, recallWayIssue } from "@zplab/core/lib/storedFormat";
-import { datasetDisplayName } from "@zplab/core/types/DataSource";
+import { storedFormatSlotVariables } from "@lwlabel/core/lib/zplGenerator";
+import { baseVariableOf } from "@lwlabel/core/types/Variable";
+import { formatDelivery, recallWayIssue } from "@lwlabel/core/lib/storedFormat";
+import { datasetDisplayName } from "@lwlabel/core/types/DataSource";
 
 /** Everything that makes the page a template in one place: the stored name, how jobs deliver it, its slots and the rows they take. */
 export function TemplateSection({ locked }: { locked: boolean }) {

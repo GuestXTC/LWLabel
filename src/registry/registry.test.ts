@@ -1,9 +1,9 @@
 import { describe, it, expect } from 'vitest';
-import { BARCODE_1D_TYPES, ObjectRegistry, getEntry, heightFollowsModule } from '@zplab/core/registry';
-import { moduleScaledProps } from '@zplab/core/types/propSpec';
-import type { LabelObjectBase } from '@zplab/core/types/LabelObject';
+import { BARCODE_1D_TYPES, ObjectRegistry, getEntry, heightFollowsModule } from '@lwlabel/core/registry';
+import { moduleScaledProps } from '@lwlabel/core/types/propSpec';
+import type { LabelObjectBase } from '@lwlabel/core/types/LabelObject';
 import { defined } from '../test/helpers';
-import { qualityPatch, type DataMatrixProps } from '@zplab/core/registry/datamatrix';
+import { qualityPatch, type DataMatrixProps } from '@lwlabel/core/registry/datamatrix';
 
 function makeObj<P extends object>(type: string, props: P, overrides?: Partial<LabelObjectBase>): LabelObjectBase & { props: P } {
   return {
@@ -325,7 +325,7 @@ describe('barcode rotation in ZPL output', () => {
   it('qrcode rotated emits sidecar + ^GFA instead of ^BQ', () => {
     const def = defined(getEntry('qrcode'));
     const zpl = def.toZPL(makeObj('qrcode', { content: 'X', magnification: 4, errorCorrection: 'Q', model: 2, rotation: 'R' }));
-    expect(zpl).toContain('^FXZPLab:');
+    expect(zpl).toContain('^FXLWLabel:');
     expect(zpl).toContain('^GFA,');
     expect(zpl).not.toContain('^BQ');
   });

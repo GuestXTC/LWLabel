@@ -7,7 +7,7 @@ import {
   qrRotatedGfa,
   rotateModules,
   type QrGraphicInput,
-} from "@zplab/core/lib/qrGraphic";
+} from "@lwlabel/core/lib/qrGraphic";
 import { ZD230_QA_123 } from "../test/qrFixtures";
 
 const ascii = (m: boolean[][]) => m.map((r) => r.map((v) => (v ? "#" : ".")).join(""));

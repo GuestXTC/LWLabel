@@ -1,5 +1,5 @@
-import { bytesToLatin1 } from "@zplab/core/lib/binaryText";
-import { unsafeRawFieldSpans } from "@zplab/core/lib/zplParser/helpers";
+import { bytesToLatin1 } from "@lwlabel/core/lib/binaryText";
+import { unsafeRawFieldSpans } from "@lwlabel/core/lib/zplParser/helpers";
 
 export function readFileAsText(file: File): Promise<string> {
   return new Promise((resolve, reject) => {

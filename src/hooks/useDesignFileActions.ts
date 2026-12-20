@@ -1,6 +1,6 @@
 import { useEffect, useRef } from "react";
 import { useLabelStore } from "../store/labelStore";
-import { serializeDesign, designFileErrors } from "@zplab/core/lib/designFile";
+import { serializeDesign, designFileErrors } from "@lwlabel/core/lib/designFile";
 import { printerBindingForSave } from "../lib/printerBinding";
 import { readFileAsText } from "../lib/readFile";
 import { openLabelFileText, editableOpenedPath } from "../lib/openLabelFile";

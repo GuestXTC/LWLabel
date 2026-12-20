@@ -1,9 +1,9 @@
 import { randomInt } from "node:crypto";
 import { z } from "zod";
-import type { MeasuredFootprint } from "@zplab/core/lib/objectBounds";
+import type { MeasuredFootprint } from "@lwlabel/core/lib/objectBounds";
 
 // Request/response bridge to the hosting desktop app, reusing the two existing
-// channels: requests leave as zplabEvent lines on stdout (the pipe the app
+// channels: requests leave as lwlabelEvent lines on stdout (the pipe the app
 // reads, like openDraft), responses arrive on the HTTP design-response route.
 
 // z.object strips unknown keys, so both halves are needed: satisfies checks the
@@ -160,7 +160,7 @@ function ask<T>(
       resolve(null);
     }, timeoutMs);
     pending.set(id, { kind: event, resolve: resolve as (value: unknown) => void, timer });
-    process.stdout.write(JSON.stringify({ zplabEvent: event, id, ...extra }) + "\n");
+    process.stdout.write(JSON.stringify({ lwlabelEvent: event, id, ...extra }) + "\n");
   });
 }
 

@@ -1,5 +1,5 @@
 import { sendRawLocal, sendZplLocal, type LocalPrintResult, type PrintOrigin } from './localPrint';
-import { reorderQueued, type ReorderDirection } from '@zplab/core/lib/printJobPlanning';
+import { reorderQueued, type ReorderDirection } from '@lwlabel/core/lib/printJobPlanning';
 
 /**
  * Client-side print queue.

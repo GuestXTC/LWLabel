@@ -1,15 +1,15 @@
 import type { StateCreator } from 'zustand';
 import { forgetImport } from '../../lib/csvImport';
 import { normalizeRowSelection } from '../../lib/datasetQuery';
-import type { DatasetInput, DatasetSource, DbSourceRef } from '@zplab/core/types/DataSource';
+import type { DatasetInput, DatasetSource, DbSourceRef } from '@lwlabel/core/types/DataSource';
 import {
   validateVariablesUnique,
   type ColumnMapping,
   type Variable,
-} from '@zplab/core/types/Variable';
+} from '@lwlabel/core/types/Variable';
 import { selectEditorFrozen, selectSourceEditing } from '../labelStore.selectors';
 import { rewriteTemplateMarkersMap } from '../labelStore.internals';
-import { typedEntry, type TypedValues } from '@zplab/core/lib/printValues';
+import { typedEntry, type TypedValues } from '@lwlabel/core/lib/printValues';
 import type { LabelState } from '../labelStore';
 
 /** The persisted pointer a dataset implies: db sources round-trip through the

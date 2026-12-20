@@ -4,8 +4,8 @@ import { renderHook, cleanup, act } from "@testing-library/react";
 import { useSourceShadowSync } from "./useSourceEditShadow";
 import { usePreviewBinding } from "../store/usePreviewBinding";
 import { useLabelStore, selectRenderObjects, selectRenderPages } from "../store/labelStore";
-import { prepareSourceApply } from "@zplab/core/lib/zplSourceEdit";
-import type { Page } from "@zplab/core/types/Group";
+import { prepareSourceApply } from "@lwlabel/core/lib/zplSourceEdit";
+import type { Page } from "@lwlabel/core/types/Group";
 
 const seed = (over: Record<string, unknown> = {}) =>
   useLabelStore.setState({

@@ -1,9 +1,9 @@
-import { designFileErrors } from '@zplab/core/lib/designFile';
-import { importZplText, routeSetupCommands } from '@zplab/core/lib/zplImportService';
-import { commitUsedImages } from '@zplab/core/lib/imageUsage';
-import { newId } from '@zplab/core/lib/ids';
-import { DEFAULT_DPMM } from '@zplab/core/types/LabelConfig';
-import type { LabelObject } from '@zplab/core/types/Group';
+import { designFileErrors } from '@lwlabel/core/lib/designFile';
+import { importZplText, routeSetupCommands } from '@lwlabel/core/lib/zplImportService';
+import { commitUsedImages } from '@lwlabel/core/lib/imageUsage';
+import { newId } from '@lwlabel/core/lib/ids';
+import { DEFAULT_DPMM } from '@lwlabel/core/types/LabelConfig';
+import type { LabelObject } from '@lwlabel/core/types/Group';
 import { useLabelStore } from '../store/labelStore';
 import { ddlToZpl, isDdlDocument, type DdlTableObject } from './ddlImport';
 import { isXtcDoc, xtcDocToZpl } from './xtcDoc';

@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import { parseZPL } from '@zplab/core/lib/zplParser';
-import { generateZPL } from '@zplab/core/lib/zplGenerator';
+import { parseZPL } from '@lwlabel/core/lib/zplParser';
+import { generateZPL } from '@lwlabel/core/lib/zplGenerator';
 
 // The printer's ^SF rule after the Zebra guide (p.335-336): mask and increment align to the right
 // end of the data, a % position passes the carry on, and a carry past the leftmost position is lost.

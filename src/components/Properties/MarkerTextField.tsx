@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { MarkerInsertMenu } from "./MarkerInsertMenu";
 import { TemplateContentInput, type TemplateEditorHandle } from "./TemplateContentInput";
-import { hasTemplateMarkers } from "@zplab/core/lib/fnTemplate";
-import { markerOf } from "@zplab/core/types/Variable";
+import { hasTemplateMarkers } from "@lwlabel/core/lib/fnTemplate";
+import { markerOf } from "@lwlabel/core/types/Variable";
 
 /** Builder field with marker chips and a caret-anchored insert menu. */
 export function MarkerTextField({

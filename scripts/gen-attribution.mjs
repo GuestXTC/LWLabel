@@ -19,13 +19,15 @@ import { readProdLicenses } from './lib/pnpm-licenses.mjs';
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const OUT = join(ROOT, 'THIRD-PARTY-LICENSES.md');
 const FONTS_DIR = join(ROOT, 'src', 'assets', 'fonts');
+const RESOURCE_FONTS_DIR = join(ROOT, 'src-tauri', 'resources', 'fonts');
 const DATA_DIR = join(ROOT, 'scripts', 'data');
 
 const PREAMBLE = `# Third-party licenses
 
 LWLabel's own source is under the license in \`LICENSE\`; see \`NOTICE.md\` for
 copyright and modification notices. This file records
-third-party material redistributed in the built app (\`dist/\`), the MCP sidecar
+third-party material redistributed in the built app (\`dist/\`), the desktop
+app's bundled printer fonts (\`src-tauri/resources/fonts/\`), the MCP sidecar
 and the REST server, with their attribution terms. It ships in \`dist/\`, in the
 server archives and in the image, so the notices accompany the code and fonts
 they cover. The npm section is generated from the production dependency tree by \`scripts/gen-attribution.mjs\`; a \`pnpm attribution:check\`
@@ -91,6 +93,21 @@ function fontsSection() {
   return blocks.join('\n\n');
 }
 
+function resourceFontsSection() {
+  const blocks = [`## Bundled printer-upload fonts (\`src-tauri/resources/fonts/\`)
+
+Font files copied into the desktop app's resource directory for ZPL \`~DY\`
+uploads. Their notices and the complete SIL Open Font License 1.1 text are
+reproduced verbatim from that directory.`];
+  for (const f of ['NOTICE.txt', 'OFL.txt']) {
+    try {
+      const text = readFileSync(join(RESOURCE_FONTS_DIR, f), 'utf8').trimEnd();
+      blocks.push(`### ${f}\n\n${fenced(text)}`);
+    } catch { /* absent */ }
+  }
+  return blocks.length > 1 ? blocks.join('\n\n') : null;
+}
+
 // Vendored data files (not npm packages) whose derived output ships in the
 // bundle, e.g. the GS1 Syntax Dictionary behind the generated AI catalog.
 function dataSection() {
@@ -128,7 +145,7 @@ function npmSection() {
 }
 
 function render() {
-  const body = [PREAMBLE, fontsSection(), dataSection(), npmSection()]
+  const body = [PREAMBLE, fontsSection(), resourceFontsSection(), dataSection(), npmSection()]
     .filter(Boolean)
     .join('\n');
   // Single LF normalisation so the committed file is byte-stable regardless of

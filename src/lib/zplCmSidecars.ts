@@ -1,7 +1,7 @@
 import { EditorState, RangeSet, RangeValue, StateField, type Extension, type Range, type Transaction } from '@codemirror/state';
 import { Decoration, EditorView, type DecorationSet } from '@codemirror/view';
-import { countBefore } from '@zplab/core/lib/sortedCount';
-import { sidecarRanges, stripSidecarComments } from '@zplab/core/lib/zplLabelMeta';
+import { countBefore } from '@lwlabel/core/lib/sortedCount';
+import { sidecarRanges, stripSidecarComments } from '@lwlabel/core/lib/zplLabelMeta';
 
 class Atomic extends RangeValue {}
 const ATOMIC = new Atomic();

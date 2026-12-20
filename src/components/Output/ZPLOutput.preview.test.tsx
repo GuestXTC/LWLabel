@@ -4,7 +4,7 @@ import { render, cleanup, fireEvent } from "@testing-library/react";
 import { ZPLOutput } from "./ZPLOutput";
 import { useLabelStore } from "../../store/labelStore";
 import { fallbackTranslations as en } from "../../locales";
-import type { LabelObject, Page } from "@zplab/core/types/Group";
+import type { LabelObject, Page } from "@lwlabel/core/types/Group";
 
 vi.mock("../../lib/platform", async (importOriginal) => ({ ...(await importOriginal<Record<string, unknown>>()), isDesktopShell: true }));
 

@@ -1,10 +1,10 @@
 import { useState } from "react";
 import { useT } from "../../hooks/useT";
 import { useLabelStore } from "../../store/labelStore";
-import { FONT_LINKS_MAX_PER_BASE } from "@zplab/core/types/PrinterProfile";
+import { FONT_LINKS_MAX_PER_BASE } from "@lwlabel/core/types/PrinterProfile";
 import { SafeStringInput, ZplCommandLabel, ZplField, ZplFieldHint } from "./zplFieldPrimitives";
 
-import { newId } from "@zplab/core/lib/ids";
+import { newId } from "@lwlabel/core/lib/ids";
 function overflowingBases(links: readonly { base: string }[]): string[] {
   const counts = new Map<string, number>();
   for (const l of links) {

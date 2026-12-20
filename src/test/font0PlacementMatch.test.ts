@@ -2,7 +2,7 @@ import { describe, it, expect, beforeAll } from 'vitest';
 import * as fs from 'fs';
 import * as path from 'path';
 import { PNG } from 'pngjs';
-import { zplAnchorToModel } from '@zplab/core/lib/labelGeometry/textPositionTransforms';
+import { zplAnchorToModel } from '@lwlabel/core/lib/labelGeometry/textPositionTransforms';
 import { charSlug } from '../../tests/fixtures/charSlug';
 import { darkBBox } from '../../tests/lib/darkBBox';
 import { drawKonvaText } from '../../tests/lib/drawKonvaText';

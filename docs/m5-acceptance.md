@@ -31,8 +31,8 @@ CI 门禁（`899f8ca`）：Rust 全绿（fmt / attribution / clippy × ubuntu+ma
 
 1. `cargo fmt --check` 失败 → 全仓 `cargo fmt`。
 2. 非 Windows clippy 报 `now_ms` 未使用 → 该函数加 `#[cfg(windows)]`。
-3. `THIRD-PARTY-LICENSES-RUST.md` 版本未随 bump 更新 → zplab 0.10.5 → 0.11.0。
-4. Docker server 镜像 smoke 失败 → SQLite 需要可写目录：`mkdir /app/data`、`ZPLAB_DB=/app/data/zplab.db`。
+3. `THIRD-PARTY-LICENSES-RUST.md` 版本未随 bump 更新 → lwlabel 0.10.5 → 0.11.0。
+4. Docker server 镜像 smoke 失败 → SQLite 需要可写目录：`mkdir /app/data`、`LWLABEL_DB=/app/data/lwlabel.db`。
 
 ## T5.4 出包、下载、安装、启动
 

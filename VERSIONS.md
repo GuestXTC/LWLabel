@@ -7,7 +7,7 @@
 | 渠道 | 地址 |
 | --- | --- |
 | GitHub Releases | <https://github.com/GuestXTC/LWLabel/releases/latest> |
-| 当前版本直链 | <https://github.com/GuestXTC/LWLabel/releases/download/v0.0.44/LWLabel_0.0.44_x64-setup.exe> |
+| 当前版本直链 | <https://github.com/GuestXTC/LWLabel/releases/download/v0.0.46/LWLabel_0.0.46_x64-setup.exe> |
 | 更新清单 | <https://github.com/GuestXTC/LWLabel/releases/latest/download/latest.json> |
 | Gitee 仓库 | <https://gitee.com/GuestXTC/LWLabel> |
 
@@ -15,7 +15,8 @@
 
 | 版本 | 安装包 | 主要变更 |
 | --- | --- | --- |
-| 0.0.44（0.44） | `LWLabel_0.0.44_x64-setup.exe` | 合规与品牌清理：移除未授权的 Lucida 字体测试文件及 IPA 许可的霞鹜新晰黑字体，修正未来荧黑 MIT 与 OFL 字体版权声明；清理上游商店身份/仓库链接与「仿驰腾」文案；分发包附带 LICENSE / NOTICE.md；设置页新增许可入口，移除向上游 Codeberg 强推的镜像工作流 |
+| 0.0.46（0.46） | `LWLabel_0.0.46_x64-setup.exe` | 合规收尾与品牌清理：彻底移除未来荧黑（Glow Sans SC）字体；删除 `v0.0.3`–`v0.0.26` 旧标签；迁移 `@lwlabel/*` 包名、`lwlabel-mcp`、`lwlabel-server`、`LWLABEL_*` 环境变量（兼容旧 `ZPLAB_*` 与旧库）；ZPL 元数据前缀改为 `LWLabel:`（兼容读取旧前缀） |
+| 0.0.45（0.45） | `LWLabel_0.0.45_x64-setup.exe` | 合规修复：替换旧品牌截图与 OCRA 字体为公共领域版本；迁移 Tauri/MSIX 标识、Rust 包名、Linux udev 规则并兼容旧配置目录/凭据；给 v0.0.2 Release 补齐字体许可附件；刷新 Rust 第三方许可清单 |
 | 0.0.43（0.43） | `LWLabel_0.0.43_x64-setup.exe` | 修复 v0.0.42 逻辑缺陷：拼版空标签统计、GS1 有效期误判 (11)/(13)、首件防重码同值误报、批量数据子集当前行错位、热文件夹兄弟目录前缀互删、RFID 批量 `«变量»` 按行解析、TSPL 直发偏移换算；均补测试 |
 | 0.0.42（0.42） | `LWLabel_0.0.42_x64-setup.exe` | P0–P2 路线图落地：数据源中心与批量打印、CLI/HTTP API/热文件夹、独立打印站表单、中文字体与 DPI 引擎；旧标签图片/PDF 智能还原、首件校验与防重码、GS1/UDI 合规包、模板版本与协作；PDF 多标签拼版；打印设备运维（耗材/成本/打印头寿命、远程状态与队列）；RFID `^RF` 写入及切刀、剥离控制，并补齐导入还原与测试 |
 | 0.0.41（0.41） | `LWLabel_0.0.41_x64-setup.exe` | 补齐未安装驱动通道：Windows 通过 USB Printer Class（usbprint）枚举并 RAW 直连 USB 打印机，无需厂商驱动或打印队列；自动识别已配对蓝牙 SPP 虚拟 COM 口并支持 ZPL 状态回读；移动端浏览器新增 WebUSB / Web Bluetooth 直连与配对按钮（BLE 大分块失败自动降级）；USB / 蓝牙入口三语同步 |

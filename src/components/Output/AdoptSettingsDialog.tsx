@@ -1,6 +1,6 @@
 import { useState } from "react";
-import { adoptionDiff, isAdoptable, preselectedRows, type AdoptionRow } from "@zplab/core/lib/printerSettingsAdoption";
-import type { SgdSetting } from "@zplab/core/lib/sgd";
+import { adoptionDiff, isAdoptable, preselectedRows, type AdoptionRow } from "@lwlabel/core/lib/printerSettingsAdoption";
+import type { SgdSetting } from "@lwlabel/core/lib/sgd";
 import { useT } from "../../hooks/useT";
 import type { ReplyShown } from "../../hooks/useReplyRead";
 import { selectEditorFrozen, useLabelStore } from "../../store/labelStore";

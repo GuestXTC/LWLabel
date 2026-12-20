@@ -1,7 +1,7 @@
 import { describe, it, expect, expectTypeOf } from "vitest";
-import { DESIGN_FILE_PAGE_KEYS } from "@zplab/core/lib/designFile";
-import { pageLabelConfig, type Page } from "@zplab/core/types/Group";
-import { buildBlockOverlay } from "@zplab/core/lib/zplOverlay/overlay";
+import { DESIGN_FILE_PAGE_KEYS } from "@lwlabel/core/lib/designFile";
+import { pageLabelConfig, type Page } from "@lwlabel/core/types/Group";
+import { buildBlockOverlay } from "@lwlabel/core/lib/zplOverlay/overlay";
 import { useLabelStore } from "./labelStore";
 
 /** A page with every key set, so a new key fails the comparison below until each consumer takes a decision on it. */

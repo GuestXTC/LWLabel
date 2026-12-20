@@ -9,7 +9,7 @@ import type { Variable } from "../types/Variable";
 import type { TextSources } from "./textSource";
 
 // ^BQ cannot rotate (firmware no-op, ZD230-verified), so a rotated QR emits as a
-// ^GFA of the exact module matrix plus a ZPLab sidecar for lossless reimport.
+// ^GFA of the exact module matrix plus an LWLabel sidecar for lossless reimport.
 
 export interface QrGraphicInput {
   content: string;

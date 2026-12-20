@@ -11,11 +11,11 @@ import {
   VariableIcon,
   ViewColumnsIcon,
 } from '@heroicons/react/16/solid';
-import { getEntry } from '@zplab/core/registry';
-import { isGroup, type LabelObject } from '@zplab/core/types/Group';
+import { getEntry } from '@lwlabel/core/registry';
+import { isGroup, type LabelObject } from '@lwlabel/core/types/Group';
 import { useT } from '../../hooks/useT';
 import { useLabelStore } from '../../store/labelStore';
-import { fieldVariableRefs } from '@zplab/core/lib/variableField';
+import { fieldVariableRefs } from '@lwlabel/core/lib/variableField';
 import { DragHandleIcon } from '../ui/DragHandleIcon';
 import { Tooltip } from '../ui/Tooltip';
 import { INDENT_STEP } from './layerLayout';

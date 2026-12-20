@@ -3,10 +3,10 @@ import { describe, it, expect, vi } from "vitest";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
 import { buildServer } from "./server";
-import { openInApp } from "@zplab/headless";
+import { openInApp } from "@lwlabel/headless";
 import { resolveDraftReceipt } from "./appBridge";
-import { designFile, textObject } from "@zplab/headless/testing";
-import { CURRENT_DESIGN_SCHEMA_VERSION } from "@zplab/core/lib/designFile";
+import { designFile, textObject } from "@lwlabel/headless/testing";
+import { CURRENT_DESIGN_SCHEMA_VERSION } from "@lwlabel/core/lib/designFile";
 
 async function connect(server: ReturnType<typeof buildServer>): Promise<Client> {
   const [clientT, serverT] = InMemoryTransport.createLinkedPair();
@@ -43,8 +43,8 @@ describe("open_in_app gating", () => {
 
       // Stand in for the app: read the id off the event line and confirm.
       const line = await vi.waitUntil(() => writes[0]);
-      const parsed = JSON.parse(line.trim()) as { zplabEvent: string; id: number; designFile: unknown };
-      expect(parsed.zplabEvent).toBe("openDraft");
+      const parsed = JSON.parse(line.trim()) as { lwlabelEvent: string; id: number; designFile: unknown };
+      expect(parsed.lwlabelEvent).toBe("openDraft");
       // Forwarded migrated + defaults-filled, so the app never re-migrates.
       expect(parsed.designFile).toEqual({ ...designFile, schemaVersion: CURRENT_DESIGN_SCHEMA_VERSION });
       expect(resolveDraftReceipt({ id: parsed.id, ok: true })).toBe(true);

@@ -598,7 +598,7 @@ html, body, #root {
 
 @media print {
   /* Page margin stays 0 so the browser has no band to draw its own header/footer in
-     (打印出来上下那几行"日期/ZPLab/页码"就是它们). The inkjet's printable inset moves to
+     (打印出来上下那几行"日期/LWLabel/页码"就是它们). The inkjet's printable inset moves to
      the sheet's padding instead: same 10mm 落纸位置, but no browser furniture. */
   @page {
     margin: 0;

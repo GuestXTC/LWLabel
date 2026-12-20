@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
-import { resolveDefaultSizeDots } from "@zplab/core/lib/resolveDefaultSize";
-import type { PageLabel } from "@zplab/core/types/LabelConfig";
+import { resolveDefaultSizeDots } from "@lwlabel/core/lib/resolveDefaultSize";
+import type { PageLabel } from "@lwlabel/core/types/LabelConfig";
 const labelAt = (dpmm: number): PageLabel =>
   ({ widthMm: 100, heightMm: 50, dpmm }) as PageLabel;
 

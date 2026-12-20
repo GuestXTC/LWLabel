@@ -4,10 +4,10 @@
 // Geometry is carried via top-left + width/height; the store replaces the whole
 // node (props are swapped, never merged) so no stale line/box props leak.
 
-import type { LabelObject } from "@zplab/core/types/Group";
-import type { LineProps } from "@zplab/core/registry/line";
-import { box, type BoxProps } from "@zplab/core/registry/box";
-import { outlineInset } from "@zplab/core/lib/shapeGeometry";
+import type { LabelObject } from "@lwlabel/core/types/Group";
+import type { LineProps } from "@lwlabel/core/registry/line";
+import { box, type BoxProps } from "@lwlabel/core/registry/box";
+import { outlineInset } from "@lwlabel/core/lib/shapeGeometry";
 
 type LineLeaf = LabelObject & { type: "line"; props: LineProps };
 type BoxLeaf = LabelObject & { type: "box"; props: BoxProps };

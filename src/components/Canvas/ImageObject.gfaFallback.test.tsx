@@ -5,7 +5,7 @@ import { stubKonvaCanvas2d } from "../../test/helpers";
 import { Stage, Layer } from "react-konva";
 import type Konva from "konva";
 import { ImageObject } from "./ImageObject";
-import type { LabelObject } from "@zplab/core/types/Group";
+import type { LabelObject } from "@lwlabel/core/types/Group";
 
 beforeAll(() => {
   stubKonvaCanvas2d();

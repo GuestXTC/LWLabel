@@ -1,7 +1,7 @@
 import { useId } from "react";
 import { Menu, MenuButton, MenuItems } from "@headlessui/react";
 import { ArrowDownTrayIcon, ArrowPathIcon, ChevronDownIcon, CircleStackIcon, Cog6ToothIcon, DocumentTextIcon } from "@heroicons/react/16/solid";
-import type { SgdSetting } from "@zplab/core/lib/sgd";
+import type { SgdSetting } from "@lwlabel/core/lib/sgd";
 import { useReplyRead } from "../../hooks/useReplyRead";
 import { SESSION_SURFACE_ATTRS } from "../../hooks/useSessionExit";
 import { useT } from "../../hooks/useT";

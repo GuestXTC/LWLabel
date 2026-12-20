@@ -1,4 +1,4 @@
-import { MAX_FONT_BYTES, getFontFamily, hasFontBytes, loadFontBytes } from '@zplab/core/lib/fontCache';
+import { MAX_FONT_BYTES, getFontFamily, hasFontBytes, loadFontBytes } from '@lwlabel/core/lib/fontCache';
 import { listSystemFonts, readSystemFont, type SystemFont } from './systemFonts';
 
 /** .ttc/.fon 里 .fon 前端载不进 FontFace；.ttc 由后端拆出第一个字面后就能用。 */
@@ -32,8 +32,6 @@ const CURATED_BUNDLED: readonly { file: string; label: string }[] = [
   { file: 'NotoSerifSC-Medium.ttf', label: 'Noto Serif SC Medium' },
   { file: 'NotoSerifSC-SemiBold.ttf', label: 'Noto Serif SC SemiBold' },
   { file: 'NotoSerifSC-Bold.ttf', label: 'Noto Serif SC Bold' },
-  { file: 'GlowSansSC-Normal-Medium.ttf', label: 'Glow Sans SC Medium' },
-  { file: 'GlowSansSC-Normal-Bold.ttf', label: 'Glow Sans SC Bold' },
   { file: 'SarasaMonoSC-Regular.ttf', label: 'Sarasa Mono SC' },
   { file: 'SarasaMonoSC-Bold.ttf', label: 'Sarasa Mono SC Bold' },
   { file: 'ResourceHanRoundedCN-Regular.ttf', label: 'Resource Han Rounded CN Regular' },

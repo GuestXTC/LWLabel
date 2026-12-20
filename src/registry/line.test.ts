@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
-import { LINE_DOTS_RANGE, pickAngle, line, lineZplCmd } from "@zplab/core/registry/line";
-import type { LabelObject } from "@zplab/core/types/Group";
+import { LINE_DOTS_RANGE, pickAngle, line, lineZplCmd } from "@lwlabel/core/registry/line";
+import type { LabelObject } from "@lwlabel/core/types/Group";
 
 describe("lineZplCmd", () => {
   it("axis-aligned angles emit ^GB", () => {

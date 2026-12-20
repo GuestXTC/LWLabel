@@ -1,7 +1,7 @@
 import { describe, it, expect, afterEach } from "vitest";
 import { modelPositionFromRenderedTopLeft, renderedTopLeftFromModel } from "./transformPosition";
 import { setMeasuredBounds, clearMeasuredBounds } from "../../lib/measuredBoundsCache";
-import type { LeafObject } from "@zplab/core/registry";
+import type { LeafObject } from "@lwlabel/core/registry";
 
 const code128 = (rotation: string): LeafObject =>
   ({

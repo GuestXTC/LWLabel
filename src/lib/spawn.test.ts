@@ -1,9 +1,9 @@
 import { describe, it, expect } from 'vitest';
 import { centeredSpawnAnchor, spawnRotationOverride } from './spawn';
-import { objectBoundsDots } from '@zplab/core/lib/objectBounds';
-import { getEntry } from '@zplab/core/registry';
-import type { LabelObject } from '@zplab/core/types/Group';
-import type { PageLabel } from '@zplab/core/types/LabelConfig';
+import { objectBoundsDots } from '@lwlabel/core/lib/objectBounds';
+import { getEntry } from '@lwlabel/core/registry';
+import type { LabelObject } from '@lwlabel/core/types/Group';
+import type { PageLabel } from '@lwlabel/core/types/LabelConfig';
 
 const LABEL = { widthMm: 100, heightMm: 60, dpmm: 8 } as PageLabel;
 

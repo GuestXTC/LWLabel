@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { useT } from "../../hooks/useT";
 import { formatTemplate } from "../../lib/formatTemplate";
 import { useLabelStore, selectBatchInputs, selectBatchPrintCount, selectRecordsPerPrint } from "../../store/labelStore";
-import { printSpan, printSpanText, spansRecords } from "@zplab/core/lib/labelsAcross";
+import { printSpan, printSpanText, spansRecords } from "@lwlabel/core/lib/labelsAcross";
 
 const NoticeLine = ({ children }: { children: ReactNode }) => (
   <p className="px-3 py-1.5 border-b border-border font-mono text-[10px] text-amber-400">{children}</p>

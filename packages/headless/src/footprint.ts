@@ -6,13 +6,13 @@ import {
   measureBarcodeBoundsWith,
   resolveForMeasure,
   type BwipEngine,
-} from "@zplab/core/lib/barcodeDims";
-import { clockCtxFromLabel, type ClockResolveCtx } from "@zplab/core/lib/variableBinding";
-import { type LeafObject } from "@zplab/core/registry";
-import { isGroup, type LabelObject } from "@zplab/core/types/Group";
-import type { Variable } from "@zplab/core/types/Variable";
-import type { LabelConfig } from "@zplab/core/types/LabelConfig";
-import type { TextSources } from "@zplab/core/lib/textSource";
+} from "@lwlabel/core/lib/barcodeDims";
+import { clockCtxFromLabel, type ClockResolveCtx } from "@lwlabel/core/lib/variableBinding";
+import { type LeafObject } from "@lwlabel/core/registry";
+import { isGroup, type LabelObject } from "@lwlabel/core/types/Group";
+import type { Variable } from "@lwlabel/core/types/Variable";
+import type { LabelConfig } from "@lwlabel/core/types/LabelConfig";
+import type { TextSources } from "@lwlabel/core/lib/textSource";
 
 const engine: BwipEngine = bwipjs as unknown as BwipEngine;
 

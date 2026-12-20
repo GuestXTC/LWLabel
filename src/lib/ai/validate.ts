@@ -1,19 +1,19 @@
-import { applyDesignOps, nodesById, type DesignDoc, type DesignOp } from "@zplab/core/lib/designOps";
-import { designSizeIssue } from "@zplab/core/lib/designLimits";
-import { parseDesignFile, serializeDesign } from "@zplab/core/lib/designFile";
-import { generateMultiPageZPL } from "@zplab/core/lib/zplGenerator";
-import { computeOverlaps, leafBoxesDots } from "@zplab/core/lib/objectOverlap";
-import { getAllLeaves, pageLabelConfig, type Page } from "@zplab/core/types/Group";
-import { effectiveDpmm, isDpmm, type LabelConfig } from "@zplab/core/types/LabelConfig";
+import { applyDesignOps, nodesById, type DesignDoc, type DesignOp } from "@lwlabel/core/lib/designOps";
+import { designSizeIssue } from "@lwlabel/core/lib/designLimits";
+import { parseDesignFile, serializeDesign } from "@lwlabel/core/lib/designFile";
+import { generateMultiPageZPL } from "@lwlabel/core/lib/zplGenerator";
+import { computeOverlaps, leafBoxesDots } from "@lwlabel/core/lib/objectOverlap";
+import { getAllLeaves, pageLabelConfig, type Page } from "@lwlabel/core/types/Group";
+import { effectiveDpmm, isDpmm, type LabelConfig } from "@lwlabel/core/types/LabelConfig";
 import {
   isValidVariableName,
   markerRe,
   nextFreeFnNumber,
   type ColumnMapping,
   type Variable,
-} from "@zplab/core/types/Variable";
-import { CLOCK_BODY_RE } from "@zplab/core/types/clockMarker";
-import { isControlBody } from "@zplab/core/types/controlKey";
+} from "@lwlabel/core/types/Variable";
+import { CLOCK_BODY_RE } from "@lwlabel/core/types/clockMarker";
+import { isControlBody } from "@lwlabel/core/types/controlKey";
 import { probeBarcodeFootprint } from "../../store/anchorRepin";
 import { buildModifyOpsJsonSchema, buildFieldMappingJsonSchema } from "./opsSchema";
 import {

@@ -5,15 +5,15 @@ import { NumberInput } from "./NumberInput";
 import { UnitNumberInput } from "./UnitNumberInput";
 import { JustifyButtons } from "./JustifyButtons";
 import { BlockDragModeToggle } from "./BlockDragModeToggle";
-import type { TextProps } from "@zplab/core/registry/text";
-import { resolveDeviceFontId } from "@zplab/core/lib/customFonts";
+import type { TextProps } from "@lwlabel/core/registry/text";
+import { resolveDeviceFontId } from "@lwlabel/core/lib/customFonts";
 import { useLabelStore } from "../../store/labelStore";
 import {
   blockGlyphCellDots,
   blockLineWidthDots,
   isBlockTooNarrow,
   wrapBlockLines,
-} from "@zplab/core/lib/zebraTextLayout";
+} from "@lwlabel/core/lib/zebraTextLayout";
 
 interface Props {
   props: TextProps;

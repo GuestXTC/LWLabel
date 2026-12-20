@@ -5,15 +5,15 @@
 import { execSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 
-// The root package name comes from package.json instead of a literal: the
-// ZPLab → LWLabel rename once left `--filter zplab...` matching nothing, so the
+// The root package name comes from package.json instead of a literal: an
+// earlier workspace rename left `--filter zplab...` matching nothing, so the
 // app's 64 production packages silently fell out of the tree while every gate
 // still passed on the remaining two workspace packages.
 const ROOT_PKG = JSON.parse(readFileSync(new URL('../../package.json', import.meta.url), 'utf8'));
 const ROOT_NAME = ROOT_PKG.name;
 
 // --no-optional drops packages reached only through optional edges, such as the native canvas backend that differs per platform.
-const LICENSES_CMD = `pnpm licenses list --prod --no-optional --json --filter ${ROOT_NAME}... --filter @zplab/mcp-server... --filter @zplab/server...`;
+const LICENSES_CMD = `pnpm licenses list --prod --no-optional --json --filter ${ROOT_NAME}... --filter @lwlabel/mcp-server... --filter @lwlabel/server...`;
 
 // Returns pnpm's grouped output: { [spdxId]: Array<{name, versions, paths,
 // license, author, homepage, description}> }. Fails closed (exit 2) if the
@@ -46,7 +46,7 @@ export function readProdLicenses() {
   }
   // Name-based filters fail silently when a package is renamed, so prove the
   // scope really covers the app: every declared external production dependency
-  // of the root package must be in the tree. Workspace links (@zplab/*,
+  // of the root package must be in the tree. Workspace links (@lwlabel/*,
   // "workspace:*") are private and never listed, so they are skipped. Without
   // this, the gates would keep passing on a partial tree and the generated
   // attribution would quietly drop shipped code.

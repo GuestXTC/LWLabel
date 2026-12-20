@@ -1,12 +1,12 @@
 import { useRef, useState } from 'react';
 import { XMarkIcon, ClipboardDocumentIcon, CheckIcon, FolderOpenIcon } from '@heroicons/react/16/solid';
-import { documentHasContent, importIntoDesign, routeSetupCommands, type ZplImportResult, type SetupCommandChoice } from '@zplab/core/lib/zplImportService';
-import { pageEmits } from '@zplab/core/types/Group';
+import { documentHasContent, importIntoDesign, routeSetupCommands, type ZplImportResult, type SetupCommandChoice } from '@lwlabel/core/lib/zplImportService';
+import { pageEmits } from '@lwlabel/core/types/Group';
 import { readFileAsZplText } from '../../lib/readFile';
 import { useLabelStore } from '../../store/labelStore';
-import { commitUsedImages } from '@zplab/core/lib/imageUsage';
+import { commitUsedImages } from '@lwlabel/core/lib/imageUsage';
 import { formatReportAsText, type ImportResult } from '../../lib/importReport';
-import { replayRiskFindings, printerCommandFindings, resolveRoutedReport, commandsLostByRouting, type ImportReport } from '@zplab/core/lib/importReport';
+import { replayRiskFindings, printerCommandFindings, resolveRoutedReport, commandsLostByRouting, type ImportReport } from '@lwlabel/core/lib/importReport';
 import { ImportSummaryBody } from './ImportSummary';
 import { ImportSetupChoice } from './ImportSetupChoice';
 import { useT } from '../../hooks/useT';

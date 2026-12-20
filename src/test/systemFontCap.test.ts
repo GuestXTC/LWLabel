@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, it, expect } from "vitest";
-import { MAX_FONT_BYTES } from "@zplab/core/lib/fontCache";
+import { MAX_FONT_BYTES } from "@lwlabel/core/lib/fontCache";
 import { LOCALE_CODES, loadLocale } from "../locales";
 
 describe("the system font cap", () => {

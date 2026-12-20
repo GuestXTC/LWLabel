@@ -1,10 +1,10 @@
 // The window side of the sidecar bridge: assemble and post the replies the
 // MCP app tools wait on. React-free; useMcpBridge only wires the listeners.
 
-import { gfaFromImage, scaledHeightDots } from "@zplab/core/lib/imageToZpl";
-import { GF_MAX_BYTES_PER_ROW, GF_MAX_ROWS, gfByteWidth } from "@zplab/core/registry/image";
-import { loadImage } from "@zplab/core/lib/loadImage";
-import { exportableLeaves } from "@zplab/core/types/Group";
+import { gfaFromImage, scaledHeightDots } from "@lwlabel/core/lib/imageToZpl";
+import { GF_MAX_BYTES_PER_ROW, GF_MAX_ROWS, gfByteWidth } from "@lwlabel/core/registry/image";
+import { loadImage } from "@lwlabel/core/lib/loadImage";
+import { exportableLeaves } from "@lwlabel/core/types/Group";
 import {
   measuredBoundsMap,
   subscribeMeasuredBounds,
@@ -16,7 +16,7 @@ import {
   postEditReceipt,
   postRasterResponse,
 } from "./mcpServer";
-import type { DesignOp } from "@zplab/core/lib/designOps";
+import type { DesignOp } from "@lwlabel/core/lib/designOps";
 import { useLabelStore, selectSourceEditDirty } from "../store/labelStore";
 import { selectDesignText } from "../store/labelStore.selectors";
 

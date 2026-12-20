@@ -1,15 +1,15 @@
-import { generateZPL } from "@zplab/core/lib/zplGenerator";
-import { stripSidecarComments } from "@zplab/core/lib/zplLabelMeta";
-import type { PageLabel } from "@zplab/core/types/LabelConfig";
-import { isGroup, withoutStoredFormat, type LabelObject } from "@zplab/core/types/Group";
-import type { DesignVariable } from "@zplab/core/types/Variable";
-import { applyBindingToTree, clockCtxFromLabel, getObjectStringContent, type ActiveRow } from "@zplab/core/lib/variableBinding";
-import { textSourcesOf } from "@zplab/core/lib/textSource";
-import { asEmitted, ctrlParityFor } from "@zplab/core/registry";
-import { printedRow } from "@zplab/core/lib/repeatCopies";
-import { labelsReached } from "@zplab/core/lib/labelsAcross";
-import { isBlankBarcodeContent } from "@zplab/core/registry/contentSpec";
-import { placeholderContentFor, samplePropsFor } from "@zplab/core/registry/placeholderContent";
+import { generateZPL } from "@lwlabel/core/lib/zplGenerator";
+import { stripSidecarComments } from "@lwlabel/core/lib/zplLabelMeta";
+import type { PageLabel } from "@lwlabel/core/types/LabelConfig";
+import { isGroup, withoutStoredFormat, type LabelObject } from "@lwlabel/core/types/Group";
+import type { DesignVariable } from "@lwlabel/core/types/Variable";
+import { applyBindingToTree, clockCtxFromLabel, getObjectStringContent, type ActiveRow } from "@lwlabel/core/lib/variableBinding";
+import { textSourcesOf } from "@lwlabel/core/lib/textSource";
+import { asEmitted, ctrlParityFor } from "@lwlabel/core/registry";
+import { printedRow } from "@lwlabel/core/lib/repeatCopies";
+import { labelsReached } from "@lwlabel/core/lib/labelsAcross";
+import { isBlankBarcodeContent } from "@lwlabel/core/registry/contentSpec";
+import { placeholderContentFor, samplePropsFor } from "@lwlabel/core/registry/placeholderContent";
 
 /** Blank fields rendered with their symbology sample, so the preview overlay
  *  matches the canvas (which shows the same sample behind the warning frame).

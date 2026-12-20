@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { clampMin } from '@zplab/core/lib/inputParse';
+import { clampMin } from '@lwlabel/core/lib/inputParse';
 import { inputCls } from './styles';
 import { FieldLabel } from './ZplCmd';
 

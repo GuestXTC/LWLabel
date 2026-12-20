@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { describe, it, expect, afterEach, beforeEach, vi } from "vitest";
 import { cleanup, act, fireEvent } from "@testing-library/react";
-import { importZplText } from "@zplab/core/lib/zplImportService";
+import { importZplText } from "@lwlabel/core/lib/zplImportService";
 import { useLabelStore } from "../../store/labelStore";
 import { formatTemplate } from "../../lib/formatTemplate";
 import { sendZpl } from "../../lib/sendZpl";

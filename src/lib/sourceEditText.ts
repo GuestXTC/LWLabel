@@ -1,4 +1,4 @@
-import { MAX_SOURCE_PAGES, type SourceRefusal } from '@zplab/core/lib/zplSourceEdit';
+import { MAX_SOURCE_PAGES, type SourceRefusal } from '@lwlabel/core/lib/zplSourceEdit';
 import type { Translations } from '../locales';
 
 export type { SourceRefusal };

@@ -2,13 +2,13 @@ import { TableCellsIcon, ArrowTopRightOnSquareIcon } from "@heroicons/react/16/s
 import { useT } from "../../hooks/useT";
 import { useLabelStore, selectEditorFrozen } from "../../store/labelStore";
 import { currentPageLabel } from "../../store/labelStore.selectors";
-import { datasetDisplayName } from "@zplab/core/types/DataSource";
+import { datasetDisplayName } from "@lwlabel/core/types/DataSource";
 import { isDesktopShell } from "../../lib/platform";
 import {
   buildActiveRow,
   getVariableSource,
   resolveVariableValue,
-} from "@zplab/core/lib/variableBinding";
+} from "@lwlabel/core/lib/variableBinding";
 
 /** Read-only CSV context: file, mapped count, row stepper, and the selected
  *  variable's mapping + live active-row value. Mapping and import stay in the

@@ -1,26 +1,30 @@
-# @zplab/server
+# @lwlabel/server
 
-A REST server over `@zplab/headless`. It gives callers without an MCP client the same draft, validation, patch, export, import and schema logic as the MCP server.
+A REST server over `@lwlabel/headless`. It gives callers without an MCP client the same draft, validation, patch, export, import and schema logic as the MCP server.
 
 ## Run
 
 ```sh
-ZPLAB_TOKEN=change-me pnpm --filter @zplab/server start
+LWLABEL_TOKEN=change-me pnpm --filter @lwlabel/server start
 ```
 
 ```powershell
-$env:ZPLAB_TOKEN = "change-me"; pnpm --filter @zplab/server start
+$env:LWLABEL_TOKEN = "change-me"; pnpm --filter @lwlabel/server start
 ```
 
 | Variable | Default | Meaning |
 |---|---|---|
-| `ZPLAB_TOKEN` | required | The bearer token every design and printer route expects |
-| `ZPLAB_HOST` | `127.0.0.1` | Bind address. `0.0.0.0` serves the network |
-| `ZPLAB_PORT` | `8787` | Port |
-| `ZPLAB_CORS_ORIGINS` | desktop origins | Comma-separated browser origins allowed to call the API, or `*`. Empty keeps `http://tauri.localhost`, `https://tauri.localhost` and `tauri://localhost`, which is what the desktop app's webview sends |
-| `ZPLAB_PRINTERS` | none | The printers the server may reach, as a JSON list. See [Printers](#printers) |
-| `ZPLAB_DESIGNER_DIR` | none | A designer build to serve at `/`. See [Designer](#designer) |
-| `ZPLAB_VERSION` | `dev` | Reported by `/health` and the OpenAPI document. The release binaries and the image carry their version and ignore it |
+| `LWLABEL_TOKEN` | required | The bearer token every design and printer route expects |
+| `LWLABEL_HOST` | `127.0.0.1` | Bind address. `0.0.0.0` serves the network |
+| `LWLABEL_PORT` | `8787` | Port |
+| `LWLABEL_CORS_ORIGINS` | desktop origins | Comma-separated browser origins allowed to call the API, or `*`. Empty keeps `http://tauri.localhost`, `https://tauri.localhost` and `tauri://localhost`, which is what the desktop app's webview sends |
+| `LWLABEL_PRINTERS` | none | The printers the server may reach, as a JSON list. See [Printers](#printers) |
+| `LWLABEL_DESIGNER_DIR` | none | A designer build to serve at `/`. See [Designer](#designer) |
+| `LWLABEL_VERSION` | `dev` | Reported by `/health` and the OpenAPI document. The release binaries and the image carry their version and ignore it |
+
+Existing server configs may keep the legacy `ZPLAB_*` variable names: LWLabel
+reads them as fallback, and adopts an existing `zplab.db` on first start when
+the new `lwlabel.db` does not exist yet.
 
 The token travels in plain text. Serve the network only behind a reverse proxy with TLS.
 
@@ -45,10 +49,10 @@ curl -s -H "Authorization: Bearer change-me" -H "Content-Type: application/json"
 
 ## Printers
 
-List the printers the server may reach in `ZPLAB_PRINTERS`.
+List the printers the server may reach in `LWLABEL_PRINTERS`.
 
 ```sh
-ZPLAB_PRINTERS='[{"id":"dock","name":"Dock 3","host":"10.0.0.5"},{"id":"lab","host":"zd230.lan","port":6101}]'
+LWLABEL_PRINTERS='[{"id":"dock","name":"Dock 3","host":"10.0.0.5"},{"id":"lab","host":"zd230.lan","port":6101}]'
 ```
 
 The `name` defaults to the id and the `port` to 9100.
@@ -74,12 +78,12 @@ From a checkout, build the designer for the server and name its directory:
 
 ```sh
 VITE_SERVER_API_URL=/api/v1 pnpm exec vite build
-ZPLAB_DESIGNER_DIR="$PWD/dist" ZPLAB_TOKEN=change-me pnpm --filter @zplab/server start
+LWLABEL_DESIGNER_DIR="$PWD/dist" LWLABEL_TOKEN=change-me pnpm --filter @lwlabel/server start
 ```
 
 ```powershell
 $env:VITE_SERVER_API_URL = "/api/v1"; pnpm exec vite build
-$env:ZPLAB_DESIGNER_DIR = "$PWD\dist"; $env:ZPLAB_TOKEN = "change-me"; pnpm --filter @zplab/server start
+$env:LWLABEL_DESIGNER_DIR = "$PWD\dist"; $env:LWLABEL_TOKEN = "change-me"; pnpm --filter @lwlabel/server start
 ```
 
 Behind a reverse proxy, do not buffer the answer of `POST /printers/{id}/query`. The route sets `X-Accel-Buffering: no`, which nginx follows. Other proxies need their own setting.

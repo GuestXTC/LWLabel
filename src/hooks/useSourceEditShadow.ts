@@ -1,6 +1,6 @@
 import { useEffect } from "react";
-import { prepareSourceApply, MAX_SOURCE_CHARS } from "@zplab/core/lib/zplSourceEdit";
-import { walkObjects, type Page } from "@zplab/core/types/Group";
+import { prepareSourceApply, MAX_SOURCE_CHARS } from "@lwlabel/core/lib/zplSourceEdit";
+import { walkObjects, type Page } from "@lwlabel/core/types/Group";
 import { useLabelStore, selectSourceDocumentState } from "../store/labelStore";
 
 const DEBOUNCE_MS = 300;

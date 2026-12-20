@@ -3,11 +3,11 @@ import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, resolve } from "node:path";
 import bwipjs from "bwip-js/browser";
-import { bwipRetryOptions, measureBarcodeFootprintDotsWith, type BwipEngine } from "@zplab/core/lib/barcodeDims";
+import { bwipRetryOptions, measureBarcodeFootprintDotsWith, type BwipEngine } from "@lwlabel/core/lib/barcodeDims";
 import { buildBwipOptions, dataMatrixMinFitIndex, getDisplaySize, getEanUpcHriFragments } from "./bwipHelpers";
-import type { LeafObject } from "@zplab/core/registry";
-import { dmSizePairs, type DataMatrixProps } from "@zplab/core/registry/datamatrix";
-import { placeholderContentFor, samplePropsFor } from "@zplab/core/registry/placeholderContent";
+import type { LeafObject } from "@lwlabel/core/registry";
+import { dmSizePairs, type DataMatrixProps } from "@lwlabel/core/registry/datamatrix";
+import { placeholderContentFor, samplePropsFor } from "@lwlabel/core/registry/placeholderContent";
 import { ZD230_QA_123 } from "../../test/qrFixtures";
 type LabelObject = LeafObject;
 
@@ -373,7 +373,7 @@ describe("buildBwipOptions micropdf417 ^BF mode", () => {
   it("derives byte capacity from the exact ISO EC codewords", async () => {
     // Rounded percent shares were off by one codeword at some boundaries
     // (4x44: 126 data codewords, byte cap 150, not 151).
-    const { micropdf417ByteCapacity } = await import("@zplab/core/registry/micropdf417");
+    const { micropdf417ByteCapacity } = await import("@lwlabel/core/registry/micropdf417");
     expect(micropdf417ByteCapacity(4, 44)).toBe(150);
     expect(micropdf417ByteCapacity(1, 11)).toBe(3);
     expect(micropdf417ByteCapacity(4, 15)).toBe(45);
@@ -445,7 +445,7 @@ describe("buildBwipOptions micropdf417 ^BF mode", () => {
 
 describe("msiCheckDigits mirrors bwip's encoded checks", () => {
   it("appends the exact digits bwip encodes (bar-pattern equality)", async () => {
-    const { msiCheckDigits } = await import("@zplab/core/lib/barcodeCheckDigits");
+    const { msiCheckDigits } = await import("@lwlabel/core/lib/barcodeCheckDigits");
     const engine = bwipjs as unknown as BwipEngine;
     const sbs = (opts: object) =>
       ((engine.raw(opts) as { sbs?: number[] }[])[0]?.sbs ?? []).join("");
@@ -460,7 +460,7 @@ describe("msiCheckDigits mirrors bwip's encoded checks", () => {
   });
 
   it("stays a digit (BigInt) beyond the spec cap where floats would drift", async () => {
-    const { msiCheckDigits } = await import("@zplab/core/lib/barcodeCheckDigits");
+    const { msiCheckDigits } = await import("@lwlabel/core/lib/barcodeCheckDigits");
     expect(msiCheckDigits("9".repeat(34), "B")).toMatch(/^\d$/);
   });
 });

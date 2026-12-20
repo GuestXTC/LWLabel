@@ -4,7 +4,7 @@ import { render, cleanup, fireEvent, act } from "@testing-library/react";
 import { ZPLOutput } from "./ZPLOutput";
 import { useLabelStore } from "../../store/labelStore";
 import { fallbackTranslations as en } from "../../locales";
-import type { Page } from "@zplab/core/types/Group";
+import type { Page } from "@lwlabel/core/types/Group";
 
 afterEach(cleanup);
 

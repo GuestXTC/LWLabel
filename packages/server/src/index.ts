@@ -1,6 +1,6 @@
-import { existsSync } from "node:fs";
+import { existsSync, renameSync } from "node:fs";
 import type { Server } from "node:http";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import { serve } from "@hono/node-server";
 import { createApp } from "./app.js";
 import { openDb } from "./db.js";
@@ -19,39 +19,62 @@ function fail(message: string): never {
   process.exit(1);
 }
 
+/** Read the LWLabel-prefixed variable, falling back to the upstream ZPLab name
+ *  so existing server.env files and compose stacks keep working after upgrade. */
+function envAny(name: string): string | undefined {
+  return process.env[`LWLABEL_${name}`] ?? process.env[`ZPLAB_${name}`];
+}
+
+/** Use lwlabel.db by default, adopting an existing zplab.db from an upgraded
+ *  container/working directory instead of silently opening an empty database. */
+function resolveDbPath(configured: string | undefined): string {
+  const target = configured || "lwlabel.db";
+  if (!existsSync(target)) {
+    const legacy = join(dirname(target), "zplab.db");
+    if (existsSync(legacy)) {
+      try {
+        renameSync(legacy, target);
+      } catch {
+        return legacy;
+      }
+    }
+  }
+  return target;
+}
+
 function main(): void {
-  const token = process.env.ZPLAB_TOKEN;
-  if (!token) fail("ZPLAB_TOKEN is required; every design and printer route needs the bearer token");
+  const token = envAny("TOKEN");
+  if (!token) fail("LWLABEL_TOKEN is required; every design and printer route needs the bearer token");
   // An empty variable from a compose file or .env means the default, not port 0.
-  const port = Number(process.env.ZPLAB_PORT || "8787");
-  if (!Number.isInteger(port) || port < 1 || port > 65535) fail("ZPLAB_PORT must be a port number from 1 to 65535");
+  const port = Number(envAny("PORT") || "8787");
+  if (!Number.isInteger(port) || port < 1 || port > 65535) fail("LWLABEL_PORT must be a port number from 1 to 65535");
   // Same for the host: empty must not mean every interface.
-  const hostname = process.env.ZPLAB_HOST || "127.0.0.1";
+  const hostname = envAny("HOST") || "127.0.0.1";
 
-  const listed = parsePrinters(process.env.ZPLAB_PRINTERS);
-  if (!listed.ok) fail(`ZPLAB_PRINTERS must be a JSON list of printers: ${listed.errors.join("; ")}`);
+  const listed = parsePrinters(envAny("PRINTERS"));
+  if (!listed.ok) fail(`LWLABEL_PRINTERS must be a JSON list of printers: ${listed.errors.join("; ")}`);
 
-  const hot = parseHotFolders(process.env.ZPLAB_HOT_FOLDERS);
-  if (!hot.ok) fail(`ZPLAB_HOT_FOLDERS must be a JSON list of hot folders: ${hot.errors.join("; ")}`);
+  const hot = parseHotFolders(envAny("HOT_FOLDERS"));
+  if (!hot.ok) fail(`LWLABEL_HOT_FOLDERS must be a JSON list of hot folders: ${hot.errors.join("; ")}`);
   for (const rule of hot.rules) {
     if (rule.printer && !listed.printers.has(rule.printer)) {
-      fail(`hot folder "${rule.id}" names printer "${rule.printer}", which is not in ZPLAB_PRINTERS`);
+      fail(`hot folder "${rule.id}" names printer "${rule.printer}", which is not in LWLABEL_PRINTERS`);
     }
   }
 
-  const designer = process.env.ZPLAB_DESIGNER_DIR;
-  if (designer && !existsSync(join(designer, "index.html"))) fail("ZPLAB_DESIGNER_DIR must be the directory of a designer build, with its index.html");
+  const designer = envAny("DESIGNER_DIR");
+  if (designer && !existsSync(join(designer, "index.html"))) fail("LWLABEL_DESIGNER_DIR must be the directory of a designer build, with its index.html");
 
   // Browser callers need CORS; the desktop shell's webview is one of them.
   // Empty keeps the desktop origins, "*" opens it to any origin.
-  const corsEnv = process.env.ZPLAB_CORS_ORIGINS?.trim();
+  const corsEnv = envAny("CORS_ORIGINS")?.trim();
   const corsOrigins = !corsEnv ? undefined : corsEnv === "*" ? ("*" as const) : corsEnv.split(",").map((o) => o.trim()).filter(Boolean);
 
   // The template library and the print log live in one file; a container mounts it.
-  const db = openDb(process.env.ZPLAB_DB || "zplab.db");
+  const db = openDb(resolveDbPath(envAny("DB")));
   const api = createApp({
     token,
-    version: process.env.ZPLAB_VERSION || "dev",
+    version: process.env.LWLABEL_VERSION || process.env.ZPLAB_VERSION || "dev",
     printers: listed.printers,
     db,
     ...(corsOrigins === undefined ? {} : { corsOrigins }),
@@ -80,11 +103,11 @@ function main(): void {
   const app = designer ? withDesigner(api, designer) : api;
   // serve() types the result for HTTP/2 too, so the cast to Server is needed for plain HTTP.
   const server = serve({ fetch: app.fetch, hostname, port }, (info) => {
-    process.stdout.write(`zplab-server listening on http://${info.address}:${info.port}/api/v1\n`);
+    process.stdout.write(`lwlabel-server listening on http://${info.address}:${info.port}/api/v1\n`);
     if (hot.rules.length > 0) process.stdout.write(`hot folders: ${hot.rules.map((rule) => `${rule.id}=${rule.dir}`).join(", ")}\n`);
     hotFolders.start();
   }) as Server;
-  server.on("error", (err) => fail(`zplab-server cannot listen on ${hostname}:${port}: ${err.message}`));
+  server.on("error", (err) => fail(`lwlabel-server cannot listen on ${hostname}:${port}: ${err.message}`));
   for (const signal of ["SIGINT", "SIGTERM"] as const) {
     process.on(signal, () => void hotFolders.stop().then(() => shutdown(server, SHUTDOWN_GRACE_MS)).then(() => process.exit(0)));
   }

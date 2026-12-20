@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import type { LabelObject, Page } from '@zplab/core/types/Group';
+import type { LabelObject, Page } from '@lwlabel/core/types/Group';
 import { ensureSystemFontByName } from '../lib/systemFontPick';
 import { useLabelStore } from '../store/labelStore';
 

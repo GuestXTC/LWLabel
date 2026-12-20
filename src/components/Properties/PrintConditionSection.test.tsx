@@ -4,8 +4,8 @@ import { render, cleanup, fireEvent } from "@testing-library/react";
 import { PrintConditionSection } from "./PrintConditionSection";
 import { useLabelStore } from "../../store/labelStore";
 import { printConditionStrings } from "../../locales/printConditionStrings";
-import type { Variable } from "@zplab/core/types/Variable";
-import type { LabelObject } from "@zplab/core/types/Group";
+import type { Variable } from "@lwlabel/core/types/Variable";
+import type { LabelObject } from "@lwlabel/core/types/Group";
 
 afterEach(cleanup);
 

@@ -1,7 +1,7 @@
-import { isMappingCompatibleWith, type ColumnMapping } from '@zplab/core/types/Variable';
-import { datasetDisplayName } from '@zplab/core/types/DataSource';
+import { isMappingCompatibleWith, type ColumnMapping } from '@lwlabel/core/types/Variable';
+import { datasetDisplayName } from '@lwlabel/core/types/DataSource';
 import { useLabelStore } from './labelStore';
-import type { DatasetInput } from '@zplab/core/types/DataSource';
+import type { DatasetInput } from '@lwlabel/core/types/DataSource';
 
 /** The one auto-open-mapping-modal rule, shared by every dataset producer. */
 export function needsMappingReview(

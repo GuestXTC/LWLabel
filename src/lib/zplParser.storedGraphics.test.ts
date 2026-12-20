@@ -1,8 +1,8 @@
 import { describe, it, expect } from 'vitest';
-import { generateMultiPageZPL, generateZPL } from '@zplab/core/lib/zplGenerator';
-import { importZplText } from '@zplab/core/lib/zplImportService';
-import { blockOverlaySchema, type OverlaySegment } from '@zplab/core/lib/zplOverlay/overlay';
-import type { LabelConfig } from '@zplab/core/types/LabelConfig';
+import { generateMultiPageZPL, generateZPL } from '@lwlabel/core/lib/zplGenerator';
+import { importZplText } from '@lwlabel/core/lib/zplImportService';
+import { blockOverlaySchema, type OverlaySegment } from '@lwlabel/core/lib/zplOverlay/overlay';
+import type { LabelConfig } from '@lwlabel/core/types/LabelConfig';
 import { commandsOf, defined, findingsOf, makeZ64Field, parseSingle, props } from '../test/helpers';
 
 // 1 byte per row × 4 rows → horizontal stripe [0x00, 0xFF, 0xFF, 0x00].

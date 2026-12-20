@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ObjectRegistry, type LeafType } from "@zplab/core/registry";
+import { ObjectRegistry, type LeafType } from "@lwlabel/core/registry";
 
 describe("fdPlainEscape carrier tripwire", () => {
   it("code128 is the only type with its own ^FD escape grammar", () => {

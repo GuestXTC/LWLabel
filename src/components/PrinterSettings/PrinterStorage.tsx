@@ -1,8 +1,8 @@
 import { useState } from "react";
 import { InformationCircleIcon } from "@heroicons/react/16/solid";
-import { hostObjectPath, type HostObject } from "@zplab/core/lib/hostDirectory";
-import { isWritableDevice } from "@zplab/core/lib/storagePath";
-import { deleteKnowledge, driveUsage, listedObject, originState, type DeleteKnowledge, type OriginState, type StoredObjectKind, type StoredObjectOrigin } from "@zplab/core/lib/storedObjectOrigins";
+import { hostObjectPath, type HostObject } from "@lwlabel/core/lib/hostDirectory";
+import { isWritableDevice } from "@lwlabel/core/lib/storagePath";
+import { deleteKnowledge, driveUsage, listedObject, originState, type DeleteKnowledge, type OriginState, type StoredObjectKind, type StoredObjectOrigin } from "@lwlabel/core/lib/storedObjectOrigins";
 import { usePrinterListing } from "../../hooks/usePrinterListing";
 import { useReplyRead } from "../../hooks/useReplyRead";
 import { useT } from "../../hooks/useT";

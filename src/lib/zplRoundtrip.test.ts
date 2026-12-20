@@ -1,8 +1,8 @@
 import { describe, it, expect } from "vitest";
 import { cloneShifted, EMIT_AFFECTING_KEYS } from "../store/labelStore.internals";
 import { stampDirtyLeaves } from "../store/dirtyTracking";
-import type { LabelObject, Page } from "@zplab/core/types/Group";
-import { labelObjectBaseSchema } from "@zplab/core/types/LabelObject";
+import type { LabelObject, Page } from "@lwlabel/core/types/Group";
+import { labelObjectBaseSchema } from "@lwlabel/core/types/LabelObject";
 
 // Byte-identical round-trip lives in zplOverlay/* (capture + overlay replay).
 // This file guards the `dirty` model that drives it. Dirty is stamped centrally

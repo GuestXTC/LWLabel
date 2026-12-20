@@ -273,7 +273,7 @@ mod tests {
 
   fn scratch(name: &str) -> PathBuf {
     let dir = std::env::temp_dir()
-      .join("zplab-local-templates")
+      .join("lwlabel-local-templates")
       .join(name);
     let _ = fs::remove_dir_all(&dir);
     fs::create_dir_all(&dir).unwrap();

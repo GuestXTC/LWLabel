@@ -1,5 +1,5 @@
 import type { PreviewProvider } from "../store/slices/uiSlice";
-import type { PrinterBinding } from "@zplab/core/types/PrinterBinding";
+import type { PrinterBinding } from "@lwlabel/core/types/PrinterBinding";
 
 export type PrintTransport = PrinterBinding["transport"];
 

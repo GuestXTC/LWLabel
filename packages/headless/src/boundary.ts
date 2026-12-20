@@ -2,13 +2,13 @@
 // envelope every design-shaped tool parses first.
 
 import { z } from "zod";
-import { schemaIssues } from "@zplab/core/lib/schemaIssues";
+import { schemaIssues } from "@lwlabel/core/lib/schemaIssues";
 import {
   parseDesignFile,
   designFileErrors,
   type DesignFile,
   type DesignFilePage,
-} from "@zplab/core/lib/designFile";
+} from "@lwlabel/core/lib/designFile";
 import {
   buildVariables,
   completeVariables,
@@ -19,15 +19,15 @@ import {
   toLabelObject,
   typeIssues,
   type ObjectInput,
-} from "@zplab/core/lib/designInput";
-import { getEntry } from "@zplab/core/registry";
-import type { PropSpec } from "@zplab/core/types/propSpec";
-import { designSizeIssue } from "@zplab/core/lib/designLimits";
-import { getAllLeaves, walkObjects, type LabelObject } from "@zplab/core/types/Group";
-import { errorMessage } from "@zplab/core/lib/errorMessage";
-import { DPMM_VALUES, isDpmm, type DeviceFontLabel, type Dpmm, type LabelConfig } from "@zplab/core/types/LabelConfig";
-import { storedFormatPathSchema } from "@zplab/core/lib/storagePath";
-import { variableSchema, type Variable, type VariableInput } from "@zplab/core/types/Variable";
+} from "@lwlabel/core/lib/designInput";
+import { getEntry } from "@lwlabel/core/registry";
+import type { PropSpec } from "@lwlabel/core/types/propSpec";
+import { designSizeIssue } from "@lwlabel/core/lib/designLimits";
+import { getAllLeaves, walkObjects, type LabelObject } from "@lwlabel/core/types/Group";
+import { errorMessage } from "@lwlabel/core/lib/errorMessage";
+import { DPMM_VALUES, isDpmm, type DeviceFontLabel, type Dpmm, type LabelConfig } from "@lwlabel/core/types/LabelConfig";
+import { storedFormatPathSchema } from "@lwlabel/core/lib/storagePath";
+import { variableSchema, type Variable, type VariableInput } from "@lwlabel/core/types/Variable";
 
 // Re-exported so the tools keep their names.
 export { buildVariables, propIssues, typeIssues };

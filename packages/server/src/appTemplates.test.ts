@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import { designFile } from "@zplab/headless/testing";
+import { designFile } from "@lwlabel/headless/testing";
 import { createApp } from "./app.js";
 import { openDb } from "./db.js";
 

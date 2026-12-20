@@ -1,7 +1,7 @@
 import { expect } from 'vitest';
 import { zlibSync } from 'fflate';
-import type { SerialMode } from '@zplab/core/registry/serialField';
-import { parseZPL, type ImportFindingKind } from '@zplab/core/lib/zplParser';
+import type { SerialMode } from '@lwlabel/core/registry/serialField';
+import { parseZPL, type ImportFindingKind } from '@lwlabel/core/lib/zplParser';
 
 /** jsdom has no 2d context. Konva needs one for Stage/Layer plumbing, sceneFunc
  *  draws and its per-Shape probe, and geometry never reads pixels back. */

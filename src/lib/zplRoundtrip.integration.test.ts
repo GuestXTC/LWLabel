@@ -1,9 +1,9 @@
 import { describe, it, expect, beforeEach } from "vitest";
 import { useLabelStore } from "../store/labelStore";
-import { importZplText, replaceImportLabel } from "@zplab/core/lib/zplImportService";
-import { generateMultiPageZPL } from "@zplab/core/lib/zplGenerator";
-import { serializeDesign, parseDesignFile } from "@zplab/core/lib/designFile";
-import { getObjectStringContent } from "@zplab/core/lib/variableBinding";
+import { importZplText, replaceImportLabel } from "@lwlabel/core/lib/zplImportService";
+import { generateMultiPageZPL } from "@lwlabel/core/lib/zplGenerator";
+import { serializeDesign, parseDesignFile } from "@lwlabel/core/lib/designFile";
+import { getObjectStringContent } from "@lwlabel/core/lib/variableBinding";
 
 // Integration: drive the REAL user paths (importZplText -> loadDesign -> store ->
 // generateMultiPageZPL), not parseZPL/generate in isolation. Asserts the actual

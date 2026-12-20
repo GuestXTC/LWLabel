@@ -1,5 +1,5 @@
 {
-  "name": "@zplab/headless",
+  "name": "@lwlabel/headless",
   "private": true,
   "version": "0.0.0",
   "type": "module",
@@ -14,7 +14,7 @@
     }
   },
   "dependencies": {
-    "@zplab/core": "workspace:*",
+    "@lwlabel/core": "workspace:*",
     "bwip-js": "^4.11.4",
     "zod": "^4.6.7"
   },

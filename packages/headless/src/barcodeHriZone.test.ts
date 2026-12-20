@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { HRI_LINE_TYPES, barcodeTextZoneDots, hriZoneDots } from "@zplab/core/lib/barcodeHri";
+import { HRI_LINE_TYPES, barcodeTextZoneDots, hriZoneDots } from "@lwlabel/core/lib/barcodeHri";
 import { createDraft, validateDraft } from "./tools";
 
 /** Measured footprint height of one barcode, with the interpretation line on

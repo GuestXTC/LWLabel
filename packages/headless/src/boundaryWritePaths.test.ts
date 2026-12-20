@@ -4,7 +4,7 @@
 import { describe, it, expect } from "vitest";
 import { createDraft, exportZpl, openInApp, validateDraft } from "./tools";
 import { patchDesign } from "./patchOps";
-import { FN_NUMBER_MAX } from "@zplab/core/types/Variable";
+import { FN_NUMBER_MAX } from "@lwlabel/core/types/Variable";
 
 function ok<T extends { ok: boolean }>(r: T): Extract<T, { ok: true }> {
   expect(r.ok, JSON.stringify(r)).toBe(true);
@@ -278,11 +278,11 @@ describe("export_zpl metadata", () => {
 
   it("returns plain printer bytes by default", () => {
     const zpl = ok(exportZpl(design)).zpl;
-    expect(zpl).not.toContain("ZPLab:");
+    expect(zpl).not.toContain("LWLabel:");
     expect(zpl).toContain("^FDhi^FS");
   });
 
-  it("keeps the ZPLab metadata when asked for a re-importable export", () => {
-    expect(ok(exportZpl(design, { metadata: true })).zpl).toContain("^FXZPLab:");
+  it("keeps the LWLabel metadata when asked for a re-importable export", () => {
+    expect(ok(exportZpl(design, { metadata: true })).zpl).toContain("^FXLWLabel:");
   });
 });

@@ -9,16 +9,16 @@ import {
   withPrompt,
   type Variable,
   type VariableInput,
-} from '@zplab/core/types/Variable';
+} from '@lwlabel/core/types/Variable';
 import { rewriteTemplateMarkers } from '../labelStore.internals';
-import { dropPageOverlays } from '@zplab/core/lib/pageOverlay';
-import { removeVariables } from '@zplab/core/lib/variableRemoval';
-import { sanitisePrintForm } from '@zplab/core/lib/printForm';
-import { pruneConditionsInTree } from '@zplab/core/lib/printCondition';
+import { dropPageOverlays } from '@lwlabel/core/lib/pageOverlay';
+import { removeVariables } from '@lwlabel/core/lib/variableRemoval';
+import { sanitisePrintForm } from '@lwlabel/core/lib/printForm';
+import { pruneConditionsInTree } from '@lwlabel/core/lib/printCondition';
 import { selectEditorFrozen } from '../labelStore.selectors';
 import type { LabelState } from '../labelStore';
 
-import { newId } from "@zplab/core/lib/ids";
+import { newId } from "@lwlabel/core/lib/ids";
 export interface VariablesSlice {
   /** Document-level template variables. Fields reference them via `«name»`
    *  content markers; export emits `^FN{fnNumber}^FD{defaultValue}^FS`.

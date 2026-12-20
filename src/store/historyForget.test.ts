@@ -2,7 +2,7 @@
 import { describe, it, expect, beforeEach, afterEach } from "vitest";
 import { act } from "@testing-library/react";
 import { forgetHistoryUsing, useLabelStore } from "./labelStore";
-import type { LabelObject } from "@zplab/core/types/Group";
+import type { LabelObject } from "@lwlabel/core/types/Group";
 
 const image = (id: string, imageId: string): LabelObject =>
   ({ id, type: "image", x: 0, y: 0, rotation: 0, props: { imageId, widthDots: 8, threshold: 128 } }) as unknown as LabelObject;

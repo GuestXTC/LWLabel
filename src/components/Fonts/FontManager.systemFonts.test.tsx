@@ -3,7 +3,7 @@ import { describe, it, expect, afterEach, beforeEach, vi } from "vitest";
 import { render, cleanup, fireEvent, act, waitFor, within } from "@testing-library/react";
 import { FontManager } from "./FontManager";
 import { useLabelStore } from "../../store/labelStore";
-import { cachedFontPath, getAllFonts, removeFont } from "@zplab/core/lib/fontCache";
+import { cachedFontPath, getAllFonts, removeFont } from "@lwlabel/core/lib/fontCache";
 import { fallbackTranslations as en } from "../../locales";
 
 vi.mock("../../lib/platform", async (importOriginal) => ({ ...(await importOriginal<Record<string, unknown>>()), isDesktopShell: true }));

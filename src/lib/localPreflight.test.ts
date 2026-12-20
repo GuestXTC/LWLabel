@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import type { Page } from "@zplab/core/types/Group";
-import type { LabelConfig } from "@zplab/core/types/LabelConfig";
-import type { ColumnMapping } from "@zplab/core/types/Variable";
+import type { Page } from "@lwlabel/core/types/Group";
+import type { LabelConfig } from "@lwlabel/core/types/LabelConfig";
+import type { ColumnMapping } from "@lwlabel/core/types/Variable";
 import { clampDelta, rowValuesFor, runLocalPreflight, type LocalPreflightState } from "./localPreflight";
 
 const LABEL: LabelConfig = { widthMm: 50, heightMm: 30, dpmm: 8 };

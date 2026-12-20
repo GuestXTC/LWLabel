@@ -1,7 +1,7 @@
 import { useId, useMemo, useState } from "react";
 import { MagnifyingGlassIcon, XMarkIcon } from "@heroicons/react/24/outline";
-import { serializeDesign } from "@zplab/core/lib/designFile";
-import { STARTER_CATEGORIES, STARTER_TEMPLATES, type StarterTemplate } from "@zplab/core/lib/starterTemplates";
+import { serializeDesign } from "@lwlabel/core/lib/designFile";
+import { STARTER_CATEGORIES, STARTER_TEMPLATES, type StarterTemplate } from "@lwlabel/core/lib/starterTemplates";
 import { useLabelStore } from "../../store/labelStore";
 import { openDocument } from "../../lib/documentTabs";
 import { openLabelFileText } from "../../lib/openLabelFile";

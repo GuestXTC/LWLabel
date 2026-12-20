@@ -8,8 +8,8 @@ import {
   resolveForReport,
   withFootprintBinding,
 } from "./footprint.js";
-import { isBarcode, isRightAnchoredField } from "@zplab/core/lib/objectBounds";
-import { boxCornerRadii } from "@zplab/core/lib/shapeGeometry";
+import { isBarcode, isRightAnchoredField } from "@lwlabel/core/lib/objectBounds";
+import { boxCornerRadii } from "@lwlabel/core/lib/shapeGeometry";
 import {
   computePreflight,
   gs1NormalizationFindings,
@@ -18,31 +18,31 @@ import {
   PREFLIGHT_KINDS,
   PREFLIGHT_SEVERITIES,
   type PreflightFinding,
-} from "@zplab/core/lib/preflight";
-import { barcodeEncodeFindingsCore } from "@zplab/core/lib/barcodeEncodePreflight";
-import { clockCtxFromLabel } from "@zplab/core/lib/variableBinding";
-import { textSourcesOf } from "@zplab/core/lib/textSource";
-import { objectBoundsDots, type BoundingBoxDots, type MeasuredFootprint, type ObjectBoundsCtx } from "@zplab/core/lib/objectBounds";
-import type { DesignFile } from "@zplab/core/lib/designFile";
-import { computeOverlaps, leafBoxesDots, MAX_OVERLAPS, type OverlapDots } from "@zplab/core/lib/objectOverlap";
-import { type LeafObject } from "@zplab/core/registry";
-import { getObjectStringContent } from "@zplab/core/lib/variableBinding";
-import { hasTemplateMarkers } from "@zplab/core/lib/fnTemplate";
-import { isControlBody } from "@zplab/core/types/controlKey";
-import { markerRe } from "@zplab/core/types/Variable";
-import { CLOCK_BODY_RE } from "@zplab/core/types/clockMarker";
-import { clockBodyLength } from "@zplab/core/lib/fcTemplate";
+} from "@lwlabel/core/lib/preflight";
+import { barcodeEncodeFindingsCore } from "@lwlabel/core/lib/barcodeEncodePreflight";
+import { clockCtxFromLabel } from "@lwlabel/core/lib/variableBinding";
+import { textSourcesOf } from "@lwlabel/core/lib/textSource";
+import { objectBoundsDots, type BoundingBoxDots, type MeasuredFootprint, type ObjectBoundsCtx } from "@lwlabel/core/lib/objectBounds";
+import type { DesignFile } from "@lwlabel/core/lib/designFile";
+import { computeOverlaps, leafBoxesDots, MAX_OVERLAPS, type OverlapDots } from "@lwlabel/core/lib/objectOverlap";
+import { type LeafObject } from "@lwlabel/core/registry";
+import { getObjectStringContent } from "@lwlabel/core/lib/variableBinding";
+import { hasTemplateMarkers } from "@lwlabel/core/lib/fnTemplate";
+import { isControlBody } from "@lwlabel/core/types/controlKey";
+import { markerRe } from "@lwlabel/core/types/Variable";
+import { CLOCK_BODY_RE } from "@lwlabel/core/types/clockMarker";
+import { clockBodyLength } from "@lwlabel/core/lib/fcTemplate";
 import {
   exportableLeaves,
   getAllLeaves,
   pageLabelConfig,
   type LabelObject,
   type Page,
-} from "@zplab/core/types/Group";
-import { effectiveDpmm, type JmDensity, type LabelConfig, type PageLabel } from "@zplab/core/types/LabelConfig";
+} from "@lwlabel/core/types/Group";
+import { effectiveDpmm, type JmDensity, type LabelConfig, type PageLabel } from "@lwlabel/core/types/LabelConfig";
 import {
   type Variable,
-} from "@zplab/core/types/Variable";
+} from "@lwlabel/core/types/Variable";
 
 
 // A key that core adds fails the build until the answer documents it.

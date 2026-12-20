@@ -6,7 +6,7 @@ import { NumberInput } from "../components/Properties/NumberInput";
 import { UnitNumberInput } from "../components/Properties/UnitNumberInput";
 import { SectionCard, StaticSectionCard } from "../components/Properties/SectionCard";
 import { fieldGridCols, fieldGridCell } from "../components/ui/formStyles";
-import { MICROPDF417_PROP_SPECS, type MicroPdf417Props } from '@zplab/core/registry/micropdf417';
+import { MICROPDF417_PROP_SPECS, type MicroPdf417Props } from '@lwlabel/core/registry/micropdf417';
 
 export const micropdf417Panel: ObjectTypeUi<MicroPdf417Props> = {
   PropertiesPanel: ({ obj, onChange }) => {

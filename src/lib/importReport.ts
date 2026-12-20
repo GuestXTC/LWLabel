@@ -1,11 +1,11 @@
-import { DOCUMENT_FINDING, type ImportFinding, type ImportReport } from '@zplab/core/lib/importReport';
+import { DOCUMENT_FINDING, type ImportFinding, type ImportReport } from '@lwlabel/core/lib/importReport';
 import {
   editorLossAxes,
   type EditorLossAxis,
   type EditorStateDiff,
-} from '@zplab/core/lib/editorStateDiff';
+} from '@lwlabel/core/lib/editorStateDiff';
 import type { Translations } from '../locales';
-import { catalogEntry, type ImportLossCause } from '@zplab/core/catalog';
+import { catalogEntry, type ImportLossCause } from '@lwlabel/core/catalog';
 
 export interface ImportResult {
   objectCount: number;

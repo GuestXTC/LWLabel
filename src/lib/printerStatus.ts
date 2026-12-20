@@ -1,5 +1,5 @@
-import { parseHostReplies, type HostReplyParts } from "@zplab/core/lib/hostReplies";
-import { hostStatusAnswers, unframed } from "@zplab/core/lib/hostStatus";
+import { parseHostReplies, type HostReplyParts } from "@lwlabel/core/lib/hostReplies";
+import { hostStatusAnswers, unframed } from "@lwlabel/core/lib/hostStatus";
 import { answered, queryPrinter, type PrinterOutcome } from "./printerQuery";
 import type { QueryTarget } from "./printTarget";
 

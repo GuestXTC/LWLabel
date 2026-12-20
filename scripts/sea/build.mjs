@@ -18,7 +18,7 @@ const { values } = parseArgs({
     // Stop after the CJS bundle, which the container runs with its own node.
     "bundle-only": { type: "boolean", default: false },
     // Node to clone for the target arch, as an env for the CI cross legs.
-    node: { type: "string", default: process.env.ZPLAB_SEA_NODE ?? process.execPath },
+    node: { type: "string", default: process.env.LWLABEL_SEA_NODE ?? process.env.ZPLAB_SEA_NODE ?? process.execPath },
   },
 });
 if (!values.name) throw new Error("--name is required");
@@ -28,8 +28,8 @@ const isMac = process.platform === "darwin";
 // Under `tauri build` (env from the CLI) the exe goes where externalBin
 // expects it; standalone runs keep dist-sea. Intermediates stay in dist-sea.
 const triple = process.env.TAURI_ENV_TARGET_TRIPLE;
-// ZPLAB_SEA_TRIPLE is the release job's counterpart to the Tauri triple.
-const targetTriple = triple ?? process.env.ZPLAB_SEA_TRIPLE;
+// LWLABEL_SEA_TRIPLE is the release job's counterpart to the Tauri triple.
+const targetTriple = triple ?? process.env.LWLABEL_SEA_TRIPLE ?? process.env.ZPLAB_SEA_TRIPLE;
 const workDir = join(pkgDir, "dist-sea");
 const outDir = triple ? join(rootDir, "src-tauri", "binaries") : workDir;
 const exeName = triple ? `${values.name}-${triple}${isWindows ? ".exe" : ""}` : `${values.name}${isWindows ? ".exe" : ""}`;
@@ -54,7 +54,7 @@ runBin("esbuild/bin/esbuild", [
   "--platform=node",
   "--format=cjs",
   "--minify",
-  `--define:process.env.ZPLAB_VERSION=${JSON.stringify(version)}`,
+  `--define:process.env.LWLABEL_VERSION=${JSON.stringify(version)}`,
   `--outfile=${bundle}`,
 ]);
 if (values["bundle-only"]) {
@@ -95,7 +95,7 @@ if (targetTriple) {
   }
   if (nodeArch !== "unknown" && nodeArch !== tripleArch) {
     throw new Error(
-      `node is ${nodeArch} but the target triple needs ${tripleArch}; pass --node/ZPLAB_SEA_NODE`,
+      `node is ${nodeArch} but the target triple needs ${tripleArch}; pass --node/LWLABEL_SEA_NODE`,
     );
   }
 }

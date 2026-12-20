@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { planGs1Fd } from "@zplab/core/lib/gs1Plan";
+import { planGs1Fd } from "@lwlabel/core/lib/gs1Plan";
 import {
   gtin14WithCheck,
   mod10CheckDigit,
@@ -18,7 +18,7 @@ import {
   gs1AddBlockReason,
   segmentsToZplFd,
   zplFdToGs1Input,
-} from "@zplab/core/lib/gs1";
+} from "@lwlabel/core/lib/gs1";
 
 describe("gtin14WithCheck", () => {
   it("computes the check digit for a 13-digit body", () => {

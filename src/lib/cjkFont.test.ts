@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { cjkFontDetail, cjkFontIssue, containsCjk, cjkFontSupported } from "@zplab/core/lib/cjkFont";
-import { computePreflight } from "@zplab/core/lib/preflight";
-import type { PageLabel } from "@zplab/core/types/LabelConfig";
-import type { LeafObject } from "@zplab/core/registry";
+import { cjkFontDetail, cjkFontIssue, containsCjk, cjkFontSupported } from "@lwlabel/core/lib/cjkFont";
+import { computePreflight } from "@lwlabel/core/lib/preflight";
+import type { PageLabel } from "@lwlabel/core/types/LabelConfig";
+import type { LeafObject } from "@lwlabel/core/registry";
 
 const label = { defaultFontId: "A" };
 

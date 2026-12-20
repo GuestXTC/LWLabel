@@ -2,9 +2,9 @@ import { describe, it, expect } from "vitest";
 import bwipjs from "bwip-js/generic";
 import { importZpl, exportZpl } from "./tools.js";
 import { measureBoundsEntry, withFootprintBinding } from "./footprint.js";
-import { measureBarcodeFootprintDotsWith, type BwipEngine } from "@zplab/core/lib/barcodeDims";
-import { EAN_TEXT_ZONE_DOTS } from "@zplab/core/lib/bwipConstants";
-import type { LeafObject } from "@zplab/core/registry";
+import { measureBarcodeFootprintDotsWith, type BwipEngine } from "@lwlabel/core/lib/barcodeDims";
+import { EAN_TEXT_ZONE_DOTS } from "@lwlabel/core/lib/bwipConstants";
+import type { LeafObject } from "@lwlabel/core/registry";
 
 const engine: BwipEngine = bwipjs as unknown as BwipEngine;
 

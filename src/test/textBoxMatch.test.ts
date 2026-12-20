@@ -3,8 +3,8 @@ import * as fs from 'fs';
 import * as path from 'path';
 
 import { PNG } from 'pngjs';
-import { zplAnchorToModel } from '@zplab/core/lib/labelGeometry/textPositionTransforms';
-import { tbBlockExtentDots, tbLineStepDots } from '@zplab/core/lib/zebraTextLayout';
+import { zplAnchorToModel } from '@lwlabel/core/lib/labelGeometry/textPositionTransforms';
+import { tbBlockExtentDots, tbLineStepDots } from '@lwlabel/core/lib/zebraTextLayout';
 import { textBoxMatchCases } from '../../tests/fixtures/textBoxMatchCases';
 import { darkBBox } from '../../tests/lib/darkBBox';
 import { drawKonvaText } from '../../tests/lib/drawKonvaText';

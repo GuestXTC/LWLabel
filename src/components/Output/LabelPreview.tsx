@@ -1,7 +1,7 @@
 import { useSyncExternalStore, useEffect, useRef, useState } from "react";
 import { ChevronLeftIcon, ChevronRightIcon, MagnifyingGlassMinusIcon, MagnifyingGlassPlusIcon, ArrowsPointingOutIcon } from "@heroicons/react/24/outline";
 import { useLabelStore, selectRenderPageIndex, selectRenderPages } from "../../store/labelStore";
-import type { LabelObject } from "@zplab/core/types/Group";
+import type { LabelObject } from "@lwlabel/core/types/Group";
 import { useT } from "../../hooks/useT";
 import { getDocuments, subscribeDocuments } from "../../lib/documentTabs";
 import { docTabsStrings } from "../../locales/docTabsStrings";

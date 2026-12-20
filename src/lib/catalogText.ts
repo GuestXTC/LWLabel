@@ -1,5 +1,5 @@
 import type { Translations } from '../locales';
-import type { CommandParam } from '@zplab/core/catalog';
+import type { CommandParam } from '@lwlabel/core/catalog';
 import type { CatalogTranslation } from '../locales/catalogSummaries';
 import { formatTemplate } from './formatTemplate';
 

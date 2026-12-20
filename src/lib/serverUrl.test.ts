@@ -7,7 +7,7 @@ describe("normalizeServerUrl", () => {
   });
 
   it("keeps an explicit path, so a proxy mount survives", () => {
-    expect(normalizeServerUrl("https://lab.example.com/zplab/api/v1/")).toBe("https://lab.example.com/zplab/api/v1");
+    expect(normalizeServerUrl("https://lab.example.com/lwlabel/api/v1/")).toBe("https://lab.example.com/lwlabel/api/v1");
   });
 
   it("drops a trailing slash and a query", () => {

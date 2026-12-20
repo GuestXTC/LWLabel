@@ -27,8 +27,8 @@ Relative to upstream Roboto Condensed:
 
 ## License
 
-Apache License, Version 2.0. Full text in `LICENSE-APACHE-2.0.txt`
-next to this file, or at https://www.apache.org/licenses/LICENSE-2.0
+Apache License, Version 2.0. Full text in `LICENSE-APACHE-2.0.txt` in the
+shipped license bundle, or at https://www.apache.org/licenses/LICENSE-2.0
 
 Upstream source:
 https://github.com/google/fonts/tree/main/ofl/robotocondensed

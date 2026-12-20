@@ -90,10 +90,10 @@ describe("mcpConfigSnippet", () => {
   it("embeds the loopback url and bearer token", () => {
     const snippet = mcpConfigSnippet(4123, "deadbeef");
     const parsed = JSON.parse(snippet) as {
-      mcpServers: { zplab: { url: string; headers: { Authorization: string } } };
+      mcpServers: { lwlabel: { url: string; headers: { Authorization: string } } };
     };
-    expect(parsed.mcpServers.zplab.url).toBe("http://127.0.0.1:4123/");
-    expect(parsed.mcpServers.zplab.headers.Authorization).toBe("Bearer deadbeef");
+    expect(parsed.mcpServers.lwlabel.url).toBe("http://127.0.0.1:4123/");
+    expect(parsed.mcpServers.lwlabel.headers.Authorization).toBe("Bearer deadbeef");
   });
 });
 

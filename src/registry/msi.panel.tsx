@@ -1,5 +1,5 @@
 import { createBarcode1DPanel } from './barcode1d.panel';
-import type { MsiProps } from '@zplab/core/registry/msi';
+import type { MsiProps } from '@lwlabel/core/registry/msi';
 
 export const msiPanel = createBarcode1DPanel<MsiProps>({
   zplCommand: '^BM',

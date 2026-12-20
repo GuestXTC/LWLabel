@@ -1,9 +1,9 @@
 import { describe, it, expect, beforeEach } from "vitest";
 import { useLabelStore } from "../labelStore";
 import { registerBarcodeWidthProber, unregisterBarcodeWidthProber, type ProbeCtx } from "../anchorRepin";
-import { resolveForMeasure } from "@zplab/core/lib/barcodeDims";
-import { effectiveDpmm } from "@zplab/core/types/LabelConfig";
-import type { LabelObject, Page } from "@zplab/core/types/Group";
+import { resolveForMeasure } from "@lwlabel/core/lib/barcodeDims";
+import { effectiveDpmm } from "@lwlabel/core/types/LabelConfig";
+import type { LabelObject, Page } from "@lwlabel/core/types/Group";
 
 const text = (id: string, content: string): LabelObject =>
   ({ id, type: "text", x: 10, y: 10, rotation: 0, props: { content, fontHeight: 30, fontWidth: 0, rotation: "N" } }) as never;

@@ -8,11 +8,11 @@ import { z } from "zod";
 import {
   parseDesignFile,
   serializeDesign,
-} from "@zplab/core/lib/designFile";
-import { applyDesignOps, captureLoss, nodesById, type DesignOp } from "@zplab/core/lib/designOps";
-import { gfaCacheIsOnlyCopy, type ImageProps } from "@zplab/core/registry/image";
-import type { Page } from "@zplab/core/types/Group";
-import { footprintDots } from "@zplab/core/lib/printerAnchor";
+} from "@lwlabel/core/lib/designFile";
+import { applyDesignOps, captureLoss, nodesById, type DesignOp } from "@lwlabel/core/lib/designOps";
+import { gfaCacheIsOnlyCopy, type ImageProps } from "@lwlabel/core/registry/image";
+import type { Page } from "@lwlabel/core/types/Group";
+import { footprintDots } from "@lwlabel/core/lib/printerAnchor";
 
 
 export const patchOpSchema: z.ZodType<DesignOp> = z.discriminatedUnion("op", [

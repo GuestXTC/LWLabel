@@ -1,6 +1,6 @@
 import type { StateCreator } from 'zustand';
-import { hostObjectKind, hostObjectPath, type HostDirectory, type HostObject } from '@zplab/core/lib/hostDirectory';
-import { hostListing, listingHolds } from '@zplab/core/lib/storedObjectOrigins';
+import { hostObjectKind, hostObjectPath, type HostDirectory, type HostObject } from '@lwlabel/core/lib/hostDirectory';
+import { hostListing, listingHolds } from '@lwlabel/core/lib/storedObjectOrigins';
 import type { PrinterOutcome, PrinterQueryFailure } from '../../lib/printerQuery';
 import { deletePrinterObject, readPrinterObjectImage, readPrinterObjects } from '../../lib/printerObjects';
 import { queryKeyFor, resolveQueryTarget, type QueryTarget } from '../../lib/printTarget';

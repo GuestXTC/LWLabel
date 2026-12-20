@@ -31,8 +31,8 @@ vi.mock("../lib/fileDialogs", () => ({
   pickFileText: vi.fn(),
   pickViaMenu: vi.fn(),
   saveErrorMessage: "Could not save the file.",
-  DESIGN_OPEN_FILTER: { name: "open", extensions: ["zpl"], mimeType: "application/x-zplab" },
-  DESIGN_SAVE_FILTERS: [{ name: "save", extensions: ["zpl"], mimeType: "application/x-zplab" }],
+  DESIGN_OPEN_FILTER: { name: "open", extensions: ["zpl"], mimeType: "application/x-lwlabel" },
+  DESIGN_SAVE_FILTERS: [{ name: "save", extensions: ["zpl"], mimeType: "application/x-lwlabel" }],
 }));
 
 afterEach(cleanup);

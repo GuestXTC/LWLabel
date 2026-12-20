@@ -4,7 +4,7 @@ import { render, cleanup, act } from "@testing-library/react";
 import { VariablesPanel } from "./VariablesPanel";
 import { useLabelStore } from "../../store/labelStore";
 import { fallbackTranslations as en } from "../../locales";
-import type { ColumnMapping } from "@zplab/core/types/Variable";
+import type { ColumnMapping } from "@lwlabel/core/types/Variable";
 
 afterEach(cleanup);
 

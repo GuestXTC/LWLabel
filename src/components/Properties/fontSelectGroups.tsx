@@ -2,8 +2,8 @@ import { DocumentIcon } from '@heroicons/react/16/solid';
 import {
   getAvailableFontIds,
   type FontIdOption,
-} from '@zplab/core/lib/customFonts';
-import type { LabelConfig } from '@zplab/core/types/LabelConfig';
+} from '@lwlabel/core/lib/customFonts';
+import type { LabelConfig } from '@lwlabel/core/types/LabelConfig';
 import type { Translations } from '../../locales';
 import { fontDisplayName, systemFontValue } from '../../lib/systemFontPick';
 import type { SystemFont } from '../../lib/systemFonts';

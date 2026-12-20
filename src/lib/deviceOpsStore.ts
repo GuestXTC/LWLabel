@@ -1,4 +1,4 @@
-import type { DeviceOpsProfile } from "@zplab/core/lib/deviceOps";
+import type { DeviceOpsProfile } from "@lwlabel/core/lib/deviceOps";
 
 /** Per-printer consumable budgets and cost assumptions (webview profile only). */
 const STORAGE_KEY = "lwlabel.deviceOps.v1";

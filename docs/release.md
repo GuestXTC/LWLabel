@@ -19,9 +19,9 @@
 ## 发一个版本
 
 1. 本地改版本号：`package.json` 与 `src-tauri/Cargo.toml` 同步，
-   然后 `cargo update -p zplab --offline`（或跑一次 `cargo metadata`）刷新 `Cargo.lock`。
+   然后 `cargo update -p lwlabel --offline`（或跑一次 `cargo metadata`）刷新 `Cargo.lock`。
 2. **必须**重生成归属清单：`bash scripts/rust-attribution.sh`
-   （版本号变化会改到 `THIRD-PARTY-LICENSES-RUST.md` 里 zplab 那一行，漏了 CI 的
+   （版本号变化会改到 `THIRD-PARTY-LICENSES-RUST.md` 里 lwlabel 那一行，漏了 CI 的
    attribution 会红）。
 3. 本地门禁：`pnpm exec tsc -b --noEmit`、`pnpm exec vitest run`、`pnpm lint`。
 4. 提交并推到 `main`。

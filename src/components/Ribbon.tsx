@@ -12,8 +12,8 @@ import {
   ArrowPathRoundedSquareIcon,
 } from "@heroicons/react/24/outline";
 import { TableDialog } from "./Table/TableDialog";
-import type { TableProps } from "@zplab/core/registry/table";
-import { findObjectById, isGroup } from "@zplab/core/types/Group";
+import type { TableProps } from "@lwlabel/core/registry/table";
+import { findObjectById, isGroup } from "@lwlabel/core/types/Group";
 import { useLabelStore } from "../store/labelStore";
 import { useChrome } from "../hooks/useChrome";
 import { formatTemplate } from "../lib/formatTemplate";

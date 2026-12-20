@@ -3,9 +3,9 @@ import { describe, expect, it, vi, beforeEach } from "vitest";
 import { act, renderHook } from "@testing-library/react";
 import type * as LabelImage from "../lib/labelImage";
 import type * as FileDialogs from "../lib/fileDialogs";
-import type * as Writer from "@zplab/core/lib/pdfWriter";
+import type * as Writer from "@lwlabel/core/lib/pdfWriter";
 import { useLabelStore } from "../store/labelStore";
-import type { LabelObject, Page } from "@zplab/core/types/Group";
+import type { LabelObject, Page } from "@lwlabel/core/types/Group";
 
 const { renderLabelMono, saveFile, writePdf } = vi.hoisted(() => ({
   renderLabelMono: vi.fn(),
@@ -14,7 +14,7 @@ const { renderLabelMono, saveFile, writePdf } = vi.hoisted(() => ({
 }));
 vi.mock("../lib/labelImage", async (importOriginal) => ({ ...(await importOriginal<typeof LabelImage>()), renderLabelMono }));
 vi.mock("../lib/fileDialogs", async (importOriginal) => ({ ...(await importOriginal<typeof FileDialogs>()), saveFile }));
-vi.mock("@zplab/core/lib/pdfWriter", async (importOriginal) => ({ ...(await importOriginal<typeof Writer>()), writePdf }));
+vi.mock("@lwlabel/core/lib/pdfWriter", async (importOriginal) => ({ ...(await importOriginal<typeof Writer>()), writePdf }));
 vi.mock("../lib/platform", async (importOriginal) => ({ ...(await importOriginal<Record<string, unknown>>()), isDesktopShell: true }));
 
 import { usePdfExport } from "./usePdfExport";

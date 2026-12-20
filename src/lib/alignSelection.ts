@@ -1,6 +1,6 @@
-import type { LabelObject } from "@zplab/core/types/Group";
-import { findObjectById, getAllLeaves, isGroup } from "@zplab/core/types/Group";
-import type { PageLabel } from "@zplab/core/types/LabelConfig";
+import type { LabelObject } from "@lwlabel/core/types/Group";
+import { findObjectById, getAllLeaves, isGroup } from "@lwlabel/core/types/Group";
+import type { PageLabel } from "@lwlabel/core/types/LabelConfig";
 import {
   labelRectsDots,
   ownLabelRectDots,
@@ -9,7 +9,7 @@ import {
   type BoundingBoxDots,
   type BoxOf,
   type ObjectBoundsCtx,
-} from "@zplab/core/lib/objectBounds";
+} from "@lwlabel/core/lib/objectBounds";
 import type { AlignBox, AlignRef } from "./align";
 import { safeAreaRectDots } from "./safeArea";
 import { selectTidyTargets } from "./tidyClassify";

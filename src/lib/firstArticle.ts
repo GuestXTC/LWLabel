@@ -1,8 +1,8 @@
-import { getEntry } from "@zplab/core/registry";
-import { exportableLeaves, type Page } from "@zplab/core/types/Group";
-import { boundColumnIndex, getObjectStringContent, resolveForRow } from "@zplab/core/lib/variableBinding";
-import type { ColumnMapping, Variable } from "@zplab/core/types/Variable";
-import { gs1Compliance, type Gs1ComplianceIssue } from "@zplab/core/lib/gs1Compliance";
+import { getEntry } from "@lwlabel/core/registry";
+import { exportableLeaves, type Page } from "@lwlabel/core/types/Group";
+import { boundColumnIndex, getObjectStringContent, resolveForRow } from "@lwlabel/core/lib/variableBinding";
+import type { ColumnMapping, Variable } from "@lwlabel/core/types/Variable";
+import { gs1Compliance, type Gs1ComplianceIssue } from "@lwlabel/core/lib/gs1Compliance";
 
 export interface FirstArticleDataset {
   headers: readonly string[];

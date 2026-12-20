@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
-import { barcodeEncodeFindingsCore, resolveForEncode, type EncodeEnv } from "@zplab/core/lib/barcodeEncodePreflight";
-import type { LabelObject } from "@zplab/core/types/Group";
-import type { LeafObject } from "@zplab/core/registry";
+import { barcodeEncodeFindingsCore, resolveForEncode, type EncodeEnv } from "@lwlabel/core/lib/barcodeEncodePreflight";
+import type { LabelObject } from "@lwlabel/core/types/Group";
+import type { LeafObject } from "@lwlabel/core/registry";
 
 const bar = (id: string, content = "X"): LeafObject =>
   ({ id, type: "code128", x: 0, y: 0, rotation: 0,

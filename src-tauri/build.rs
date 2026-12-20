@@ -8,7 +8,7 @@ fn main() {
   } else {
     ""
   };
-  let path = std::path::PathBuf::from(format!("binaries/zplab-mcp-{triple}{ext}"));
+  let path = std::path::PathBuf::from(format!("binaries/lwlabel-mcp-{triple}{ext}"));
   let is_placeholder = std::fs::metadata(&path).is_ok_and(|m| m.len() == 0);
   if std::env::var("PROFILE").as_deref() == Ok("debug") {
     if !path.exists() {

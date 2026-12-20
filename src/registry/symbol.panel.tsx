@@ -7,9 +7,9 @@ import { SectionCard } from '../components/Properties/SectionCard';
 import { FieldLabel } from '../components/Properties/ZplCmd';
 import { Select } from '../components/ui/Select';
 import { fieldGridCols, fieldGridCell } from '../components/ui/formStyles';
-import { type SymbolProps, type SymbolCode, DEFAULT_GS_SYMBOL_META, GS_SYMBOLS, CERTIFICATION_MARK_CODES, symbolCodeFromPayload } from '@zplab/core/registry/symbol';
-import { lookupBoundVariable } from '@zplab/core/lib/variableField';
-import type { LabelObject } from '@zplab/core/types/Group';
+import { type SymbolProps, type SymbolCode, DEFAULT_GS_SYMBOL_META, GS_SYMBOLS, CERTIFICATION_MARK_CODES, symbolCodeFromPayload } from '@lwlabel/core/registry/symbol';
+import { lookupBoundVariable } from '@lwlabel/core/lib/variableField';
+import type { LabelObject } from '@lwlabel/core/types/Group';
 
 export const symbolPanel: ObjectTypeUi<SymbolProps> = {
   PropertiesPanel: ({ obj, onChange }) => {

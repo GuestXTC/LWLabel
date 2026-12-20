@@ -5,9 +5,9 @@ import {
   resolveContentPreview,
   type ActiveRow,
   type ClockResolveCtx,
-} from "@zplab/core/lib/variableBinding";
-import { textSourcesOf, type TextSources } from "@zplab/core/lib/textSource";
-import type { Variable } from "@zplab/core/types/Variable";
+} from "@lwlabel/core/lib/variableBinding";
+import { textSourcesOf, type TextSources } from "@lwlabel/core/lib/textSource";
+import type { Variable } from "@lwlabel/core/types/Variable";
 
 export interface PreviewBinding {
   /** 打印时取值生效后的变量：画布看到的与真正发出去的一致。 */

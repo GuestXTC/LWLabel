@@ -1,11 +1,11 @@
 import { describe, it, expect, beforeEach, afterEach } from "vitest";
 import { committedUprightBarDots, modelPositionFromRenderedTopLeft, renderedTopLeftFromModel } from "./transformPosition";
 import { setMeasuredBounds, clearMeasuredBounds } from "../../lib/measuredBoundsCache";
-import { QR_FT_MODULE_OFFSET } from "@zplab/core/lib/bwipConstants";
-import { QR_BY_DEFAULT_HEIGHT } from "@zplab/core/registry/qrcode";
-import type { LabelObject } from "@zplab/core/types/Group";
-import type { LeafObject } from "@zplab/core/registry";
-import type { ZplRotation } from "@zplab/core/registry/rotation";
+import { QR_FT_MODULE_OFFSET } from "@lwlabel/core/lib/bwipConstants";
+import { QR_BY_DEFAULT_HEIGHT } from "@lwlabel/core/registry/qrcode";
+import type { LabelObject } from "@lwlabel/core/types/Group";
+import type { LeafObject } from "@lwlabel/core/registry";
+import type { ZplRotation } from "@lwlabel/core/registry/rotation";
 
 const qrFo: LabelObject = {
   id: "q1",

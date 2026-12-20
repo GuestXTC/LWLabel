@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { zplForSelection } from "./zplForSelection";
-import type { PageLabel } from "@zplab/core/types/LabelConfig";
-import type { LabelObject } from "@zplab/core/types/Group";
+import type { PageLabel } from "@lwlabel/core/types/LabelConfig";
+import type { LabelObject } from "@lwlabel/core/types/Group";
 
 const LABEL = { widthMm: 100, heightMm: 50, dpmm: 8 } as PageLabel;
 
@@ -31,7 +31,7 @@ describe("zplForSelection", () => {
     expect(zpl).not.toContain("^XA");
     expect(zpl).not.toContain("^XZ");
     expect(zpl).not.toContain("^PW");
-    expect(zpl).not.toContain("ZPLab:");
+    expect(zpl).not.toContain("LWLabel:");
     expect(zpl.startsWith("^FO10,10")).toBe(true);
   });
 

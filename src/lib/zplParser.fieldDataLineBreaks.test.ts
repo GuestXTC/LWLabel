@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { getObjectStringContent } from "@zplab/core/lib/variableBinding";
+import { getObjectStringContent } from "@lwlabel/core/lib/variableBinding";
 import { parseSingle } from "../test/helpers";
 
 // Measured on the ZD230 on 2026-09-10: a raw CR or LF in ^FD data prints nothing

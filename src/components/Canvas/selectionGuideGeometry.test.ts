@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { dotsToUnit } from "@zplab/core/lib/units";
+import { dotsToUnit } from "@lwlabel/core/lib/units";
 import { axisGuides, badgeOffsets, type GuideAxis, type GuideReadout } from "./selectionGuideGeometry";
 
 const MM: GuideReadout = { scale: 4, dpmm: 8, unit: "mm" };

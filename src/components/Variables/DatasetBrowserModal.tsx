@@ -5,7 +5,7 @@ import { inputCls } from '../Properties/styles';
 import { useLabelStore, selectEditorFrozen } from '../../store/labelStore';
 import { datasetBrowserStrings } from '../../locales/datasetBrowserStrings';
 import { normalizeRowSelection, queryDatasetRows, type DatasetSortDirection } from '../../lib/datasetQuery';
-import { datasetDisplayName } from '@zplab/core/types/DataSource';
+import { datasetDisplayName } from '@lwlabel/core/types/DataSource';
 
 const PAGE_SIZE = 50;
 

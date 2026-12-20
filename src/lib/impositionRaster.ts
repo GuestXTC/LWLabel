@@ -1,10 +1,10 @@
-import type { PdfPage } from "@zplab/core/lib/pdfWriter";
+import type { PdfPage } from "@lwlabel/core/lib/pdfWriter";
 import {
   planImpositionRun,
   type ImpositionPlan,
   type ImpositionRequest,
   type ImpositionRun,
-} from "@zplab/core/lib/imposition";
+} from "@lwlabel/core/lib/imposition";
 
 const getBit = (mono: Uint8Array, width: number, x: number, y: number): boolean => {
   const stride = Math.ceil(width / 8);

@@ -1,17 +1,17 @@
 import { describe, it, expect } from 'vitest';
-import { documentHasContent, importZplText, routeSetupCommands } from '@zplab/core/lib/zplImportService';
-import { mergeSetupEntries } from '@zplab/core/lib/setupEntries';
+import { documentHasContent, importZplText, routeSetupCommands } from '@lwlabel/core/lib/zplImportService';
+import { mergeSetupEntries } from '@lwlabel/core/lib/setupEntries';
 import { generateSetupScript } from './zplSetupScript';
-import { generateBatchZpl, generateMultiPageZPL, generateZPL } from '@zplab/core/lib/zplGenerator';
-import { parseZPL } from '@zplab/core/lib/zplParser';
-import { pageLabelConfig } from '@zplab/core/types/Group';
-import { documentReplies } from '@zplab/core/lib/documentReplies';
-import { hasFontBytes, loadFontBytesSync } from '@zplab/core/lib/fontCache';
+import { generateBatchZpl, generateMultiPageZPL, generateZPL } from '@lwlabel/core/lib/zplGenerator';
+import { parseZPL } from '@lwlabel/core/lib/zplParser';
+import { pageLabelConfig } from '@lwlabel/core/types/Group';
+import { documentReplies } from '@lwlabel/core/lib/documentReplies';
+import { hasFontBytes, loadFontBytesSync } from '@lwlabel/core/lib/fontCache';
 import { describeFinding, formatReportAsText } from './importReport';
 import { fallbackTranslations } from '../locales';
-import { DOCUMENT_FINDING, replayRiskFindings, printerCommandFindings, resolveRoutedReport, commandsLostByRouting } from '@zplab/core/lib/importReport';
-import { isSetupPath, printerProfileSchema, type PrinterProfile } from '@zplab/core/types/PrinterProfile';
-import type { LabelConfig } from '@zplab/core/types/LabelConfig';
+import { DOCUMENT_FINDING, replayRiskFindings, printerCommandFindings, resolveRoutedReport, commandsLostByRouting } from '@lwlabel/core/lib/importReport';
+import { isSetupPath, printerProfileSchema, type PrinterProfile } from '@lwlabel/core/types/PrinterProfile';
+import type { LabelConfig } from '@lwlabel/core/types/LabelConfig';
 
 describe('importZplText - cross-block parser state (parser-owned pages)', () => {
   it('carries ^MU units across ^XA blocks (persistent per spec)', () => {
@@ -966,7 +966,7 @@ describe('importZplText - ~DY font scope (setup vs design)', () => {
   });
 
   it('round-trips generateSetupScript setupFonts back into the profile', async () => {
-    const { loadFontBytes } = await import('@zplab/core/lib/fontCache');
+    const { loadFontBytes } = await import('@lwlabel/core/lib/fontCache');
     await loadFontBytes(new Uint8Array([1, 2, 3, 4]), 'E:RTFONT.TTF');
     const script = generateSetupScript({
       setupFonts: [{ path: 'E:RTFONT.TTF' }],

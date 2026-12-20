@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { describe, it, expect, afterEach } from "vitest";
 import { render, cleanup } from "@testing-library/react";
-import type { ImportFinding } from "@zplab/core/lib/importReport";
+import type { ImportFinding } from "@lwlabel/core/lib/importReport";
 import { ImportSetupChoice } from "./ImportSetupChoice";
 import { fallbackTranslations as en } from "../../locales";
 import { formatTemplate } from "../../lib/formatTemplate";

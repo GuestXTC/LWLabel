@@ -3,9 +3,9 @@ import { useLabelStore } from "../labelStore";
 import { documentReply } from "../../lib/printerDocumentQuery.testkit";
 import { DEFAULT_PRINT_TARGET } from "../../lib/printTarget";
 import { selectPrinterState } from "../labelStore.selectors";
-import { adoptionDiff } from "@zplab/core/lib/printerSettingsAdoption";
-import { parseSgdDump } from "@zplab/core/lib/sgd";
-import { ZD230_ALLCV_EXCERPT } from "@zplab/core/lib/sgd.fixture";
+import { adoptionDiff } from "@lwlabel/core/lib/printerSettingsAdoption";
+import { parseSgdDump } from "@lwlabel/core/lib/sgd";
+import { ZD230_ALLCV_EXCERPT } from "@lwlabel/core/lib/sgd.fixture";
 
 const readPrinterStatus = vi.fn();
 const readPrinterConfiguration = vi.fn();

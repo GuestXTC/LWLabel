@@ -1,13 +1,13 @@
-import { isGroup, type LabelObject, type Page } from '@zplab/core/types/Group';
-import type { ObjectChanges } from '@zplab/core/types/LabelObject';
-import { NON_EMITTING_CONFIG_FIELDS } from '@zplab/core/types/LabelConfig';
+import { isGroup, type LabelObject, type Page } from '@lwlabel/core/types/Group';
+import type { ObjectChanges } from '@lwlabel/core/types/LabelObject';
+import { NON_EMITTING_CONFIG_FIELDS } from '@lwlabel/core/types/LabelConfig';
 import { isLocaleCode, type LocaleCode } from '../locales';
-export { rewriteTemplateMarkers, rewriteTemplateMarkersMap } from '@zplab/core/lib/templateObjects';
-import { applyChanges, changesNothing } from '@zplab/core/lib/anchorRepin';
-import type { DeviceFontLabel } from '@zplab/core/lib/customFonts';
+export { rewriteTemplateMarkers, rewriteTemplateMarkersMap } from '@lwlabel/core/lib/templateObjects';
+import { applyChanges, changesNothing } from '@lwlabel/core/lib/anchorRepin';
+import type { DeviceFontLabel } from '@lwlabel/core/lib/customFonts';
 import { probeBarcodeFootprint } from './anchorRepin';
 
-import { newId } from "@zplab/core/lib/ids";
+import { newId } from "@lwlabel/core/lib/ids";
 /** Meta fields that remain editable on a locked object so the user can
  *  release the lock or annotate without unlocking first. Everything else
  *  (position, props, rotation, positionType) is blocked. */
@@ -34,7 +34,7 @@ export const NON_EMITTING_CONFIG_KEYS: ReadonlySet<string> = new Set<string>(
 );
 
 // Shared with the MCP boundary, so it lives in core.
-export { NON_EMITTING_PROP_KEYS } from '@zplab/core/types/LabelObject';
+export { NON_EMITTING_PROP_KEYS } from '@lwlabel/core/types/LabelObject';
 
 /** The keys a config patch changes, lists compared by content. */
 export function changedConfigKeys(prev: Record<string, unknown>, patch: Record<string, unknown>): string[] {

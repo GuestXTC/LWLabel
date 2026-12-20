@@ -7,13 +7,13 @@ import {
   getFontFamily,
   isEmbedLarge,
   cachedFontPath,
-} from '@zplab/core/lib/fontCache';
+} from '@lwlabel/core/lib/fontCache';
 import { useCachedFonts } from '../../hooks/useCachedFonts';
 import { useLabelStore, useFileDeletability, forgetHistoryUsing, type DeleteBlock } from '../../store/labelStore';
 import { useT } from '../../hooks/useT';
 import { cachedFontFaceStyle } from '../../lib/fontFaceStyle';
-import { storageKey, storageRefMatchesPath } from '@zplab/core/lib/storagePath';
-import { listsStoredFont } from '@zplab/core/lib/storedObjects';
+import { storageKey, storageRefMatchesPath } from '@lwlabel/core/lib/storagePath';
+import { listsStoredFont } from '@lwlabel/core/lib/storedObjects';
 import {
   ZPL_DRIVE_PREFIXES,
   isBuiltinFontId,
@@ -21,14 +21,14 @@ import {
   normalizeAlias,
   upsertCustomFontMapping,
   patchCustomFontMapping,
-} from '@zplab/core/lib/customFonts';
+} from '@lwlabel/core/lib/customFonts';
 import { inputCls } from '../ui/formStyles';
 import { CollapsibleSection } from '../ui/CollapsibleSection';
 import { AddFontDialog } from './AddFontDialog';
 import { ConfirmDialog } from '../ui/ConfirmDialog';
 import { Tooltip } from '../ui/Tooltip';
-import type { CustomFontMapping } from '@zplab/core/types/LabelConfig';
-import { applyFontDelivery, fontDelivery, type ResourceDelivery } from '@zplab/core/lib/resourceDelivery';
+import type { CustomFontMapping } from '@lwlabel/core/types/LabelConfig';
+import { applyFontDelivery, fontDelivery, type ResourceDelivery } from '@lwlabel/core/lib/resourceDelivery';
 import { DeliverySelect } from '../Properties/DeliverySelect';
 const PATHS_DATALIST_ID = 'zpl-custom-font-paths';
 

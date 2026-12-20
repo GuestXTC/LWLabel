@@ -4,9 +4,9 @@ import { render, cleanup, fireEvent, act } from "@testing-library/react";
 import { StoredGraphicsTab } from "./StoredGraphicsTab";
 import { useLabelStore } from "../../store/labelStore";
 import { DEFAULT_PRINT_TARGET } from "../../lib/printTarget";
-import type { LabelObject } from "@zplab/core/types/Group";
+import type { LabelObject } from "@lwlabel/core/types/Group";
 import { fallbackTranslations as en } from "../../locales";
-import type { HostDirectory } from "@zplab/core/lib/hostDirectory";
+import type { HostDirectory } from "@lwlabel/core/lib/hostDirectory";
 
 vi.mock("../../lib/platform", async (importOriginal) => ({ ...(await importOriginal<Record<string, unknown>>()), isDesktopShell: true }));
 

@@ -1,10 +1,10 @@
 import { describe, expect, it, beforeEach } from "vitest";
 import { CALIBRATION_CLAMP, LAYOUT_LABEL_FIELDS, rescaleDesign, rescaleParamsFor, rescaleWouldChange } from "./densityRescale";
 import { useLabelStore } from "../store/labelStore";
-import { putImage, removeImage } from "@zplab/core/lib/imageCache";
-import type { LabelObject, Page } from "@zplab/core/types/Group";
-import type { LeafObject } from "@zplab/core/registry";
-import type { LabelConfig } from "@zplab/core/types/LabelConfig";
+import { putImage, removeImage } from "@lwlabel/core/lib/imageCache";
+import type { LabelObject, Page } from "@lwlabel/core/types/Group";
+import type { LeafObject } from "@lwlabel/core/registry";
+import type { LabelConfig } from "@lwlabel/core/types/LabelConfig";
 
 const label: LabelConfig = { widthMm: 100, heightMm: 50, dpmm: 8 };
 

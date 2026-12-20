@@ -1,11 +1,11 @@
 import { describe, it, expect, beforeEach, afterEach } from "vitest";
-import { getAllImages, getImage, removeImage, stageImages } from "@zplab/core/lib/imageCache";
+import { getAllImages, getImage, removeImage, stageImages } from "@lwlabel/core/lib/imageCache";
 import { SHADOW_IMAGE_OWNER } from "./sourceEditSlice";
 import { useLabelStore } from "../labelStore";
-import { generateMultiPageZPL } from "@zplab/core/lib/zplGenerator";
-import { prepareSourceApply } from "@zplab/core/lib/zplSourceEdit";
-import type { ColumnMapping, Variable } from "@zplab/core/types/Variable";
-import type { LabelObject, Page } from "@zplab/core/types/Group";
+import { generateMultiPageZPL } from "@lwlabel/core/lib/zplGenerator";
+import { prepareSourceApply } from "@lwlabel/core/lib/zplSourceEdit";
+import type { ColumnMapping, Variable } from "@lwlabel/core/types/Variable";
+import type { LabelObject, Page } from "@lwlabel/core/types/Group";
 
 const variables: Variable[] = [{ id: "v1", name: "LOT", fnNumber: 1, defaultValue: "L42" }];
 const textObject = (id: string, content: string): LabelObject =>

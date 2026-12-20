@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { designAsPageLabel, type LabelConfig } from "@zplab/core/types/LabelConfig";
+import { designAsPageLabel, type LabelConfig } from "@lwlabel/core/types/LabelConfig";
 import { guideSnapLinesDots } from "../../lib/rulerGuides";
 import { acrossLayoutPx, withAcrossGuides } from "./acrossLayout";
 

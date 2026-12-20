@@ -51,7 +51,7 @@ vi.mock("./ZplCodeMirror", () => {
 import { ZPLOutput } from "./ZPLOutput";
 import { DialogShell } from "../ui/DialogShell";
 import { useLabelStore } from "../../store/labelStore";
-import type { LabelObject, Page } from "@zplab/core/types/Group";
+import type { LabelObject, Page } from "@lwlabel/core/types/Group";
 
 const textObject = (id: string): LabelObject =>
   ({
@@ -178,7 +178,7 @@ describe("the selection highlight", () => {
 
 describe("the printer-impact notice", () => {
   it("names replayed setup commands", async () => {
-    const { importZplText } = await import("@zplab/core/lib/zplImportService");
+    const { importZplText } = await import("@lwlabel/core/lib/zplImportService");
     const imported = importZplText("^XA^JUS\n^FO10,10^A0N,30,30^FDX^FS\n^XZ", 8);
     useLabelStore.setState({ pages: imported.pages, variables: imported.variables });
     const { container } = render(<ZPLOutput onResizeMouseDown={vi.fn()} />);
@@ -468,7 +468,7 @@ describe("inline diagnostics", () => {
 
 describe("inline warnings", () => {
   it("marks a truncating hex escape on its bytes with the report's wording", async () => {
-    const { importZplText } = await import("@zplab/core/lib/zplImportService");
+    const { importZplText } = await import("@lwlabel/core/lib/zplImportService");
     render(<ZPLOutput onResizeMouseDown={vi.fn()} />);
     const draft = "^XA^FO10,10^A0N,30,30^FH^FDal_0Apha^FS^XZ";
     typeDraft(draft);
@@ -689,9 +689,9 @@ describe("the header copy button and the sidecar setting", () => {
   it("copies plain ZPL by default while the editor text keeps its sidecars", () => {
     useLabelStore.setState({ keepExportMetadata: false });
     render(<ZPLOutput onResizeMouseDown={vi.fn()} />);
-    expect(editor().value).toContain("^FXZPLab:");
+    expect(editor().value).toContain("^FXLWLabel:");
     fireEvent.click(screen.getByRole("button", { name: t().output.copy }));
-    expect(copiedTexts.at(-1)).not.toContain("ZPLab:");
+    expect(copiedTexts.at(-1)).not.toContain("LWLabel:");
     expect(copiedTexts.at(-1)).toContain("^FDhello^FS");
   });
 
@@ -699,7 +699,7 @@ describe("the header copy button and the sidecar setting", () => {
     useLabelStore.setState({ keepExportMetadata: true });
     render(<ZPLOutput onResizeMouseDown={vi.fn()} />);
     fireEvent.click(screen.getByRole("button", { name: t().output.copy }));
-    expect(copiedTexts.at(-1)).toContain("^FXZPLab:");
+    expect(copiedTexts.at(-1)).toContain("^FXLWLabel:");
   });
 });
 

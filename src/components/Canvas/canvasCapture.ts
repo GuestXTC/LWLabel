@@ -2,7 +2,7 @@ import { useSyncExternalStore } from "react";
 import type Konva from "konva";
 import type { CanvasConfig } from "konva/lib/Node";
 import { KonvaRenderer } from "react-konva";
-import type { RenderMode } from "@zplab/core/lib/variableBinding";
+import type { RenderMode } from "@lwlabel/core/lib/variableBinding";
 import { CAPTURE_CHROME, CAPTURE_SELECTION, guardedRegion, type Rect } from "../../lib/canvasImage";
 import { measuredBoundsMap, type MeasuredFootprint } from "../../lib/measuredBoundsCache";
 

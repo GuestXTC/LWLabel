@@ -7,13 +7,13 @@ import { SectionCard } from "./SectionCard";
 import { ZplCmd } from "./ZplCmd";
 import { Tooltip } from "../ui/Tooltip";
 import { fieldGridCols, fieldGridCell } from "../ui/formStyles";
-import { FB_DEFAULTS } from "@zplab/core/lib/textBlock";
-import { resolveTextMode, type TextMode, type TextProps } from "@zplab/core/registry/text";
-import { resolveDeviceFontId } from "@zplab/core/lib/customFonts";
-import { blockLinesForHeightDots, blockStackHeightDots } from "@zplab/core/lib/zebraTextLayout";
+import { FB_DEFAULTS } from "@lwlabel/core/lib/textBlock";
+import { resolveTextMode, type TextMode, type TextProps } from "@lwlabel/core/registry/text";
+import { resolveDeviceFontId } from "@lwlabel/core/lib/customFonts";
+import { blockLinesForHeightDots, blockStackHeightDots } from "@lwlabel/core/lib/zebraTextLayout";
 import { useLabelStore } from "../../store/labelStore";
 import { useState } from "react";
-import { fitFontToBlock } from "@zplab/core/registry/text";
+import { fitFontToBlock } from "@lwlabel/core/registry/text";
 import { textFitStrings } from "../../locales/textFitStrings";
 
 type IconType = typeof MinusIcon;

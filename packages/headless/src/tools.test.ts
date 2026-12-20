@@ -7,9 +7,9 @@ import { z } from "zod";
 import { createDraft, validateDraft, exportZpl, getSchema, importZpl, validateZpl, openInApp } from "./tools";
 import { createDraftShape, parseEnvelope } from "./boundary.js";
 import { patchDesign, patchDesignShape } from "./patchOps.js";
-import { ObjectRegistry } from "@zplab/core/registry";
+import { ObjectRegistry } from "@lwlabel/core/registry";
 import { demoLabel, textObject } from "./testing";
-import { serializeDesign } from "@zplab/core/lib/designFile";
+import { serializeDesign } from "@lwlabel/core/lib/designFile";
 
 /** Assert a tool succeeded and narrow away the ToolError branch. */
 function ok<T extends { ok: boolean }>(r: T): Extract<T, { ok: true }> {

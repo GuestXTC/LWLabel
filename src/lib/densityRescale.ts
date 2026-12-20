@@ -1,9 +1,9 @@
-import { editBounds, type PropSpec } from "@zplab/core/types/propSpec";
-import { isGroup, type LabelObject, type LeafObject, type Page } from "@zplab/core/types/Group";
-import { getEntry } from "@zplab/core/registry";
-import { gfaCacheIsOnlyCopy, type ImageProps } from "@zplab/core/registry/image";
-import { effectiveDpmm, labelConfigSpec, scaledLabelConfigFields, type JmDensity, type LabelConfig } from "@zplab/core/types/LabelConfig";
-import { qrByHeight } from "@zplab/core/registry/qrcode";
+import { editBounds, type PropSpec } from "@lwlabel/core/types/propSpec";
+import { isGroup, type LabelObject, type LeafObject, type Page } from "@lwlabel/core/types/Group";
+import { getEntry } from "@lwlabel/core/registry";
+import { gfaCacheIsOnlyCopy, type ImageProps } from "@lwlabel/core/registry/image";
+import { effectiveDpmm, labelConfigSpec, scaledLabelConfigFields, type JmDensity, type LabelConfig } from "@lwlabel/core/types/LabelConfig";
+import { qrByHeight } from "@lwlabel/core/registry/qrcode";
 
 /** Pending density change: a new head dpmm or a new ^JM mode, both reinterpreting
  *  stored dots under one rescale prompt. `configPatch` carries extra fields (e.g. a

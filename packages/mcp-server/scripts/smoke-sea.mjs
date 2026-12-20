@@ -1,4 +1,4 @@
-// Full-channel smoke against the built SEA binary (dist-sea/zplab-mcp[.exe]):
+// Full-channel smoke against the built SEA binary (dist-sea/lwlabel-mcp[.exe]):
 // spawns it the way the Tauri host does and verifies every app-facing channel.
 // Exits non-zero on the first failed check.
 import { spawn } from "node:child_process";
@@ -6,7 +6,7 @@ import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const pkgDir = dirname(dirname(fileURLToPath(import.meta.url)));
-const exe = join(pkgDir, "dist-sea", process.platform === "win32" ? "zplab-mcp.exe" : "zplab-mcp");
+const exe = join(pkgDir, "dist-sea", process.platform === "win32" ? "lwlabel-mcp.exe" : "lwlabel-mcp");
 const PORT = 18746;
 const TOK = "smoketok";
 const BASE = `http://127.0.0.1:${PORT}/`;
@@ -77,7 +77,7 @@ child.stdout.on("data", (d) => {
     try {
       const e = JSON.parse(line);
       events.push(e);
-      if (e.zplabEvent === "listening") onListening(Date.now() - t0);
+      if (e.lwlabelEvent === "listening") onListening(Date.now() - t0);
     } catch {
       // dev noise
     }
@@ -97,7 +97,7 @@ try {
     capabilities: {},
     clientInfo: { name: "smoke", version: "0" },
   });
-  check("initialize", init.result?.serverInfo?.name === "zplab");
+  check("initialize", init.result?.serverInfo?.name === "lwlabel");
 
   const tools = await rpc(2, "tools/list", {});
   const names = tools.result?.tools?.map((t) => t.name) ?? [];
@@ -146,7 +146,7 @@ try {
   // open_in_app resolves only on the receipt, so hold the call until the event is answered.
   const pendingOpen = rpc(4, "tools/call", { name: "open_in_app", arguments: { designFile: design } });
   await new Promise((r) => setTimeout(r, 200));
-  const draft = events.find((e) => e.zplabEvent === "openDraft");
+  const draft = events.find((e) => e.lwlabelEvent === "openDraft");
   check("openDraft stdout event", !!draft);
   if (draft) {
     await fetch(`${BASE}draft-receipt`, { method: "POST", headers: H, body: JSON.stringify({ id: draft.id, ok: true, replacedObjects: 0 }) });
@@ -155,7 +155,7 @@ try {
 
   const pendingCall = rpc(5, "tools/call", { name: "get_current_design", arguments: {} });
   await new Promise((r) => setTimeout(r, 300));
-  const req = events.find((e) => e.zplabEvent === "designRequest");
+  const req = events.find((e) => e.lwlabelEvent === "designRequest");
   check("designRequest stdout event", !!req);
   await fetch(`${BASE}design-response`, {
     method: "POST",

@@ -7,17 +7,17 @@ import { usePrinterListing } from "../../hooks/usePrinterListing";
 import { useT } from "../../hooks/useT";
 import { useUpload } from "../../hooks/useUpload";
 import { useLabelStore, useFileDeletability, forgetHistoryUsing, selectEditorFrozen, selectReadsPrinter, type DeleteBlock } from "../../store/labelStore";
-import { encodeGraphicFile } from "@zplab/core/lib/imageToZpl";
-import { sanitizeStorageName, uploadedGraphicPath } from "@zplab/core/lib/storagePath";
-import { setupEntryHoldsOther, withSetupEntry, withoutSetupEntry } from "@zplab/core/lib/setupEntries";
+import { encodeGraphicFile } from "@lwlabel/core/lib/imageToZpl";
+import { sanitizeStorageName, uploadedGraphicPath } from "@lwlabel/core/lib/storagePath";
+import { setupEntryHoldsOther, withSetupEntry, withoutSetupEntry } from "@lwlabel/core/lib/setupEntries";
 import { buttonCls, disabledCls, sectionHeadingCls } from "../ui/formStyles";
 import { useCachedImages } from "../../hooks/useCachedImages";
-import { canSendSetupGraphic, hasLocalGraphicBytes, setupGraphicFits, setupGraphicOf, setupGraphicState } from "@zplab/core/registry/image";
-import { storedGraphicRows, type StoredGraphicRow } from "@zplab/core/lib/storedObjects";
-import { storedObjectOrigins } from "@zplab/core/lib/storedObjectOrigins";
-import { removeImage } from "@zplab/core/lib/imageCache";
-import { imageUsage } from "@zplab/core/lib/imageUsage";
-import type { SetupGraphic } from "@zplab/core/types/PrinterProfile";
+import { canSendSetupGraphic, hasLocalGraphicBytes, setupGraphicFits, setupGraphicOf, setupGraphicState } from "@lwlabel/core/registry/image";
+import { storedGraphicRows, type StoredGraphicRow } from "@lwlabel/core/lib/storedObjects";
+import { storedObjectOrigins } from "@lwlabel/core/lib/storedObjectOrigins";
+import { removeImage } from "@lwlabel/core/lib/imageCache";
+import { imageUsage } from "@lwlabel/core/lib/imageUsage";
+import type { SetupGraphic } from "@lwlabel/core/types/PrinterProfile";
 import { PrinterObjectActions, PrinterOriginMark, PrinterStorageBar, StoredObjectsHeading } from "./PrinterStorage";
 
 export function StoredGraphicsTab() {

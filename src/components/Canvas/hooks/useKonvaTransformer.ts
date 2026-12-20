@@ -1,11 +1,11 @@
-import { editBounds, moduleScaledProps, wireBounds, type Range } from "@zplab/core/types/propSpec";
+import { editBounds, moduleScaledProps, wireBounds, type Range } from "@lwlabel/core/types/propSpec";
 import { useRef, useEffect, useLayoutEffect } from "react";
 import { flushSync } from "react-dom";
 import type Konva from "konva";
-import { dotsToPx, pxToDots } from "@zplab/core/lib/coordinates";
-import { stackExtentDots, stackRowHeightDots } from "@zplab/core/registry/transformHelpers";
-import { blockBoundsDots, blockGlyphAnchorPoint, blockReflowGeometry, tbBoundsDots, tbReflowGeometry, type BlockJustify, type ZplRotation } from "@zplab/core/lib/zebraTextLayout";
-import { resolveDeviceFontId } from "@zplab/core/lib/customFonts";
+import { dotsToPx, pxToDots } from "@lwlabel/core/lib/coordinates";
+import { stackExtentDots, stackRowHeightDots } from "@lwlabel/core/registry/transformHelpers";
+import { blockBoundsDots, blockGlyphAnchorPoint, blockReflowGeometry, tbBoundsDots, tbReflowGeometry, type BlockJustify, type ZplRotation } from "@lwlabel/core/lib/zebraTextLayout";
+import { resolveDeviceFontId } from "@lwlabel/core/lib/customFonts";
 import { breakHistoryRun, getCurrentObjects, useLabelStore } from "../../../store/labelStore";
 import {
   SHAPE_PRIMITIVE_TYPES,
@@ -13,12 +13,12 @@ import {
   STACKED_2D_TYPES,
   getEntry,
   heightFollowsModule,
-} from "@zplab/core/registry";
-import type { LeafObject } from "@zplab/core/registry";
-import { resolveBlockResizeMode } from "@zplab/core/registry/transformHelpers";
-import { resolveTextMode, type TextProps } from "@zplab/core/registry/text";
+} from "@lwlabel/core/registry";
+import type { LeafObject } from "@lwlabel/core/registry";
+import { resolveBlockResizeMode } from "@lwlabel/core/registry/transformHelpers";
+import { resolveTextMode, type TextProps } from "@lwlabel/core/registry/text";
 import type { ObjectChanges } from "../../../store/labelStore";
-import { findObjectById, isGroup } from "@zplab/core/types/Group";
+import { findObjectById, isGroup } from "@lwlabel/core/types/Group";
 import {
   activeEdgesFromAnchorName,
   applyHeightSnap,
@@ -44,10 +44,10 @@ import {
   modelPositionFromRenderedTopLeft,
   renderedTopLeftFromModel,
 } from "../transformPosition";
-import { isBarcode, isRightAnchoredField, rotatedFootprint, type BoundingBoxDots } from "@zplab/core/lib/objectBounds";
+import { isBarcode, isRightAnchoredField, rotatedFootprint, type BoundingBoxDots } from "@lwlabel/core/lib/objectBounds";
 import { projectedAnchorXDots, projectMultiResize } from "../../../lib/multiResize";
 import { lineHandlesNodeId, lineRootNodeId } from "../konvaObjectProps";
-import { isAxisSwapped, objectRotation } from "@zplab/core/registry/rotation";
+import { isAxisSwapped, objectRotation } from "@lwlabel/core/registry/rotation";
 import { getMeasuredSnapshot } from "../../../lib/measuredBoundsCache";
 import { tryFinally } from "../../../lib/tryFinally";
 import {

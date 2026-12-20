@@ -1,11 +1,11 @@
 // Pure geometry for the configurable safe-area (margin) inset. A uniform
 // margin in mm, converted to dots, that align/pin and the canvas guide use
 // so elements keep a consistent distance to the label edge.
-import { effectiveDpmm } from "@zplab/core/types/LabelConfig";
+import { effectiveDpmm } from "@lwlabel/core/types/LabelConfig";
 
-import { labelRectsDots, printableRectDots, type BoundingBoxDots } from "@zplab/core/lib/objectBounds";
-import type { PageLabel } from "@zplab/core/types/LabelConfig";
-import { mmToDots } from "@zplab/core/lib/coordinates";
+import { labelRectsDots, printableRectDots, type BoundingBoxDots } from "@lwlabel/core/lib/objectBounds";
+import type { PageLabel } from "@lwlabel/core/types/LabelConfig";
+import { mmToDots } from "@lwlabel/core/lib/coordinates";
 
 /** Inset rectangle (dots) of the safe area in `rect`, the printable rect unless
  *  given, or null when no safe area applies: unset/zero margin, or an inset so

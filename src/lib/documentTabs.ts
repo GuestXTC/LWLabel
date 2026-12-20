@@ -1,4 +1,4 @@
-import { serializeDesign, designFileErrors } from '@zplab/core/lib/designFile';
+import { serializeDesign, designFileErrors } from '@lwlabel/core/lib/designFile';
 import { printerBindingForSave } from './printerBinding';
 import { useLabelStore } from '../store/labelStore';
 import { docTabsStrings } from '../locales/docTabsStrings';

@@ -2,9 +2,9 @@
 import { describe, it, expect, afterEach } from "vitest";
 import { render, cleanup, act } from "@testing-library/react";
 import { ObjectPanels } from "./panels";
-import { ObjectRegistry } from "@zplab/core/registry";
+import { ObjectRegistry } from "@lwlabel/core/registry";
 import { useLabelStore } from "../store/labelStore";
-import type { LeafType } from "@zplab/core/registry/leafObject";
+import type { LeafType } from "@lwlabel/core/registry/leafObject";
 
 afterEach(() => {
   cleanup();

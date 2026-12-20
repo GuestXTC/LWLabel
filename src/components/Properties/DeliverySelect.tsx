@@ -1,4 +1,4 @@
-import { RESOURCE_DELIVERIES, type ResourceDelivery } from '@zplab/core/lib/resourceDelivery';
+import { RESOURCE_DELIVERIES, type ResourceDelivery } from '@lwlabel/core/lib/resourceDelivery';
 import { useT } from '../../hooks/useT';
 import { FieldLabel } from './ZplCmd';
 import { Select } from '../ui/Select';

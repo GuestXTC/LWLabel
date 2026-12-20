@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { getStepRotation, isZplRotation, nextZplRotation, objectRotation, zplRotationForView, ZPL_ROTATIONS } from "@zplab/core/registry/rotation";
+import { getStepRotation, isZplRotation, nextZplRotation, objectRotation, zplRotationForView, ZPL_ROTATIONS } from "@lwlabel/core/registry/rotation";
 
 describe("isZplRotation", () => {
   it("accepts the four ZPL letters", () => {

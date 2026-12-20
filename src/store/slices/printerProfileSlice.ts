@@ -6,13 +6,13 @@ import {
   normalizeMaintenanceTypes,
   printerProfileSchema,
   type PrinterProfile,
-} from '@zplab/core/types/PrinterProfile';
-import { pruneUndefined } from '@zplab/core/lib/pruneUndefined';
-import { withSetupEntry } from '@zplab/core/lib/setupEntries';
-import { sentGraphicPatch } from '@zplab/core/lib/resourceDelivery';
-import { isGroup, mapObjectById, type LabelObject } from '@zplab/core/types/Group';
-import type { SetupGraphic } from '@zplab/core/types/PrinterProfile';
-import type { ImageProps } from '@zplab/core/registry/image';
+} from '@lwlabel/core/types/PrinterProfile';
+import { pruneUndefined } from '@lwlabel/core/lib/pruneUndefined';
+import { withSetupEntry } from '@lwlabel/core/lib/setupEntries';
+import { sentGraphicPatch } from '@lwlabel/core/lib/resourceDelivery';
+import { isGroup, mapObjectById, type LabelObject } from '@lwlabel/core/types/Group';
+import type { SetupGraphic } from '@lwlabel/core/types/PrinterProfile';
+import type { ImageProps } from '@lwlabel/core/registry/image';
 import { selectEditorFrozen } from '../labelStore.selectors';
 import type { LabelState } from '../labelStore';
 

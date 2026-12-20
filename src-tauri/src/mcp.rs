@@ -246,7 +246,7 @@ fn mcp_command(port: u16) -> Result<Command, String> {
   let mut cmd = Command::new("pnpm");
   cmd.current_dir(repo_root).args([
     "--filter",
-    "@zplab/mcp-server",
+    "@lwlabel/mcp-server",
     "exec",
     "tsx",
     "src/index.ts",
@@ -263,9 +263,9 @@ fn mcp_command(port: u16) -> Result<Command, String> {
 #[cfg(not(debug_assertions))]
 fn sidecar_path() -> Option<std::path::PathBuf> {
   let name = if cfg!(windows) {
-    "zplab-mcp.exe"
+    "lwlabel-mcp.exe"
   } else {
-    "zplab-mcp"
+    "lwlabel-mcp"
   };
   let path = std::env::current_exe().ok()?.parent()?.join(name);
   path.exists().then_some(path)
@@ -286,7 +286,7 @@ fn mcp_command(port: u16) -> Result<Command, String> {
 /// The id travels with the draft so the webview can post its receipt back.
 fn open_draft_payload(line: &str) -> Option<(u64, String)> {
   let value: serde_json::Value = serde_json::from_str(line).ok()?;
-  if value.get("zplabEvent")?.as_str()? != "openDraft" {
+  if value.get("lwlabelEvent")?.as_str()? != "openDraft" {
     return None;
   }
   Some((
@@ -295,19 +295,19 @@ fn open_draft_payload(line: &str) -> Option<(u64, String)> {
   ))
 }
 
-/// True for the child's one-shot `{"zplabEvent":"listening"}` line, emitted once
+/// True for the child's one-shot `{"lwlabelEvent":"listening"}` line, emitted once
 /// the HTTP server has bound its port.
 fn is_listening_event(line: &str) -> bool {
   serde_json::from_str::<serde_json::Value>(line)
     .ok()
-    .and_then(|v| v.get("zplabEvent")?.as_str().map(|s| s == "listening"))
+    .and_then(|v| v.get("lwlabelEvent")?.as_str().map(|s| s == "listening"))
     .unwrap_or(false)
 }
 
 /// Extract the request id from a child `designRequest` line, or None.
 fn design_request_id(line: &str) -> Option<u64> {
   let value: serde_json::Value = serde_json::from_str(line).ok()?;
-  if value.get("zplabEvent")?.as_str()? != "designRequest" {
+  if value.get("lwlabelEvent")?.as_str()? != "designRequest" {
     return None;
   }
   value.get("id")?.as_u64()
@@ -316,7 +316,7 @@ fn design_request_id(line: &str) -> Option<u64> {
 /// A request whose payload only the webview reads travels as its whole JSON line.
 fn passthrough_request_line(line: &str, event: &str) -> Option<String> {
   let value: serde_json::Value = serde_json::from_str(line).ok()?;
-  if value.get("zplabEvent")?.as_str()? != event {
+  if value.get("lwlabelEvent")?.as_str()? != event {
     return None;
   }
   value.get("id")?.as_u64()?;
@@ -568,8 +568,8 @@ mod tests {
   #[test]
   fn passthrough_line_matches_only_its_own_event_with_an_id() {
     let raster =
-      r#"{"zplabEvent":"rasterRequest","id":7,"dataUrl":"data:image/png;base64,AA","widthDots":8}"#;
-    let edit = r#"{"zplabEvent":"editRequest","id":9,"operations":[{"op":"remove","id":"a"}]}"#;
+      r#"{"lwlabelEvent":"rasterRequest","id":7,"dataUrl":"data:image/png;base64,AA","widthDots":8}"#;
+    let edit = r#"{"lwlabelEvent":"editRequest","id":9,"operations":[{"op":"remove","id":"a"}]}"#;
     assert_eq!(
       passthrough_request_line(raster, "rasterRequest"),
       Some(raster.to_string())
@@ -580,11 +580,11 @@ mod tests {
     );
     assert!(passthrough_request_line(edit, "rasterRequest").is_none());
     assert!(
-      passthrough_request_line(r#"{"zplabEvent":"designRequest","id":7}"#, "rasterRequest")
+      passthrough_request_line(r#"{"lwlabelEvent":"designRequest","id":7}"#, "rasterRequest")
         .is_none()
     );
     assert!(
-      passthrough_request_line(r#"{"zplabEvent":"rasterRequest"}"#, "rasterRequest").is_none()
+      passthrough_request_line(r#"{"lwlabelEvent":"rasterRequest"}"#, "rasterRequest").is_none()
     );
     assert!(passthrough_request_line("not json", "editRequest").is_none());
   }
@@ -632,7 +632,7 @@ mod tests {
 
   #[test]
   fn open_draft_payload_extracts_id_and_design_file() {
-    let line = r#"{"zplabEvent":"openDraft","id":7,"designFile":{"schemaVersion":3}}"#;
+    let line = r#"{"lwlabelEvent":"openDraft","id":7,"designFile":{"schemaVersion":3}}"#;
     assert_eq!(
       open_draft_payload(line),
       Some((7, r#"{"schemaVersion":3}"#.to_string()))
@@ -644,12 +644,12 @@ mod tests {
     assert_eq!(open_draft_payload("plain dev log line"), None);
     assert_eq!(open_draft_payload(r#"{"other":"json"}"#), None);
     assert_eq!(
-      open_draft_payload(r#"{"zplabEvent":"openDraft","id":1}"#),
+      open_draft_payload(r#"{"lwlabelEvent":"openDraft","id":1}"#),
       None,
       "missing designFile is not forwardable"
     );
     assert_eq!(
-      open_draft_payload(r#"{"zplabEvent":"openDraft","designFile":{}}"#),
+      open_draft_payload(r#"{"lwlabelEvent":"openDraft","designFile":{}}"#),
       None,
       "without an id the webview could not answer"
     );
@@ -658,9 +658,9 @@ mod tests {
   #[test]
   fn is_listening_event_matches_only_the_listening_line() {
     assert!(is_listening_event(
-      r#"{"zplabEvent":"listening","port":4923}"#
+      r#"{"lwlabelEvent":"listening","port":4923}"#
     ));
-    assert!(!is_listening_event(r#"{"zplabEvent":"openDraft"}"#));
+    assert!(!is_listening_event(r#"{"lwlabelEvent":"openDraft"}"#));
     assert!(!is_listening_event("plain dev log line"));
   }
 
@@ -679,12 +679,12 @@ mod tests {
   #[test]
   fn design_request_id_extracts_the_id() {
     assert_eq!(
-      design_request_id(r#"{"zplabEvent":"designRequest","id":7}"#),
+      design_request_id(r#"{"lwlabelEvent":"designRequest","id":7}"#),
       Some(7)
     );
-    assert_eq!(design_request_id(r#"{"zplabEvent":"designRequest"}"#), None);
+    assert_eq!(design_request_id(r#"{"lwlabelEvent":"designRequest"}"#), None);
     assert_eq!(
-      design_request_id(r#"{"zplabEvent":"openDraft","id":7}"#),
+      design_request_id(r#"{"lwlabelEvent":"openDraft","id":7}"#),
       None
     );
     assert_eq!(design_request_id("plain dev log line"), None);

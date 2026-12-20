@@ -3,21 +3,21 @@ import { describe, it, expect, afterEach, beforeEach, vi } from "vitest";
 import { render, cleanup, fireEvent, act, within } from "@testing-library/react";
 import { StoredGraphicsTab } from "./StoredGraphicsTab";
 import { useLabelStore, forgetHistoryUsing } from "../../store/labelStore";
-import type { LabelObject } from "@zplab/core/types/Group";
-import { getAllImages, putImage, removeImage } from "@zplab/core/lib/imageCache";
-import type * as ImageToZpl from "@zplab/core/lib/imageToZpl";
-import type * as ImageRegistry from "@zplab/core/registry/image";
+import type { LabelObject } from "@lwlabel/core/types/Group";
+import { getAllImages, putImage, removeImage } from "@lwlabel/core/lib/imageCache";
+import type * as ImageToZpl from "@lwlabel/core/lib/imageToZpl";
+import type * as ImageRegistry from "@lwlabel/core/registry/image";
 
 const { encode, verdict } = vi.hoisted(() => ({
   encode: vi.fn(async () => ({ zpl: "^GFA,4,4,1,00FFFF00", widthDots: 8, heightDots: 4 })),
   verdict: vi.fn<() => ImageRegistry.SetupGraphicVerdict | undefined>(() => undefined),
 }));
-vi.mock("@zplab/core/lib/imageToZpl", async (importOriginal) => ({
+vi.mock("@lwlabel/core/lib/imageToZpl", async (importOriginal) => ({
   ...(await importOriginal<typeof ImageToZpl>()),
   encodeGraphicFile: () => encode(),
 }));
 // jsdom has no canvas, so the verdict of a fresh encode is injected in front of the real one.
-vi.mock("@zplab/core/registry/image", async (importOriginal) => {
+vi.mock("@lwlabel/core/registry/image", async (importOriginal) => {
   const real = await importOriginal<typeof ImageRegistry>();
   return { ...real, setupGraphicOf: (p: Parameters<typeof real.setupGraphicOf>[0]) => verdict() ?? real.setupGraphicOf(p) };
 });

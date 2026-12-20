@@ -1,7 +1,7 @@
 // The node-only coverage script cannot import core, so it carries twins of the id
 // derivations; this pins them to the originals for every catalog entry.
 import { describe, it, expect } from "vitest";
-import { ZPL_COMMANDS, commandId, commandIds } from "@zplab/core/catalog";
+import { ZPL_COMMANDS, commandId, commandIds } from "@lwlabel/core/catalog";
 import { commandId as scriptCommandId, commandIds as scriptCommandIds, readCatalog } from "../../scripts/catalog.mjs";
 
 describe("coverage script twins", () => {

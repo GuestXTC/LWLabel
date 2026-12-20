@@ -10,7 +10,7 @@ vi.mock("./printerPreview", async (importOriginal) => ({ ...(await importOrigina
 vi.mock("./labelRaster", async (importOriginal) => ({ ...(await importOriginal<typeof LabelRaster>()), monoFromImageUrl }));
 
 import { renderLabelImageUrl, renderLabelMono } from "./labelImage";
-import { pageLabelConfig } from "@zplab/core/types/Group";
+import { pageLabelConfig } from "@lwlabel/core/types/Group";
 import { DEFAULT_PRINT_TARGET } from "./printTarget";
 
 const job = { label: pageLabelConfig({ widthMm: 4, heightMm: 1, dpmm: 8 }, {}), objects: [], variables: [], active: null };

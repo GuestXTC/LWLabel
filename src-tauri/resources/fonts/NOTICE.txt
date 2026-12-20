@@ -12,12 +12,6 @@ Noto Sans SC / Noto Serif SC
   License: SIL Open Font License 1.1
   Source:  https://github.com/notofonts/noto-cjk
 
-Glow Sans SC
-  Authors: Celestial Phineas and contributors
-  Copyright © 2020 Celestial Phineas
-  License: MIT (full text in LICENSE-MIT-GlowSans.txt)
-  Source:  https://github.com/welai/glow-sans
-
 Sarasa Gothic (Mono SC)
   Authors: Belleve Invis and contributors
   Copyright: see the embedded copyright notice and OFL.txt
@@ -32,7 +26,7 @@ Resource Han Rounded CN
 
 Zhuque Fangsong
   Authors: TrionesType (璇玑造字)
-  Copyright 2023 JadeFoci
+  Copyright: Copyright (c) 2023, Zhejiang JadeFoci Techonology Co. LTD
   License: SIL Open Font License 1.1
   Source:  https://github.com/TrionesType/zhuque
 
@@ -42,5 +36,4 @@ ZCOOL QingKe HuangYou
   License: SIL Open Font License 1.1
   Source:  https://github.com/google/fonts/tree/main/ofl/zcoolqingkehuangyou
 
-SIL OFL 1.1 notices and full text: OFL.txt.
-Glow Sans SC MIT license full text: LICENSE-MIT-GlowSans.txt.
+SIL OFL 1.1 notices and full text for all bundled fonts: OFL.txt.

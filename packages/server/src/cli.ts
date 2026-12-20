@@ -1,6 +1,6 @@
 import { readFile, writeFile } from "node:fs/promises";
 import { basename, resolve } from "node:path";
-import { dpmmSchema, exportZpl, getSchema, importZpl, validateDraft, validateZpl, type ToolError } from "@zplab/headless";
+import { dpmmSchema, exportZpl, getSchema, importZpl, validateDraft, validateZpl, type ToolError } from "@lwlabel/headless";
 import { parseBatchData } from "./batchData.js";
 import { HotFolderService, type HotFolderRule } from "./hotFolders.js";
 import { sendToPrinter } from "./printerSocket.js";

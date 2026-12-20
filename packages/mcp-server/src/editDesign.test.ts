@@ -1,6 +1,6 @@
 import { describe, it, expect, vi } from "vitest";
 import { buildServer } from "./server";
-import { createDraft } from "@zplab/headless";
+import { createDraft } from "@lwlabel/headless";
 import { buildEditDesignResult } from "./appResults.js";
 import { markAppAttached, resolveEditReceipt } from "./appBridge";
 import { connect, spyStdout } from "./testFixtures";
@@ -34,8 +34,8 @@ describe("edit_design", () => {
       ];
       const call = client.callTool({ name: "edit_design", arguments: { operations } }) as ToolReply;
       const line = await vi.waitUntil(() => writes[0]);
-      const parsed = JSON.parse(line.trim()) as { zplabEvent: string; id: number; operations: unknown[]; designFile?: unknown };
-      expect(parsed.zplabEvent).toBe("editRequest");
+      const parsed = JSON.parse(line.trim()) as { lwlabelEvent: string; id: number; operations: unknown[]; designFile?: unknown };
+      expect(parsed.lwlabelEvent).toBe("editRequest");
       expect(parsed.operations).toEqual(operations);
       expect(parsed.designFile).toBeUndefined();
       expect(resolveEditReceipt({ id: parsed.id, ok: true, designFile: designAfter(), assignedIds: { 1: "text-2" }, capturesLost: [], capturesAtRisk: [] })).toBe(true);

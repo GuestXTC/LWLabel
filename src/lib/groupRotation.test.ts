@@ -1,9 +1,9 @@
 import { describe, it, expect } from "vitest";
 import { rotateSelectionChanges } from "./groupRotation";
-import type { LabelObject } from "@zplab/core/types/Group";
-import type { PageLabel } from "@zplab/core/types/LabelConfig";
-import { objectBoundsDots, type ObjectBoundsCtx } from "@zplab/core/lib/objectBounds";
-import { barSubRect, EAN_TEXT_ZONE_DOTS } from "@zplab/core/lib/bwipConstants";
+import type { LabelObject } from "@lwlabel/core/types/Group";
+import type { PageLabel } from "@lwlabel/core/types/LabelConfig";
+import { objectBoundsDots, type ObjectBoundsCtx } from "@lwlabel/core/lib/objectBounds";
+import { barSubRect, EAN_TEXT_ZONE_DOTS } from "@lwlabel/core/lib/bwipConstants";
 
 const LABEL = { widthMm: 100, heightMm: 50, dpmm: 8 } as PageLabel;
 const ctx = (measured?: ObjectBoundsCtx["measured"]): ObjectBoundsCtx => ({ label: LABEL, measured });

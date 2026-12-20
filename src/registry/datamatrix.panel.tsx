@@ -1,4 +1,4 @@
-import { editBounds } from '@zplab/core/types/propSpec';
+import { editBounds } from '@lwlabel/core/types/propSpec';
 import type { ObjectTypeUi } from './panelTypes';
 import { useT } from '../hooks/useT';
 import { dataMatrixMinFitIndex } from '../components/Canvas/bwipHelpers';
@@ -9,10 +9,10 @@ import { SectionCard } from '../components/Properties/SectionCard';
 import { TypedContentSection } from './typedContentSection';
 import { FieldLabel } from '../components/Properties/ZplCmd';
 import { Select } from '../components/ui/Select';
-import { fieldHasVariable, asLabelObject } from '@zplab/core/lib/variableField';
-import { gs1EnablePatch } from '@zplab/core/registry/gs1FieldSpec';
+import { fieldHasVariable, asLabelObject } from '@lwlabel/core/lib/variableField';
+import { gs1EnablePatch } from '@lwlabel/core/registry/gs1FieldSpec';
 import { CheckboxRow } from '../components/Properties/CheckboxRow';
-import { DATAMATRIX_PROP_SPECS, type DataMatrixProps, dmSizePairs, isRectangular, qualityPatch } from '@zplab/core/registry/datamatrix';
+import { DATAMATRIX_PROP_SPECS, type DataMatrixProps, dmSizePairs, isRectangular, qualityPatch } from '@lwlabel/core/registry/datamatrix';
 
 /** ^BX c/r symbol-size options: firmware-valid ECC 200 sizes for the shape,
  *  plus a verbatim entry for an imported pair outside the list so it

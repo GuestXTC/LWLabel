@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { PreflightFinding } from "@zplab/core/lib/preflight";
+import type { PreflightFinding } from "@lwlabel/core/lib/preflight";
 import { enterVerdict, NO_ENTER_MEMORY, withoutStop, type EnterMemory } from "./printEnter";
 
 const refused: PreflightFinding = { objectId: "b", kind: "renderFailed", severity: "error", detail: "no symbol" };

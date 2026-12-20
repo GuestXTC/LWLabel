@@ -1,6 +1,6 @@
 import { XMarkIcon } from '@heroicons/react/16/solid';
-import type { Variable } from '@zplab/core/types/Variable';
-import { getVariableSource } from '@zplab/core/lib/variableBinding';
+import type { Variable } from '@lwlabel/core/types/Variable';
+import { getVariableSource } from '@lwlabel/core/lib/variableBinding';
 import { useT } from '../../hooks/useT';
 import { inputCls } from '../Properties/styles';
 import { Select } from '../ui/Select';

@@ -6,14 +6,14 @@ import { CheckboxRow } from "./CheckboxRow";
 import { NumberInput } from "./NumberInput";
 import { SegmentedControl } from "../ui/SegmentedControl";
 import { inputCls, labelCls } from "../ui/formStyles";
-import { getEntry, isGs1Active, objectResolvesCtrl, specForObject } from "@zplab/core/registry";
+import { getEntry, isGs1Active, objectResolvesCtrl, specForObject } from "@lwlabel/core/registry";
 import {
   serialDisablePatch,
   serialEnablePatch,
   serialSeed,
   type SerialMode,
-} from "@zplab/core/registry/serialField";
-import type { LabelObjectBase } from "@zplab/core/types/LabelObject";
+} from "@lwlabel/core/registry/serialField";
+import type { LabelObjectBase } from "@lwlabel/core/types/LabelObject";
 
 type SerialLeaf = LabelObjectBase & {
   props: { content?: string; serial?: SerialMode; preSerialContent?: string };

@@ -1,12 +1,12 @@
 import { describe, expect, it } from "vitest";
 import { convertPositionType, supportsPositionToggle } from "./positionConvert";
-import { objectBoundsDots, type ObjectBoundsCtx } from "@zplab/core/lib/objectBounds";
-import { QR_FT_MODULE_OFFSET } from "@zplab/core/lib/bwipConstants";
-import { QR_BY_DEFAULT_HEIGHT } from "@zplab/core/registry/qrcode";
-import type { PageLabel } from "@zplab/core/types/LabelConfig";
-import type { LabelObject } from "@zplab/core/types/Group";
-import type { LeafObject } from "@zplab/core/registry";
-import type { ZplRotation } from "@zplab/core/registry/rotation";
+import { objectBoundsDots, type ObjectBoundsCtx } from "@lwlabel/core/lib/objectBounds";
+import { QR_FT_MODULE_OFFSET } from "@lwlabel/core/lib/bwipConstants";
+import { QR_BY_DEFAULT_HEIGHT } from "@lwlabel/core/registry/qrcode";
+import type { PageLabel } from "@lwlabel/core/types/LabelConfig";
+import type { LabelObject } from "@lwlabel/core/types/Group";
+import type { LeafObject } from "@lwlabel/core/registry";
+import type { ZplRotation } from "@lwlabel/core/registry/rotation";
 
 const label = { widthMm: 100, heightMm: 50, dpmm: 8 } as PageLabel;
 const ctx = (measured?: ObjectBoundsCtx["measured"]): ObjectBoundsCtx => ({ label, measured });

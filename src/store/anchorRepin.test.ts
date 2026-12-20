@@ -3,9 +3,9 @@ import { applyObjectChanges } from "./labelStore.internals";
 import { registerBarcodeWidthProber, unregisterBarcodeWidthProber, probeBarcodeFootprint, anchorRepin } from "./anchorRepin";
 import { stampDirtyLeaves } from "./dirtyTracking";
 import { convertSymbologyMapper } from "../lib/symbologySwitch";
-import { valueAnchorShift } from "@zplab/core/lib/valueAnchor";
-import { applyChanges } from "@zplab/core/lib/anchorRepin";
-import type { LabelObject } from "@zplab/core/types/Group";
+import { valueAnchorShift } from "@lwlabel/core/lib/valueAnchor";
+import { applyChanges } from "@lwlabel/core/lib/anchorRepin";
+import type { LabelObject } from "@lwlabel/core/types/Group";
 
 // Fake probe: width tracks content length, axes swap under R rotation.
 const probe = (o: LabelObject) => {

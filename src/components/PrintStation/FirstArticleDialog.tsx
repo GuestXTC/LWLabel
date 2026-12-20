@@ -1,7 +1,7 @@
 import { XMarkIcon, CheckCircleIcon, ExclamationTriangleIcon, ArrowPathIcon } from "@heroicons/react/24/outline";
 import { CheckCircleIcon as CheckSolid, ExclamationTriangleIcon as WarnSolid } from "@heroicons/react/16/solid";
 import { useMemo, useState, type FormEvent } from "react";
-import { applyFormAnswers } from "@zplab/core/lib/printForm";
+import { applyFormAnswers } from "@lwlabel/core/lib/printForm";
 import { useT } from "../../hooks/useT";
 import { useLabelStore } from "../../store/labelStore";
 import { firstArticleStrings } from "../../locales/firstArticleStrings";

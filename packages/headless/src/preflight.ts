@@ -1,13 +1,13 @@
 import { z } from "zod";
-import type { MeasuredFootprint, ObjectBoundsCtx } from "@zplab/core/lib/objectBounds";
-import { validateEanUpc, type EanUpcType } from "@zplab/core/lib/eanUpcValidate";
-import { computePreflight } from "@zplab/core/lib/preflight";
-import type { LeafObject } from "@zplab/core/registry/leafObject";
-import type { LabelObject } from "@zplab/core/types/Group";
-import { designAsPageLabel, type LabelConfig } from "@zplab/core/types/LabelConfig";
-import { textSourcesOf } from "@zplab/core/lib/textSource";
-import type { Variable } from "@zplab/core/types/Variable";
-import { PREFLIGHT_SEVERITY, type PreflightFinding, type PreflightKind } from "@zplab/core/types/preflight";
+import type { MeasuredFootprint, ObjectBoundsCtx } from "@lwlabel/core/lib/objectBounds";
+import { validateEanUpc, type EanUpcType } from "@lwlabel/core/lib/eanUpcValidate";
+import { computePreflight } from "@lwlabel/core/lib/preflight";
+import type { LeafObject } from "@lwlabel/core/registry/leafObject";
+import type { LabelObject } from "@lwlabel/core/types/Group";
+import { designAsPageLabel, type LabelConfig } from "@lwlabel/core/types/LabelConfig";
+import { textSourcesOf } from "@lwlabel/core/lib/textSource";
+import type { Variable } from "@lwlabel/core/types/Variable";
+import { PREFLIGHT_SEVERITY, type PreflightFinding, type PreflightKind } from "@lwlabel/core/types/preflight";
 
 /** The six rules the v0.11 plan names, plus `other` for findings the editor's
  *  own producers raise beyond that table (they still print, so they are never

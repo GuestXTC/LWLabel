@@ -1,4 +1,4 @@
-import type { SupportLevel } from "@zplab/core/catalog";
+import type { SupportLevel } from "@lwlabel/core/catalog";
 import type { Translations } from "../../locales";
 
 export type OutputKey = keyof Translations["output"];

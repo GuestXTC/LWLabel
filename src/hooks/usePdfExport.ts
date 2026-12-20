@@ -1,10 +1,10 @@
 import { useRef, useState, type RefObject } from "react";
-import { writePdf, type PdfPage } from "@zplab/core/lib/pdfWriter";
-import type { ImpositionRequest } from "@zplab/core/lib/imposition";
+import { writePdf, type PdfPage } from "@lwlabel/core/lib/pdfWriter";
+import type { ImpositionRequest } from "@lwlabel/core/lib/imposition";
 import { imposeLabelPages } from "../lib/impositionRaster";
-import { pageLabelConfig } from "@zplab/core/types/Group";
-import { buildActiveRow } from "@zplab/core/lib/variableBinding";
-import { printStarts, recordsPerPrint } from "@zplab/core/lib/labelsAcross";
+import { pageLabelConfig } from "@lwlabel/core/types/Group";
+import { buildActiveRow } from "@lwlabel/core/lib/variableBinding";
+import { printStarts, recordsPerPrint } from "@lwlabel/core/lib/labelsAcross";
 import { currentObjects, printDocumentOf, selectBatchInputs, useLabelStore } from "../store/labelStore";
 import { currentPageLabel, selectEffectivePreviewProvider } from "../store/labelStore.selectors";
 import { renderLabelMono, type RenderDeps, type RenderJob } from "../lib/labelImage";

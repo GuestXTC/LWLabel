@@ -2,13 +2,13 @@ import {
   gfaFromRaster,
   packMonoBits,
   type MonoRaster,
-} from "@zplab/core/lib/imageToZpl";
-import { blockLineWidthDots } from "@zplab/core/lib/zebraTextLayout";
+} from "@lwlabel/core/lib/imageToZpl";
+import { blockLineWidthDots } from "@lwlabel/core/lib/zebraTextLayout";
 import {
   layoutPathText,
   type PathTextShape,
-} from "@zplab/core/lib/pathTextLayout";
-import type { PathTextProps } from "@zplab/core/registry/pathText";
+} from "@lwlabel/core/lib/pathTextLayout";
+import type { PathTextProps } from "@lwlabel/core/registry/pathText";
 
 /** Rasterises the rotated glyphs on an offscreen canvas (1 dot = 1 px) and
  *  returns the single ^GFA command. Browser-only; null when there is no

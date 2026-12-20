@@ -4,7 +4,7 @@ import { RotationSelect } from "../components/Properties/RotationSelect";
 import { NumberInput } from "../components/Properties/NumberInput";
 import { SectionCard } from "../components/Properties/SectionCard";
 import { TypedContentSection } from "./typedContentSection";
-import { AZTEC_PROP_SPECS, type AztecProps } from '@zplab/core/registry/aztec';
+import { AZTEC_PROP_SPECS, type AztecProps } from '@lwlabel/core/registry/aztec';
 
 export const aztecPanel: ObjectTypeUi<AztecProps> = {
   PropertiesPanel: ({ obj, onChange }) => {

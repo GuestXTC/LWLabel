@@ -1,8 +1,8 @@
 import { describe, it, expect } from "vitest";
 import { z } from "zod";
-import { wireBounds } from "@zplab/core/types/propSpec";
-import { IMAGE_PROP_SPECS } from "@zplab/core/registry/image";
-import { createDraft, exportZpl, importZpl, validateDraft } from "@zplab/headless";
+import { wireBounds } from "@lwlabel/core/types/propSpec";
+import { IMAGE_PROP_SPECS } from "@lwlabel/core/registry/image";
+import { createDraft, exportZpl, importZpl, validateDraft } from "@lwlabel/headless";
 import { buildCurrentDesignResult, rasterImageResult, rasterImageShape } from "./appResults.js";
 
 /** Assert a tool succeeded and narrow away the ToolError branch. */

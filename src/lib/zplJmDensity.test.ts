@@ -1,11 +1,11 @@
 import { describe, it, expect } from 'vitest';
-import { parseZPL } from '@zplab/core/lib/zplParser';
-import { generateMultiPageZPL, generateZPL } from '@zplab/core/lib/zplGenerator';
-import { importZplText, rebaseAppendedPageDensity } from '@zplab/core/lib/zplImportService';
-import { parseDesignFile, serializeDesign } from '@zplab/core/lib/designFile';
-import { effectiveDpmm, type JmDensity, type LabelConfig, type PageLabel } from "@zplab/core/types/LabelConfig";
-import { printableRectDots } from '@zplab/core/lib/objectBounds';
-import { blockOverlaySchema } from '@zplab/core/lib/zplOverlay/overlay';
+import { parseZPL } from '@lwlabel/core/lib/zplParser';
+import { generateMultiPageZPL, generateZPL } from '@lwlabel/core/lib/zplGenerator';
+import { importZplText, rebaseAppendedPageDensity } from '@lwlabel/core/lib/zplImportService';
+import { parseDesignFile, serializeDesign } from '@lwlabel/core/lib/designFile';
+import { effectiveDpmm, type JmDensity, type LabelConfig, type PageLabel } from "@lwlabel/core/types/LabelConfig";
+import { printableRectDots } from '@lwlabel/core/lib/objectBounds';
+import { blockOverlaySchema } from '@lwlabel/core/lib/zplOverlay/overlay';
 
 const base: LabelConfig = { widthMm: 100, heightMm: 50, dpmm: 8 };
 

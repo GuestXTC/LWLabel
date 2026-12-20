@@ -1,5 +1,5 @@
-import type { LabelObject } from '@zplab/core/types/Group';
-import type { LabelObjectBase } from '@zplab/core/types/LabelObject';
+import type { LabelObject } from '@lwlabel/core/types/Group';
+import type { LabelObjectBase } from '@lwlabel/core/types/LabelObject';
 import { useT } from '../../hooks/useT';
 import { useLabelStore } from '../../store/labelStore';
 import { SegmentedControl } from '../ui/SegmentedControl';

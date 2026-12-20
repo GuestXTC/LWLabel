@@ -1,15 +1,15 @@
 import { describe, it, expect, vi, afterEach } from "vitest";
-import { generateZPL } from "@zplab/core/lib/zplGenerator";
-import { parseZPL } from "@zplab/core/lib/zplParser";
-import { importZplText } from "@zplab/core/lib/zplImportService";
-import { rasterizeMono } from "@zplab/core/lib/imageToZpl";
-import { decodeGraphicToImage } from "@zplab/core/lib/zplParser/decoders/graphic";
-import { measureInkWidthPx } from "@zplab/core/lib/labelGeometry/measureTextDots";
-import { safeLocalStorageRemove, safeLocalStorageSet } from "@zplab/core/lib/localStorageBucket";
-import type { LabelConfig } from "@zplab/core/types/LabelConfig";
-import type { LabelObject } from "@zplab/core/types/Group";
+import { generateZPL } from "@lwlabel/core/lib/zplGenerator";
+import { parseZPL } from "@lwlabel/core/lib/zplParser";
+import { importZplText } from "@lwlabel/core/lib/zplImportService";
+import { rasterizeMono } from "@lwlabel/core/lib/imageToZpl";
+import { decodeGraphicToImage } from "@lwlabel/core/lib/zplParser/decoders/graphic";
+import { measureInkWidthPx } from "@lwlabel/core/lib/labelGeometry/measureTextDots";
+import { safeLocalStorageRemove, safeLocalStorageSet } from "@lwlabel/core/lib/localStorageBucket";
+import type { LabelConfig } from "@lwlabel/core/types/LabelConfig";
+import type { LabelObject } from "@lwlabel/core/types/Group";
 
-// @zplab/core must survive without browser globals, degrading instead of
+// @lwlabel/core must survive without browser globals, degrading instead of
 // throwing; this is the contract the MCP server runs on.
 const headless = () => {
   vi.stubGlobal("document", undefined);

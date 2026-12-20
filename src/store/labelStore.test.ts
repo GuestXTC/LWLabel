@@ -8,14 +8,14 @@ import {
   migrateLegacy,
 } from './labelStore';
 import { currentPageLabel } from './labelStore.selectors';
-import { importZplText } from '@zplab/core/lib/zplImportService';
-import { prepareSourceApply } from '@zplab/core/lib/zplSourceEdit';
+import { importZplText } from '@lwlabel/core/lib/zplImportService';
+import { prepareSourceApply } from '@lwlabel/core/lib/zplSourceEdit';
 import { selectSourceDocumentState } from './labelStore.selectors';
-import { dotsToMm } from '@zplab/core/lib/coordinates';
-import { effectiveDpmm } from '@zplab/core/types/LabelConfig';
-import { FN_NUMBER_MAX } from '@zplab/core/types/Variable';
+import { dotsToMm } from '@lwlabel/core/lib/coordinates';
+import { effectiveDpmm } from '@lwlabel/core/types/LabelConfig';
+import { FN_NUMBER_MAX } from '@lwlabel/core/types/Variable';
 import { loadFetchedDataset, currentDataContext, isCurrentDataContext } from './datasetActions';
-import { isGroup, getAllLeaves, type LabelObject, type Page } from '@zplab/core/types/Group';
+import { isGroup, getAllLeaves, type LabelObject, type Page } from '@lwlabel/core/types/Group';
 import { DEFAULT_CANVAS_SETTINGS } from './slices/uiSlice';
 import { toggleShapeMode } from '../lib/lineBoxConvert';
 import { defined, props } from '../test/helpers';

@@ -1,34 +1,37 @@
 # LWLabel server
 
-A REST server over LWLabel's draft, validate, import, export and patch logic, for scripts and integrations. It also sends ZPL to the printers from `ZPLAB_PRINTERS` and reads their replies. The server has no storage.
+A REST server over LWLabel's draft, validate, import, export and patch logic, for scripts and integrations. It also sends ZPL to the printers from `LWLABEL_PRINTERS` and reads their replies. The server has no storage.
 
 ## Run
 
 ```sh
-ZPLAB_TOKEN=change-me ./zplab-server
+LWLABEL_TOKEN=change-me ./lwlabel-server
 ```
 
 ```powershell
-$env:ZPLAB_TOKEN = "change-me"; .\zplab-server.exe
+$env:LWLABEL_TOKEN = "change-me"; .\lwlabel-server.exe
 ```
 
 | Variable | Default | Meaning |
 |---|---|---|
-| `ZPLAB_TOKEN` | required | The bearer token every design and printer route expects |
-| `ZPLAB_HOST` | `127.0.0.1` | Bind address. `0.0.0.0` serves the network |
-| `ZPLAB_PORT` | `8787` | Port |
-| `ZPLAB_PRINTERS` | none | The printers the server may reach, as a JSON list. See [Printers](#printers) |
+| `LWLABEL_TOKEN` | required | The bearer token every design and printer route expects |
+| `LWLABEL_HOST` | `127.0.0.1` | Bind address. `0.0.0.0` serves the network |
+| `LWLABEL_PORT` | `8787` | Port |
+| `LWLABEL_PRINTERS` | none | The printers the server may reach, as a JSON list. See [Printers](#printers) |
+
+Existing configs may keep the legacy `ZPLAB_*` variable names; LWLabel reads
+them as fallback.
 
 The token travels in plain text. Serve the network only behind a reverse proxy with TLS.
 
-The macOS binary is not notarized. Clear the download flag once with `xattr -dr com.apple.quarantine zplab-server`.
+The macOS binary is not notarized. Clear the download flag once with `xattr -dr com.apple.quarantine lwlabel-server`.
 
 On Windows, SmartScreen warns when you first run the unsigned binary. Choose **More info**, then **Run anyway**.
 
 ## Printers
 
 ```sh
-ZPLAB_PRINTERS='[{"id":"dock","name":"Dock 3","host":"10.0.0.5"},{"id":"lab","host":"zd230.lan","port":6101}]'
+LWLABEL_PRINTERS='[{"id":"dock","name":"Dock 3","host":"10.0.0.5"},{"id":"lab","host":"zd230.lan","port":6101}]'
 ```
 
 The `name` defaults to the id and the `port` to 9100.

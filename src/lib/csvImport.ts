@@ -1,7 +1,7 @@
 // Single source of truth for CSV ingestion; no direct papaparse imports elsewhere.
 import Papa from "papaparse";
-import { ok, err, type Result } from "@zplab/core/lib/result";
-import type { CsvDatasetSource } from "@zplab/core/types/DataSource";
+import { ok, err, type Result } from "@lwlabel/core/lib/result";
+import type { CsvDatasetSource } from "@lwlabel/core/types/DataSource";
 
 export interface CsvParseResult {
   /** Header names from the first row, in source order. */

@@ -3,7 +3,7 @@ import {
   datasetDisplayName,
   datasetTimestamp,
   type DatasetSource,
-} from '@zplab/core/types/DataSource';
+} from '@lwlabel/core/types/DataSource';
 
 const csv: DatasetSource = {
   kind: 'csv',

@@ -1,6 +1,6 @@
 import { useRef } from "react";
 import type Konva from "konva";
-import { pxToDots, dotsToPx } from "@zplab/core/lib/coordinates";
+import { pxToDots, dotsToPx } from "@lwlabel/core/lib/coordinates";
 import { dragSnapTargets, gridSnapDelta, smartSnapDelta, labelSnapRectDots } from "../dragGeometry";
 import { SNAP_THRESHOLD_PX } from "../../../lib/snapGuides";
 import type { SnapGuide, SnapLines, SnapRect } from "../../../lib/snapGuides";
@@ -10,9 +10,9 @@ import {
   barBoxDots,
   selectionUnionDots,
   type BoundingBoxDots,
-} from "@zplab/core/lib/objectBounds";
+} from "@lwlabel/core/lib/objectBounds";
 import { measuredBoundsMap } from "../../../lib/measuredBoundsCache";
-import { expandSelection, findObjectById, visibleLeaves } from "@zplab/core/types/Group";
+import { expandSelection, findObjectById, visibleLeaves } from "@lwlabel/core/types/Group";
 import { useLabelStore, currentObjects, currentPageLabel, type ObjectChanges } from "../../../store/labelStore";
 
 /** Everything the controller needs from LabelCanvas; mirrors the param style of

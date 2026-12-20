@@ -1,7 +1,7 @@
-import type { PageLabel } from "@zplab/core/types/LabelConfig";
-import type { LabelObject } from "@zplab/core/types/Group";
-import type { Variable } from "@zplab/core/types/Variable";
-import type { ActiveRow } from "@zplab/core/lib/variableBinding";
+import type { PageLabel } from "@lwlabel/core/types/LabelConfig";
+import type { LabelObject } from "@lwlabel/core/types/Group";
+import type { Variable } from "@lwlabel/core/types/Variable";
+import type { ActiveRow } from "@lwlabel/core/lib/variableBinding";
 import type { PreviewProvider } from "../store/slices/uiSlice";
 import { buildPreviewZpl } from "./printPreview";
 import { fetchPrinterPreview } from "./printerPreview";

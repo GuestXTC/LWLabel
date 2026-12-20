@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { serializeDesign } from '@zplab/core/lib/designFile';
+import { serializeDesign } from '@lwlabel/core/lib/designFile';
 import { useLabelStore } from '../store/labelStore';
 import {
   closeDocument,

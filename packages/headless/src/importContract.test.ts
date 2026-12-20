@@ -1,9 +1,9 @@
 import { describe, it, expect } from "vitest";
 import { importSpecs } from "./testing";
 
-// The facade runs anywhere @zplab/core runs: no node builtins and no transport
+// The facade runs anywhere @lwlabel/core runs: no node builtins and no transport
 // SDK, so the MCP server, the REST server and a browser can all consume it.
-const ALLOWED = [/^\.\//, /^@zplab\/core\//, /^zod$/, /^bwip-js\//, /^vitest$/];
+const ALLOWED = [/^\.\//, /^@lwlabel\/core\//, /^zod$/, /^bwip-js\//, /^vitest$/];
 
 // Read through the bundler, so this test needs no node builtin either and the
 // package type-checks against the browser lib alone.

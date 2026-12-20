@@ -8,18 +8,18 @@ import {
   SENSOR_SLOTS,
   XS_SLOTS,
   type PrinterProfile,
-} from '@zplab/core/types/PrinterProfile';
-import { formatFontDownloadFromPath } from '@zplab/core/lib/customFonts';
-import { generateStoredFormatBlock } from '@zplab/core/lib/zplGenerator';
-import { recallOnlyPath } from '@zplab/core/lib/storedFormat';
-import { storageKey } from '@zplab/core/lib/storagePath';
-import { pageLabelConfig, type Page } from '@zplab/core/types/Group';
-import type { LabelConfig } from '@zplab/core/types/LabelConfig';
-import type { Variable } from '@zplab/core/types/Variable';
-import { graphicUploadLineFor } from '@zplab/core/registry/image';
-import { parseStoragePath } from '@zplab/core/lib/storagePath';
-import { trimTrailingEmptySlots } from '@zplab/core/lib/zplGenerator';
-import { formatRealtimeClockForZpl, toLocalIsoString } from '@zplab/core/lib/realtimeClock';
+} from '@lwlabel/core/types/PrinterProfile';
+import { formatFontDownloadFromPath } from '@lwlabel/core/lib/customFonts';
+import { generateStoredFormatBlock } from '@lwlabel/core/lib/zplGenerator';
+import { recallOnlyPath } from '@lwlabel/core/lib/storedFormat';
+import { storageKey } from '@lwlabel/core/lib/storagePath';
+import { pageLabelConfig, type Page } from '@lwlabel/core/types/Group';
+import type { LabelConfig } from '@lwlabel/core/types/LabelConfig';
+import type { Variable } from '@lwlabel/core/types/Variable';
+import { graphicUploadLineFor } from '@lwlabel/core/registry/image';
+import { parseStoragePath } from '@lwlabel/core/lib/storagePath';
+import { trimTrailingEmptySlots } from '@lwlabel/core/lib/zplGenerator';
+import { formatRealtimeClockForZpl, toLocalIsoString } from '@lwlabel/core/lib/realtimeClock';
 
 /** Generates the one-shot Setup-Script ZPL for a printer profile:
  *  EEPROM-persistent state (~TA, ^JZ, ^JT, clock / encoding / identity)

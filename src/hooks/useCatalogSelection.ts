@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { catalogEntry, catalogRow, commandId, filterCatalog, type ZplCommandEntry } from "@zplab/core/catalog";
+import { catalogEntry, catalogRow, commandId, filterCatalog, type ZplCommandEntry } from "@lwlabel/core/catalog";
 import { sameCursorCommand, type CursorCommand } from "../lib/zplLanguage";
 import type { CatalogEmptyReason } from "../lib/catalogText";
 

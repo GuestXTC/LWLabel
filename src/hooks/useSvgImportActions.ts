@@ -1,6 +1,6 @@
 import { useRef, type ChangeEvent } from "react";
-import { svgToVectorPath } from "@zplab/core/lib/svgImport";
-import { iconStrokeDots } from "@zplab/core/lib/vectorRaster";
+import { svgToVectorPath } from "@lwlabel/core/lib/svgImport";
+import { iconStrokeDots } from "@lwlabel/core/lib/vectorRaster";
 import { useLabelStore, currentPageLabel } from "../store/labelStore";
 import { pickFileText, pickViaMenu, SVG_FILTER } from "../lib/fileDialogs";
 

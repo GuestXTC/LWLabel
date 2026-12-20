@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { projectedAnchorXDots, projectMultiResize } from "./multiResize";
-import type { LeafObject } from "@zplab/core/registry";
+import type { LeafObject } from "@lwlabel/core/registry";
 
 const ident = (v: number) => v;
 const bbox = { x: 100, y: 100, width: 200, height: 100 };

@@ -1,12 +1,12 @@
 import type { StateCreator } from 'zustand';
-import { releaseStaged, stageImages, type CachedImage } from '@zplab/core/lib/imageCache';
-import { commitUsedImages } from '@zplab/core/lib/imageUsage';
+import { releaseStaged, stageImages, type CachedImage } from '@lwlabel/core/lib/imageCache';
+import { commitUsedImages } from '@lwlabel/core/lib/imageUsage';
 
-import type { SourceApplyOk, SourceRefusalInfo } from '@zplab/core/lib/zplSourceEdit';
-import type { ImportFinding } from '@zplab/core/lib/importReport';
-import type { LabelConfig } from '@zplab/core/types/LabelConfig';
-import type { Page } from '@zplab/core/types/Group';
-import type { ColumnMapping, Variable } from '@zplab/core/types/Variable';
+import type { SourceApplyOk, SourceRefusalInfo } from '@lwlabel/core/lib/zplSourceEdit';
+import type { ImportFinding } from '@lwlabel/core/lib/importReport';
+import type { LabelConfig } from '@lwlabel/core/types/LabelConfig';
+import type { Page } from '@lwlabel/core/types/Group';
+import type { ColumnMapping, Variable } from '@lwlabel/core/types/Variable';
 import { selectEditorFrozen, clampPageIndex } from '../labelStore.selectors';
 import type { LabelState } from '../labelStore';
 import type { WithTemporal } from '../labelStore.internals';

@@ -33,6 +33,15 @@ describe('autosave snapshot', () => {
     expect(localStorage.getItem(AUTOSAVE_KEY)).toBeNull();
   });
 
+  it('reads and migrates the legacy zplab.autosave key', () => {
+    const snapshot = { v: 1, savedAt: 1700000000000, objects: 2, text: '{"pages":[]}' };
+    localStorage.setItem('zplab.autosave.v1', JSON.stringify(snapshot));
+    expect(readAutosave()).toEqual(snapshot);
+    writeAutosave('{"pages":[]}', 2, 1700000000001);
+    expect(localStorage.getItem('zplab.autosave.v1')).toBeNull();
+    expect(localStorage.getItem(AUTOSAVE_KEY)).not.toBeNull();
+  });
+
   it('swallows a refusing storage instead of breaking editing', () => {
     vi.spyOn(localStorage, 'setItem').mockImplementation(() => {
       throw new Error('QuotaExceededError');
