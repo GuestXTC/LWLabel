@@ -14,6 +14,7 @@ import { DialogShell } from "../ui/DialogShell";
 import { DialogHeader } from "../ui/DialogHeader";
 import { LocalTemplatePanel } from "./LocalTemplatePanel";
 import { TemplateCollaborationPanel } from "./TemplateCollaborationPanel";
+import { useIsMobile } from "../../hooks/useIsMobile";
 
 /** The library drawer; renders nothing while closed, so its state resets each open. */
 export function TemplateLibraryModal() {
@@ -48,8 +49,15 @@ function Drawer({ t, onClose }: { t: TemplateStrings; onClose: () => void }) {
   const titleId = useId();
   const subtitleId = useId();
   const [tab, setTab] = useState<"local" | "cloud">("local");
+  const isMobile = useIsMobile();
   return (
-    <DialogShell onClose={onClose} labelledBy={titleId} describedBy={subtitleId} boxClassName="bg-surface border border-border rounded-lg shadow-2xl w-[960px] max-w-[96vw] h-[82vh] max-h-[88vh] flex flex-col overflow-hidden">
+    <DialogShell
+      onClose={onClose}
+      labelledBy={titleId}
+      describedBy={subtitleId}
+      portal={isMobile}
+      boxClassName={`${isMobile ? "m-tpl-modal border-0 rounded-none " : "border border-border rounded-lg "}bg-surface shadow-2xl w-[960px] max-w-[96vw] h-[82vh] max-h-[88vh] flex flex-col overflow-hidden`}
+    >
       <DialogHeader titleId={titleId} subtitleId={subtitleId} title={t.title} subtitle={t.openReplaces} onClose={onClose} closeLabel={t.close} />
       <div role="tablist" aria-label={t.title} className="flex shrink-0 items-center gap-1 border-b border-border px-4">
         <button
@@ -354,13 +362,13 @@ function CloudTemplatePanel({ t, onClose }: { t: TemplateStrings; onClose: () =>
       return <div className="flex flex-1 items-center justify-center p-8 text-sm text-muted">{t.loading}</div>;
     }
     return (
-      <div className="flex min-h-0 flex-1">
-        <div className="flex min-h-0 w-[58%] flex-col border-r border-border">
+      <div className="m-tpl-split flex min-h-0 flex-1">
+        <div className="m-tpl-left flex min-h-0 w-[58%] flex-col border-r border-border">
           <div className="flex min-h-0 flex-1 flex-col overflow-auto">
             {shown.length === 0 ? (
               <p className="p-6 text-xs text-muted">{t.empty}</p>
             ) : (
-              <table className="w-full border-collapse text-xs">
+              <table className="m-tpl-table w-full border-collapse text-xs">
                 <thead className="sticky top-0 bg-surface">
                   <tr className="border-b border-border text-left text-muted">
                     <th className="px-3 py-2 font-medium">{t.name}</th>
@@ -429,7 +437,7 @@ function CloudTemplatePanel({ t, onClose }: { t: TemplateStrings; onClose: () =>
           )}
         </div>
 
-        <div className="flex min-h-0 w-[42%] flex-col">
+        <div className={`m-tpl-right flex min-h-0 w-[42%] flex-col${selectedRow ? "" : " m-tpl-right--empty"}`}>
           {!selectedRow ? (
             <p className="p-6 text-xs text-muted">{t.versions}</p>
           ) : (
@@ -651,12 +659,12 @@ function CloudTemplatePanel({ t, onClose }: { t: TemplateStrings; onClose: () =>
 
   return (
     <>
-      <div className="flex items-center gap-2 border-b border-border px-4 py-2.5">
+      <div className="m-tpl-toolbar flex items-center gap-2 border-b border-border px-4 py-2.5">
         <input
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder={t.searchPlaceholder}
-          className="w-64 rounded border border-border bg-surface px-2 py-1.5 text-xs text-text outline-none focus:border-accent"
+          className="m-tpl-search w-64 rounded border border-border bg-surface px-2 py-1.5 text-xs text-text outline-none focus:border-accent"
         />
         <button
           type="button"
@@ -682,7 +690,7 @@ function CloudTemplatePanel({ t, onClose }: { t: TemplateStrings; onClose: () =>
           <ArrowPathIcon className="h-3.5 w-3.5" />
         </button>
       </div>
-      <div className="flex flex-wrap items-center gap-2 border-b border-border px-4 py-1.5 text-[11px]">
+      <div className="m-tpl-dirbar flex flex-wrap items-center gap-2 border-b border-border px-4 py-1.5 text-[11px]">
         {cloudLink ? (
           <>
             <span className="text-text">

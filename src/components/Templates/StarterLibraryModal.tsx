@@ -9,6 +9,7 @@ import { starterStrings } from "../../locales/starterStrings";
 import { DialogShell } from "../ui/DialogShell";
 import { DialogHeader } from "../ui/DialogHeader";
 import { StarterPreview } from "./StarterPreview";
+import { useIsMobile } from "../../hooks/useIsMobile";
 
 /** The industry starter browser; renders nothing while closed so state resets. */
 export function StarterLibraryModal() {
@@ -23,6 +24,7 @@ export function StarterLibraryModal() {
 function Browser({ t, onClose }: { t: ReturnType<typeof starterStrings>; onClose: () => void }) {
   const titleId = useId();
   const subtitleId = useId();
+  const isMobile = useIsMobile();
   const [category, setCategory] = useState<string>("blank");
   const [query, setQuery] = useState("");
   const setOpen = useLabelStore((s) => s.setStarterLibraryOpen);
@@ -73,7 +75,7 @@ function Browser({ t, onClose }: { t: ReturnType<typeof starterStrings>; onClose
       labelledBy={titleId}
       describedBy={subtitleId}
       portal
-      boxClassName="flex max-h-[86vh] w-[min(960px,94vw)] flex-col overflow-hidden rounded-xl border border-border bg-surface shadow-float"
+      boxClassName={`${isMobile ? "m-starter-modal rounded-none border-0 " : "max-h-[86vh] rounded-xl border border-border "}flex w-[min(960px,94vw)] flex-col overflow-hidden bg-surface shadow-float`}
     >
       <DialogHeader
         titleId={titleId}
@@ -84,10 +86,10 @@ function Browser({ t, onClose }: { t: ReturnType<typeof starterStrings>; onClose
         closeLabel={t.chrome.close}
       />
 
-      <div className="flex min-h-0 flex-1">
+      <div className="m-starter-body flex min-h-0 flex-1">
         {/* Category rail: each row carries its own count, so an empty-looking
             industry is explained before it is opened. */}
-        <nav className="flex w-40 shrink-0 flex-col gap-0.5 overflow-y-auto border-r border-border bg-surface-2/60 p-2">
+        <nav className="m-starter-rail flex w-40 shrink-0 flex-col gap-0.5 overflow-y-auto border-r border-border bg-surface-2/60 p-2">
           {STARTER_CATEGORIES.map((c) => {
             const active = !searching && category === c;
             return (
@@ -157,7 +159,7 @@ function Browser({ t, onClose }: { t: ReturnType<typeof starterStrings>; onClose
               <p className="text-[12px] text-muted">{t.chrome.empty}</p>
             </div>
           ) : (
-            <div className="grid grid-cols-1 gap-3 overflow-y-auto p-4 sm:grid-cols-2 xl:grid-cols-3">
+            <div className="m-starter-grid grid grid-cols-1 gap-3 overflow-y-auto p-4 sm:grid-cols-2 xl:grid-cols-3">
               {visible.map((s) => (
                 <button
                   key={s.id}

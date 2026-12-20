@@ -10,6 +10,7 @@ import {
 } from '@heroicons/react/16/solid';
 import { useT } from '../../hooks/useT';
 import { useChrome } from '../../hooks/useChrome';
+import { MobileSelectionBar } from './MobileSelectionBar';
 
 /** 手机端只用四张纸：顶栏、画布、底部三键、以及从底部升起的浮层。
  *  桌面版完全不经过这里（AppShell 在宽屏直接渲染原来的三栏），所以这里
@@ -83,11 +84,11 @@ export function MobileLayout({
   const sheetTitle =
     sheet === 'palette' ? c.paletteTitle : sheet === 'inspector' ? t.layers.propertiesTab : c.menu;
   const sheetClass =
-    sheet === 'palette' ? 'm-sheet' : sheet === 'inspector' ? 'm-sheet m-sheet--tall' : 'm-sheet m-sheet--auto';
+    sheet === 'palette' ? 'm-sheet m-sheet--palette' : sheet === 'inspector' ? 'm-sheet m-sheet--tall' : 'm-sheet m-sheet--auto';
 
   return (
-    <div className="m-app">
-      {notices}
+    <div className="m-app" data-sheet={sheet}>
+      {notices && <div className="m-notices">{notices}</div>}
 
       <header className="m-topbar">
         <button
@@ -126,6 +127,8 @@ export function MobileLayout({
       </header>
 
       <div className="m-canvas">{canvas}</div>
+
+      {sheet === 'none' && <MobileSelectionBar onMore={() => setSheet('inspector')} />}
 
       <nav className="m-tabbar" aria-label={c.menu}>
         <button
@@ -200,6 +203,13 @@ export function MobileLayout({
                 </div>
               )}
             </div>
+            {sheet === 'inspector' && (
+              <div className="m-sheet-footer">
+                <button type="button" className="m-primary-btn" onClick={close}>
+                  {t.palette.editDone}
+                </button>
+              </div>
+            )}
           </section>
         </div>
       )}

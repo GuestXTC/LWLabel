@@ -191,6 +191,8 @@ interface Props {
   viewRotation: ViewRotation;
   onViewRotationChange: (rotation: ViewRotation) => void;
   onOpenProperties: () => void;
+  /** 手机端的紧凑画布外壳：隐藏桌面浮层，改成一枚缩放胶囊 + 底部工具条 */
+  mobile?: boolean;
 }
 
 /** Nothing drawn yet is nothing to capture, so the context menu and the output dialog get a click that
@@ -227,6 +229,7 @@ export const LabelCanvas = forwardRef<LabelCanvasHandle, Props>(function LabelCa
   viewRotation,
   onViewRotationChange,
   onOpenProperties,
+  mobile = false,
 }, ref) {
   const containerRef = useRef<HTMLDivElement>(null);
   const stageRef = useRef<Konva.Stage>(null);
@@ -266,6 +269,16 @@ export const LabelCanvas = forwardRef<LabelCanvasHandle, Props>(function LabelCa
   const [isDragging, setIsDragging] = useState(false);
   // 正在画布上就地编辑的文字对象 id（双击文字进入，直接改内容）。
   const [inlineEditId, setInlineEditId] = useState<string | null>(null);
+  // 手机端标尺默认收起，把高度让给画布；需要时从底部工具条打开。
+  const [mobileRulersVisible, setMobileRulersVisible] = useState(false);
+  // 手机触屏手势：长按对象出菜单、空白单指平移、双击空白适应画布。
+  const longPressRef = useRef<{ timer: number; x: number; y: number } | null>(null);
+  const suppressClickRef = useRef(false);
+  const blankPanRef = useRef<{ x: number; y: number; panX: number; panY: number; moved: boolean } | null>(null);
+  const lastTapRef = useRef<{ t: number; x: number; y: number } | null>(null);
+  useEffect(() => () => {
+    if (longPressRef.current) window.clearTimeout(longPressRef.current.timer);
+  }, []);
 
   // Bypasses @dnd-kit scroll-adjusted delta; palette scroll momentum
   // would otherwise offset touch-device drops.
@@ -545,9 +558,11 @@ export const LabelCanvas = forwardRef<LabelCanvasHandle, Props>(function LabelCa
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [snapEnabled, snapSizeMm, effDpmm, updateObjects, viewRotation]);
 
-  // usable area after reserving space for the ruler
-  const usableWidth = containerSize.width - RULER_SIZE;
-  const usableHeight = containerSize.height - RULER_SIZE;
+  // usable area after reserving space for the ruler (mobile keeps the ruler hidden by default)
+  const rulerVisible = !mobile || mobileRulersVisible;
+  const rulerReserve = rulerVisible ? RULER_SIZE : 0;
+  const usableWidth = containerSize.width - rulerReserve;
+  const usableHeight = containerSize.height - rulerReserve;
 
   // ^LS shifts content LEFT by labelShift (spec/Labelary): model x=0 sits at the
   // viewport left, the physical label rect sits labelShift dots to its right. The
@@ -1313,6 +1328,11 @@ export const LabelCanvas = forwardRef<LabelCanvasHandle, Props>(function LabelCa
 
   const handleStageClick = (e: Konva.KonvaEventObject<MouseEvent>) => {
     if (editorFrozen) return;
+    if (suppressClickRef.current) {
+      suppressClickRef.current = false;
+      return;
+    }
+    if (mobile && blankPanRef.current?.moved) return;
     if (consumeDidPan()) return;
     if (consumeDidLasso()) return;
     if (guideGestures.consumeDidDrag()) return;
@@ -1354,8 +1374,7 @@ export const LabelCanvas = forwardRef<LabelCanvasHandle, Props>(function LabelCa
 
   const [renameTargetId, setRenameTargetId] = useState<string | null>(null);
 
-  const openContextMenu = (e: Konva.KonvaEventObject<PointerEvent>) => {
-    e.evt.preventDefault();
+  const openContextMenuAt = (target: Konva.Node, clientX: number, clientY: number) => {
     // No menu while the editor is frozen; every action would be disabled anyway and
     // we must not mutate the selection behind it.
     if (editorFrozen) return;
@@ -1365,7 +1384,7 @@ export const LabelCanvas = forwardRef<LabelCanvasHandle, Props>(function LabelCa
     // is a known object; the white label Rect / stage count as empty.
     let targetId: string | null = null;
     let hitLeafId: string | null = null;
-    let node: Konva.Node | null = e.target;
+    let node: Konva.Node | null = target;
     while (node && node !== stage) {
       const id = node.id?.();
       // 跨排副本的 id 带 ~labelN 尾巴，先折回它复制的那张对象，右键才有对象菜单。
@@ -1378,7 +1397,7 @@ export const LabelCanvas = forwardRef<LabelCanvasHandle, Props>(function LabelCa
       }
       node = node.getParent();
     }
-    const click = pointerToLabelDots(e.evt.clientX, e.evt.clientY) ?? { x: 0, y: 0 };
+    const click = pointerToLabelDots(clientX, clientY) ?? { x: 0, y: 0 };
     // 右键落在表格的空格里会命中白纸而不是表格线，这里按表格外框兜一层：
     // 点在表格范围内就当成右键那张表格，表格菜单（合并/拆分）才出得来。
     if (!targetId) {
@@ -1612,7 +1631,109 @@ export const LabelCanvas = forwardRef<LabelCanvasHandle, Props>(function LabelCa
       table: tableMenu,
       dispatch,
     });
-    ctxMenu.openAtPointer(e.evt, sections);
+    ctxMenu.openAtPointer({ clientX, clientY }, sections);
+  };
+
+  const openContextMenu = (e: Konva.KonvaEventObject<PointerEvent>) => {
+    e.evt.preventDefault();
+    openContextMenuAt(e.target, e.evt.clientX, e.evt.clientY);
+  };
+
+  // ── 手机触屏手势 ────────────────────────────────────────────────────────────
+  const cancelLongPress = () => {
+    if (longPressRef.current) {
+      window.clearTimeout(longPressRef.current.timer);
+      longPressRef.current = null;
+    }
+  };
+
+  const hasObjectUnder = (target: Konva.Node) => {
+    const stage = stageRef.current;
+    let node: Konva.Node | null = target;
+    while (node && node !== stage) {
+      const id = node.id?.();
+      const designId = id ? designIdOf(id) : null;
+      if (designId && findObjectById(objects, designId)) return true;
+      node = node.getParent();
+    }
+    return false;
+  };
+
+  const handleStageTouchStart = (e: Konva.KonvaEventObject<TouchEvent>) => {
+    if (!mobile || editorFrozen) return;
+    cancelLongPress();
+    blankPanRef.current = null;
+    if (e.evt.touches.length !== 1) return;
+    const touch = e.evt.touches[0];
+    if (!touch) return;
+    if (isBare(e.target)) {
+      blankPanRef.current = {
+        x: touch.clientX,
+        y: touch.clientY,
+        panX: panOffset.x,
+        panY: panOffset.y,
+        moved: false,
+      };
+      return;
+    }
+    if (!hasObjectUnder(e.target)) return;
+    const target = e.target;
+    longPressRef.current = {
+      x: touch.clientX,
+      y: touch.clientY,
+      timer: window.setTimeout(() => {
+        longPressRef.current = null;
+        suppressClickRef.current = true;
+        openContextMenuAt(target, touch.clientX, touch.clientY);
+        if (typeof window.navigator.vibrate === 'function') window.navigator.vibrate(10);
+      }, 520),
+    };
+  };
+
+  const handleStageTouchMove = (e: Konva.KonvaEventObject<TouchEvent>) => {
+    if (!mobile || editorFrozen) return;
+    const touch = e.evt.touches[0];
+    if (!touch || e.evt.touches.length !== 1) {
+      cancelLongPress();
+      if (e.evt.touches.length !== 1) blankPanRef.current = null;
+      return;
+    }
+    const lp = longPressRef.current;
+    if (lp && Math.hypot(touch.clientX - lp.x, touch.clientY - lp.y) > 10) cancelLongPress();
+    const bp = blankPanRef.current;
+    if (!bp) return;
+    const dx = touch.clientX - bp.x;
+    const dy = touch.clientY - bp.y;
+    if (!bp.moved && Math.hypot(dx, dy) > 3) bp.moved = true;
+    if (bp.moved) {
+      e.evt.preventDefault();
+      setPanOffset({ x: bp.panX + dx, y: bp.panY + dy });
+    }
+  };
+
+  const handleStageTouchEnd = (e: Konva.KonvaEventObject<TouchEvent>) => {
+    if (!mobile) return;
+    cancelLongPress();
+    if (e.evt.touches.length > 0) return;
+    const bp = blankPanRef.current;
+    blankPanRef.current = null;
+    if (!bp) return;
+    if (bp.moved) {
+      suppressClickRef.current = true;
+      lastTapRef.current = null;
+      return;
+    }
+    const touch = e.evt.changedTouches[0];
+    if (!touch) return;
+    const now = Date.now();
+    const last = lastTapRef.current;
+    if (last && now - last.t < 320 && Math.hypot(touch.clientX - last.x, touch.clientY - last.y) < 28) {
+      lastTapRef.current = null;
+      suppressClickRef.current = true;
+      zoomFit();
+    } else {
+      lastTapRef.current = { t: now, x: touch.clientX, y: touch.clientY };
+    }
   };
 
   const ghostLiveRef = useRef(false);
@@ -1731,6 +1852,7 @@ export const LabelCanvas = forwardRef<LabelCanvasHandle, Props>(function LabelCa
           once the content overflows: while everything fits there is nothing to
           navigate, and the panel would just cover the canvas corner where
           objects get dragged and guides get picked. */}
+      {!mobile && (
       <div className="absolute bottom-3 left-3 z-10 flex flex-col items-start gap-1">
         {showMinimap && minimapNeeded ? (
           <Minimap
@@ -1753,8 +1875,10 @@ export const LabelCanvas = forwardRef<LabelCanvasHandle, Props>(function LabelCa
           {showMinimap ? "▣" : minimap.show}
         </button>
       </div>
+      )}
 
       {/* Bottom-right controls: view options + zoom */}
+      {!mobile && (
       <div className="apple-float absolute bottom-3 right-3 z-10 max-w-[calc(100%-1.5rem)] flex flex-wrap items-center justify-end gap-1 px-1.5 py-1">
         <div className="max-w-full flex flex-wrap items-center justify-end gap-1">
           <Tooltip content={`${t.app.toggleGrid} (G)`} className="max-w-full">
@@ -1833,6 +1957,46 @@ export const LabelCanvas = forwardRef<LabelCanvasHandle, Props>(function LabelCa
           </Tooltip>
         </div>
       </div>
+      )}
+
+      {mobile && (
+        <>
+          <div className="m-canvas-zoom" role="group" aria-label={t.printView.fitWindow}>
+            <button type="button" onClick={zoomOut} aria-label={t.printView.zoomOut}>−</button>
+            <button type="button" onClick={zoomFit} className="m-canvas-zoom-pct" aria-label={t.printView.fitWindow}>
+              {Math.round(zoom * 100)}%
+            </button>
+            <button type="button" onClick={zoomIn} aria-label={t.printView.zoomIn}>+</button>
+            <button type="button" onClick={zoomFit} className="m-canvas-zoom-fit" aria-label={t.printView.fitWindow}>
+              {useLabelStore.getState().locale.startsWith('zh') ? '适应' : t.printView.fitWindow.split(' ')[0]}
+            </button>
+            <button
+              type="button"
+              onClick={rotateView}
+              aria-label={t.app.rotateView}
+              data-active={viewRotation !== 0}
+              className="m-canvas-zoom-rotate"
+            >
+              ↻{viewRotation !== 0 ? `${viewRotation}°` : ''}
+            </button>
+          </div>
+          <div className="m-canvas-tools" role="toolbar" aria-label={t.palette.heading}>
+            <button type="button" aria-pressed={showGrid} data-active={showGrid} onClick={onGridToggle}>
+              {t.app.toggleGrid}
+            </button>
+            <button type="button" aria-pressed={snapEnabled} data-active={snapEnabled} onClick={onSnapToggle}>
+              {t.app.toggleSnap}
+            </button>
+            <button type="button" aria-pressed={selectionGuidesEnabled} data-active={selectionGuidesEnabled} onClick={onSelectionGuidesToggle}>
+              {t.app.toggleGuides}
+            </button>
+            <button type="button" aria-pressed={mobileRulersVisible} data-active={mobileRulersVisible} onClick={() => setMobileRulersVisible((v) => !v)}>
+              {useLabelStore.getState().locale.startsWith('zh') ? '标尺' : 'Ruler'}
+            </button>
+          </div>
+        </>
+      )}
+
       {containerSize.width > 0 && (
         <Stage
           ref={stageRef}
@@ -1840,6 +2004,10 @@ export const LabelCanvas = forwardRef<LabelCanvasHandle, Props>(function LabelCa
           height={containerSize.height}
           onClick={handleStageClick}
           onContextMenu={openContextMenu}
+          onTouchStart={mobile ? handleStageTouchStart : undefined}
+          onTouchMove={mobile ? handleStageTouchMove : undefined}
+          onTouchEnd={mobile ? handleStageTouchEnd : undefined}
+          onTouchCancel={mobile ? handleStageTouchEnd : undefined}
           onMouseDown={(e) => {
             if (guideGestures.onStageMouseDown(e)) return;
             onStageMouseDown(e);
@@ -2198,8 +2366,9 @@ export const LabelCanvas = forwardRef<LabelCanvasHandle, Props>(function LabelCa
                 borderStroke={colors.selection}
                 anchorStroke={colors.selection}
                 anchorFill="#ffffff"
-                anchorSize={7}
+                anchorSize={mobile ? 16 : 7}
                 anchorStrokeWidth={1}
+                rotateAnchorOffset={mobile ? 34 : undefined}
                 // Stroke-padding drift would surface as 1-dot ZPL jumps.
                 ignoreStroke
               />
@@ -2229,7 +2398,7 @@ export const LabelCanvas = forwardRef<LabelCanvasHandle, Props>(function LabelCa
               />
             )}
 
-            {!editorFrozen && attachableIds.length > 0 && actionButtons.length > 0 && (
+            {!mobile && !editorFrozen && attachableIds.length > 0 && actionButtons.length > 0 && (
               <Group ref={actionBarRef} name="action-bar">
                 {(() => {
                   const n = actionButtons.length;
@@ -2286,20 +2455,22 @@ export const LabelCanvas = forwardRef<LabelCanvasHandle, Props>(function LabelCa
           </Layer>
 
           {/* Ruler tracks visual edges; labels reverse when axis flips. */}
-          <Layer>
-            <Ruler {...rulerProps} />
-            <RulerStrips canvasWidth={containerSize.width} canvasHeight={containerSize.height} />
-            {!editorFrozen && (
-              <RulerGuideMarks
-                guides={stageGuides}
-                badge={guideBadge}
-                colors={colors}
-              />
-            )}
-            {selectionGuidesEnabled && !editorFrozen && (
-              <SelectionGuides ref={selectionGuidesRef} linesRef={selectionGuideLinesRef} {...rulerProps} dpmm={effDpmm} />
-            )}
-          </Layer>
+          {rulerVisible && (
+            <Layer>
+              <Ruler {...rulerProps} />
+              <RulerStrips canvasWidth={containerSize.width} canvasHeight={containerSize.height} />
+              {!editorFrozen && (
+                <RulerGuideMarks
+                  guides={stageGuides}
+                  badge={guideBadge}
+                  colors={colors}
+                />
+              )}
+              {selectionGuidesEnabled && !editorFrozen && (
+                <SelectionGuides ref={selectionGuidesRef} linesRef={selectionGuideLinesRef} {...rulerProps} dpmm={effDpmm} />
+              )}
+            </Layer>
+          )}
         </Stage>
       )}
       {inlineEditLeaf && inlineEditRect && (

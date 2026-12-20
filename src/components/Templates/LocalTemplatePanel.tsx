@@ -236,13 +236,13 @@ export function LocalTemplatePanel({ t, onClose }: { t: TemplateStrings; onClose
       return <div className="flex flex-1 items-center justify-center p-8 text-sm text-muted">{t.loading}</div>;
     }
     return (
-      <div className="flex min-h-0 flex-1">
-        <div className="flex min-h-0 w-[58%] flex-col border-r border-border">
+      <div className="m-tpl-split flex min-h-0 flex-1">
+        <div className="m-tpl-left flex min-h-0 w-[58%] flex-col border-r border-border">
           <div className="flex min-h-0 flex-1 flex-col overflow-auto">
             {shown.length === 0 ? (
               <p className="p-6 text-xs text-muted">{t.localEmpty}</p>
             ) : (
-              <table className="w-full border-collapse text-xs">
+              <table className="m-tpl-table w-full border-collapse text-xs">
                 <thead className="sticky top-0 bg-surface">
                   <tr className="border-b border-border text-left text-muted">
                     <th className="px-3 py-2 font-medium">{t.name}</th>
@@ -307,7 +307,7 @@ export function LocalTemplatePanel({ t, onClose }: { t: TemplateStrings; onClose
           )}
         </div>
 
-        <div className="flex min-h-0 w-[42%] flex-col">
+        <div className={`m-tpl-right flex min-h-0 w-[42%] flex-col${selectedRow ? "" : " m-tpl-right--empty"}`}>
           {!selectedRow ? (
             <p className="p-6 text-xs text-muted">{t.localSelectHint}</p>
           ) : (
@@ -350,12 +350,12 @@ export function LocalTemplatePanel({ t, onClose }: { t: TemplateStrings; onClose
 
   return (
     <>
-      <div className="flex items-center gap-2 border-b border-border px-4 py-2.5">
+      <div className="m-tpl-toolbar flex items-center gap-2 border-b border-border px-4 py-2.5">
         <input
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder={t.searchPlaceholder}
-          className="w-64 rounded border border-border bg-surface px-2 py-1.5 text-xs text-text outline-none focus:border-accent"
+          className="m-tpl-search w-64 rounded border border-border bg-surface px-2 py-1.5 text-xs text-text outline-none focus:border-accent"
         />
         <button
           type="button"
@@ -382,7 +382,7 @@ export function LocalTemplatePanel({ t, onClose }: { t: TemplateStrings; onClose
         </button>
       </div>
       {dir && support !== "none" && (
-        <div className="flex flex-wrap items-center gap-2 border-b border-border px-4 py-1.5 text-[11px]">
+        <div className="m-tpl-dirbar flex flex-wrap items-center gap-2 border-b border-border px-4 py-1.5 text-[11px]">
           <FolderOpenIcon className="h-3.5 w-3.5 shrink-0 text-muted" />
           <span className="min-w-0 max-w-[46%] truncate text-text" title={dir}>
             {dir}

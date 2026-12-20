@@ -25,6 +25,7 @@ import {
   type PdfScope,
 } from "../../lib/outputChoice";
 import { useDocumentQuery } from "../../hooks/useDocumentQuery";
+import { useIsMobile } from "../../hooks/useIsMobile";
 import { usePrintWays } from "../../hooks/usePrintWays";
 import { useSendNotices } from "../../hooks/useSendNotices";
 import { ActiveRowNotice, DatasetNotice } from "./DatasetNotice";
@@ -88,6 +89,7 @@ function ImpactNotices({ zpl }: { zpl: string }) {
 export function OutputDialog({ zpl, source, facts, onClose, onPrintImage, onPrintTspl, onPrintChannel, onExportPdf, onExportPng, capturePreview }: Props) {
   const t = useT();
   const loc = t.zebraPrint;
+  const isMobile = useIsMobile();
   const choice = useLabelStore((s) => s.outputChoice);
   const setOutputChoice = useLabelStore((s) => s.setOutputChoice);
   const printForm = useLabelStore((s) => s.printForm);
@@ -98,6 +100,12 @@ export function OutputDialog({ zpl, source, facts, onClose, onPrintImage, onPrin
   const pageCount = useLabelStore((s) => s.pages.length);
   const imp = useMemo(() => impositionStrings(locale), [locale]);
   const [impose, setImpose] = useState(false);
+  /** 手机打印三步：0 选打印方式 → 1 预览 → 2 份数与发送。桌面不读这个状态。 */
+  const [mobileStep, setMobileStep] = useState<0 | 1 | 2>(0);
+  const zhUi = locale.startsWith("zh");
+  const flowText = zhUi
+    ? { steps: ["打印方式", "预览", "确认并发送"], back: "上一步", next: "下一步" }
+    : { steps: ["Printer", "Preview", "Confirm & print"], back: "Back", next: "Next" };
   const [sheetPreset, setSheetPreset] = useState<SheetPreset>("a4p");
   const [customWidth, setCustomWidth] = useState(210);
   const [customHeight, setCustomHeight] = useState(297);
@@ -117,6 +125,7 @@ export function OutputDialog({ zpl, source, facts, onClose, onPrintImage, onPrin
 
   const kinds = offeredKinds(source, facts);
   const kind = effectiveKind(choice.kind, kinds);
+  const mobilePrint = isMobile && kind === "print";
   // A setup script leaves one kind, and a first level with one entry is no choice to show.
   const choosable = kinds.length > 1;
   const scopes = offeredScopes(facts);
@@ -282,7 +291,11 @@ export function OutputDialog({ zpl, source, facts, onClose, onPrintImage, onPrin
         onClose={close}
         labelledBy="output-title"
         // A floor on the height keeps the tabs still when a body of another height takes over.
-        boxClassName="bg-surface border border-border rounded-xl shadow-2xl flex flex-col w-[1000px] max-w-[96vw] min-h-[30rem] max-h-[88vh] overflow-hidden"
+        boxClassName={
+          isMobile
+            ? "m-output bg-surface flex flex-col overflow-hidden"
+            : "bg-surface border border-border rounded-xl shadow-2xl flex flex-col w-[1000px] max-w-[96vw] min-h-[30rem] max-h-[88vh] overflow-hidden"
+        }
       >
         <div className="flex items-center justify-between gap-4 px-5 py-3.5 border-b border-border shrink-0">
           <span id="output-title" className="text-[15px] font-semibold text-text">
@@ -308,12 +321,129 @@ export function OutputDialog({ zpl, source, facts, onClose, onPrintImage, onPrin
           </div>
         )}
 
+        {mobilePrint && (
+          <ol className="m-output-steps" aria-label={flowText.steps.join(" / ")}>
+            {flowText.steps.map((label, i) => (
+              <li key={label}>
+                <button
+                  type="button"
+                  data-active={mobileStep === i}
+                  data-done={mobileStep > i}
+                  disabled={i > mobileStep}
+                  aria-current={mobileStep === i ? "step" : undefined}
+                  onClick={() => setMobileStep(i as 0 | 1 | 2)}
+                >
+                  <em>{mobileStep > i ? "✓" : i + 1}</em>
+                  <span>{label}</span>
+                </button>
+              </li>
+            ))}
+          </ol>
+        )}
+
         {printForm && !formConfirmed ? (
           <PrintFormRuntimeStep
             printForm={printForm}
             variables={variables}
             onConfirmed={() => setFormConfirmed(true)}
           />
+        ) : mobilePrint ? (
+          <div className="m-output-flow">
+            {mobileStep === 0 && (
+              <div className="m-output-pane">
+                <div className="m-output-scroll">
+                  <div className="m-output-heading">{loc.wayHeading}</div>
+                  <div className="m-way-list">
+                    {waySegments.map((seg) => (
+                      <button
+                        key={seg.key}
+                        type="button"
+                        className="m-way-card"
+                        data-active={ways.way === seg.key}
+                        aria-pressed={ways.way === seg.key}
+                        onClick={() => ways.choose(seg.key)}
+                      >
+                        <span className="m-way-radio" aria-hidden />
+                        <span className="m-way-text">
+                          <strong>{seg.label}</strong>
+                          <span>{seg.hint}</span>
+                        </span>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+                <div className="m-output-footer">
+                  <button type="button" className="m-primary-btn" onClick={() => setMobileStep(1)}>
+                    {flowText.next}
+                  </button>
+                </div>
+              </div>
+            )}
+
+            {mobileStep === 1 && (
+              <div className="m-output-pane">
+                <div className="m-output-scroll m-output-preview-scroll">
+                  {source === "label" && <PrintForm key={JSON.stringify(route)} route={route} />}
+                  <div className="m-output-preview-stage">
+                    <LabelPreview capturePreview={capturePreview} />
+                  </div>
+                </div>
+                <div className="m-output-footer m-output-footer--split">
+                  <button type="button" className="m-secondary-btn" onClick={() => setMobileStep(0)}>
+                    {flowText.back}
+                  </button>
+                  <button type="button" className="m-primary-btn" onClick={() => setMobileStep(2)}>
+                    {flowText.next}
+                  </button>
+                </div>
+              </div>
+            )}
+
+            {mobileStep === 2 && (
+              <div className="m-output-pane">
+                <div className="m-output-scroll">
+                  {source === "label" && (
+                    <>
+                      {ways.way === "system" ? <ActiveRowNotice /> : <DatasetNotice />}
+                      {ways.way !== "system" && <ImpactNotices zpl={sample} />}
+                    </>
+                  )}
+                  {source === "label" && quantityApplies && query.labels > 0 && (
+                    <div className="m-output-card">
+                      <PrintQuantityInput command={tsplLocal ? "PRINT" : "^PQ"} />
+                    </div>
+                  )}
+                  <div className="m-output-card m-output-send">
+                    {ways.way === "system" ? (
+                      <SystemPrintBody
+                        onPrint={requestSystemPrint}
+                        rendering={rendering}
+                        locked={checking && needsRawChannel(ways.way, renderer)}
+                        query={query}
+                      />
+                    ) : (
+                      <ZebraWayPanel
+                        zpl={zpl}
+                        way={ways.tab}
+                        devices={ways.devices}
+                        query={query}
+                        onBeforeSend={askPreflight}
+                        onPrintImage={printImage}
+                        onPrintTspl={onPrintTspl}
+                        onPrintChannel={onPrintChannel}
+                        onStarted={focusPrintForm}
+                      />
+                    )}
+                  </div>
+                </div>
+                <div className="m-output-footer">
+                  <button type="button" className="m-secondary-btn" onClick={() => setMobileStep(1)}>
+                    {flowText.back}
+                  </button>
+                </div>
+              </div>
+            )}
+          </div>
         ) : (
         <div className="output-body flex flex-1 min-h-0">
           <div className="output-left flex w-[340px] shrink-0 flex-col min-h-0">

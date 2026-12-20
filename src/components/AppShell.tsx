@@ -95,6 +95,7 @@ import { useCollapsiblePanel } from "../hooks/useCollapsiblePanel";
 import { PaneToggle } from "./ui/PaneToggle";
 import { useIsMobile } from "../hooks/useIsMobile";
 import { MobileLayout, type MobileMenuSection } from "./Mobile/MobileLayout";
+import { MobileObjectPalette } from "./Mobile/MobileObjectPalette";
 
 /** Icons per menu item id, shared by both surfaces: the DOM dropdown renders
  *  them as components, the native menu rasterizes them (useNativeMenu). */
@@ -318,6 +319,16 @@ export function AppShell() {
         disabled: !item.enabled,
         onSelect: menuHandlers[item.id],
       })),
+    },
+    {
+      key: "templates",
+      items: [
+        {
+          id: "starterLibrary",
+          label: t.app.starterLibrary,
+          onSelect: () => setStarterLibraryOpen(true),
+        },
+      ],
     },
     {
       key: "settings",
@@ -547,6 +558,7 @@ export function AppShell() {
           canvas={
             <LabelCanvas
               ref={canvasRef}
+              mobile
               unit={unit}
               showGrid={showGrid}
               onGridToggle={() => setCanvasSettings({ showGrid: !showGrid })}
@@ -564,16 +576,8 @@ export function AppShell() {
               onOpenProperties={rightPanel.expand}
             />
           }
-          palette={
-            <aside className="flex min-h-0 flex-1 flex-col">
-              <div className="flex shrink-0 items-center justify-end gap-1 border-b border-border px-2 py-1">
-                <PaletteEditToggle />
-                <PaletteViewToggle />
-              </div>
-              <ObjectPalette />
-            </aside>
-          }
-          inspector={<RightSidebar canvasRef={canvasRef} />}
+          palette={<MobileObjectPalette />}
+          inspector={<RightSidebar canvasRef={canvasRef} mobile />}
           />
         </DndContext>
         {overlays}

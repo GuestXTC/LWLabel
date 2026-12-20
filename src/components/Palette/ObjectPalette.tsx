@@ -69,7 +69,7 @@ const STACKED_2D = new Set(['pdf417', 'micropdf417']);
 /** Palette glyphs used to be the registry's literal characters (`T`, `#`,
  *  `|||`), which read as placeholder text. Types with a real meaning now get
  *  a heroicon; geometry types keep their clean geometric glyph. */
-function EntryGlyph({ entry }: { entry: AddableEntry }) {
+export function EntryGlyph({ entry }: { entry: AddableEntry }) {
   const cls = 'h-6 w-6';
   // Presets share a base type, so id wins over type: the four text variants
   // must not all read as the same paragraph mark.

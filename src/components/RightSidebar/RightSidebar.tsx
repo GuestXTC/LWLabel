@@ -21,6 +21,8 @@ type TabId = SidebarTab;
 interface Props {
   canvasRef: RefObject<LabelCanvasHandle | null>;
   onCollapse?: () => void;
+  /** 手机抽屉：页签改成图标 + 文字的大触控块 */
+  mobile?: boolean;
 }
 
 interface TabDef {
@@ -30,7 +32,7 @@ interface TabDef {
   Icon: ComponentType<{ className?: string }>;
 }
 
-export function RightSidebar({ canvasRef, onCollapse }: Props) {
+export function RightSidebar({ canvasRef, onCollapse, mobile = false }: Props) {
   const t = useT();
   // Tab state lives in the store so canvas interactions (e.g. double-
   // click a text field) can switch the sidebar to Properties +
@@ -53,25 +55,34 @@ export function RightSidebar({ canvasRef, onCollapse }: Props) {
 
   return (
     <aside className="ui-panel w-72 shrink-0 flex flex-col">
-      <div className="flex h-11 shrink-0 items-center gap-1 border-b border-border px-1.5">
-        <div className="flex flex-1 gap-1 rounded-md bg-surface-2 p-1" role="tablist">
+      <div className={`flex shrink-0 items-center gap-1 border-b border-border px-1.5 ${mobile ? 'h-14' : 'h-11'}`}>
+        <div className={`flex flex-1 gap-1 rounded-md bg-surface-2 p-1 ${mobile ? 'h-12' : ''}`} role="tablist">
           {tabs.map(({ id, label, Icon }) => {
           const active = tab === id;
-          return (
+          const button = (
+            <button
+              role="tab"
+              aria-selected={active}
+              aria-label={label}
+              onClick={() => setTab(id)}
+              className={`flex w-full flex-col items-center justify-center gap-0.5 rounded-sm transition-colors ${
+                mobile ? 'h-10 text-[11px]' : 'h-7'
+              } ${
+                active
+                  ? 'bg-surface text-accent shadow-[0_1px_2px_rgba(16,17,20,0.08)]'
+                  : 'text-muted hover:text-text'
+              }`}
+            >
+              <Icon className={mobile ? 'h-4 w-4' : 'h-5 w-5'} />
+              {mobile && <span className="leading-none">{label}</span>}
+            </button>
+          );
+          // 触屏没有 hover，手机上不挂桌面的悬浮提示层（避免点按后残留小气泡）。
+          return mobile ? (
+            <div key={id} className="flex-1">{button}</div>
+          ) : (
             <Tooltip key={id} content={label} className="flex-1">
-              <button
-                role="tab"
-                aria-selected={active}
-                aria-label={label}
-                onClick={() => setTab(id)}
-                className={`flex h-7 w-full items-center justify-center rounded-sm transition-colors ${
-                  active
-                    ? 'bg-surface text-accent shadow-[0_1px_2px_rgba(16,17,20,0.08)]'
-                    : 'text-muted hover:text-text'
-                }`}
-              >
-                <Icon className="h-5 w-5" />
-              </button>
+              {button}
             </Tooltip>
           );
           })}
@@ -88,7 +99,7 @@ export function RightSidebar({ canvasRef, onCollapse }: Props) {
         <div inert={frozen} className={frozen ? 'opacity-50' : undefined}>
           {tab === 'properties' && <PropertiesPanel canvasRef={canvasRef} />}
           {tab === 'layers' && <LayersPanel />}
-          {tab === 'variables' && <VariablesPanel />}
+          {tab === 'variables' && <VariablesPanel mobile={mobile} />}
           {tab === 'fonts' && <FontManager />}
         </div>
       </div>

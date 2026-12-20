@@ -53,7 +53,7 @@ import { DateFnPalette } from './DateFnPalette';
 import { printFormStrings } from '../../locales/printFormStrings';
 import { ClipboardDocumentListIcon } from '@heroicons/react/16/solid';
 
-export function VariablesPanel() {
+export function VariablesPanel({ mobile = false }: { mobile?: boolean } = {}) {
   const t = useT();
   const tv = t.variables;
   const locale = useLabelStore((s) => s.locale);
@@ -195,7 +195,7 @@ export function VariablesPanel() {
   };
 
   return (
-    <div className="flex flex-col gap-3 p-3">
+    <div className={mobile ? 'm-vars' : 'flex flex-col gap-3 p-3'}>
       {pageTemplate !== undefined && (
         <div className="flex items-center justify-between gap-2 text-[10px] font-mono text-muted">
           <span className="truncate">{formatTemplate(t.template.pageTemplateFmt, { path: pageTemplate, way: t.delivery[pageWay] })}</span>
@@ -431,7 +431,7 @@ export function VariablesPanel() {
           </button>
         </div>
       ) : (
-        <ul className="flex flex-col gap-3">
+        <ul className={mobile ? 'm-var-list' : 'flex flex-col gap-3'}>
           {variables.map((entry) => {
             const source = getVariableSource(entry, dataset, columnMapping);
             const boundHeader = columnMapping?.bindings[entry.id];
@@ -474,6 +474,7 @@ export function VariablesPanel() {
                     return rest;
                   })
                 }
+                mobile={mobile}
               />
             );
           })}
@@ -582,6 +583,8 @@ interface RowProps {
   /** The formula's value with the active row, for the row's result line. */
   formulaValue: string;
   fx: FormulaStrings;
+  /** 手机抽屉：每个变量从紧凑行变成独立卡片，输入区放大到 44px。 */
+  mobile?: boolean;
   onRequestDelete: () => void;
   /** Called when any input value diverges from the committed value so
    *  the panel can clear a stale rowError. Without this a duplicate-
@@ -606,6 +609,7 @@ function VariableRow({
   onChangeFormula,
   formulaValue,
   fx,
+  mobile = false,
   onRequestDelete,
   onDirtyChange,
   disabled,
@@ -689,7 +693,7 @@ function VariableRow({
   };
 
   return (
-    <li className="flex flex-col gap-1.5">
+    <li className={mobile ? 'm-var-card' : 'flex flex-col gap-1.5'}>
       <div className="flex items-center gap-2">
         <input
           // Indigo = variable identity (matches the token chips); dimmed to
@@ -800,7 +804,7 @@ function VariableRow({
           onBlur={commitPrompt}
         />
       )}
-      <div className="flex justify-between items-center font-mono text-[9px] uppercase tracking-wider text-muted gap-2">
+      <div className={`${mobile ? 'm-var-foot ' : ''}flex justify-between items-center font-mono text-[9px] uppercase tracking-wider text-muted gap-2`}>
         <span className={bindings === 0 ? 'opacity-60' : undefined}>
           {bindings === 0
             ? tv.noBindings
