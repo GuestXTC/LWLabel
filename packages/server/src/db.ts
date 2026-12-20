@@ -82,6 +82,38 @@ ALTER TABLE templates ADD COLUMN variant_label TEXT;
 CREATE INDEX templates_variant_group ON templates (variant_group);
 `,
   },
+  {
+    version: 3,
+    sql: `
+CREATE TABLE audit_log (
+  id          INTEGER PRIMARY KEY AUTOINCREMENT,
+  ts          TEXT NOT NULL,
+  role        TEXT NOT NULL,
+  actor       TEXT NOT NULL,
+  action      TEXT NOT NULL,
+  target_type TEXT NOT NULL,
+  target_id   TEXT,
+  detail      TEXT
+);
+CREATE INDEX audit_log_ts ON audit_log (ts);
+CREATE INDEX audit_log_action ON audit_log (action);
+`,
+  },
+  {
+    version: 4,
+    sql: `
+CREATE TABLE template_comments (
+  id          INTEGER PRIMARY KEY AUTOINCREMENT,
+  template_id TEXT NOT NULL REFERENCES templates (id) ON DELETE CASCADE,
+  version     INTEGER,
+  author      TEXT NOT NULL,
+  body        TEXT NOT NULL,
+  resolved    INTEGER NOT NULL DEFAULT 0,
+  created_at  TEXT NOT NULL
+);
+CREATE INDEX template_comments_template ON template_comments (template_id, id);
+`,
+  },
 ];
 
 /** The open handle; every store module takes one of these. */

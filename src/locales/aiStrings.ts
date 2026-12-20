@@ -191,6 +191,54 @@ const S = {
     'zh-hans': '当前标签还是空的，修改当前标签前请先新建设计或打开已有标签。',
     'zh-hant': '目前標籤還是空的，修改目前標籤前請先新建設計或開啟已有標籤。',
   },
+  quickStart: { en: 'Quick start (fills the prompt, still editable)', 'zh-hans': '快速起步（点击填入，发出前可再改）', 'zh-hant': '快速起步（點擊填入，送出前可再改）' },
+  presetShipping: { en: 'Shipping label', 'zh-hans': '物流面单', 'zh-hant': '物流面單' },
+  presetShippingText: {
+    en: 'Make a 100×150 mm shipping label: recipient and address, order number, a Code128 barcode at the bottom, and a QR code on the right.',
+    'zh-hans': '做一张 100×150mm 物流面单：收件人和地址、订单号，底部放 Code128 条码，右侧放二维码。',
+    'zh-hant': '做一張 100×150mm 物流面單：收件人和地址、訂單號，底部放 Code128 條碼，右側放 QR Code。',
+  },
+  presetCarton: { en: 'Carton mark', 'zh-hans': '外箱箱贴', 'zh-hant': '外箱箱貼' },
+  presetCartonText: {
+    en: 'Make a 100×70 mm carton label: product name, SKU, quantity, a large bold Code128 barcode and a bold border.',
+    'zh-hans': '做一张 100×70mm 外箱箱贴：品名、SKU、数量，大号加粗 Code128 条码，加一圈加粗边框。',
+    'zh-hant': '做一張 100×70mm 外箱箱貼：品名、SKU、數量，大號加粗 Code128 條碼，加一圈加粗邊框。',
+  },
+  presetAsset: { en: 'Asset tag', 'zh-hans': '资产标签', 'zh-hant': '資產標籤' },
+  presetAssetText: {
+    en: 'Make a 50×30 mm asset tag: asset ID in bold, owner, purchase date, and a small QR code linked to the asset ID.',
+    'zh-hans': '做一张 50×30mm 资产标签：加粗资产编号、使用人、购入日期，右侧放一个对应资产编号的小二维码。',
+    'zh-hant': '做一張 50×30mm 資產標籤：加粗資產編號、使用人、購入日期，右側放一個對應資產編號的小 QR Code。',
+  },
+  presetRetail: { en: 'Retail price tag', 'zh-hans': '零售价签', 'zh-hant': '零售價籤' },
+  presetRetailText: {
+    en: 'Make a 40×30 mm retail price tag: product name, a large price, original price in small text, and a small Code128 barcode.',
+    'zh-hans': '做一张 40×30mm 零售价签：品名、大号价格、小号原价，底部放一个小 Code128 条码。',
+    'zh-hant': '做一張 40×30mm 零售價籤：品名、大號價格、小號原價，底部放一個小 Code128 條碼。',
+  },
+  presetEnlargeBarcode: { en: 'Enlarge barcode', 'zh-hans': '放大条码', 'zh-hant': '放大條碼' },
+  presetEnlargeBarcodeText: {
+    en: 'Make the barcode a bit bigger and keep it inside the label bounds.',
+    'zh-hans': '把当前标签里的条码放大一点，并确保不超出标签边界。',
+    'zh-hant': '把目前標籤裡的條碼放大一點，並確保不超出標籤邊界。',
+  },
+  presetAddBorder: { en: 'Add a border', 'zh-hans': '加边框', 'zh-hant': '加邊框' },
+  presetAddBorderText: {
+    en: 'Add a thin border around the label content and keep everything aligned.',
+    'zh-hans': '给当前标签内容加一圈细边框，保持现有元素对齐。',
+    'zh-hant': '替目前標籤內容加一圈細邊框，保持現有元素對齊。',
+  },
+  presetCenter: { en: 'Center content', 'zh-hans': '整体居中', 'zh-hant': '整體置中' },
+  presetCenterText: {
+    en: 'Center all objects horizontally and vertically on the label.',
+    'zh-hans': '把当前标签里的所有对象在标签内水平和垂直居中。',
+    'zh-hant': '把目前標籤裡的所有物件在標籤內水平和垂直置中。',
+  },
+  draftNote: {
+    en: 'AI never edits the canvas directly: review the validated summary, then click Apply to canvas. One undo step restores the previous design.',
+    'zh-hans': 'AI 不会直接改画布：先看校验后的摘要，点「应用到画布」才会生效，并可一步撤销。',
+    'zh-hant': 'AI 不會直接改畫布：先看校驗後的摘要，點「套用到畫布」才會生效，並可一步復原。',
+  },
 } satisfies Record<string, Tri>;
 
 export type AiStrings = Record<keyof typeof S, string>;

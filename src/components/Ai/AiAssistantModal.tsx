@@ -258,6 +258,21 @@ export function AiAssistantModal({ onClose }: Props) {
   };
 
   const taskHint = task === "create" ? s.taskCreateHint : task === "modify" ? s.taskModifyHint : s.taskMapHint;
+  const presets =
+    task === "create"
+      ? [
+          { key: "shipping", label: s.presetShipping, text: s.presetShippingText },
+          { key: "carton", label: s.presetCarton, text: s.presetCartonText },
+          { key: "asset", label: s.presetAsset, text: s.presetAssetText },
+          { key: "retail", label: s.presetRetail, text: s.presetRetailText },
+        ]
+      : task === "modify"
+        ? [
+            { key: "barcode", label: s.presetEnlargeBarcode, text: s.presetEnlargeBarcodeText },
+            { key: "border", label: s.presetAddBorder, text: s.presetAddBorderText },
+            { key: "center", label: s.presetCenter, text: s.presetCenterText },
+          ]
+        : [];
   const placeholder =
     task === "create" ? s.placeholderCreate : task === "modify" ? s.placeholderModify : s.placeholderMap;
   const showManual =
@@ -580,6 +595,22 @@ export function AiAssistantModal({ onClose }: Props) {
 
           {/* Composer */}
           <div className="shrink-0">
+            {presets.length > 0 && (
+              <div className="mb-1.5 flex flex-wrap items-center gap-1">
+                <span className="mr-0.5 text-[10px] text-muted">{s.quickStart}</span>
+                {presets.map((preset) => (
+                  <button
+                    key={preset.key}
+                    type="button"
+                    disabled={running}
+                    onClick={() => setInstruction(preset.text)}
+                    className="rounded-full border border-border bg-surface px-2 py-0.5 text-[10px] text-text transition-colors hover:border-accent hover:text-accent disabled:opacity-40"
+                  >
+                    {preset.label}
+                  </button>
+                ))}
+              </div>
+            )}
             <textarea
               value={instruction}
               onChange={(e) => setInstruction(e.target.value)}
@@ -595,6 +626,7 @@ export function AiAssistantModal({ onClose }: Props) {
               className="w-full resize-none rounded-lg border border-border bg-surface-2 px-2.5 py-2 text-xs leading-relaxed text-text outline-none placeholder:text-muted/70 focus:border-accent disabled:opacity-60"
             />
             <div className="mt-1.5 flex flex-wrap items-center gap-2">
+              <p className="max-w-[440px] text-[10px] leading-snug text-muted">{s.draftNote}</p>
               {promptPreview && (
                 <span className="font-mono text-[10px] leading-snug text-muted">
                   {aiFmt(s.contextHint, {

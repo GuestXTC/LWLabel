@@ -1,4 +1,4 @@
-import { DocumentPlusIcon, FolderOpenIcon, Squares2X2Icon } from "@heroicons/react/16/solid";
+import { DocumentPlusIcon, FolderOpenIcon, SparklesIcon, Squares2X2Icon } from "@heroicons/react/16/solid";
 import { useColorScheme } from "../../hooks/useColorScheme";
 import { useLabelStore } from "../../store/labelStore";
 import { welcomeStrings } from "../../locales/welcomeStrings";
@@ -13,10 +13,12 @@ export function EmptyWorkspace({
   onNew,
   onOpenFile,
   onOpenTemplates,
+  onAi,
 }: {
   onNew: () => void;
   onOpenFile: () => void;
   onOpenTemplates: () => void;
+  onAi: () => void;
 }) {
   const locale = useLabelStore((s) => s.locale);
   const colors = useColorScheme();
@@ -50,11 +52,11 @@ export function EmptyWorkspace({
         <div className="mt-2 grid grid-cols-2 gap-2">
           <button
             type="button"
-            onClick={onOpenFile}
-            className="flex min-w-0 items-center justify-center gap-2 rounded-lg border border-border bg-surface-2 px-3 py-2 text-[12px] text-text transition-colors hover:border-accent hover:bg-accent-dim hover:text-accent"
+            onClick={onAi}
+            className="flex min-w-0 items-center justify-center gap-2 rounded-lg border border-accent/40 bg-accent-dim px-3 py-2 text-[12px] text-accent transition-colors hover:border-accent"
           >
-            <FolderOpenIcon className="h-3.5 w-3.5 shrink-0" />
-            <span className="truncate">{s.openFile}</span>
+            <SparklesIcon className="h-3.5 w-3.5 shrink-0" />
+            <span className="truncate">{s.ai}</span>
           </button>
           <button
             type="button"
@@ -65,6 +67,14 @@ export function EmptyWorkspace({
             <span className="truncate">{s.templates}</span>
           </button>
         </div>
+        <button
+          type="button"
+          onClick={onOpenFile}
+          className="mt-2 flex w-full min-w-0 items-center justify-center gap-2 rounded-lg border border-border bg-surface-2 px-3 py-2 text-[12px] text-text transition-colors hover:border-accent hover:bg-accent-dim hover:text-accent"
+        >
+          <FolderOpenIcon className="h-3.5 w-3.5 shrink-0" />
+          <span className="truncate">{s.openFile}</span>
+        </button>
       </div>
     </div>
   );

@@ -5,6 +5,7 @@ import {
   type PrintConditionOp,
 } from '@lwlabel/core/types/PrintCondition';
 import { newId } from '@lwlabel/core/lib/ids';
+import { evaluateRuleExpression } from '@lwlabel/core/lib/ruleExpression';
 import { findObjectById } from '@lwlabel/core/types/Group';
 import { useLabelStore } from '../../store/labelStore';
 import { SectionCard } from './SectionCard';
@@ -64,6 +65,33 @@ export function PrintConditionSection({ objectId }: { objectId: string }) {
     setCondition(rules.length === 0 ? undefined : { ...condition, rules });
   };
 
+  const expressionMode = condition?.expression !== undefined;
+  const switchToExpression = () => {
+    if (!condition || expressionMode) return;
+    const first = variables.find((v) => v.id === condition.rules[0]?.variableId) ?? variables[0];
+    setCondition({
+      ...condition,
+      expression: first ? `notEmpty(${first.name})` : '',
+    });
+  };
+  const switchToRules = () => {
+    if (!condition || !expressionMode) return;
+    const { expression: _removed, ...rest } = condition;
+    const first = variables[0];
+    setCondition(
+      rest.rules.length > 0 || !first
+        ? rest
+        : {
+            ...rest,
+            rules: [{ id: newId(), variableId: first.id, op: 'notEmpty', value: '' }],
+          },
+    );
+  };
+  const expression = condition?.expression ?? '';
+  const expressionCheck = expressionMode
+    ? evaluateRuleExpression(expression, (name) => variables.find((v) => v.name === name)?.defaultValue)
+    : null;
+
   return (
     <SectionCard id="properties-condition" title={t.title} defaultOpen={false}>
       <p className="text-[11px] leading-snug text-muted">{t.hint}</p>
@@ -82,6 +110,60 @@ export function PrintConditionSection({ objectId }: { objectId: string }) {
 
       {condition && (
         <div className="flex flex-col gap-2">
+          <div className="flex items-center gap-1 rounded-lg bg-surface-2 p-0.5">
+            <button
+              type="button"
+              aria-pressed={!expressionMode}
+              onClick={switchToRules}
+              className={`flex-1 rounded-md px-2 py-1 text-[11px] transition-colors ${
+                !expressionMode ? 'bg-accent-dim font-medium text-accent' : 'text-muted hover:text-text'
+              }`}
+            >
+              {t.modeRules}
+            </button>
+            <button
+              type="button"
+              aria-pressed={expressionMode}
+              onClick={switchToExpression}
+              className={`flex-1 rounded-md px-2 py-1 text-[11px] transition-colors ${
+                expressionMode ? 'bg-accent-dim font-medium text-accent' : 'text-muted hover:text-text'
+              }`}
+            >
+              {t.modeExpression}
+            </button>
+          </div>
+
+          {expressionMode ? (
+            <div className="flex flex-col gap-1.5">
+              <label className="flex flex-col gap-1">
+                <span className="text-[11px] text-muted">{t.expressionLabel}</span>
+                <textarea
+                  aria-label={t.expressionLabel}
+                  rows={3}
+                  spellCheck={false}
+                  value={expression}
+                  onChange={(e) => setCondition({ ...condition, expression: e.target.value })}
+                  className={`${inputCls} resize-y font-mono text-[11px] leading-relaxed`}
+                />
+              </label>
+              <p className="text-[10px] leading-snug text-muted">{t.expressionHint}</p>
+              {expressionCheck &&
+                (expressionCheck.ok ? (
+                  <p
+                    data-testid="condition-expression-preview"
+                    className={`text-[11px] font-medium ${expressionCheck.value ? 'text-emerald-600 dark:text-emerald-400' : 'text-amber-600 dark:text-amber-400'}`}
+                  >
+                    {expressionCheck.value ? t.expressionResultPrint : t.expressionResultSkip}
+                  </p>
+                ) : (
+                  <p data-testid="condition-expression-error" className="text-[11px] text-red-600">
+                    {t.expressionErrorFmt.replace('{error}', expressionCheck.error)}
+                  </p>
+                ))}
+              <p className="text-[10px] leading-snug text-muted">{t.expressionFunctions}</p>
+            </div>
+          ) : (
+            <>
           <select
             aria-label={t.title}
             className={inputCls}
@@ -168,6 +250,8 @@ export function PrintConditionSection({ objectId }: { objectId: string }) {
               {t.clear}
             </button>
           </div>
+            </>
+          )}
         </div>
       )}
     </SectionCard>

@@ -30,6 +30,7 @@ export interface TemplateStrings {
   versions: string;
   current: string;
   draft: string;
+  inReview: string;
   approved: string;
   archived: string;
   namePlaceholder: string;
@@ -104,6 +105,7 @@ const en: TemplateStrings = {
   versions: "Versions",
   current: "current",
   draft: "draft",
+  inReview: "in review",
   approved: "approved",
   archived: "archived",
   namePlaceholder: "Template name",
@@ -178,6 +180,7 @@ const zhHans: TemplateStrings = {
   versions: "版本历史",
   current: "当前",
   draft: "草稿",
+  inReview: "审核中",
   approved: "已发布",
   archived: "已归档",
   namePlaceholder: "模板名称",
@@ -252,6 +255,7 @@ const zhHant: TemplateStrings = {
   versions: "版本歷史",
   current: "目前",
   draft: "草稿",
+  inReview: "審核中",
   approved: "已發佈",
   archived: "已封存",
   namePlaceholder: "範本名稱",

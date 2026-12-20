@@ -77,6 +77,19 @@ describe("evaluatePrintCondition", () => {
     expect(evaluatePrintCondition(cond, valueOf({ v1: "A", v2: "" }))).toBe(true);
     expect(evaluatePrintCondition(cond, valueOf({ v1: "x", v2: "x" }))).toBe(false);
   });
+
+  it("uses an expression script instead of builder rules and fails closed", () => {
+    const cond: PrintCondition = {
+      match: "all",
+      rules: [],
+      expression: 'notEmpty(批号) && qty >= 10',
+    };
+    const lookup = (values: Record<string, string>) => (name: string) => values[name];
+    expect(evaluatePrintCondition(cond, () => "", lookup({ 批号: "A1", qty: "12" }))).toBe(true);
+    expect(evaluatePrintCondition(cond, () => "", lookup({ 批号: "", qty: "12" }))).toBe(false);
+    expect(evaluatePrintCondition({ ...cond, expression: "missing == 1" }, () => "", lookup({}))).toBe(false);
+    expect(evaluatePrintCondition({ ...cond, expression: "  " }, () => "", lookup({}))).toBe(false);
+  });
 });
 
 describe("sanitisePrintCondition", () => {
@@ -88,6 +101,12 @@ describe("sanitisePrintCondition", () => {
     const next = sanitisePrintCondition(cond, new Set(["v1"]));
     expect(next?.rules).toHaveLength(1);
     expect(sanitisePrintCondition(cond, new Set(["other"]))).toBeUndefined();
+  });
+
+  it("keeps an expression-only condition even when builder rules are gone", () => {
+    const cond: PrintCondition = { match: "all", rules: [], expression: "notEmpty(批号)" };
+    expect(sanitisePrintCondition(cond, new Set())).toEqual(cond);
+    expect(sanitisePrintCondition({ ...cond, expression: " " }, new Set())).toBeUndefined();
   });
 });
 

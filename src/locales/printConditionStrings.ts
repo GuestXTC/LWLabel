@@ -39,6 +39,35 @@ const S = {
   opGte: { en: 'is greater than or equal', 'zh-hans': '大于等于', 'zh-hant': '大於等於' },
   opLt: { en: 'is less than', 'zh-hans': '小于', 'zh-hant': '小於' },
   opLte: { en: 'is less than or equal', 'zh-hans': '小于等于', 'zh-hant': '小於等於' },
+  // Advanced expression script
+  modeRules: { en: 'Rules', 'zh-hans': '规则', 'zh-hant': '規則' },
+  modeExpression: { en: 'Expression script', 'zh-hans': '表达式脚本', 'zh-hant': '表達式指令碼' },
+  expressionLabel: { en: 'Condition expression', 'zh-hans': '条件表达式', 'zh-hant': '條件表達式' },
+  expressionHint: {
+    en: 'Reads variable names directly. Example: notEmpty(批号) && (qty >= 10 || matches(客户, "^VIP")). Invalid or blank expressions fail closed (do not print).',
+    'zh-hans': '直接用变量名写条件，例如：notEmpty(批号) && (qty >= 10 || matches(客户, "^VIP"))。空白或语法错误的表达式按“不打印”处理。',
+    'zh-hant': '直接用變數名寫條件，例如：notEmpty(批號) && (qty >= 10 || matches(客戶, "^VIP"))。空白或語法錯誤的表達式按「不列印」處理。',
+  },
+  expressionFunctions: {
+    en: 'Functions: empty, notEmpty, len, contains, startsWith, endsWith, matches, upper, lower · Operators: && || ! == != > >= < <= ( )',
+    'zh-hans': '函数：empty、notEmpty、len、contains、startsWith、endsWith、matches、upper、lower · 运算符：&& || ! == != > >= < <= 和括号',
+    'zh-hant': '函式：empty、notEmpty、len、contains、startsWith、endsWith、matches、upper、lower · 運算子：&& || ! == != > >= < <= 與括號',
+  },
+  expressionResultPrint: {
+    en: 'Current defaults: prints',
+    'zh-hans': '按当前默认值：会打印',
+    'zh-hant': '依目前預設值：會列印',
+  },
+  expressionResultSkip: {
+    en: 'Current defaults: skipped',
+    'zh-hans': '按当前默认值：不打印',
+    'zh-hant': '依目前預設值：不列印',
+  },
+  expressionErrorFmt: {
+    en: 'Expression error: {error}',
+    'zh-hans': '表达式错误：{error}',
+    'zh-hant': '表達式錯誤：{error}',
+  },
 } satisfies Record<string, Tri>;
 
 export type PrintConditionStrings = Record<keyof typeof S, string>;

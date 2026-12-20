@@ -45,6 +45,9 @@ function resolveDbPath(configured: string | undefined): string {
 function main(): void {
   const token = envAny("TOKEN");
   if (!token) fail("LWLABEL_TOKEN is required; every design and printer route needs the bearer token");
+  // Optional read-only token: GET routes only, for dashboards and shop-floor screens.
+  const readonlyToken = envAny("READONLY_TOKEN")?.trim() || undefined;
+  if (readonlyToken && readonlyToken === token) fail("LWLABEL_READONLY_TOKEN must differ from LWLABEL_TOKEN");
   // An empty variable from a compose file or .env means the default, not port 0.
   const port = Number(envAny("PORT") || "8787");
   if (!Number.isInteger(port) || port < 1 || port > 65535) fail("LWLABEL_PORT must be a port number from 1 to 65535");
@@ -74,6 +77,7 @@ function main(): void {
   const db = openDb(resolveDbPath(envAny("DB")));
   const api = createApp({
     token,
+    ...(readonlyToken ? { readonlyToken } : {}),
     version: process.env.LWLABEL_VERSION || process.env.ZPLAB_VERSION || "dev",
     printers: listed.printers,
     db,

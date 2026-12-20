@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { describe, it, expect, afterEach, vi } from "vitest";
-import { render, cleanup, fireEvent } from "@testing-library/react";
+import { render, cleanup, fireEvent, screen, within } from "@testing-library/react";
 import { ImportSummaryBody } from "./ImportSummary";
 import type { ImportReport } from "@lwlabel/core/lib/zplParser";
 
@@ -38,5 +38,28 @@ describe("ImportSummaryBody", () => {
   it("says nothing about uploads when the profile kept none", () => {
     const { queryByText } = render(<ImportSummaryBody result={{ objectCount: 1, report: clean }} />);
     expect(queryByText(/Uploads kept/)).toBeNull();
+  });
+
+  it("summarises the migration as kept, converted and needs-review buckets", () => {
+    const report = {
+      findings: [
+        { kind: "partial", command: "^GF", pageIndex: 0 },
+        { kind: "unknown", command: "^XX", pageIndex: 0 },
+        { kind: "replayRisk", command: "^JUS", pageIndex: 0 },
+      ],
+    } as unknown as ImportReport;
+    render(<ImportSummaryBody result={{ objectCount: 4, report }} />);
+    const panel = within(screen.getByTestId("migration-compare"));
+    expect(panel.getByText("Migration check")).toBeTruthy();
+    expect(panel.getByText("4 objects")).toBeTruthy();
+    expect(panel.getByText("1 findings")).toBeTruthy();
+    expect(panel.getByText("2 findings")).toBeTruthy();
+    expect(panel.getByText("^GF")).toBeTruthy();
+    expect(panel.getByText("^XX")).toBeTruthy();
+  });
+
+  it("says a clean import is ready to migrate", () => {
+    render(<ImportSummaryBody result={{ objectCount: 1, report: clean }} />);
+    expect(screen.getByText(/No compatibility issues found/)).toBeTruthy();
   });
 });

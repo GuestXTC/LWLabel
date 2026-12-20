@@ -11,6 +11,7 @@ function renderEmpty() {
     onNew: vi.fn(),
     onOpenFile: vi.fn(),
     onOpenTemplates: vi.fn(),
+    onAi: vi.fn(),
   };
   render(<EmptyWorkspace {...handlers} />);
   return handlers;
@@ -27,6 +28,7 @@ describe('EmptyWorkspace', () => {
     expect(screen.getByText('新建标签')).toBeDefined();
     expect(screen.getByText('打开设计文件')).toBeDefined();
     expect(screen.getByText('浏览模板')).toBeDefined();
+    expect(screen.getByText('AI 生成标签')).toBeDefined();
   });
 
   it('routes each entry point to its handler', () => {
@@ -37,6 +39,8 @@ describe('EmptyWorkspace', () => {
     expect(h.onOpenFile).toHaveBeenCalledTimes(1);
     fireEvent.click(screen.getByText('浏览模板'));
     expect(h.onOpenTemplates).toHaveBeenCalledTimes(1);
+    fireEvent.click(screen.getByText('AI 生成标签'));
+    expect(h.onAi).toHaveBeenCalledTimes(1);
   });
 
   it('follows the locale', () => {

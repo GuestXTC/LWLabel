@@ -14,7 +14,8 @@ $env:LWLABEL_TOKEN = "change-me"; pnpm --filter @lwlabel/server start
 
 | Variable | Default | Meaning |
 |---|---|---|
-| `LWLABEL_TOKEN` | required | The bearer token every design and printer route expects |
+| `LWLABEL_TOKEN` | required | The admin bearer token; every design, template and printer route accepts it |
+| `LWLABEL_READONLY_TOKEN` | none | Optional second token that may only call GET routes (templates, print log, schema); write routes answer 403. Cannot read `/audit` |
 | `LWLABEL_HOST` | `127.0.0.1` | Bind address. `0.0.0.0` serves the network |
 | `LWLABEL_PORT` | `8787` | Port |
 | `LWLABEL_CORS_ORIGINS` | desktop origins | Comma-separated browser origins allowed to call the API, or `*`. Empty keeps `http://tauri.localhost`, `https://tauri.localhost` and `tauri://localhost`, which is what the desktop app's webview sends |
@@ -39,6 +40,9 @@ All under `/api/v1`. `GET /health` and `GET /openapi.json` need no token.
 - `POST /import`: parse raw ZPL into a design file.
 - `POST /validate-zpl`: report raw ZPL without building a design.
 - `GET /schema`: the object types and props a design file takes.
+- `GET /audit`: recent template and print write operations, newest first (admin token only; filter by `action`, `targetType`, `targetId`, `limit`).
+- `POST /templates/{id}/review`: `{ action: "submit" | "approve" | "reject", actor?, note? }` moves a template through draft → in_review → approved/draft; a note is saved as a comment and the action is audited.
+- `GET|POST /templates/{id}/comments` and `PATCH /templates/{id}/comments/{commentId}`: list, add and resolve/reopen review comments (`{ resolved }`). Read-only tokens may list them but not post.
 
 Request bodies match the MCP tools for the same operations. Every refusal has the shape `{ "ok": false, "errors": ["..."] }`, with status 400 for input, 401 for the token, 404 for an unknown route or printer, 413 over 16 MiB, 415 for a content type other than `application/json` and 500 for a server fault.
 

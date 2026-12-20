@@ -7,7 +7,7 @@
 | 渠道 | 地址 |
 | --- | --- |
 | GitHub Releases | <https://github.com/GuestXTC/LWLabel/releases/latest> |
-| 当前版本直链 | <https://github.com/GuestXTC/LWLabel/releases/download/v0.0.47/LWLabel_0.0.47_x64-setup.exe> |
+| 当前版本直链 | <https://github.com/GuestXTC/LWLabel/releases/download/v0.0.48/LWLabel_0.0.48_x64-setup.exe> |
 | 更新清单 | <https://github.com/GuestXTC/LWLabel/releases/latest/download/latest.json> |
 | Gitee 仓库 | <https://gitee.com/GuestXTC/LWLabel> |
 
@@ -15,6 +15,7 @@
 
 | 版本 | 安装包 | 主要变更 |
 | --- | --- | --- |
+| 0.0.48（0.48） | `LWLabel_0.0.48_x64-setup.exe` | P1 + P2 产品体验对标：模板迁移三栏对照、服务端只读令牌/审计日志与设置页查看、打印失败分类诊断与打印机医生入口、版本作者显示；条件打印表达式脚本（函数/正则/实时默认值校验）；模板团队评审流转与评论（提交审核/通过发布/退回修改、评论解决与审计）；空工作区/新建向导/欢迎页 AI 入口与快速起步预设、应用前校验提示 |
 | 0.0.47（0.47） | `LWLabel_0.0.47_x64-setup.exe` | P0 新建标签向导：空工作区选择常用规格或自定义宽高、交换方向、6/8/12/24 dpmm 分辨率与实时点阵预览，支持可选标签名称并可直接浏览现成模板；保留原有直接新建空白标签入口 |
 | 0.0.46（0.46） | `LWLabel_0.0.46_x64-setup.exe` | 合规收尾与品牌清理：彻底移除未来荧黑（Glow Sans SC）字体；删除 `v0.0.3`–`v0.0.26` 旧标签；迁移 `@lwlabel/*` 包名、`lwlabel-mcp`、`lwlabel-server`、`LWLABEL_*` 环境变量（兼容旧 `ZPLAB_*` 与旧库）；ZPL 元数据前缀改为 `LWLabel:`（兼容读取旧前缀） |
 | 0.0.45（0.45） | `LWLabel_0.0.45_x64-setup.exe` | 合规修复：替换旧品牌截图与 OCRA 字体为公共领域版本；迁移 Tauri/MSIX 标识、Rust 包名、Linux udev 规则并兼容旧配置目录/凭据；给 v0.0.2 Release 补齐字体许可附件；刷新 Rust 第三方许可清单 |

@@ -28,6 +28,12 @@ const S = {
     'zh-hant': '選擇常用尺寸和解析度，然後開始設計。',
   },
   templates: { en: 'Browse templates', 'zh-hans': '浏览模板', 'zh-hant': '瀏覽範本' },
+  ai: { en: 'Generate with AI', 'zh-hans': 'AI 生成标签', 'zh-hant': 'AI 產生標籤' },
+  aiHint: {
+    en: 'Describe the label; preview the validated result before applying.',
+    'zh-hans': '描述用途和字段，先看校验结果，再决定是否应用到画布。',
+    'zh-hant': '描述用途和欄位，先看校驗結果，再決定是否套用到畫布。',
+  },
   templatesHint: {
     en: 'Ready-made layouts for shipping, retail, food and more.',
     'zh-hans': '物流、零售、食品等现成版式。',

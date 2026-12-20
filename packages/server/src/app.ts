@@ -35,7 +35,8 @@ import {
   type DesignFileJson,
   type PreflightDesignFile,
 } from "@lwlabel/headless";
-import { requireToken, toolError } from "./auth.js";
+import { listAudit, recordAudit } from "./audit.js";
+import { requireToken, toolError, type ServerEnv, type ServerRole } from "./auth.js";
 import type { Db } from "./db.js";
 import type { Printers } from "./printers.js";
 import { MAX_DEADLINE_MS, queryPrinter, replyLineSchema, sendResultSchema, sendToPrinter, type ReplyLine } from "./printerSocket.js";
@@ -60,13 +61,17 @@ import {
   listVariants,
   listVersions,
   publishTemplate,
+  reviewTemplate,
   rollback,
   TemplateError,
   updateTemplate,
 } from "./templates.js";
+import { addComment, listComments, setCommentResolved } from "./comments.js";
 
 export interface AppOptions {
   token: string;
+  /** Optional second token that may only call read routes. */
+  readonlyToken?: string;
   version: string;
   printers: Printers;
   db: Db;
@@ -203,7 +208,7 @@ export const noSuchRoute = (c: Context) => c.json(toolError("no such route"), 40
 
 // ---- template library ----
 
-const templateStatusSchema = z.enum(["draft", "approved", "archived"]);
+const templateStatusSchema = z.enum(["draft", "in_review", "approved", "archived"]);
 
 const designFileSchema = z
   .custom<DesignFileJson>((value) => typeof value === "object" && value !== null && "label" in value)
@@ -388,6 +393,18 @@ const printJobRoutes = {
     },
   }),
 };
+
+const reviewActionSchema = z.enum(["submit", "approve", "reject"]);
+
+const templateCommentSchema = z.object({
+  id: z.number().int(),
+  templateId: z.string(),
+  version: z.number().int().nullable(),
+  author: z.string(),
+  body: z.string(),
+  resolved: z.boolean(),
+  createdAt: z.string(),
+});
 
 const templateRoutes = {
   list: createRoute({
@@ -597,12 +614,136 @@ const templateRoutes = {
       ...refusals,
     },
   }),
+  review: createRoute({
+    method: "post",
+    operationId: "reviewTemplate",
+    path: "/templates/{id}/review",
+    summary: "Submit a draft for review, or approve / send back a template in review",
+    security: [{ bearerAuth: [] }],
+    request: {
+      params: idParams,
+      body: {
+        ...json(
+          strictBody({
+            action: reviewActionSchema,
+            actor: z.string().max(120).optional(),
+            note: z.string().max(2000).optional(),
+          }),
+          "request",
+        ),
+        required: true,
+      },
+    },
+    responses: {
+      200: json(templateSchema, "The template in its new state"),
+      404: json(toolErrorSchema, "No template with this id"),
+      409: json(toolErrorSchema, "That review transition is not allowed from the current status"),
+      ...refusals,
+    },
+  }),
+  comments: createRoute({
+    method: "get",
+    operationId: "listTemplateComments",
+    path: "/templates/{id}/comments",
+    summary: "Review comments and notes on a template",
+    security: [{ bearerAuth: [] }],
+    request: { params: idParams },
+    responses: {
+      200: json(z.object({ comments: z.array(templateCommentSchema) }), "Oldest first"),
+      404: json(toolErrorSchema, "No template with this id"),
+      ...refusals,
+    },
+  }),
+  addComment: createRoute({
+    method: "post",
+    operationId: "addTemplateComment",
+    path: "/templates/{id}/comments",
+    summary: "Leave a comment on a template version",
+    security: [{ bearerAuth: [] }],
+    request: {
+      params: idParams,
+      body: {
+        ...json(
+          strictBody({
+            body: z.string().min(1).max(2000),
+            author: z.string().max(120).optional(),
+            version: z.number().int().positive().optional(),
+          }),
+          "request",
+        ),
+        required: true,
+      },
+    },
+    responses: {
+      200: json(templateCommentSchema, "The saved comment"),
+      404: json(toolErrorSchema, "No template with this id"),
+      409: json(toolErrorSchema, "The template is archived or the comment is empty"),
+      ...refusals,
+    },
+  }),
+  resolveComment: createRoute({
+    method: "patch",
+    operationId: "resolveTemplateComment",
+    path: "/templates/{id}/comments/{commentId}",
+    summary: "Mark a comment resolved or reopen it",
+    security: [{ bearerAuth: [] }],
+    request: {
+      params: z.object({ id: z.string(), commentId: z.string().regex(/^\d+$/, "must be a number") }),
+      body: {
+        ...json(strictBody({ resolved: z.boolean() }, "request"), "request"),
+        required: true,
+      },
+    },
+    responses: {
+      200: json(templateCommentSchema, "The updated comment"),
+      404: json(toolErrorSchema, "No such template or comment"),
+      ...refusals,
+    },
+  }),
+};
+
+const auditEntrySchema = z.object({
+  id: z.number().int(),
+  ts: z.string(),
+  role: z.enum(["admin", "viewer"]),
+  actor: z.string(),
+  action: z.string(),
+  targetType: z.string(),
+  targetId: z.string().nullable(),
+  detail: z.string().nullable(),
+});
+
+const auditRoutes = {
+  list: createRoute({
+    method: "get",
+    operationId: "listAuditLog",
+    path: "/audit",
+    summary: "Recent write operations, newest first (admin token only)",
+    security: [{ bearerAuth: [] }],
+    request: {
+      query: z.object({
+        limit: z.string().regex(/^\d+$/, "must be a number").optional(),
+        action: z.string().optional(),
+        targetType: z.string().optional(),
+        targetId: z.string().optional(),
+      }),
+    },
+    responses: {
+      200: json(z.object({ entries: z.array(auditEntrySchema), total: z.number().int() }), "One page of audit entries, newest first"),
+      403: json(toolErrorSchema, "A read-only token cannot read the audit log"),
+      ...refusals,
+    },
+  }),
 };
 
 /** The app without a listener, so tests drive it through `app.request()`. */
-export function createApp({ token, version, printers, db, corsOrigins = [...DEFAULT_CORS_ORIGINS] }: AppOptions) {
+export function createApp({ token, readonlyToken, version, printers, db, corsOrigins = [...DEFAULT_CORS_ORIGINS] }: AppOptions) {
   if (token === "") throw new Error("the bearer token must not be empty");
-  const app = new OpenAPIHono({
+  if (readonlyToken === "") throw new Error("the read-only token must not be empty when set");
+  if (readonlyToken && readonlyToken === token) throw new Error("the read-only token must differ from the admin token");
+  const audit = (role: ServerRole, action: string, targetType: string, targetId?: string | null, detail?: string | null, actor?: string | null) =>
+    recordAudit(db, { role, actor, action, targetType, targetId, detail });
+  const app = new OpenAPIHono<ServerEnv>({
     defaultHook: (result, c) => (result.success ? undefined : c.json(schemaToolError(result.error, "body"), 400)),
   }).basePath("/api/v1");
 
@@ -632,7 +773,7 @@ export function createApp({ token, version, printers, db, corsOrigins = [...DEFA
   app.openapi(routes.health, (c) => c.json({ ok: true as const, version }, 200));
 
   // Registered after the two public routes, so they alone answer without a token.
-  app.use("*", requireToken(token));
+  app.use("*", requireToken(token, readonlyToken));
   app.post("*", bodyLimit({ maxSize: MAX_BODY_BYTES, onError: (c) => c.json(toolError("body exceeds 16 MiB"), 413) }));
 
   app.openapi(routes.draft, (c) => {
@@ -684,17 +825,31 @@ export function createApp({ token, version, printers, db, corsOrigins = [...DEFA
     const { folder, q, status } = c.req.valid("query");
     return c.json({ templates: listTemplates(db, { folder, q, status }) }, 200);
   });
-  app.openapi(templateRoutes.create, (c) => c.json(createTemplate(db, c.req.valid("json")), 200));
+  app.openapi(templateRoutes.create, (c) => {
+    const made = createTemplate(db, c.req.valid("json"));
+    audit(c.get("role"), "template.create", "template", made.id, made.name);
+    return c.json(made, 200);
+  });
   app.openapi(templateRoutes.detail, (c) => c.json(getTemplateWithCurrent(db, c.req.valid("param").id), 200));
   app.openapi(templateRoutes.patch, (c) => {
     const { id } = c.req.valid("param");
-    return c.json(updateTemplate(db, id, c.req.valid("json")), 200);
+    const patch = c.req.valid("json");
+    const made = updateTemplate(db, id, patch);
+    audit(c.get("role"), "template.update", "template", id, JSON.stringify(patch));
+    return c.json(made, 200);
   });
-  app.openapi(templateRoutes.remove, (c) => c.json(archiveTemplate(db, c.req.valid("param").id), 200));
+  app.openapi(templateRoutes.remove, (c) => {
+    const made = archiveTemplate(db, c.req.valid("param").id);
+    audit(c.get("role"), "template.archive", "template", made.id, made.name);
+    return c.json(made, 200);
+  });
   app.openapi(templateRoutes.versions, (c) => c.json({ versions: listVersions(db, c.req.valid("param").id) }, 200));
   app.openapi(templateRoutes.addVersion, (c) => {
     const { id } = c.req.valid("param");
-    return c.json(addVersion(db, id, c.req.valid("json")), 200);
+    const input = c.req.valid("json");
+    const made = addVersion(db, id, input);
+    audit(c.get("role"), "template.version", "template", id, `v${made.version}${input.note ? `: ${input.note}` : ""}`, input.author ?? null);
+    return c.json(made, 200);
   });
   app.openapi(templateRoutes.versionDetail, (c) => {
     const { id, version } = c.req.valid("param");
@@ -702,9 +857,15 @@ export function createApp({ token, version, printers, db, corsOrigins = [...DEFA
   });
   app.openapi(templateRoutes.rollback, (c) => {
     const { id, version } = c.req.valid("param");
-    return c.json(rollback(db, id, versionOf(version)), 200);
+    const made = rollback(db, id, versionOf(version));
+    audit(c.get("role"), "template.rollback", "template", id, `to v${versionOf(version)} as v${made.version}`);
+    return c.json(made, 200);
   });
-  app.openapi(templateRoutes.publish, (c) => c.json(publishTemplate(db, c.req.valid("param").id), 200));
+  app.openapi(templateRoutes.publish, (c) => {
+    const made = publishTemplate(db, c.req.valid("param").id);
+    audit(c.get("role"), "template.publish", "template", made.id, made.name);
+    return c.json(made, 200);
+  });
   app.openapi(templateRoutes.variants, (c) => {
     const { id } = c.req.valid("param");
     const variants = listVariants(db, id);
@@ -715,6 +876,33 @@ export function createApp({ token, version, printers, db, corsOrigins = [...DEFA
     const { id } = c.req.valid("param");
     const { from, to } = c.req.valid("query");
     return c.json({ diff: diffVersions(db, id, versionOf(from), versionOf(to)) }, 200);
+  });
+  app.openapi(templateRoutes.review, (c) => {
+    const { id } = c.req.valid("param");
+    const { action, actor, note } = c.req.valid("json");
+    const made = reviewTemplate(db, id, action);
+    const trimmed = note?.trim();
+    if (trimmed) addComment(db, id, { body: trimmed, author: actor, version: made.currentVersion });
+    audit(c.get("role"), `template.${action}`, "template", id, trimmed || made.name, actor ?? null);
+    return c.json(made, 200);
+  });
+  app.openapi(templateRoutes.comments, (c) => {
+    const { id } = c.req.valid("param");
+    return c.json({ comments: listComments(db, id) }, 200);
+  });
+  app.openapi(templateRoutes.addComment, (c) => {
+    const { id } = c.req.valid("param");
+    const input = c.req.valid("json");
+    const made = addComment(db, id, input);
+    audit(c.get("role"), "template.comment", "template", id, `v${made.version ?? "?"}: ${made.body.slice(0, 120)}`, made.author);
+    return c.json(made, 200);
+  });
+  app.openapi(templateRoutes.resolveComment, (c) => {
+    const { id, commentId } = c.req.valid("param");
+    const { resolved } = c.req.valid("json");
+    const made = setCommentResolved(db, id, Number(commentId), resolved);
+    audit(c.get("role"), "template.comment.resolve", "template", id, `${resolved ? "resolved" : "reopened"} #${made.id}`);
+    return c.json(made, 200);
   });
 
   // The answer leaves out host and port, since a printer is named by id.
@@ -734,6 +922,14 @@ export function createApp({ token, version, printers, db, corsOrigins = [...DEFA
     });
     const result = await sendToPrinter(printer, zpl);
     finishJob(db, job.id, result.kind === "sent" ? "sent" : "failed", result.kind === "sent" ? undefined : result.kind);
+    audit(
+      c.get("role"),
+      "print.send",
+      "print_job",
+      job.id,
+      `${printer.id} · ${result.kind} · ${copies ?? 1} copies${templateId ? ` · template ${templateId}@${templateVersion ?? ""}` : ""}`,
+      operator ?? null,
+    );
     return c.json(result, 200);
   });
 
@@ -790,9 +986,27 @@ export function createApp({ token, version, printers, db, corsOrigins = [...DEFA
     });
     const result = await sendToPrinter(printer, original.payload);
     const closed = finishJob(db, made.id, result.kind === "sent" ? "sent" : "failed", result.kind === "sent" ? undefined : result.kind);
+    audit(c.get("role"), "print.reprint", "print_job", made.id, `reprint of ${original.id} · ${printer.id} · ${result.kind}`, original.operator);
     return c.json(closed ?? made, 200);
   });
-  app.openapi(printJobRoutes.importLocal, (c) => c.json(importLocalJobs(db, c.req.valid("json").rows as LocalJobRow[]), 200));
+  app.openapi(printJobRoutes.importLocal, (c) => {
+    const made = importLocalJobs(db, c.req.valid("json").rows as LocalJobRow[]);
+    audit(c.get("role"), "print.import", "print_job", null, `imported ${made.imported}, skipped ${made.skipped}`);
+    return c.json(made, 200);
+  });
+  app.openapi(auditRoutes.list, (c) => {
+    if (c.get("role") !== "admin") return c.json(toolError("only the admin token can read the audit log"), 403);
+    const { limit, action, targetType, targetId } = c.req.valid("query");
+    return c.json(
+      listAudit(db, {
+        ...(limit ? { limit: Number.parseInt(limit, 10) } : {}),
+        ...(action ? { action } : {}),
+        ...(targetType ? { targetType } : {}),
+        ...(targetId ? { targetId } : {}),
+      }),
+      200,
+    );
+  });
   app.openapi(routes.queryPrinter, (c) => {
     const printer = printers.get(c.req.valid("param").id);
     if (!printer) return c.json(toolError("no such printer"), 404);

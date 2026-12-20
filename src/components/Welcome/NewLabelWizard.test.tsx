@@ -15,7 +15,7 @@ beforeEach(() => {
 afterEach(cleanup);
 
 function renderWizard() {
-  const handlers = { onClose: vi.fn(), onCreate: vi.fn(), onOpenTemplates: vi.fn() };
+  const handlers = { onClose: vi.fn(), onCreate: vi.fn(), onOpenTemplates: vi.fn(), onAi: vi.fn() };
   render(<NewLabelWizard {...handlers} />);
   return handlers;
 }
@@ -58,6 +58,8 @@ describe("NewLabelWizard", () => {
     const h = renderWizard();
     fireEvent.click(screen.getByRole("button", { name: "浏览现成模板" }));
     expect(h.onOpenTemplates).toHaveBeenCalledTimes(1);
+    fireEvent.click(screen.getByRole("button", { name: "AI 生成标签" }));
+    expect(h.onAi).toHaveBeenCalledTimes(1);
     fireEvent.click(screen.getAllByRole("button", { name: "取消" }).at(-1)!);
     expect(h.onClose).toHaveBeenCalledTimes(1);
   });

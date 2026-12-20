@@ -1337,7 +1337,12 @@ function generateZplBlock(
   // caller) and drop the objects whose predicate fails before any emit walk.
   if (row.objects.some(hasPrintCondition)) {
     const values = new Map(row.variables.map((v) => [v.id, v.defaultValue]));
-    const objects = applyPrintConditions(row.objects, (id) => values.get(id) ?? "");
+    const nameValues = new Map(row.variables.map((v) => [v.name, v.defaultValue]));
+    const objects = applyPrintConditions(
+      row.objects,
+      (id) => values.get(id) ?? "",
+      (name) => nameValues.get(name),
+    );
     row = { ...row, objects };
   }
   const sources = textSourcesOf(row.objects, row.variables);

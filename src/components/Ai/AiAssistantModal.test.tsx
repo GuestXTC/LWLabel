@@ -125,4 +125,19 @@ describe("AiAssistantModal task results", () => {
     expect(engine.validateManualJson).toHaveBeenCalledWith("modify", expect.any(String));
     expect(screen.getByText("still bad")).toBeTruthy();
   });
+
+  it("fills a guided preset into the prompt without applying anything", async () => {
+    const modal = render(<AiAssistantModal onClose={() => undefined} />);
+    await waitFor(() => expect(modal.getByPlaceholderText(s.placeholderCreate)).toBeTruthy());
+    fireEvent.click(modal.getByRole("button", { name: s.presetShipping }));
+    expect((modal.getByPlaceholderText(s.placeholderCreate) as HTMLTextAreaElement).value).toBe(s.presetShippingText);
+    expect(modal.getByText(s.draftNote)).toBeTruthy();
+    expect(engine.runAiTask).not.toHaveBeenCalled();
+
+    fireEvent.click(modal.getByRole("button", { name: s.taskModify }));
+    fireEvent.click(modal.getByRole("button", { name: s.presetEnlargeBarcode }));
+    expect((modal.getByPlaceholderText(s.placeholderModify) as HTMLTextAreaElement).value).toBe(
+      s.presetEnlargeBarcodeText,
+    );
+  });
 });

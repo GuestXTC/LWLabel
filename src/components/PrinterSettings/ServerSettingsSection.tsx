@@ -6,6 +6,7 @@ import { normalizeServerUrl, isValidServerUrl } from "../../lib/serverUrl";
 import { buildServerBase, probeServer } from "../../lib/serverEndpoint";
 import { saveServerToken } from "../../lib/serverPrint";
 import { buttonCls, disabledCls, inputCls, labelCls } from "../ui/formStyles";
+import { ServerAuditSection } from "./ServerAuditSection";
 
 /**
  * 设置 → 应用 → 我的服务器 (v0.12). Each install keeps its own endpoint and
@@ -132,6 +133,10 @@ export function ServerSettingsSection() {
       {!isValidServerUrl(draft) && draft.trim() !== "" && status.kind === "idle" && (
         <span className="text-[10px] font-mono text-error">{loc.invalid}</span>
       )}
+
+      <div className="mt-3 border-t border-border pt-3">
+        <ServerAuditSection />
+      </div>
     </section>
   );
 }

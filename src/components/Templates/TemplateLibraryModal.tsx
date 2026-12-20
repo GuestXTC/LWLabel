@@ -13,6 +13,7 @@ import { DESIGN_OPEN_FILTER, pickFileText } from "../../lib/fileDialogs";
 import { DialogShell } from "../ui/DialogShell";
 import { DialogHeader } from "../ui/DialogHeader";
 import { LocalTemplatePanel } from "./LocalTemplatePanel";
+import { TemplateCollaborationPanel } from "./TemplateCollaborationPanel";
 
 /** The library drawer; renders nothing while closed, so its state resets each open. */
 export function TemplateLibraryModal() {
@@ -34,11 +35,14 @@ function snapshot(): unknown {
 const failureMessage = (failure: TemplateFailure): string =>
   failure.kind === "error" ? failure.message : "";
 
-const statusClass = (status: TemplateSummary["status"]): string =>  status === "approved"
+const statusClass = (status: TemplateSummary["status"]): string =>
+  status === "approved"
     ? "bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300"
-    : status === "archived"
-      ? "bg-neutral-200 text-neutral-600 dark:bg-neutral-800 dark:text-neutral-400"
-      : "bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300";
+    : status === "in_review"
+      ? "bg-sky-100 text-sky-800 dark:bg-sky-900/40 dark:text-sky-300"
+      : status === "archived"
+        ? "bg-neutral-200 text-neutral-600 dark:bg-neutral-800 dark:text-neutral-400"
+        : "bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300";
 
 function Drawer({ t, onClose }: { t: TemplateStrings; onClose: () => void }) {
   const titleId = useId();
@@ -153,7 +157,13 @@ function CloudTemplatePanel({ t, onClose }: { t: TemplateStrings; onClose: () =>
   }, [selected]);
 
   const statusLabel = (status: TemplateSummary["status"]) =>
-    status === "approved" ? t.approved : status === "archived" ? t.archived : t.draft;
+    status === "approved"
+      ? t.approved
+      : status === "archived"
+        ? t.archived
+        : status === "in_review"
+          ? t.inReview
+          : t.draft;
 
   const shown = useMemo(() => {
     const needle = query.trim().toLowerCase();
@@ -436,7 +446,7 @@ function CloudTemplatePanel({ t, onClose }: { t: TemplateStrings; onClose: () =>
                 <button
                   type="button"
                   disabled={busy || selectedRow.status !== "draft"}
-                  title={selectedRow.status === "approved" ? t.lockedHint : undefined}
+                  title={selectedRow.status !== "draft" ? t.lockedHint : undefined}
                   onClick={() => void saveVersion(selectedRow)}
                   className="rounded border border-border px-2.5 py-1 text-xs text-text hover:bg-surface-2 disabled:opacity-40"
                 >
@@ -445,7 +455,7 @@ function CloudTemplatePanel({ t, onClose }: { t: TemplateStrings; onClose: () =>
                 <button
                   type="button"
                   disabled={busy || selectedRow.status !== "draft"}
-                  title={selectedRow.status === "approved" ? t.lockedHint : undefined}
+                  title={selectedRow.status !== "draft" ? t.lockedHint : undefined}
                   onClick={() => void importVersion(selectedRow)}
                   className="rounded border border-border px-2.5 py-1 text-xs text-text hover:bg-surface-2 disabled:opacity-40"
                 >
@@ -561,7 +571,7 @@ function CloudTemplatePanel({ t, onClose }: { t: TemplateStrings; onClose: () =>
                           <button
                             type="button"
                             disabled={busy || selectedRow.status !== "draft"}
-                            title={selectedRow.status === "approved" ? t.lockedHint : undefined}
+                            title={selectedRow.status !== "draft" ? t.lockedHint : undefined}
                             onClick={() => void rollback(selectedRow, version.version)}
                             className="shrink-0 whitespace-nowrap text-[11px] text-muted hover:text-text disabled:opacity-40"
                           >
@@ -571,6 +581,7 @@ function CloudTemplatePanel({ t, onClose }: { t: TemplateStrings; onClose: () =>
                       </div>
                       <div className="mt-0.5 text-[11px] text-muted">
                         {version.note ?? "—"}
+                        {version.author && ` · ${version.author}`}
                         {version.createdAt && ` · ${new Date(version.createdAt).toLocaleString()}`}
                       </div>
                     </li>
@@ -628,6 +639,8 @@ function CloudTemplatePanel({ t, onClose }: { t: TemplateStrings; onClose: () =>
                     ))}
                   </ul>
                 </div>
+
+                <TemplateCollaborationPanel key={selectedRow.id} template={selectedRow} onChanged={load} />
               </div>
             </>
           )}

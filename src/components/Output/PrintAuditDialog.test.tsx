@@ -58,5 +58,6 @@ describe("PrintAuditDialog rows", () => {
     // Only the saved row has a copy chip; the legacy row must not invent one.
     expect(screen.getAllByText(/×\d/)).toHaveLength(1);
     expect(screen.getByText("spooler offline")).toBeTruthy();
+    expect(screen.getByText(/System print queue is unavailable/)).toBeTruthy();
   });
 });

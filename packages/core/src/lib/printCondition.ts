@@ -7,6 +7,7 @@
  */
 import type { PrintCondition, PrintConditionRule } from "../types/PrintCondition";
 import { isGroup, type LabelObject } from "../types/Group";
+import { evaluateRuleExpression } from "./ruleExpression";
 
 /** Numeric comparison when both sides parse as numbers, else locale-aware
  *  string ordering, mirroring how a designer reads the values. */
@@ -45,23 +46,38 @@ export function ruleHolds(rule: PrintConditionRule, value: string): boolean {
   }
 }
 
-/** Whether the whole condition passes for the values `valueOf` resolves. */
+/**
+ * Whether the whole condition passes for the values `valueOf` resolves.
+ * When `expression` is present it replaces the builder rules; `lookupByName`
+ * maps script identifiers (variable names) to their effective values and
+ * defaults to treating identifiers as variable ids for older callers. A syntax
+ * or runtime error fails closed (object omitted) instead of printing by accident.
+ */
 export function evaluatePrintCondition(
   condition: PrintCondition,
   valueOf: (variableId: string) => string,
+  lookupByName?: (variableName: string) => string | undefined,
 ): boolean {
+  if (condition.expression !== undefined) {
+    const src = condition.expression.trim();
+    if (src === "") return false;
+    const result = evaluateRuleExpression(src, lookupByName ?? ((name) => valueOf(name)));
+    return result.ok ? result.value : false;
+  }
   const results = condition.rules.map((rule) => ruleHolds(rule, valueOf(rule.variableId) ?? ""));
   return condition.match === "any" ? results.some(Boolean) : results.every(Boolean);
 }
 
 /** Drop rules whose variables no longer exist; undefined once no rule
- *  remains so callers can clear the object's condition. */
+ *  remains so callers can clear the object's condition. An expression script
+ *  stays as written (it is validated in the condition editor). */
 export function sanitisePrintCondition(
   condition: PrintCondition,
   variableIds: ReadonlySet<string>,
 ): PrintCondition | undefined {
+  const hasExpression = condition.expression !== undefined && condition.expression.trim() !== "";
   const rules = condition.rules.filter((rule) => variableIds.has(rule.variableId));
-  if (rules.length === 0) return undefined;
+  if (!hasExpression && rules.length === 0) return undefined;
   return rules.length === condition.rules.length ? condition : { ...condition, rules };
 }
 
@@ -71,15 +87,16 @@ export function sanitisePrintCondition(
 export function applyPrintConditions(
   objects: readonly LabelObject[],
   valueOf: (variableId: string) => string,
+  lookupByName?: (variableName: string) => string | undefined,
 ): LabelObject[] {
   const out: LabelObject[] = [];
   for (const obj of objects) {
-    if (obj.printCondition && !evaluatePrintCondition(obj.printCondition, valueOf)) continue;
+    if (obj.printCondition && !evaluatePrintCondition(obj.printCondition, valueOf, lookupByName)) continue;
     if (!isGroup(obj)) {
       out.push(obj);
       continue;
     }
-    const children = applyPrintConditions(obj.children, valueOf);
+    const children = applyPrintConditions(obj.children, valueOf, lookupByName);
     if (children.length === 0) continue;
     out.push(children.length === obj.children.length ? obj : { ...obj, children });
   }

@@ -14,6 +14,7 @@ import {
   listVariants,
   listVersions,
   publishTemplate,
+  reviewTemplate,
   rollback,
   TemplateError,
   updateTemplate,
@@ -152,6 +153,16 @@ describe("template metadata", () => {
     expect(() => addVersion(db, template.id, { designFile: sheet })).toThrow(TemplateError);
     updateTemplate(db, template.id, { status: "draft" });
     expect(addVersion(db, template.id, { designFile: sheet }).version).toBe(2);
+  });
+
+  it("runs the review workflow and keeps in-review templates locked", () => {
+    const template = seed();
+    expect(reviewTemplate(db, template.id, "submit").status).toBe("in_review");
+    expect(() => addVersion(db, template.id, { designFile: sheet })).toThrow(/locked/);
+    expect(reviewTemplate(db, template.id, "reject").status).toBe("draft");
+    expect(reviewTemplate(db, template.id, "submit").status).toBe("in_review");
+    expect(reviewTemplate(db, template.id, "approve").status).toBe("approved");
+    expect(() => reviewTemplate(db, template.id, "submit")).toThrow(/only a draft/);
   });
 
   it("keeps size variants in one family and lists them together", () => {

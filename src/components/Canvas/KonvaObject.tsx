@@ -491,8 +491,13 @@ export function KonvaObject(props_: Props) {
   // designer sees what the print would drop. Ancestor-group conditions are
   // applied at print time, not here.
   const valueMap = new Map(variables.map((v) => [v.id, v.defaultValue]));
+  const nameMap = new Map(variables.map((v) => [v.name, v.defaultValue]));
   const conditionHidden = props_.obj.printCondition
-    ? !evaluatePrintCondition(props_.obj.printCondition, (id) => valueMap.get(id) ?? "")
+    ? !evaluatePrintCondition(
+        props_.obj.printCondition,
+        (id) => valueMap.get(id) ?? "",
+        (name) => nameMap.get(name),
+      )
     : false;
 
   // Classify the ORIGINAL content: `obj` has had its markers resolved to print

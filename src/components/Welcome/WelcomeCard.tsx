@@ -4,6 +4,7 @@ import {
   ArrowUpTrayIcon,
   DocumentArrowDownIcon,
   PrinterIcon,
+  SparklesIcon,
   Squares2X2Icon,
   XMarkIcon,
 } from "@heroicons/react/16/solid";
@@ -22,12 +23,14 @@ interface Action {
  * history; the dismissal is remembered in the store.
  */
 export function WelcomeCard({
+  onAi,
   onOpenTemplates,
   onOpenFile,
   onImportZpl,
   onOpenPrintTarget,
   onOpenShortcuts,
 }: {
+  onAi: () => void;
   onOpenTemplates: () => void;
   onOpenFile: () => void;
   onImportZpl: () => void;
@@ -39,6 +42,7 @@ export function WelcomeCard({
   const s = welcomeStrings(locale);
 
   const actions: Action[] = [
+    { id: "ai", icon: <SparklesIcon />, title: s.ai, hint: s.aiHint, onClick: onAi },
     { id: "templates", icon: <Squares2X2Icon />, title: s.templates, hint: s.templatesHint, onClick: onOpenTemplates },
     { id: "open", icon: <DocumentArrowDownIcon />, title: s.openFile, hint: s.openFileHint, onClick: onOpenFile },
     { id: "zpl", icon: <ArrowUpTrayIcon />, title: s.importZpl, hint: s.importZplHint, onClick: onImportZpl },

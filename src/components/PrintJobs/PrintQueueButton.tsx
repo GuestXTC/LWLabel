@@ -4,6 +4,8 @@ import { useLabelStore } from '../../store/labelStore';
 import { usePrintQueue, usePrintQueuePaused } from '../../hooks/usePrintQueue';
 import { printQueue } from '../../lib/printQueue';
 import { printQueueStrings } from '../../locales/printQueueStrings';
+import { printDiagnosisStrings } from '../../locales/printDiagnosisStrings';
+import { diagnosePrintFailure } from '../../lib/printDiagnosis';
 import type { PrintJobStatus } from '../../lib/printQueue';
 
 const STATUS_CLS: Record<PrintJobStatus, string> = {
@@ -21,7 +23,9 @@ export function PrintQueueButton() {
   const jobs = usePrintQueue();
   const paused = usePrintQueuePaused();
   const locale = useLabelStore((s) => s.locale);
+  const setPrinterSettingsTab = useLabelStore((s) => s.setPrinterSettingsTab);
   const qs = printQueueStrings(locale);
+  const ds = printDiagnosisStrings(locale);
   const [open, setOpen] = useState(false);
 
   const pending = jobs.filter((j) => j.status === 'queued' || j.status === 'sending').length;
@@ -142,6 +146,25 @@ export function PrintQueueButton() {
                     )}
                   </div>
                   {job.error && <p className="mt-0.5 text-[10px] text-red-600">{job.error}</p>}
+                  {job.status === 'failed' && (() => {
+                    const diag = ds.kinds[diagnosePrintFailure(job.error)];
+                    return (
+                      <div className="mt-1 rounded border border-red-500/20 bg-red-500/5 px-1.5 py-1 text-[10px]">
+                        <p className="font-medium text-red-600">{ds.title} · {diag.title}</p>
+                        <p className="mt-0.5 leading-relaxed text-muted">{diag.hint}</p>
+                        <button
+                          type="button"
+                          className="mt-0.5 text-accent hover:underline"
+                          onClick={() => {
+                            setOpen(false);
+                            setPrinterSettingsTab('printTarget');
+                          }}
+                        >
+                          {ds.openDoctor}
+                        </button>
+                      </div>
+                    );
+                  })()}
                 </div>
               ))
             )}

@@ -2,6 +2,7 @@ import { describeFinding } from '../../lib/importReport';
 import type { ImportResult } from '../../lib/importReport';
 import type { ImportFinding, ImportFindingKind } from '@lwlabel/core/lib/importReport';
 import { useT } from '../../hooks/useT';
+import { MigrationComparePanel } from './MigrationComparePanel';
 
 export type { ImportResult };
 
@@ -81,6 +82,7 @@ export function ImportSummaryBody({ result, onOpenObjects }: { result: ImportRes
           .replace('{n}', String(objectCount))
           .replace('{m}', String(findings.length))}
       </p>
+      <MigrationComparePanel report={report} objectCount={objectCount} />
       {uploads > 0 && (
         <p className="font-mono text-[10px] text-muted leading-relaxed flex items-center gap-2">
           {t.importModal.profileUploadsFmt.replace('{n}', String(uploads))}

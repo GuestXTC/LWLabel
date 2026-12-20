@@ -1,9 +1,10 @@
 import { useId, useMemo, useState } from "react";
-import { ArrowsRightLeftIcon, Squares2X2Icon } from "@heroicons/react/24/outline";
+import { ArrowsRightLeftIcon, SparklesIcon, Squares2X2Icon } from "@heroicons/react/24/outline";
 import { DPMM_VALUES, type LabelConfig } from "@lwlabel/core/types/LabelConfig";
 import { useLabelStore } from "../../store/labelStore";
 import { useColorScheme } from "../../hooks/useColorScheme";
 import { newLabelStrings } from "../../locales/newLabelStrings";
+import { welcomeStrings } from "../../locales/welcomeStrings";
 import { formatTemplate } from "../../lib/formatTemplate";
 import { DialogShell } from "../ui/DialogShell";
 import { DialogHeader } from "../ui/DialogHeader";
@@ -40,10 +41,12 @@ export function NewLabelWizard({
   onClose,
   onCreate,
   onOpenTemplates,
+  onAi,
 }: {
   onClose: () => void;
   onCreate: (label: Pick<LabelConfig, "widthMm" | "heightMm" | "dpmm">, name: string) => void;
   onOpenTemplates: () => void;
+  onAi: () => void;
 }) {
   const titleId = useId();
   const subtitleId = useId();
@@ -51,6 +54,7 @@ export function NewLabelWizard({
   const current = useLabelStore((s) => s.label);
   const colors = useColorScheme();
   const t = useMemo(() => newLabelStrings(locale), [locale]);
+  const ws = useMemo(() => welcomeStrings(locale), [locale]);
 
   const [width, setWidth] = useState(String(current.widthMm));
   const [height, setHeight] = useState(String(current.heightMm));
@@ -287,14 +291,24 @@ export function NewLabelWizard({
           </aside>
         </div>
 
-        <button
-          type="button"
-          onClick={onOpenTemplates}
-          className="self-start inline-flex items-center gap-1.5 text-[11px] text-accent transition-colors hover:underline"
-        >
-          <Squares2X2Icon className="h-3.5 w-3.5" />
-          {t.templates}
-        </button>
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+          <button
+            type="button"
+            onClick={onOpenTemplates}
+            className="inline-flex items-center gap-1.5 text-[11px] text-accent transition-colors hover:underline"
+          >
+            <Squares2X2Icon className="h-3.5 w-3.5" />
+            {t.templates}
+          </button>
+          <button
+            type="button"
+            onClick={onAi}
+            className="inline-flex items-center gap-1.5 text-[11px] text-accent transition-colors hover:underline"
+          >
+            <SparklesIcon className="h-3.5 w-3.5" />
+            {ws.ai}
+          </button>
+        </div>
       </div>
 
       <div className="flex shrink-0 items-center justify-end gap-2 border-t border-border px-5 py-3">

@@ -70,4 +70,28 @@ describe("PrintConditionSection", () => {
     const stored = useLabelStore.getState().pages[0]?.objects[0] as LabelObject;
     expect(stored.printCondition?.rules).toHaveLength(2);
   });
+
+  it("switches to an expression script and shows the live default preview", () => {
+    const screen = render(<PrintConditionSection objectId="o1" />);
+    openCard(screen);
+    fireEvent.click(screen.getByRole("button", { name: t.enable }));
+    fireEvent.click(screen.getByRole("button", { name: t.modeExpression }));
+
+    const area = screen.getByLabelText(t.expressionLabel) as HTMLTextAreaElement;
+    expect(area.value).toBe("notEmpty(grade)");
+    expect(screen.getByTestId("condition-expression-preview").textContent).toBe(t.expressionResultPrint);
+
+    fireEvent.change(area, { target: { value: 'matches(grade, "B")' } });
+    expect(screen.getByTestId("condition-expression-preview").textContent).toBe(t.expressionResultSkip);
+    const stored = useLabelStore.getState().pages[0]?.objects[0] as LabelObject;
+    expect(stored.printCondition?.expression).toBe('matches(grade, "B")');
+
+    fireEvent.change(area, { target: { value: "grade >" } });
+    expect(screen.getByTestId("condition-expression-error").textContent).toContain(t.expressionErrorFmt.slice(0, 5));
+
+    fireEvent.click(screen.getByRole("button", { name: t.modeRules }));
+    const back = useLabelStore.getState().pages[0]?.objects[0] as LabelObject;
+    expect(back.printCondition?.expression).toBeUndefined();
+    expect(back.printCondition?.rules.length).toBeGreaterThan(0);
+  });
 });

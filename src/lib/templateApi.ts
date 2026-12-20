@@ -1,6 +1,6 @@
 import { jsonInit, serverRequest, type ServerFailure, type ServerResult } from "./serverClient";
 
-export type TemplateStatus = "draft" | "approved" | "archived";
+export type TemplateStatus = "draft" | "in_review" | "approved" | "archived";
 
 export interface TemplateSummary {
   id: string;
@@ -119,6 +119,47 @@ export const rollbackTemplate = (id: string, version: number): Promise<TemplateR
 
 export const publishTemplate = (id: string): Promise<TemplateResult<TemplateSummary>> =>
   serverRequest<TemplateSummary>(`/templates/${encodeURIComponent(id)}/publish`, { method: "POST" });
+
+export type TemplateReviewAction = "submit" | "approve" | "reject";
+
+export interface TemplateComment {
+  id: number;
+  templateId: string;
+  version: number | null;
+  author: string;
+  body: string;
+  resolved: boolean;
+  createdAt: string;
+}
+
+export const reviewTemplate = (
+  id: string,
+  input: { action: TemplateReviewAction; actor?: string; note?: string },
+): Promise<TemplateResult<TemplateSummary>> =>
+  serverRequest<TemplateSummary>(`/templates/${encodeURIComponent(id)}/review`, jsonInit("POST", input));
+
+export const listTemplateComments = async (id: string): Promise<TemplateResult<TemplateComment[]>> => {
+  const result = await serverRequest<{ comments: TemplateComment[] }>(
+    `/templates/${encodeURIComponent(id)}/comments`,
+  );
+  return result.kind === "ok" ? { kind: "ok", value: result.value.comments } : result;
+};
+
+export const addTemplateComment = (
+  id: string,
+  input: { body: string; author?: string; version?: number },
+): Promise<TemplateResult<TemplateComment>> =>
+  serverRequest<TemplateComment>(`/templates/${encodeURIComponent(id)}/comments`, jsonInit("POST", input));
+
+export const setTemplateCommentResolved = (
+  id: string,
+  commentId: number,
+  resolved: boolean,
+): Promise<TemplateResult<TemplateComment>> =>
+  serverRequest<TemplateComment>(
+    `/templates/${encodeURIComponent(id)}/comments/${commentId}`,
+    jsonInit("PATCH", { resolved }),
+  );
 
 export const archiveTemplate = (id: string): Promise<TemplateResult<TemplateSummary>> =>
   serverRequest<TemplateSummary>(`/templates/${encodeURIComponent(id)}`, { method: "DELETE" });

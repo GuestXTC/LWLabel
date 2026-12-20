@@ -41,7 +41,13 @@ export type PrintConditionRule = z.infer<typeof printConditionRuleSchema>;
 /** How several rules combine: every rule (AND) or any rule (OR). */
 export const printConditionSchema = z.object({
   match: z.enum(["all", "any"]).default("all"),
-  rules: z.array(printConditionRuleSchema).min(1),
+  rules: z.array(printConditionRuleSchema).default([]),
+  /**
+   * Optional custom rule script. When present (even blank while editing) it
+   * replaces the builder rules and must evaluate to a boolean against the
+   * variable names, e.g. `notEmpty(批号) && qty >= 10`.
+   */
+  expression: z.string().optional(),
 });
 
 export type PrintCondition = z.infer<typeof printConditionSchema>;

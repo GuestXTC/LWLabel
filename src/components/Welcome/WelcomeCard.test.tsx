@@ -8,6 +8,7 @@ afterEach(cleanup);
 
 function renderCard(overrides: Partial<Parameters<typeof WelcomeCard>[0]> = {}) {
   const handlers = {
+    onAi: vi.fn(),
     onOpenTemplates: vi.fn(),
     onOpenFile: vi.fn(),
     onImportZpl: vi.fn(),
@@ -26,6 +27,7 @@ describe('WelcomeCard', () => {
 
   it('offers an entry point per starting point', () => {
     renderCard();
+    expect(screen.getByText('AI 生成标签')).toBeDefined();
     expect(screen.getByText('浏览模板')).toBeDefined();
     expect(screen.getByText('打开设计文件')).toBeDefined();
     expect(screen.getByText('导入 ZPL')).toBeDefined();
@@ -35,6 +37,8 @@ describe('WelcomeCard', () => {
 
   it('routes each action to its handler', () => {
     const h = renderCard();
+    fireEvent.click(screen.getByText('AI 生成标签'));
+    expect(h.onAi).toHaveBeenCalledTimes(1);
     fireEvent.click(screen.getByText('浏览模板'));
     expect(h.onOpenTemplates).toHaveBeenCalledTimes(1);
     fireEvent.click(screen.getByText('连接打印机'));

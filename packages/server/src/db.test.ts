@@ -27,7 +27,15 @@ describe("openDb", () => {
   it("creates the library and print-log tables", () => {
     const db = openDb(":memory:");
     expect(tables(db)).toEqual(
-      expect.arrayContaining(["print_jobs", "printers_cfg", "template_versions", "templates", "schema_migrations"]),
+      expect.arrayContaining([
+        "audit_log",
+        "print_jobs",
+        "printers_cfg",
+        "template_comments",
+        "template_versions",
+        "templates",
+        "schema_migrations",
+      ]),
     );
     db.close();
   });
@@ -38,7 +46,7 @@ describe("openDb", () => {
     first.close();
     const second = openDb(file);
     const rows = second.prepare("SELECT version FROM schema_migrations ORDER BY version").all() as { version: number }[];
-    expect(rows.map((row) => row.version)).toEqual([1, 2]);
+    expect(rows.map((row) => row.version)).toEqual([1, 2, 3, 4]);
     second.close();
   });
 

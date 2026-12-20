@@ -12,6 +12,8 @@ import {
 import { sendViaNetwork } from "../../lib/zebraPrint";
 import { useLabelStore } from "../../store/labelStore";
 import { printAuditStrings } from "../../locales/printAuditStrings";
+import { printDiagnosisStrings } from "../../locales/printDiagnosisStrings";
+import { diagnosePrintFailure } from "../../lib/printDiagnosis";
 
 const RESULT_TONE: Record<string, string> = {
   sent: "text-green-400",
@@ -44,7 +46,9 @@ interface RowState {
 /** 打印审计：每次发送的通道、目标、结果与耗时，失败件可原样重发。 */
 export function PrintAuditDialog({ onClose }: { onClose: () => void }) {
   const titleId = useId();
-  const a = printAuditStrings(useLabelStore((x) => x.locale));
+  const locale = useLabelStore((x) => x.locale);
+  const a = printAuditStrings(locale);
+  const ds = printDiagnosisStrings(locale);
   const resultText = (kind: string): string =>
     kind === "sent"
       ? a.resultSent
@@ -220,6 +224,15 @@ export function PrintAuditDialog({ onClose }: { onClose: () => void }) {
                     </>
                   )}
                 </div>
+                {e.result !== "sent" && (() => {
+                  const diag = ds.kinds[diagnosePrintFailure(e.detail, e.result)];
+                  return (
+                    <div className="flex flex-wrap items-baseline gap-x-2 text-muted">
+                      <span className="font-medium text-amber-500">{ds.title} · {diag.title}</span>
+                      <span className="min-w-0 truncate" title={diag.hint}>{diag.hint}</span>
+                    </div>
+                  );
+                })()}
               </div>
             );
           })

@@ -2,7 +2,9 @@ import { createHash, randomUUID } from "node:crypto";
 import type { DesignFileJson } from "@lwlabel/headless";
 import type { Db } from "./db.js";
 
-export type TemplateStatus = "draft" | "approved" | "archived";
+export type TemplateStatus = "draft" | "in_review" | "approved" | "archived";
+
+export type TemplateReviewAction = "submit" | "approve" | "reject";
 
 export interface Template {
   id: string;
@@ -263,8 +265,11 @@ export interface NewVersionInput {
 export function addVersion(db: Db, templateId: string, input: NewVersionInput): TemplateVersion {
   const template = templateRow(db, templateId);
   if (template.status === "archived") throw new TemplateError("conflict", "an archived template takes no new versions");
-  if (template.status === "approved") {
-    throw new TemplateError("conflict", "an approved template is locked; switch it back to draft before editing");
+  if (template.status === "approved" || template.status === "in_review") {
+    throw new TemplateError(
+      "conflict",
+      `a template that is ${template.status === "in_review" ? "in review" : "approved"} is locked; switch it back to draft before editing`,
+    );
   }
   const version = template.current_ver + 1;
   const now = new Date().toISOString();
@@ -294,8 +299,11 @@ export function getVersion(db: Db, templateId: string, version: number): Version
 export function rollback(db: Db, templateId: string, version: number): TemplateVersion {
   const template = templateRow(db, templateId);
   if (template.status === "archived") throw new TemplateError("conflict", "an archived template takes no new versions");
-  if (template.status === "approved") {
-    throw new TemplateError("conflict", "an approved template is locked; switch it back to draft before rolling back");
+  if (template.status === "approved" || template.status === "in_review") {
+    throw new TemplateError(
+      "conflict",
+      `a template that is ${template.status === "in_review" ? "in review" : "approved"} is locked; switch it back to draft before rolling back`,
+    );
   }
   const source = versionRow(db, templateId, version);
   const next = template.current_ver + 1;
@@ -317,6 +325,26 @@ export function publishTemplate(db: Db, id: string): Template {
   if (row.status === "archived") throw new TemplateError("conflict", "an archived template cannot be published");
   if (row.status === "approved") return asTemplate(row);
   return updateTemplate(db, id, { status: "approved" });
+}
+
+/**
+ * Team review loop: draft → in_review → approved / draft. Archived templates
+ * and out-of-order transitions are refused. `publishTemplate` stays as the
+ * one-step admin shortcut.
+ */
+export function reviewTemplate(db: Db, id: string, action: TemplateReviewAction): Template {
+  const row = templateRow(db, id);
+  if (row.status === "archived") throw new TemplateError("conflict", "an archived template cannot be reviewed");
+  if (action === "submit") {
+    if (row.status !== "draft") throw new TemplateError("conflict", "only a draft template can be submitted for review");
+    return updateTemplate(db, id, { status: "in_review" });
+  }
+  if (action === "approve") {
+    if (row.status !== "in_review") throw new TemplateError("conflict", "only a template in review can be approved");
+    return updateTemplate(db, id, { status: "approved" });
+  }
+  if (row.status !== "in_review") throw new TemplateError("conflict", "only a template in review can be sent back");
+  return updateTemplate(db, id, { status: "draft" });
 }
 
 /** The size-variant family of a template: the master itself plus every

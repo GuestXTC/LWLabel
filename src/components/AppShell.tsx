@@ -513,6 +513,10 @@ export function AppShell() {
             setNewLabelWizardOpen(false);
             setStarterLibraryOpen(true);
           }}
+          onAi={() => {
+            setNewLabelWizardOpen(false);
+            setAiOpen(true);
+          }}
           onCreate={(labelConfig, name) => {
             newDocument(labelConfig, name);
             setNewLabelWizardOpen(false);
@@ -849,12 +853,14 @@ export function AppShell() {
               onNew={() => setNewLabelWizardOpen(true)}
               onOpenFile={handleOpen}
               onOpenTemplates={() => setStarterLibraryOpen(true)}
+              onAi={() => setAiOpen(true)}
             />
           )}
           {/* First-run card: only over a genuinely empty, editable canvas, so
               it never covers a loaded design or a frozen preview snapshot. */}
           {showCanvas && !hasObjects && !welcomeDismissed && !editorFrozen && (
             <WelcomeCard
+              onAi={() => setAiOpen(true)}
               onOpenTemplates={() => setStarterLibraryOpen(true)}
               onOpenFile={handleOpen}
               onImportZpl={openZplImport}
