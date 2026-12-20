@@ -2,22 +2,22 @@ import { useState } from "react";
 import { MagnifyingGlassIcon, PlusIcon, LinkIcon } from "@heroicons/react/16/solid";
 import { useT } from "../../hooks/useT";
 import { useLabelStore, useCurrentObjects } from "../../store/labelStore";
-import { textSourceEntries } from "@zplab/core/lib/textSource";
+import { textSourceEntries } from "@lwlabel/core/lib/textSource";
 import { textSourceStrings } from "../../locales/textSourceStrings";
 import {
   CLOCK_TOKEN_LABELS,
   clockMarkerBody,
   type ClockChannel,
-} from "@zplab/core/lib/fcTemplate";
-import { applyClockOffset, clockOffsetIsEmpty, type ClockOffset } from "@zplab/core/types/LabelConfig";
-import { getVariableSource } from "@zplab/core/lib/variableBinding";
-import { extractTemplateRefs } from "@zplab/core/lib/fnTemplate";
-import { CONTROL_KEY_NAMES, controlKeyBody, type ControlKeyName } from "@zplab/core/types/controlKey";
+} from "@lwlabel/core/lib/fcTemplate";
+import { applyClockOffset, clockOffsetIsEmpty, type ClockOffset } from "@lwlabel/core/types/LabelConfig";
+import { getVariableSource } from "@lwlabel/core/lib/variableBinding";
+import { extractTemplateRefs } from "@lwlabel/core/lib/fnTemplate";
+import { CONTROL_KEY_NAMES, controlKeyBody, type ControlKeyName } from "@lwlabel/core/types/controlKey";
 import {
   nextDefaultVariableName,
   nextFreeFnNumber,
   type Variable,
-} from "@zplab/core/types/Variable";
+} from "@lwlabel/core/types/Variable";
 import type { TemplateEditorHandle } from "./TemplateContentInput";
 import { ClockGlyph } from "./variableGlyphs";
 

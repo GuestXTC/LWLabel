@@ -10,7 +10,7 @@ import {
   isBareAction,
   type Binding,
   type ShortcutAction,
-} from "@zplab/core/lib/shortcuts";
+} from "@lwlabel/core/lib/shortcuts";
 import { shortcutStrings, type ShortcutStrings } from "../../locales/shortcutStrings";
 
 const ACTION_LABEL_KEY: Record<ShortcutAction, keyof ShortcutStrings> = {

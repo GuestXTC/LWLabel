@@ -27,13 +27,13 @@ This project is built on the open-source **ZPLab** project (MIT, by u8array). In
 
 ## Installer download
 
-Current version **0.0.43 (0.43)** (Windows x64, NSIS installer):
+Current version **0.0.46 (0.46)** (Windows x64, NSIS installer):
 
 - GitHub Releases (recommended): <https://github.com/GuestXTC/LWLabel/releases/latest>
-- Direct link: <https://github.com/GuestXTC/LWLabel/releases/download/v0.0.43/LWLabel_0.0.43_x64-setup.exe>
+- Direct link: <https://github.com/GuestXTC/LWLabel/releases/download/v0.0.46/LWLabel_0.0.46_x64-setup.exe>
 - Gitee mirror: <https://gitee.com/GuestXTC/LWLabel> (releases page; installers are published on GitHub Releases)
 
-Each release also includes `latest.json` and `LWLabel_0.0.43_x64-setup.exe.sig`. The in-app "Check for updates" reads `releases/latest/download/latest.json` and verifies the signature.
+Each release also includes `latest.json` and `LWLabel_0.0.46_x64-setup.exe.sig`. The in-app "Check for updates" reads `releases/latest/download/latest.json` and verifies the signature.
 
 See [`VERSIONS.md`](VERSIONS.md) for release notes. The version number increases by 0.01 on every commit (0.01 → 0.02 → 0.03 ...); the UI displays the trailing part.
 
@@ -41,7 +41,7 @@ See [`VERSIONS.md`](VERSIONS.md) for release notes. The version number increases
 
 ```powershell
 # Silent install (in-place upgrade)
-.\LWLabel_0.0.43_x64-setup.exe /S
+.\LWLabel_0.0.46_x64-setup.exe /S
 ```
 
 If SmartScreen blocks the first launch, click "More info → Run anyway". Installers published before SignPath Foundation signing is enabled are not code-signed yet; once enabled, only signed installers will be released.

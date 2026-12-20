@@ -1,9 +1,9 @@
 import { useLabelStore } from "../../store/labelStore";
 import { useT } from "../../hooks/useT";
-import type { BindableLeaf } from "@zplab/core/lib/variableField";
-import { fieldIsMultiline } from "@zplab/core/registry/text";
-import { objectResolvesCtrl, specForObject } from "@zplab/core/registry";
-import { contentSanitiser } from "@zplab/core/registry/contentSpec";
+import type { BindableLeaf } from "@lwlabel/core/lib/variableField";
+import { fieldIsMultiline } from "@lwlabel/core/registry/text";
+import { objectResolvesCtrl, specForObject } from "@lwlabel/core/registry";
+import { contentSanitiser } from "@lwlabel/core/registry/contentSpec";
 import { TemplateContentInput } from "./TemplateContentInput";
 
 /** Properties-panel entry point for a bindable field's content (handoff variant

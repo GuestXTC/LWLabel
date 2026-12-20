@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import type { LabelObject } from "@zplab/core/types/Group";
-import type { Variable } from "@zplab/core/types/Variable";
+import type { LabelObject } from "@lwlabel/core/types/Group";
+import type { Variable } from "@lwlabel/core/types/Variable";
 import { printFields } from "./printFields";
 import type { OutputRoute } from "./outputChoice";
 

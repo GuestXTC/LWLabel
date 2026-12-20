@@ -74,11 +74,11 @@ mod tests {
   #[test]
   fn picks_a_design_extension_and_ignores_the_exe_and_flags() {
     let dir = std::env::temp_dir();
-    let file = dir.join("zplab_os_open_probe.zpl");
+    let file = dir.join("lwlabel_os_open_probe.zpl");
     std::fs::write(&file, "{}").unwrap();
     let path = file.to_string_lossy().to_string();
     let args = vec![
-      "C:\\Program Files\\ZPLab\\ZPLab.exe".to_string(),
+      "C:\\Program Files\\LWLabel\\LWLabel.exe".to_string(),
       "--flag".to_string(),
       path.clone(),
     ];
@@ -88,7 +88,7 @@ mod tests {
 
   #[test]
   fn returns_none_without_a_design_file() {
-    let args = vec!["ZPLab.exe".to_string(), "--silent".to_string()];
+    let args = vec!["LWLabel.exe".to_string(), "--silent".to_string()];
     assert_eq!(design_path_from_args(&args), None);
   }
 
@@ -106,10 +106,10 @@ mod tests {
   #[test]
   fn picks_ddl_files_too() {
     let dir = std::env::temp_dir();
-    let file = dir.join("zplab_os_open_probe.xtc");
+    let file = dir.join("lwlabel_os_open_probe.xtc");
     std::fs::write(&file, "<ddl/>").unwrap();
     let path = file.to_string_lossy().to_string();
-    let args = vec!["ZPLab.exe".to_string(), path.clone()];
+    let args = vec!["LWLabel.exe".to_string(), path.clone()];
     assert_eq!(design_path_from_args(&args), Some(path));
     std::fs::remove_file(&file).ok();
   }

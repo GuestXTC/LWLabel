@@ -582,7 +582,7 @@ mod tests {
 
   #[test]
   fn reads_only_an_allowed_unrestricted_font_within_the_cap() {
-    let dir = std::env::temp_dir().join(format!("zplab-font-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("lwlabel-font-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
     let file = dir.join("a.ttf");
     let open = font("A", "B", 0, false);
@@ -635,7 +635,7 @@ mod tests {
 
   #[test]
   fn finds_bundled_fonts_both_in_installer_resources_and_flat_layouts() {
-    let root = std::env::temp_dir().join(format!("zplab-bundled-fonts-{}", std::process::id()));
+    let root = std::env::temp_dir().join(format!("lwlabel-bundled-fonts-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&root);
 
     let installed_resources = root.join("installed").join("resources").join("fonts");

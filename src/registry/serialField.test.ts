@@ -1,8 +1,8 @@
 import { describe, it, expect } from "vitest";
-import { getEntry, ObjectRegistry, propsOnRow, type LeafObject } from "@zplab/core/registry";
-import { rowSerialProps, serialDisablePatch, serialEnablePatch, serialFieldData, sfIncrementValue, SERIAL_DEFAULT, type SerialMode } from "@zplab/core/registry/serialField";
-import { generateZPL } from "@zplab/core/lib/zplGenerator";
-import type { LabelObject } from "@zplab/core/types/Group";
+import { getEntry, ObjectRegistry, propsOnRow, type LeafObject } from "@lwlabel/core/registry";
+import { rowSerialProps, serialDisablePatch, serialEnablePatch, serialFieldData, sfIncrementValue, SERIAL_DEFAULT, type SerialMode } from "@lwlabel/core/registry/serialField";
+import { generateZPL } from "@lwlabel/core/lib/zplGenerator";
+import type { LabelObject } from "@lwlabel/core/types/Group";
 
 describe("serialisable capability (matches what the emitter actually emits)", () => {
   it("is set for text and free-data 1D symbologies", () => {

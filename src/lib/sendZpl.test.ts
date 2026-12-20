@@ -2,7 +2,7 @@ import { describe, it, expect, beforeEach } from "vitest";
 import { exportPrinterImpact } from "./exportImpact";
 import { sendZpl } from "./sendZpl";
 import { useLabelStore } from "../store/labelStore";
-import type { Page } from "@zplab/core/types/Group";
+import type { Page } from "@lwlabel/core/types/Group";
 
 const pages: Page[] = [
   { objects: [{ id: "t", type: "text", x: 10, y: 10, rotation: 0, props: { content: "[sku]", fontHeight: 30 } } as never] },

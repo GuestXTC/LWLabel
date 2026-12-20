@@ -5,7 +5,7 @@ import { render, cleanup, act, fireEvent, within, screen } from "@testing-librar
 import { EditorView } from "@codemirror/view";
 import { ZPLOutput } from "./ZPLOutput";
 import { useLabelStore } from "../../store/labelStore";
-import type { LabelObject, Page } from "@zplab/core/types/Group";
+import type { LabelObject, Page } from "@lwlabel/core/types/Group";
 
 afterEach(cleanup);
 

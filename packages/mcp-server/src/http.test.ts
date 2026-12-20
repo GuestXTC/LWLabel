@@ -1,7 +1,7 @@
 import { markAppAttached, resetAppAttachedForTest } from "./appBridge";
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import { startHttpServer, type RunningHttpServer } from "./http";
-import { designFile } from "@zplab/headless/testing";
+import { designFile } from "@lwlabel/headless/testing";
 
 const TOKEN = "s3cret-token";
 
@@ -133,8 +133,8 @@ describe("mcp-server http transport", () => {
     const spy = vi
       .spyOn(process.stdout, "write")
       .mockImplementation((chunk: string | Uint8Array) => {
-        const event = JSON.parse(String(chunk)) as { zplabEvent: string; id: number };
-        expect(event.zplabEvent).toBe("designRequest");
+        const event = JSON.parse(String(chunk)) as { lwlabelEvent: string; id: number };
+        expect(event.lwlabelEvent).toBe("designRequest");
         void postRoute("/design-response", {
           id: event.id,
           designFile,

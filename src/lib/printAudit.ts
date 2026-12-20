@@ -86,7 +86,7 @@ export function printLogToCsv(entries: PrintLogEntry[]): string {
 
 /** Exports the whole table as CSV through the app's save dialog. */
 export function exportPrintLog(entries: PrintLogEntry[]): Promise<boolean> {
-  const name = `zplab-print-log-${new Date().toISOString().slice(0, 10)}.csv`;
+  const name = `lwlabel-print-log-${new Date().toISOString().slice(0, 10)}.csv`;
   return saveTextFile(printLogToCsv(entries), {
     filename: name,
     filters: [{ name: "CSV", extensions: ["csv"], mimeType: "text/csv" }],

@@ -1,6 +1,6 @@
-import { documentReplies, type OwedReply } from "@zplab/core/lib/documentReplies";
-import { hostCommandParts } from "@zplab/core/lib/hostCommands";
-import { parseHostReplies, type HostReplyParts } from "@zplab/core/lib/hostReplies";
+import { documentReplies, type OwedReply } from "@lwlabel/core/lib/documentReplies";
+import { hostCommandParts } from "@lwlabel/core/lib/hostCommands";
+import { parseHostReplies, type HostReplyParts } from "@lwlabel/core/lib/hostReplies";
 import { answeredText, readPrinterReply, type PrinterOutcome } from "./printerQuery";
 import type { QueryTarget } from "./printTarget";
 

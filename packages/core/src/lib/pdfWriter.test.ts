@@ -8,13 +8,13 @@ const page = (fill: number): PdfPage => ({ widthMm: 50, heightMm: 30, width: 16,
 
 describe("writePdf", () => {
   it("lays out catalog, pages, info and one image per page with a cross-reference table whose offsets land on each object", () => {
-    const pdf = writePdf([page(0xff), page(0x0f)], { producer: "ZPLab", subject: "Rendered with a test" });
+    const pdf = writePdf([page(0xff), page(0x0f)], { producer: "LWLabel", subject: "Rendered with a test" });
     const text = latin1(pdf);
     expect(text.startsWith("%PDF-1.4\n")).toBe(true);
     expect(text.endsWith("%%EOF\n")).toBe(true);
     expect(text).toContain("/Count 2");
     expect(text).toContain("/MediaBox [0 0 141.73 85.04]");
-    expect(text).toContain("/Producer (ZPLab) /Subject (Rendered with a test)");
+    expect(text).toContain("/Producer (LWLabel) /Subject (Rendered with a test)");
     const xrefAt = Number(/startxref\n(\d+)\n%%EOF/.exec(text)![1]);
     expect(text.slice(xrefAt, xrefAt + 4)).toBe("xref");
     const entries = text.slice(xrefAt).split("\n").slice(2, 12);
@@ -26,7 +26,7 @@ describe("writePdf", () => {
   });
 
   it("stores every stream with its exact length and the rows inverted for DeviceGray", () => {
-    const pdf = writePdf([page(0xf0)], { producer: "ZPLab" });
+    const pdf = writePdf([page(0xf0)], { producer: "LWLabel" });
     const text = latin1(pdf);
     const streams = [...text.matchAll(/\/Length (\d+) >>\nstream\n/g)];
     expect(streams).toHaveLength(2);
@@ -46,8 +46,8 @@ describe("writePdf", () => {
     expect(text).toContain("/Producer (ZP\\(L\\)ab\\\\)");
     expect(text).toContain("/Title <FEFF00C9007400690071007500650074007400650>".slice(0, 20));
     expect(text).toContain("/Subject <FEFF30E930D930EB>");
-    expect(() => writePdf([], { producer: "ZPLab" })).toThrow();
-    expect(() => writePdf([{ ...page(0), mono: new Uint8Array(15) }], { producer: "ZPLab" })).toThrow();
-    expect(() => writePdf([{ ...page(0), width: 0 }], { producer: "ZPLab" })).toThrow();
+    expect(() => writePdf([], { producer: "LWLabel" })).toThrow();
+    expect(() => writePdf([{ ...page(0), mono: new Uint8Array(15) }], { producer: "LWLabel" })).toThrow();
+    expect(() => writePdf([{ ...page(0), width: 0 }], { producer: "LWLabel" })).toThrow();
   });
 });

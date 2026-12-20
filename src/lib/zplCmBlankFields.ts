@@ -2,8 +2,8 @@ import { RangeSetBuilder, type EditorState, type Extension } from '@codemirror/s
 import { Decoration, EditorView, WidgetType, type DecorationSet } from '@codemirror/view';
 import { syntaxTree } from '@codemirror/language';
 import type { SyntaxNode } from '@lezer/common';
-import { qrFdPayloadStart } from '@zplab/core/lib/qrFd';
-import { stripDataLineBreaks } from '@zplab/core/lib/zplParser/helpers';
+import { qrFdPayloadStart } from '@lwlabel/core/lib/qrFd';
+import { stripDataLineBreaks } from '@lwlabel/core/lib/zplParser/helpers';
 import { commandName, commandOccurrences } from './zplLanguage';
 
 class HintWidget extends WidgetType {

@@ -8,7 +8,7 @@ import { FieldLabel, ZplCmd } from '../components/Properties/ZplCmd';
 import { Select } from '../components/ui/Select';
 import { RotationSelect } from '../components/Properties/RotationSelect';
 import { fieldGridCols, fieldGridCell } from '../components/ui/formStyles';
-import type { VectorProps } from '@zplab/core/registry/vector';
+import type { VectorProps } from '@lwlabel/core/registry/vector';
 import { objectEditorStrings } from '../locales/objectEditorStrings';
 
 export const vectorPanel: ObjectTypeUi<VectorProps> = {

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import type { ImageCrop } from '@zplab/core/lib/imageToZpl';
+import type { ImageCrop } from '@lwlabel/core/lib/imageToZpl';
 import { inputCls } from './styles';
 
 const CROP_FIELDS = [

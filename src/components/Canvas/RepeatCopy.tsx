@@ -1,7 +1,7 @@
 import type { Ref } from "react";
 import { Group } from "react-konva";
 import type Konva from "konva";
-import type { LeafObject } from "@zplab/core/registry";
+import type { LeafObject } from "@lwlabel/core/registry";
 import { KonvaObject } from "./KonvaObject";
 
 interface Props {

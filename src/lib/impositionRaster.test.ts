@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { PdfPage } from "@zplab/core/lib/pdfWriter";
+import type { PdfPage } from "@lwlabel/core/lib/pdfWriter";
 import { imposeLabelPages } from "./impositionRaster";
 
 const bit = (page: PdfPage, x: number, y: number): boolean => {

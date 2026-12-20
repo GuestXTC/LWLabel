@@ -1,6 +1,6 @@
 import type { StateCreator } from 'zustand';
-import { applyDesignOps, captureLoss, nodesById, type DesignOp } from '@zplab/core/lib/designOps';
-import { designSizeIssue } from '@zplab/core/lib/designLimits';
+import { applyDesignOps, captureLoss, nodesById, type DesignOp } from '@lwlabel/core/lib/designOps';
+import { designSizeIssue } from '@lwlabel/core/lib/designLimits';
 import { probeBarcodeFootprint } from '../anchorRepin';
 import { selectEditorFrozen } from '../labelStore.selectors';
 import type { LabelState } from '../labelStore';

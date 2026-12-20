@@ -197,7 +197,7 @@ export async function startHttpServer(options: HttpServerOptions): Promise<Runni
       if (addr && typeof addr === "object") {
         // Readiness signal for the Tauri parent, which waits on this line before
         // reporting the server up. stdout is free in HTTP mode (not JSON-RPC).
-        process.stdout.write(JSON.stringify({ zplabEvent: "listening", port: addr.port }) + "\n");
+        process.stdout.write(JSON.stringify({ lwlabelEvent: "listening", port: addr.port }) + "\n");
         resolve(addr.port);
       } else {
         reject(new Error("failed to determine bound port"));

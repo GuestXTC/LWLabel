@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { MagnifyingGlassIcon } from "@heroicons/react/24/outline";
-import { CATALOG_SECTIONS, commandId } from "@zplab/core/catalog";
+import { CATALOG_SECTIONS, commandId } from "@lwlabel/core/catalog";
 import { useT } from "../../hooks/useT";
 import type { CatalogSelection } from "../../hooks/useCatalogSelection";
 import { inputCls } from "../ui/formStyles";

@@ -34,7 +34,7 @@ import {
   zplInputShape,
   type DesignFileJson,
   type PreflightDesignFile,
-} from "@zplab/headless";
+} from "@lwlabel/headless";
 import { requireToken, toolError } from "./auth.js";
 import type { Db } from "./db.js";
 import type { Printers } from "./printers.js";

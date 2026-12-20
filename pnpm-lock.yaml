@@ -78,7 +78,7 @@ importers:
       '@tauri-apps/plugin-updater':
         specifier: ^2.14.1
         version: 2.14.1
-      '@zplab/core':
+      '@lwlabel/core':
         specifier: workspace:*
         version: link:packages/core
       bwip-js:
@@ -157,7 +157,7 @@ importers:
       '@vitest/coverage-v8':
         specifier: ^5.1.1
         version: 5.1.1(vitest@5.1.1)
-      '@zplab/headless':
+      '@lwlabel/headless':
         specifier: workspace:*
         version: link:packages/headless
       babel-plugin-react-compiler:
@@ -227,7 +227,7 @@ importers:
 
   packages/headless:
     dependencies:
-      '@zplab/core':
+      '@lwlabel/core':
         specifier: workspace:*
         version: link:../core
       bwip-js:
@@ -246,10 +246,10 @@ importers:
       '@modelcontextprotocol/sdk':
         specifier: ^1.32.2
         version: 1.32.2(zod@4.6.7)
-      '@zplab/core':
+      '@lwlabel/core':
         specifier: workspace:*
         version: link:../core
-      '@zplab/headless':
+      '@lwlabel/headless':
         specifier: workspace:*
         version: link:../headless
       zod:
@@ -271,10 +271,10 @@ importers:
       '@hono/zod-openapi':
         specifier: ^1.6.3
         version: 1.6.3(hono@4.13.19)(zod@4.6.7)
-      '@zplab/core':
+      '@lwlabel/core':
         specifier: workspace:*
         version: link:../core
-      '@zplab/headless':
+      '@lwlabel/headless':
         specifier: workspace:*
         version: link:../headless
       hono:

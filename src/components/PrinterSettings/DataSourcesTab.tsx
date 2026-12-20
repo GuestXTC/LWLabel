@@ -20,7 +20,7 @@ import { inputCls } from '../Properties/styles';
 import { NetworkDbFields } from '../db/NetworkDbFields';
 import type { DbProfile } from '../../lib/db';
 
-import { newId } from "@zplab/core/lib/ids";
+import { newId } from "@lwlabel/core/lib/ids";
 type Driver = DbProfile['driver'];
 
 /** Settings tab: pick-or-create a connection profile, browse its tables,

@@ -1,4 +1,4 @@
-import type { FontNameIssue } from '@zplab/core/lib/customFonts';
+import type { FontNameIssue } from '@lwlabel/core/lib/customFonts';
 import type { Translations } from '../locales';
 
 /** Both font pickers answer a name issue with the same wording. */

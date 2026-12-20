@@ -1,7 +1,7 @@
 {
   "name": "lwlabel",
   "private": true,
-  "version": "0.0.45",
+  "version": "0.0.46",
   "type": "module",
   "packageManager": "pnpm@10.30.3",
   "engines": {
@@ -15,7 +15,7 @@
   },
   "scripts": {
     "dev": "vite",
-    "lwlabel": "pnpm --filter @zplab/server cli",
+    "lwlabel": "pnpm --filter @lwlabel/server cli",
     "build": "tsc -b && vite build",
     "typecheck:test": "tsc -p tsconfig.test.json --noEmit",
     "test": "vitest run",
@@ -57,7 +57,7 @@
     "@tauri-apps/plugin-opener": "^2.7.3",
     "@tauri-apps/plugin-process": "^2.4.0",
     "@tauri-apps/plugin-updater": "^2.14.1",
-    "@zplab/core": "workspace:*",
+    "@lwlabel/core": "workspace:*",
     "bwip-js": "^4.11.4",
     "fflate": "^0.8.3",
     "konva": "^10.10.0",
@@ -85,7 +85,7 @@
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.0",
     "@vitest/coverage-v8": "^5.1.1",
-    "@zplab/headless": "workspace:*",
+    "@lwlabel/headless": "workspace:*",
     "babel-plugin-react-compiler": "^1.0.0",
     "esbuild": "^0.28.2",
     "eslint": "^10.15.0",

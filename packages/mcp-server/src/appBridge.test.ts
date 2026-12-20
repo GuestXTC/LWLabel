@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, afterEach } from "vitest";
-import { DECODE_TIMEOUT_MS } from "@zplab/core/lib/loadImage";
+import { DECODE_TIMEOUT_MS } from "@lwlabel/core/lib/loadImage";
 import {
   APP_RESPONSE_TIMEOUT_MS,
   DESIGN_RESPONSE_TIMEOUT_MS,
@@ -16,7 +16,7 @@ import {
   markAppAttached,
   markAppDetached,
 } from "./appBridge";
-import { designFile } from "@zplab/headless/testing";
+import { designFile } from "@lwlabel/headless/testing";
 
 function spyStdout(): { writes: string[]; restore: () => void } {
   const writes: string[] = [];
@@ -39,8 +39,8 @@ describe("appBridge", () => {
     try {
       const pending = requestCurrentDesign();
       expect(writes).toHaveLength(1);
-      const event = JSON.parse(writes[0] ?? "{}") as { zplabEvent: string; id: number };
-      expect(event.zplabEvent).toBe("designRequest");
+      const event = JSON.parse(writes[0] ?? "{}") as { lwlabelEvent: string; id: number };
+      expect(event.lwlabelEvent).toBe("designRequest");
 
       const delivered = resolveDesignResponse({ id: event.id, designFile });
       expect(delivered).toBe(true);

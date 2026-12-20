@@ -1,9 +1,9 @@
 import { describe, it, expect } from 'vitest';
-import { importZplText } from '@zplab/core/lib/zplImportService';
-import { generateMultiPageZPL } from '@zplab/core/lib/zplGenerator';
-import { rasterFromGfa } from '@zplab/core/lib/gfaDecode';
-import type { LabelConfig } from '@zplab/core/types/LabelConfig';
-import type { LabelObject, Page } from '@zplab/core/types/Group';
+import { importZplText } from '@lwlabel/core/lib/zplImportService';
+import { generateMultiPageZPL } from '@lwlabel/core/lib/zplGenerator';
+import { rasterFromGfa } from '@lwlabel/core/lib/gfaDecode';
+import type { LabelConfig } from '@lwlabel/core/types/LabelConfig';
+import type { LabelObject, Page } from '@lwlabel/core/types/Group';
 
 const LABEL: LabelConfig = { widthMm: 100, heightMm: 60, dpmm: 8 };
 const pageOf = (zpl: string): Page => importZplText(zpl, 8).pages[0]!;

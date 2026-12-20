@@ -1,5 +1,5 @@
 import type { StateCreator } from 'zustand';
-import type { PrinterBinding } from '@zplab/core/types/PrinterBinding';
+import type { PrinterBinding } from '@lwlabel/core/types/PrinterBinding';
 import { DEFAULT_PRINT_TARGET, type PrintTarget } from '../../lib/printTarget';
 import { printerBindingLabel } from '../../lib/printerBinding';
 import { listLocalPrinters } from '../../lib/localPrint';

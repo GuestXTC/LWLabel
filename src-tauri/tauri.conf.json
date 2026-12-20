@@ -8,7 +8,7 @@
     "frontendDist": "../dist",
     "devUrl": "http://localhost:5173",
     "beforeDevCommand": "pnpm dev",
-    "beforeBuildCommand": "pnpm build && pnpm --filter @zplab/mcp-server build:sea"
+    "beforeBuildCommand": "pnpm build && pnpm --filter @lwlabel/mcp-server build:sea"
   },
   "app": {
     "windows": [
@@ -38,7 +38,7 @@
   "bundle": {
     "active": true,
     "targets": ["nsis", "app", "dmg", "appimage", "deb", "rpm"],
-    "externalBin": ["binaries/zplab-mcp"],
+    "externalBin": ["binaries/lwlabel-mcp"],
     "resources": ["resources/fonts/*"],
     "fileAssociations": [
       {

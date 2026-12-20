@@ -6,8 +6,8 @@ import {
   tlc39Code39Runs,
   tlc39MicroPdfDims,
   type BwipEngine,
-} from "@zplab/core/lib/barcodeDims";
-import type { LeafObject } from "@zplab/core/registry";
+} from "@lwlabel/core/lib/barcodeDims";
+import type { LeafObject } from "@lwlabel/core/registry";
 
 type LabelObject = LeafObject;
 
@@ -95,7 +95,7 @@ describe("tlc39 composite geometry (ZD230-measured 2026-08-03)", () => {
 
   it("scales both module widths on a horizontal resize", async () => {
     // ^BT carries two widths (w1 Code 39, w2 MicroPDF).
-    const { ObjectRegistry } = await import("@zplab/core/registry");
+    const { ObjectRegistry } = await import("@lwlabel/core/registry");
     const out = ObjectRegistry.tlc39.commitTransform!(
       tlc({}) as never,
       { sx: 2, sy: 1, snap: (v: number) => v, nodeHeight: 0, anchor: null } as never,
@@ -107,7 +107,7 @@ describe("tlc39 composite geometry (ZD230-measured 2026-08-03)", () => {
   it("reproduces every ZD230 probe raster through the import path", async () => {
     // Ink bounds from the ^IS/^HY device rasters; h1=100 accepts the known
     // 1-dot overhang drift (device 147, round(h1/5) gives 146).
-    const { parseZPL } = await import("@zplab/core/lib/zplParser");
+    const { parseZPL } = await import("@lwlabel/core/lib/zplParser");
     const probes: [zpl: string, w: number, h: number][] = [
       ["^XA^FO50,50^BTN,2,2.0,60,2,4^FD123456,SXYZ789^FS^XZ", 250, 98],
       ["^XA^FO50,50^BTN,2,2.0,100,2,4^FD123456,SXYZ789^FS^XZ", 250, 146],

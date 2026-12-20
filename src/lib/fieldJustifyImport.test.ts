@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
-import { importZplText } from "@zplab/core/lib/zplImportService";
-import { generateZPL } from "@zplab/core/lib/zplGenerator";
-import type { LabelObject } from "@zplab/core/types/Group";
+import { importZplText } from "@lwlabel/core/lib/zplImportService";
+import { generateZPL } from "@lwlabel/core/lib/zplGenerator";
+import type { LabelObject } from "@lwlabel/core/types/Group";
 
 const BASE = { widthMm: 100, heightMm: 50, dpmm: 8 };
 // Code 128 "123" at module width 2 is 68 modules wide.
@@ -152,7 +152,7 @@ describe("1D z-emit behind the emit1dZJustify gate", () => {
   });
 
   it("preflight sees the printer anchor, not the model left edge", async () => {
-    const { emittedAnchorDots } = await import("@zplab/core/lib/emittedAnchor");
+    const { emittedAnchorDots } = await import("@lwlabel/core/lib/emittedAnchor");
     const a = emittedAnchorDots(
       barcode1dR({ x: -10 }) as never,
       { label: { ...BASE, emit1dZJustify: true } } as never,
@@ -161,7 +161,7 @@ describe("1D z-emit behind the emit1dZJustify gate", () => {
   });
 
   it("preflight anchor of a non-1D R field stays the emitted model x", async () => {
-    const { emittedAnchorDots } = await import("@zplab/core/lib/emittedAnchor");
+    const { emittedAnchorDots } = await import("@lwlabel/core/lib/emittedAnchor");
     const qr = leaf("^XA^FT100,150,1^BQN,2,4^FDQA,123^FS^XZ");
     expect(qr.type).toBe("qrcode");
     const a = emittedAnchorDots(

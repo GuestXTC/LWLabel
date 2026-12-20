@@ -6,14 +6,14 @@ import {
   setupFormatBlocks,
   setupScriptLines,
 } from "./zplSetupScript";
-import { parseZPL } from "@zplab/core/lib/zplParser";
+import { parseZPL } from "@lwlabel/core/lib/zplParser";
 import { makeZ64Field } from "../test/helpers";
 import {
   MAINTENANCE_ALERT_DEFAULTS,
   MAINTENANCE_DISTANCE_MAX_BY_TYPE,
   printerProfileSchema,
   type PrinterProfile,
-} from "@zplab/core/types/PrinterProfile";
+} from "@lwlabel/core/types/PrinterProfile";
 
 const base: PrinterProfile = {};
 
@@ -717,7 +717,7 @@ describe("generateSetupScript — maintenance commands", () => {
   });
 
   it("emits ~DY for each setupFonts entry with bytes in fontCache, before ^FL", async () => {
-    const { loadFontBytes } = await import("@zplab/core/lib/fontCache");
+    const { loadFontBytes } = await import("@lwlabel/core/lib/fontCache");
     await loadFontBytes(new Uint8Array([1, 2, 3, 4]), "E:TESTSU.TTF");
     const script = generateSetupScript({
       ...base,

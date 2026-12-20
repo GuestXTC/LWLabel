@@ -4,8 +4,8 @@ import { render, cleanup, act, fireEvent } from "@testing-library/react";
 import { boxPanel } from "./box.panel";
 import { useLabelStore } from "../store/labelStore";
 import { fallbackTranslations as en } from "../locales";
-import type { BoxProps } from "@zplab/core/registry/box";
-import type { LabelObjectBase } from "@zplab/core/types/LabelObject";
+import type { BoxProps } from "@lwlabel/core/registry/box";
+import type { LabelObjectBase } from "@lwlabel/core/types/LabelObject";
 
 afterEach(cleanup);
 beforeEach(() => {

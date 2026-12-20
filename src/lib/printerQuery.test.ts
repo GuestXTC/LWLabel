@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
-import { STX, ETX } from "@zplab/core/lib/hostStatus.fixture";
+import { STX, ETX } from "@lwlabel/core/lib/hostStatus.fixture";
 import { CHUNKS_SETTLE_MS, FIRST_BYTE_MS, REPLY_DEADLINE_MS, REPLY_IDLE_MS, answered, queryPrinter, readPrinterReply } from "./printerQuery";
 
 vi.mock("./platform", () => ({ isDesktopShell: true }));

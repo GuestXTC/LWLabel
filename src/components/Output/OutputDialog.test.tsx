@@ -1,11 +1,11 @@
 // @vitest-environment jsdom
 import { describe, it, expect, afterEach, beforeEach, vi } from "vitest";
 import { cleanup, act, fireEvent } from "@testing-library/react";
-import { importZplText } from "@zplab/core/lib/zplImportService";
+import { importZplText } from "@lwlabel/core/lib/zplImportService";
 import { useLabelStore } from "../../store/labelStore";
 import { fallbackTranslations as en } from "../../locales";
 import { formatTemplate } from "../../lib/formatTemplate";
-import type { Page } from "@zplab/core/types/Group";
+import type { Page } from "@lwlabel/core/types/Group";
 import { BASE_STATE, batch, batchScope, everything, loc, printButton, showDialog } from "./OutputDialog.testkit";
 
 // The printer ways and the printer render only exist in the desktop shell.

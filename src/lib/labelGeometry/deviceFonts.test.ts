@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
-import { applyDeviceFontCase, deviceFontInkWidthDots, deviceFontMetrics } from "@zplab/core/lib/labelGeometry/deviceFonts";
-import { ZPL_BUILTIN_FONT_LETTERS, builtinFontFamily } from "@zplab/core/lib/customFonts";
+import { applyDeviceFontCase, deviceFontInkWidthDots, deviceFontMetrics } from "@lwlabel/core/lib/labelGeometry/deviceFonts";
+import { ZPL_BUILTIN_FONT_LETTERS, builtinFontFamily } from "@lwlabel/core/lib/customFonts";
 
 describe("device-font table parity", () => {
   // Metrics table and canvas-face map are keyed independently; a font in one

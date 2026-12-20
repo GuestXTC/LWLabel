@@ -1,7 +1,7 @@
 import type { ObjectTypeUi } from "./panelTypes";
 import { useLabelStore } from "../store/labelStore";
 import { pathTextStrings } from "../locales/pathTextStrings";
-import type { PathTextProps } from "@zplab/core/registry/pathText";
+import type { PathTextProps } from "@lwlabel/core/registry/pathText";
 import { inputCls, labelCls } from "./../components/ui/formStyles";
 
 const num = (v: string): number => {

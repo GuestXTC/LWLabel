@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { STX } from "@zplab/core/lib/hostStatus.fixture";
-import { parseSgdDump } from "@zplab/core/lib/sgd";
-import { ZD230_ALLCV_EXCERPT } from "@zplab/core/lib/sgd.fixture";
+import { STX } from "@lwlabel/core/lib/hostStatus.fixture";
+import { parseSgdDump } from "@lwlabel/core/lib/sgd";
+import { ZD230_ALLCV_EXCERPT } from "@lwlabel/core/lib/sgd.fixture";
 import { FIRST_BYTE_MS, REPLY_DEADLINE_MS, REPLY_IDLE_MS } from "./printerQuery";
 import { readPrinterSettings } from "./printerSettings";
 import type { ServerQueryResult } from "./serverPrint";

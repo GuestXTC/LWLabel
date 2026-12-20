@@ -1,5 +1,5 @@
 import { createContext, useContext, useState, type ReactNode } from "react";
-import { rfidPositionValue } from "@zplab/core/lib/rfidPosition";
+import { rfidPositionValue } from "@lwlabel/core/lib/rfidPosition";
 import { useLabelStore } from "../../store/labelStore";
 
 /** Physical printer regions the settings fields map onto. The illustration

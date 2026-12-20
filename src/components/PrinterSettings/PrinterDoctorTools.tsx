@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { printerReadiness } from "@zplab/core/lib/hostStatus";
+import { printerReadiness } from "@lwlabel/core/lib/hostStatus";
 import { useLabelStore } from "../../store/labelStore";
 import { buttonCls, disabledCls, inputCls, labelCls, primaryButtonCls } from "../ui/formStyles";
 import { fillDoctor, type PrinterDoctorStrings } from "../../locales/printerDoctorStrings";

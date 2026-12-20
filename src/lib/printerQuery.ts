@@ -1,5 +1,5 @@
-import { owedReplies, type AwaitedReply, type OwedReply } from "@zplab/core/lib/documentReplies";
-import { unframed } from "@zplab/core/lib/hostStatus";
+import { owedReplies, type AwaitedReply, type OwedReply } from "@lwlabel/core/lib/documentReplies";
+import { unframed } from "@lwlabel/core/lib/hostStatus";
 import { errorMessage } from "./errorMessage";
 import { printReach } from "./printReach";
 import { carriesReply, type QueryTarget } from "./printTarget";

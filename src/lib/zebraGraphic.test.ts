@@ -1,6 +1,6 @@
 import { describe, it, expect, vi } from "vitest";
 import { zlibSync } from "fflate";
-import { GF_MAX_DECODED_BYTES } from "@zplab/core/lib/zplParser/decoders/gfa";
+import { GF_MAX_DECODED_BYTES } from "@lwlabel/core/lib/zplParser/decoders/gfa";
 import { buildPrinterPreviewZpl, contentBounds, cropBitmap, decodeDyGraphic, monoToRgba, type PrinterBitmap } from "./zebraGraphic";
 import { XD5_FAR, XD5_RUN, XD5_WIDE, type MeasuredUpload } from "./zebraGraphic.fixture";
 

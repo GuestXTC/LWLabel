@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { prepareFontBytes } from "@zplab/core/lib/customFonts";
+import { prepareFontBytes } from "@lwlabel/core/lib/customFonts";
 import {
   builtinFontFamily,
   dropLegacyFontBindings,
@@ -13,9 +13,9 @@ import {
   resolvePreviewFontName,
   upsertCustomFontMapping,
   patchCustomFontMapping,
-} from "@zplab/core/lib/customFonts";
-import { loadFontFile, removeFont, EMBED_WARN_FONT_BYTES } from "@zplab/core/lib/fontCache";
-import { customFontMappingSchema } from "@zplab/core/types/LabelConfig";
+} from "@lwlabel/core/lib/customFonts";
+import { loadFontFile, removeFont, EMBED_WARN_FONT_BYTES } from "@lwlabel/core/lib/fontCache";
+import { customFontMappingSchema } from "@lwlabel/core/types/LabelConfig";
 
 describe("dropLegacyFontBindings", () => {
   it("returns undefined for undefined or empty input", () => {

@@ -9,7 +9,7 @@ import { FieldLabel, ZplCmd } from '../components/Properties/ZplCmd';
 import { Select } from '../components/ui/Select';
 import { fieldGridCols, fieldGridCell } from '../components/ui/formStyles';
 import { ShapeModeToggle } from '../components/Properties/ShapeModeToggle';
-import { LINE_DOTS_RANGE, LINE_PROP_SPECS, type LineProps, pickAngle, lineThicknessMax, lineZplCmd } from '@zplab/core/registry/line';
+import { LINE_DOTS_RANGE, LINE_PROP_SPECS, type LineProps, pickAngle, lineThicknessMax, lineZplCmd } from '@lwlabel/core/registry/line';
 
 /**
  * Quick-orientation picker.

@@ -7,7 +7,7 @@ import { fieldGridCell } from "../ui/formStyles";
 import { RegionFocus } from "./printerIllustration";
 import { commandTagCls, ZplBoundedIntInput, ZplCheckbox } from "./zplFieldPrimitives";
 import { PrintQuantityInput } from "./PrintQuantityInput";
-import { LABEL_HOME_RANGE, LABEL_SHIFT_RANGE, LABEL_TOP_RANGE } from "@zplab/core/types/LabelConfig";
+import { LABEL_HOME_RANGE, LABEL_SHIFT_RANGE, LABEL_TOP_RANGE } from "@lwlabel/core/types/LabelConfig";
 
 const cardCls = "flex flex-col gap-4 rounded-lg border border-border bg-surface-2/40 p-4";
 const headingCls = "flex items-center gap-1.5 text-[13px] font-semibold text-text";

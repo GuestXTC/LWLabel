@@ -1,5 +1,5 @@
 import { isDesktopShell } from "./platform";
-import type { MeasuredFootprint } from "@zplab/core/lib/objectBounds";
+import type { MeasuredFootprint } from "@lwlabel/core/lib/objectBounds";
 
 /** Mirrors the Rust McpStatus DTO. `available` is the build capability: false
  *  in a release shipped without the bundled sidecar. */
@@ -30,7 +30,7 @@ export function mcpConfigSnippet(port: number, token: string): string {
   return JSON.stringify(
     {
       mcpServers: {
-        zplab: {
+        lwlabel: {
           url: `http://127.0.0.1:${port}/`,
           headers: { Authorization: `Bearer ${token}` },
         },

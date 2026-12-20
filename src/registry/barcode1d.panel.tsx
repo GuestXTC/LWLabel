@@ -3,23 +3,23 @@ import type { ObjectTypeUi } from './panelTypes';
 import type { Translations } from '../locales';
 import { useT } from '../hooks/useT';
 import { useLabelStore } from '../store/labelStore';
-import { hasValidLength } from '@zplab/core/registry/contentSpec';
-import { specForObject } from '@zplab/core/registry';
+import { hasValidLength } from '@lwlabel/core/registry/contentSpec';
+import { specForObject } from '@lwlabel/core/registry';
 import { RotationSelect } from '../components/Properties/RotationSelect';
 import { NumberInput } from '../components/Properties/NumberInput';
 import { UnitNumberInput } from '../components/Properties/UnitNumberInput';
 import { ContentEditorButton } from '../components/Properties/ContentEditorButton';
-import { fieldMode, boundDefaultOrContent, fieldVariableRefs, fieldHasVariable, asLabelObject } from '@zplab/core/lib/variableField';
+import { fieldMode, boundDefaultOrContent, fieldVariableRefs, fieldHasVariable, asLabelObject } from '@lwlabel/core/lib/variableField';
 import { CheckboxRow } from '../components/Properties/CheckboxRow';
 import { HriAboveRow } from '../components/Properties/HriAboveRow';
-import { extractClockTokens } from '@zplab/core/lib/fcTemplate';
+import { extractClockTokens } from '@lwlabel/core/lib/fcTemplate';
 import { SectionCard, StaticSectionCard } from '../components/Properties/SectionCard';
 import { FieldLabel } from '../components/Properties/ZplCmd';
 import { EanInlineStatus } from '../components/Properties/EanInlineStatus';
 import { SerialModeCheckbox, SerialParts } from '../components/Properties/SerialModeSection';
-import type { EanUpcType } from '@zplab/core/lib/eanUpcValidate';
-import { BARCODE_1D_PROP_SPECS, type Barcode1DProps } from '@zplab/core/registry/barcode1d';
-import type { LabelObjectBase } from '@zplab/core/types/LabelObject';
+import type { EanUpcType } from '@lwlabel/core/lib/eanUpcValidate';
+import { BARCODE_1D_PROP_SPECS, type Barcode1DProps } from '@lwlabel/core/registry/barcode1d';
+import type { LabelObjectBase } from '@lwlabel/core/types/LabelObject';
 
 /** Per-symbology locale block: labels rendered by the panel. */
 export interface BarcodeLocale {

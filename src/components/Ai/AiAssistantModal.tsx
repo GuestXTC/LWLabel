@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { SparklesIcon, XMarkIcon } from "@heroicons/react/16/solid";
-import { getAllLeaves } from "@zplab/core/types/Group";
+import { getAllLeaves } from "@lwlabel/core/types/Group";
 import { useLabelStore } from "../../store/labelStore";
 import { loadAiConfig } from "../../lib/ai/api";
 import type { AiConfigView, AiTaskKind } from "../../lib/ai/types";

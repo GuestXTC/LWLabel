@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeEach } from "vitest";
 import { useLabelStore } from "./labelStore";
-import { applyDesignOps, type DesignDoc } from "@zplab/core/lib/designOps";
-import type { LabelObject, Page } from "@zplab/core/types/Group";
+import { applyDesignOps, type DesignDoc } from "@lwlabel/core/lib/designOps";
+import type { LabelObject, Page } from "@lwlabel/core/types/Group";
 
 const text = (id: string, content: string): LabelObject =>
   ({ id, type: "text", x: 10, y: 10, rotation: 0, props: { content, fontHeight: 30, fontWidth: 0, rotation: "N" } }) as never;

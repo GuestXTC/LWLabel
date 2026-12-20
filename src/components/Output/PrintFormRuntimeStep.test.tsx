@@ -4,8 +4,8 @@ import { render, cleanup, fireEvent } from "@testing-library/react";
 import { PrintFormRuntimeStep } from "./PrintFormRuntimeStep";
 import { useLabelStore } from "../../store/labelStore";
 import { printFormStrings } from "../../locales/printFormStrings";
-import type { Variable } from "@zplab/core/types/Variable";
-import type { PrintFormDefinition } from "@zplab/core/types/PrintForm";
+import type { Variable } from "@lwlabel/core/types/Variable";
+import type { PrintFormDefinition } from "@lwlabel/core/types/PrintForm";
 
 afterEach(cleanup);
 

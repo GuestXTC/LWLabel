@@ -25,7 +25,7 @@ describe("a field without ^FO or ^FT", () => {
 
   it.each([
     ["alone", "^XA\n^FDhello^FS\n^XZ"],
-    ["behind a command ZPLab does not recognise", "^XA\n^ZZ1,2^FDhello^FS\n^XZ"],
+    ["behind a command LWLabel does not recognise", "^XA\n^ZZ1,2^FDhello^FS\n^XZ"],
     ["behind its own font", "^XA\n^A0N,50,50^FDhello^FS\n^XZ"],
     ["behind a positioned field", "^XA\n^FO10,10^A0N,30,30^FDx^FS\n^FDhello^FS\n^XZ"],
     ["closed by ^XZ", "^XA\n^FDhello\n^XZ"],

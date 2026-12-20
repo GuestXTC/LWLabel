@@ -3,7 +3,7 @@ import { describe, it, expect, beforeEach, afterEach } from "vitest";
 import { renderHook, cleanup, fireEvent } from "@testing-library/react";
 import { useGlobalShortcuts } from "./useGlobalShortcuts";
 import { useLabelStore } from "../store/labelStore";
-import type { Page } from "@zplab/core/types/Group";
+import type { Page } from "@lwlabel/core/types/Group";
 
 afterEach(cleanup);
 

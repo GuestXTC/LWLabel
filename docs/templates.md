@@ -61,7 +61,7 @@ curl -X POST http://127.0.0.1:8811/api/v1/templates/$ID/rollback/1 \
 | 400 且提示未知字段 | 请求体带了多余键 | 按上表字段裁剪 |
 | 409 | 模板已归档还追加版本 | 先 PATCH 改回 `draft` |
 | 面板显示「未设置服务器」 | 本机没有设置地址，构建也没带默认地址 | 设置 → 应用 → 我的服务器 里填地址和令牌 |
-| 测试连接报 CORS / 无响应 | 服务器太旧，未放开桌面 WebView 的源 | 升级服务器；或给 `ZPLAB_CORS_ORIGINS` 加 `http://tauri.localhost` |
+| 测试连接报 CORS / 无响应 | 服务器太旧，未放开桌面 WebView 的源 | 升级服务器；或给 `LWLABEL_CORS_ORIGINS` 加 `http://tauri.localhost` |
 | 回滚后内容不符 | 客户端缓存了旧设计 | 重新 `GET /templates/{id}` 取正文 |
 
 回归用例：`packages/server/src/regression.v011.test.ts` 的「M1 模板闭环」两例。

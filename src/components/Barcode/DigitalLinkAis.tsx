@@ -1,8 +1,8 @@
 import { useEffect, type ReactNode } from "react";
 import { useT } from "../../hooks/useT";
 import { usePreviewBinding } from "../../store/usePreviewBinding";
-import { aiSpec } from "@zplab/core/lib/gs1";
-import { LINK_GTIN_LENGTHS, digitalLinkAddIssue, linkAis, linkAisSegments, linkGtin, linkSegmentIssue } from "@zplab/core/lib/gs1DigitalLink";
+import { aiSpec } from "@lwlabel/core/lib/gs1";
+import { LINK_GTIN_LENGTHS, digitalLinkAddIssue, linkAis, linkAisSegments, linkGtin, linkSegmentIssue } from "@lwlabel/core/lib/gs1DigitalLink";
 import { addBlockText, linkIssueText } from "./gs1Text";
 import { useGs1SegmentDraft } from "./useGs1SegmentDraft";
 import { Gs1AiPalette, type AddBlock } from "./Gs1AiPalette";

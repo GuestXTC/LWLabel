@@ -1,11 +1,11 @@
 import { describe, it, expect } from 'vitest';
-import { DEVICE_ACTION_IDS, parseZPL } from '@zplab/core/lib/zplParser';
-import { ZPL_COMMANDS, catalogEntry, commandId, commandTwinSplit } from '@zplab/core/catalog';
-import { opensImmediateCommand } from '@zplab/core/lib/zplImmediate';
-import { createParserState } from '@zplab/core/lib/zplParser/context';
-import { createLabelConfigHandlers } from '@zplab/core/lib/zplParser/handlers/labelConfig';
-import { createSetupScriptHandlers } from '@zplab/core/lib/zplParser/handlers/setupScript';
-import { createUnsupportedHandlers } from '@zplab/core/lib/zplParser/handlers/unsupported';
+import { DEVICE_ACTION_IDS, parseZPL } from '@lwlabel/core/lib/zplParser';
+import { ZPL_COMMANDS, catalogEntry, commandId, commandTwinSplit } from '@lwlabel/core/catalog';
+import { opensImmediateCommand } from '@lwlabel/core/lib/zplImmediate';
+import { createParserState } from '@lwlabel/core/lib/zplParser/context';
+import { createLabelConfigHandlers } from '@lwlabel/core/lib/zplParser/handlers/labelConfig';
+import { createSetupScriptHandlers } from '@lwlabel/core/lib/zplParser/handlers/setupScript';
+import { createUnsupportedHandlers } from '@lwlabel/core/lib/zplParser/handlers/unsupported';
 import { commandsOf, defined, parseSingle, props } from '../test/helpers';
 
 const baseline = parseSingle('^XA^XZ', 8).labelConfig;

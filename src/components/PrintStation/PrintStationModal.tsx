@@ -4,7 +4,7 @@ import {
   initialFormAnswers,
   validateFormAnswers,
   type FormAnswers,
-} from "@zplab/core/lib/printForm";
+} from "@lwlabel/core/lib/printForm";
 import { useT } from "../../hooks/useT";
 import { useDocumentQuery } from "../../hooks/useDocumentQuery";
 import { usePreflightGate } from "../../hooks/usePreflightGate";

@@ -1,7 +1,7 @@
 import { useState } from "react";
 import type { usePreviewBinding } from "../../store/usePreviewBinding";
-import { newId } from "@zplab/core/lib/ids";
-import { validateGs1SegmentResolved, validateGs1Segments, type Gs1Segment, type Gs1SetError } from "@zplab/core/lib/gs1";
+import { newId } from "@lwlabel/core/lib/ids";
+import { validateGs1SegmentResolved, validateGs1Segments, type Gs1Segment, type Gs1SetError } from "@lwlabel/core/lib/gs1";
 
 type ResolveDefaults = ReturnType<typeof usePreviewBinding>["resolveDefaults"];
 

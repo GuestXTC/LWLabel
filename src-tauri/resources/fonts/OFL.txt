@@ -1,8 +1,12 @@
 Copyright notices for the bundled SIL OFL fonts
 -----------------------------------------------
 
-Noto Sans SC / Noto Serif SC
+Noto Sans SC
 Copyright © 2014-2021 Adobe (http://www.adobe.com/).
+Noto is a trademark of Google Inc.
+
+Noto Serif SC
+Copyright © 2017-2024 Adobe (http://www.adobe.com/).
 Noto is a trademark of Google Inc.
 
 Resource Han Rounded CN
@@ -15,7 +19,7 @@ Portions Copyright (c) 2014-2021 Adobe Systems Incorporated (http://www.adobe.co
 Portions Copyright (c) 2012 Google Inc.
 
 Zhuque Fangsong
-Copyright 2023 JadeFoci
+Copyright (c) 2023, Zhejiang JadeFoci Techonology Co. LTD (https://www.jadefoci.com/)
 
 ZCOOL QingKe HuangYou
 Copyright 2018 The ZCOOL QingKe HuangYou Project Authors (https://www.github.com/googlefonts/zcool-qingke-huangyou)

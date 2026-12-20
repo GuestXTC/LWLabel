@@ -1,6 +1,6 @@
 import { isIP } from "node:net";
 import { z } from "zod";
-import { schemaToolError, type ToolError } from "@zplab/headless";
+import { schemaToolError, type ToolError } from "@lwlabel/headless";
 
 const printerSchema = z.strictObject({
   // The id is a path segment of the printer routes.

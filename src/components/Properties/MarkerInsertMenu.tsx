@@ -1,10 +1,10 @@
 import { VariableIcon } from "@heroicons/react/16/solid";
 import { ContextMenu, type MenuSection } from "../ui/ContextMenu";
-import { CLOCK_TOKEN_LABELS, clockMarkerBody, type ClockChannel } from "@zplab/core/lib/fcTemplate";
+import { CLOCK_TOKEN_LABELS, clockMarkerBody, type ClockChannel } from "@lwlabel/core/lib/fcTemplate";
 import { useT } from "../../hooks/useT";
 import { useCurrentObjects, useLabelStore } from "../../store/labelStore";
 import { useContextMenu } from "../../hooks/useContextMenu";
-import { textSourceEntries } from "@zplab/core/lib/textSource";
+import { textSourceEntries } from "@lwlabel/core/lib/textSource";
 
 /** Compact insert dropdown for builder value fields: variables flat, clock
  *  tokens per channel as submenus. Emits the marker BODY; the host field

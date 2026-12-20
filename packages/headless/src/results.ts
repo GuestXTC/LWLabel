@@ -2,8 +2,8 @@
 // the REST server documents. Nothing parses an answer with them.
 
 import { z } from "zod";
-import type { ImportReport } from "@zplab/core/lib/zplParser";
-import { labelConfigSchema } from "@zplab/core/types/LabelConfig";
+import type { ImportReport } from "@lwlabel/core/lib/zplParser";
+import { labelConfigSchema } from "@lwlabel/core/types/LabelConfig";
 import type { DesignFileJson } from "./boundary.js";
 import { boundReportSchema, warningReportSchema, type ShapeOf } from "./report.js";
 

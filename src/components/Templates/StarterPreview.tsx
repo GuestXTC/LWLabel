@@ -1,7 +1,7 @@
 import { Fragment, useId, useMemo, type ReactNode } from "react";
-import type { DesignFile } from "@zplab/core/lib/designFile";
-import type { StarterTemplate } from "@zplab/core/lib/starterTemplates";
-import { isGroup, type LabelObject } from "@zplab/core/types/Group";
+import type { DesignFile } from "@lwlabel/core/lib/designFile";
+import type { StarterTemplate } from "@lwlabel/core/lib/starterTemplates";
+import { isGroup, type LabelObject } from "@lwlabel/core/types/Group";
 
 /** Ink colour used for the miniature render; the card itself stays themed. */
 const INK = "#111827";

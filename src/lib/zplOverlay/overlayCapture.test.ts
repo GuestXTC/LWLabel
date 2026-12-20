@@ -1,8 +1,8 @@
 import { describe, it, expect } from "vitest";
-import { generateZPL } from "@zplab/core/lib/zplGenerator";
-import { overlayText, type BlockOverlay } from "@zplab/core/lib/zplOverlay/overlay";
+import { generateZPL } from "@lwlabel/core/lib/zplGenerator";
+import { overlayText, type BlockOverlay } from "@lwlabel/core/lib/zplOverlay/overlay";
 import { parseSingle } from "../../test/helpers";
-import { ObjectRegistry } from "@zplab/core/registry";
+import { ObjectRegistry } from "@lwlabel/core/registry";
 
 /** Parse with overlay capture and assert the load-bearing invariant:
  *  segment texts always concatenate back to the source. */

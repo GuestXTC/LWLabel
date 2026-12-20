@@ -1,5 +1,5 @@
-import type { LeafObject } from "@zplab/core/registry";
-import { QR_FT_MODULE_OFFSET } from "@zplab/core/lib/bwipConstants";
+import type { LeafObject } from "@lwlabel/core/registry";
+import { QR_FT_MODULE_OFFSET } from "@lwlabel/core/lib/bwipConstants";
 import {
   barcodeFtAnchorOffset,
   isBarcode,
@@ -7,9 +7,9 @@ import {
   rightAnchorBoxWidthDots,
   rightAnchorShiftDots,
   rotatedFootprint,
-} from "@zplab/core/lib/objectBounds";
-import { qrByHeight } from "@zplab/core/registry/qrcode";
-import { isAxisSwapped, objectRotation, type ZplRotation } from "@zplab/core/registry/rotation";
+} from "@lwlabel/core/lib/objectBounds";
+import { qrByHeight } from "@lwlabel/core/registry/qrcode";
+import { isAxisSwapped, objectRotation, type ZplRotation } from "@lwlabel/core/registry/rotation";
 import { getMeasuredSnapshot } from "../../lib/measuredBoundsCache";
 
 /** Cached upright (unrotated) bar-rect size + HRI zone offsets (dots). Falls

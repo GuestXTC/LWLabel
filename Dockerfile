@@ -20,24 +20,24 @@ FROM deps AS designer
 RUN VITE_SERVER_API_URL=/api/v1 pnpm exec vite build
 
 FROM deps AS server-bundle
-RUN pnpm --filter @zplab/server build:bundle
+RUN pnpm --filter @lwlabel/server build:bundle
 
 FROM node:24-alpine AS server
 WORKDIR /app
-COPY --from=server-bundle /app/packages/server/dist-sea/zplab-server.cjs ./zplab-server.cjs
+COPY --from=server-bundle /app/packages/server/dist-sea/lwlabel-server.cjs ./lwlabel-server.cjs
 COPY --from=server-bundle /app/LICENSE /app/THIRD-PARTY-LICENSES.md ./
 COPY --from=designer /app/dist ./designer
 # The template library and print log are a SQLite file, and the process runs as node, so give it a writable home.
 RUN mkdir -p /app/data && chown node:node /app/data
-ENV ZPLAB_HOST=0.0.0.0 ZPLAB_PORT=8787 ZPLAB_DESIGNER_DIR=/app/designer ZPLAB_DB=/app/data/zplab.db
+ENV LWLABEL_HOST=0.0.0.0 LWLABEL_PORT=8787 LWLABEL_DESIGNER_DIR=/app/designer LWLABEL_DB=/app/data/lwlabel.db
 EXPOSE 8787
 USER node
 # A one-second start does not need the default 30 s probe interval.
-HEALTHCHECK --interval=10s --timeout=3s --start-period=5s CMD wget -qO- "http://127.0.0.1:${ZPLAB_PORT}/api/v1/health"
-CMD ["node", "zplab-server.cjs"]
+HEALTHCHECK --interval=10s --timeout=3s --start-period=5s CMD wget -qO- "http://127.0.0.1:${LWLABEL_PORT}/api/v1/health"
+CMD ["node", "lwlabel-server.cjs"]
 
 # Last stage, so a build without --target still yields the designer.
 FROM nginxinc/nginx-unprivileged:1.31-alpine-slim AS web
 COPY docker/nginx.conf /etc/nginx/conf.d/default.conf
 # Own root so the served directory holds only the app's files.
-COPY --from=build /app/dist /srv/zplab
+COPY --from=build /app/dist /srv/lwlabel

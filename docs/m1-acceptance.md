@@ -1,7 +1,7 @@
 # M1 验收记录：模板库闭环
 
 - 日期：2026-12-11
-- 版本：`0.11.0-m1`（`ZPLAB_VERSION`）
+- 版本：`0.11.0-m1`（`LWLABEL_VERSION`）
 - 环境：Windows 11，Node v22.23.2，真实 HTTP 服务 `127.0.0.1:8799`，SQLite 文件库
 - 分支：`feature/v0.11-templates`
 - 验收口径（见 `v0.11-plan.md` T1.5 / T1.6）：新建 → 改（v2）→ 回滚 → 四步有记录
@@ -36,8 +36,8 @@ M1 闭环成立：版本链完整、回滚 byte-level 一致、发布状态可�
 
 ```powershell
 cd packages/server
-$env:ZPLAB_TOKEN='accept-token-2026'; $env:ZPLAB_PORT='8799'
-$env:ZPLAB_DB='<临时库路径>.db'; $env:ZPLAB_VERSION='0.11.0-m1'
+$env:LWLABEL_TOKEN='accept-token-2026'; $env:LWLABEL_PORT='8799'
+$env:LWLABEL_DB='<临时库路径>.db'; $env:LWLABEL_VERSION='0.11.0-m1'
 pnpm start
 # 另开终端按上表顺序发请求；库记录用 node:sqlite 读 template_versions
 ```

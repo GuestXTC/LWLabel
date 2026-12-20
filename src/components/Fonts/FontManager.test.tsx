@@ -3,10 +3,10 @@ import { describe, it, expect, afterEach, beforeEach } from "vitest";
 import { render, cleanup, fireEvent, act, within } from "@testing-library/react";
 import { FontManager } from "./FontManager";
 import { useLabelStore, forgetHistoryUsing } from "../../store/labelStore";
-import { cachedFontPath, getAllFonts, loadFontBytes, removeFont } from "@zplab/core/lib/fontCache";
-import { withoutSetupEntry } from "@zplab/core/lib/setupEntries";
-import { serializeDesign } from "@zplab/core/lib/designFile";
-import type { LabelObject } from "@zplab/core/types/Group";
+import { cachedFontPath, getAllFonts, loadFontBytes, removeFont } from "@lwlabel/core/lib/fontCache";
+import { withoutSetupEntry } from "@lwlabel/core/lib/setupEntries";
+import { serializeDesign } from "@lwlabel/core/lib/designFile";
+import type { LabelObject } from "@lwlabel/core/types/Group";
 import { fallbackTranslations as en } from "../../locales";
 
 const text = (printerFontName: string): LabelObject =>

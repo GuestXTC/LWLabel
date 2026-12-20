@@ -1,4 +1,4 @@
-import { getEntry } from "@zplab/core/registry";
+import { getEntry } from "@lwlabel/core/registry";
 
 export const TEMPLATE_SCHEMA_VERSION = 1 as const;
 

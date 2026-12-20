@@ -1,8 +1,8 @@
 import { describe, it, expect, beforeEach } from "vitest";
-import { generateMultiPageZPL } from "@zplab/core/lib/zplGenerator";
+import { generateMultiPageZPL } from "@lwlabel/core/lib/zplGenerator";
 import { finishZplExport } from "./exportZpl";
 import { useLabelStore } from "../store/labelStore";
-import type { Page } from "@zplab/core/types/Group";
+import type { Page } from "@lwlabel/core/types/Group";
 
 const label = { widthMm: 70, heightMm: 40, dpmm: 8 };
 const pages: Page[] = [
@@ -21,9 +21,9 @@ beforeEach(() => useLabelStore.setState({ keepExportMetadata: false }));
 describe("finishZplExport", () => {
   it("strips the label-meta and QR sidecars by default, keeping the printed fields", () => {
     const full = generateMultiPageZPL(label, pages);
-    expect(full).toContain("^FXZPLab:");
+    expect(full).toContain("^FXLWLabel:");
     const out = finishZplExport(full);
-    expect(out).not.toContain("ZPLab:");
+    expect(out).not.toContain("LWLabel:");
     expect(out).toContain("^GFA");
     expect(out).toContain("^PW560");
   });

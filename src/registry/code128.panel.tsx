@@ -1,6 +1,6 @@
 import { createBarcode1DPanel } from './barcode1d.panel';
-import type { Code128Props } from '@zplab/core/registry/code128';
-import { gs1EnablePatch } from '@zplab/core/registry/gs1FieldSpec';
+import type { Code128Props } from '@lwlabel/core/registry/code128';
+import { gs1EnablePatch } from '@lwlabel/core/registry/gs1FieldSpec';
 import { Gs1BuilderButton } from './gs1PanelControls';
 import { CheckboxRow } from '../components/Properties/CheckboxRow';
 

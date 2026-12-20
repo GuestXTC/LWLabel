@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import type { Socket } from "node:net";
-import { demoLabel, designFile } from "@zplab/headless/testing";
+import { demoLabel, designFile } from "@lwlabel/headless/testing";
 import { createApp } from "./app.js";
 import { openDb } from "./db.js";
 import type { Printer } from "./printers.js";

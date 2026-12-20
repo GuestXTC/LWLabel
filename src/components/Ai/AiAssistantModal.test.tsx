@@ -6,7 +6,7 @@ import { aiStrings } from "../../locales/aiStrings";
 import { useLabelStore } from "../../store/labelStore";
 import type { AiConfigView } from "../../lib/ai/types";
 import type { AiRunResult } from "../../lib/ai/engine";
-import type { LabelObject } from "@zplab/core/types/Group";
+import type { LabelObject } from "@lwlabel/core/types/Group";
 
 const api = vi.hoisted(() => ({ loadAiConfig: vi.fn() }));
 const engine = vi.hoisted(() => ({

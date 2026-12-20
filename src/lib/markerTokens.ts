@@ -1,7 +1,7 @@
-import { CLOCK_TOKEN_LABELS } from "@zplab/core/lib/fcTemplate";
-import { CLOCK_BODY_RE } from "@zplab/core/types/clockMarker";
-import { isControlBody } from "@zplab/core/types/controlKey";
-import { markerRe } from "@zplab/core/types/Variable";
+import { CLOCK_TOKEN_LABELS } from "@lwlabel/core/lib/fcTemplate";
+import { CLOCK_BODY_RE } from "@lwlabel/core/types/clockMarker";
+import { isControlBody } from "@lwlabel/core/types/controlKey";
+import { markerRe } from "@lwlabel/core/types/Variable";
 
 /** Segment kinds the content editor's colour-mirror layer renders. */
 export type MarkerSegment =

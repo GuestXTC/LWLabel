@@ -9,7 +9,7 @@ import {
   tableSize,
   type CellAlign,
 } from "../../lib/tableLayout";
-import type { TableProps, TableMergeRect } from "@zplab/core/registry/table";
+import type { TableProps, TableMergeRect } from "@lwlabel/core/registry/table";
 import { objectEditorStrings } from "../../locales/objectEditorStrings";
 import { useLabelStore } from "../../store/labelStore";
 

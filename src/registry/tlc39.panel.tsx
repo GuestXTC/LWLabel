@@ -6,7 +6,7 @@ import { NumberInput } from "../components/Properties/NumberInput";
 import { UnitNumberInput } from "../components/Properties/UnitNumberInput";
 import { SectionCard, StaticSectionCard } from "../components/Properties/SectionCard";
 import { fieldGridCols, fieldGridCell } from "../components/ui/formStyles";
-import { TLC39_PROP_SPECS, type Tlc39Props } from '@zplab/core/registry/tlc39';
+import { TLC39_PROP_SPECS, type Tlc39Props } from '@lwlabel/core/registry/tlc39';
 
 export const tlc39Panel: ObjectTypeUi<Tlc39Props> = {
   PropertiesPanel: ({ obj, onChange }) => {

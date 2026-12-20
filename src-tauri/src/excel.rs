@@ -188,7 +188,7 @@ mod tests {
 
   #[test]
   fn oversize_files_are_rejected_before_parsing() {
-    let dir = std::env::temp_dir().join("zplab-excel-size");
+    let dir = std::env::temp_dir().join("lwlabel-excel-size");
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(&dir).unwrap();
     let small = dir.join("small.bin");
@@ -201,7 +201,7 @@ mod tests {
   #[test]
   fn a_normal_zip_workbook_passes_the_expansion_guard() {
     use std::io::Write;
-    let dir = std::env::temp_dir().join("zplab-excel-zip");
+    let dir = std::env::temp_dir().join("lwlabel-excel-zip");
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(&dir).unwrap();
     let p = dir.join("small.xlsx");

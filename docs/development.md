@@ -14,9 +14,9 @@
 ## Architecture
 
 - `packages/core`: domain logic, parser and generator, no React
-- `packages/headless`: the validate, import, export and patch facade over `@zplab/core`, without node or MCP imports
-- `packages/mcp-server`: the MCP server over `@zplab/headless`
-- `packages/server`: the REST server over `@zplab/headless`
+- `packages/headless`: the validate, import, export and patch facade over `@lwlabel/core`, without node or MCP imports
+- `packages/mcp-server`: the MCP server over `@lwlabel/headless`
+- `packages/server`: the REST server over `@lwlabel/headless`
 - `src/`: the React app, with `lib` helpers, `store` UI state and `components`
 - `src-tauri/`: the desktop shell
 

@@ -1,6 +1,6 @@
-import { decodeZb64Lz77 } from "@zplab/core/lib/zb64Lz77";
-import { crc16Xmodem } from "@zplab/core/lib/zplParser/decoders/crc";
-import { tryInflateZlib } from "@zplab/core/lib/zplParser/decoders/gfa";
+import { decodeZb64Lz77 } from "@lwlabel/core/lib/zb64Lz77";
+import { crc16Xmodem } from "@lwlabel/core/lib/zplParser/decoders/crc";
+import { tryInflateZlib } from "@lwlabel/core/lib/zplParser/decoders/gfa";
 
 /** A monochrome bitmap uploaded from a Zebra printer: raw GRF rows (1 bit per
  *  pixel, MSB-first, 1 = black) plus the pixel dimensions. */

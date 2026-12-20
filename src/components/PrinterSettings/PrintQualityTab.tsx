@@ -1,7 +1,7 @@
 import { useT } from "../../hooks/useT";
 import { useLabelStore } from "../../store/labelStore";
-import { DARKNESS_INSTANT_RANGE, DARKNESS_PERMANENT_RANGE, MU_DPI_VALUES, PRINT_ORIENTATION_VALUES, SPEED_RANGE, composeMuResampling, type MuDpi, type PrintOrientation } from "@zplab/core/types/LabelConfig";
-import { HEAD_TEST_INTERVAL_RANGE, TEAR_OFF_ADJUST_RANGE } from "@zplab/core/types/PrinterProfile";
+import { DARKNESS_INSTANT_RANGE, DARKNESS_PERMANENT_RANGE, MU_DPI_VALUES, PRINT_ORIENTATION_VALUES, SPEED_RANGE, composeMuResampling, type MuDpi, type PrintOrientation } from "@lwlabel/core/types/LabelConfig";
+import { HEAD_TEST_INTERVAL_RANGE, TEAR_OFF_ADJUST_RANGE } from "@lwlabel/core/types/PrinterProfile";
 import { RegionFocus } from "./printerIllustration";
 import {
   BoundedIntControl,

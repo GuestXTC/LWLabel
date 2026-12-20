@@ -6,7 +6,7 @@ import { describe, it, expect, beforeEach, afterEach } from "vitest";
 import { render, cleanup, act } from "@testing-library/react";
 import { ZPLOutput } from "./ZPLOutput";
 import { useLabelStore } from "../../store/labelStore";
-import type { LabelObject, Page } from "@zplab/core/types/Group";
+import type { LabelObject, Page } from "@lwlabel/core/types/Group";
 
 afterEach(cleanup);
 

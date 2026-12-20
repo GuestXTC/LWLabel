@@ -1,4 +1,4 @@
-import { isGroup, type LabelObject, type Page } from '@zplab/core/types/Group';
+import { isGroup, type LabelObject, type Page } from '@lwlabel/core/types/Group';
 
 // Typing into a number field (or dragging an object) fires one store set per
 // keystroke, and zundo recorded every one of them: a single "12.5 → 125"

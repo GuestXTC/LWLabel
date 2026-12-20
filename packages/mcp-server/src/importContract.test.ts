@@ -2,14 +2,14 @@ import { readdirSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, it, expect } from "vitest";
-import { importSpecs } from "@zplab/headless/testing";
+import { importSpecs } from "@lwlabel/headless/testing";
 
 // The sidecar consumes the headless facade, core and its declared runtime
 // deps; the allowlist makes adding a dependency as deliberate as in package.json.
 const ALLOWED = [
   /^\.\//,
-  /^@zplab\/core\//,
-  /^@zplab\/headless(\/testing)?$/,
+  /^@lwlabel\/core\//,
+  /^@lwlabel\/headless(\/testing)?$/,
   /^node:/,
   /^zod$/,
   /^@modelcontextprotocol\/sdk\//,

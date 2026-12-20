@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type RefObject } from 'react';
-import { hasEditorLoss } from '@zplab/core/lib/editorStateDiff';
-import { prepareSourceApply } from '@zplab/core/lib/zplSourceEdit';
-import type { SourceApplyOk } from '@zplab/core/lib/zplSourceEdit';
+import { hasEditorLoss } from '@lwlabel/core/lib/editorStateDiff';
+import { prepareSourceApply } from '@lwlabel/core/lib/zplSourceEdit';
+import type { SourceApplyOk } from '@lwlabel/core/lib/zplSourceEdit';
 import { sourceRefusalText, type SourceRefusal } from '../../lib/sourceEditText';
 import {
   useLabelStore,

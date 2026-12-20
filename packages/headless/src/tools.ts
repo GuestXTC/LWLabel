@@ -1,18 +1,18 @@
-import { describePropDomain, type PropSpec } from "@zplab/core/types/propSpec";
+import { describePropDomain, type PropSpec } from "@lwlabel/core/types/propSpec";
 import { z } from "zod";
 import {
   serializeDesign,
-} from "@zplab/core/lib/designFile";
-import { generateBatchZpl, generateMultiPageZPL } from "@zplab/core/lib/zplGenerator";
-import { contestedFormatKeys, recallOnlyPath } from "@zplab/core/lib/storedFormat";
-import { pageLabelConfig } from "@zplab/core/types/Group";
-import { boundColumnIndex } from "@zplab/core/lib/variableBinding";
-import { isRecallableFormatPath, parseStoragePath, recallKeys, storageKey } from "@zplab/core/lib/storagePath";
-import { zplForExport } from "@zplab/core/lib/zplLabelMeta";
-import { importZplText, type ZplImportResult } from "@zplab/core/lib/zplImportService";
-import type { ImportReport } from "@zplab/core/lib/zplParser";
-import { ObjectRegistry } from "@zplab/core/registry";
-import type { Dpmm, LabelConfig } from "@zplab/core/types/LabelConfig";
+} from "@lwlabel/core/lib/designFile";
+import { generateBatchZpl, generateMultiPageZPL } from "@lwlabel/core/lib/zplGenerator";
+import { contestedFormatKeys, recallOnlyPath } from "@lwlabel/core/lib/storedFormat";
+import { pageLabelConfig } from "@lwlabel/core/types/Group";
+import { boundColumnIndex } from "@lwlabel/core/lib/variableBinding";
+import { isRecallableFormatPath, parseStoragePath, recallKeys, storageKey } from "@lwlabel/core/lib/storagePath";
+import { zplForExport } from "@lwlabel/core/lib/zplLabelMeta";
+import { importZplText, type ZplImportResult } from "@lwlabel/core/lib/zplImportService";
+import type { ImportReport } from "@lwlabel/core/lib/zplParser";
+import { ObjectRegistry } from "@lwlabel/core/registry";
+import type { Dpmm, LabelConfig } from "@lwlabel/core/types/LabelConfig";
 
 import { buildObjects, buildVariables, dpmmSchema, pagesSizeError, parseEnvelope, typeIssues, unknownPropNotes, propIssues, type DesignFileJson, type ToolError, type CreateDraftInput, PROP_SUMMARIES } from "./boundary.js";
 import { boundReport, warningReport } from "./report.js";

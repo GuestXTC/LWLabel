@@ -1,4 +1,4 @@
-import { dotsToUnit, unitLabel, type Unit } from "@zplab/core/lib/units";
+import { dotsToUnit, unitLabel, type Unit } from "@lwlabel/core/lib/units";
 import { rulerReadingDots, type RulerAxis } from "./rulerGeometry";
 
 export interface GuideAxis extends RulerAxis {

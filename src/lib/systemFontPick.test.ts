@@ -52,7 +52,7 @@ describe('curatedSystemFonts', () => {
   it('内置字体用英文名，其它用字族名', () => {
     expect(fontDisplayName(font('Noto Sans SC', 'Medium', 'NotoSansSC-Medium.ttf', true))).toBe('Noto Sans SC Medium');
     expect(fontDisplayName(font('Resource Han Rounded CN', 'Bold', 'ResourceHanRoundedCN-Bold.ttf', true))).toBe('Resource Han Rounded CN Bold');
-    expect(fontDisplayName(font('Glow Sans SC', 'Medium', 'GlowSansSC-Normal-Medium.ttf', true))).toBe('Glow Sans SC Medium');
+    expect(fontDisplayName(font('Sarasa Mono SC', 'Regular', 'SarasaMonoSC-Regular.ttf', true))).toBe('Sarasa Mono SC');
     expect(fontDisplayName(font('Zhuque Fangsong (technical preview)', 'Regular', 'ZhuqueFangsong-Regular.ttf', true))).toBe('Zhuque Fangsong Regular');
     expect(fontDisplayName(font('ZCOOL QingKe HuangYou', 'Regular', 'ZCOOLQingKeHuangYou-Regular.ttf', true))).toBe('ZCOOL QingKe HuangYou');
     expect(fontDisplayName(font('Arial', 'Regular', 'arial.ttf'))).toBe('Arial');

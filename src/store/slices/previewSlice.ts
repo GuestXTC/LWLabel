@@ -5,7 +5,7 @@ import {
   printerRenderDims,
   type PrinterRenderDims,
 } from '../../lib/printerPreview';
-import { buildActiveRow } from '@zplab/core/lib/variableBinding';
+import { buildActiveRow } from '@lwlabel/core/lib/variableBinding';
 import { printerFailureMessage } from '../../lib/printerQuery';
 import { queryTargetKey, resolveQueryTarget, type QueryTarget } from '../../lib/printTarget';
 import { buildPreviewZpl } from '../../lib/printPreview';

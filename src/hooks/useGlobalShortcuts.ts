@@ -4,7 +4,7 @@ import { nextRotation } from "../components/Canvas/rotationGeometry";
 import { isCanvasGestureActive } from "../components/Canvas/canvasGesture";
 import { isEditableTarget, isModalOpen } from "../lib/dom";
 import { shortcutLetter } from "../lib/kbd";
-import { actionFor, type ShortcutAction } from "@zplab/core/lib/shortcuts";
+import { actionFor, type ShortcutAction } from "@lwlabel/core/lib/shortcuts";
 
 export function useGlobalShortcuts() {
   const duplicateSelectedObjects = useLabelStore((s) => s.duplicateSelectedObjects);

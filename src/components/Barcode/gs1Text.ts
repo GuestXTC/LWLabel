@@ -1,7 +1,7 @@
 import type { Translations } from "../../locales";
-import { aiSpec, gs1AddBlockReason, type Gs1SetError } from "@zplab/core/lib/gs1";
-import type { DigitalLinkIssue } from "@zplab/core/lib/gs1DigitalLink";
-import type { ContentFieldIssue } from "@zplab/core/lib/typedContent";
+import { aiSpec, gs1AddBlockReason, type Gs1SetError } from "@lwlabel/core/lib/gs1";
+import type { DigitalLinkIssue } from "@lwlabel/core/lib/gs1DigitalLink";
+import type { ContentFieldIssue } from "@lwlabel/core/lib/typedContent";
 
 export type Gs1BuilderStrings = Translations["gs1builder"];
 

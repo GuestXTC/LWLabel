@@ -1,10 +1,10 @@
 import type { StateCreator, StoreMutatorIdentifier } from 'zustand';
-import { isGroup, type LabelObject, type Page } from '@zplab/core/types/Group';
-import { emitsFieldJustify } from '@zplab/core/registry';
-import { extractTemplateRefs } from '@zplab/core/lib/fnTemplate';
-import { formulaRefs } from '@zplab/core/lib/formula';
-import { textSourcesOf } from '@zplab/core/lib/textSource';
-import { isExpressionVariable, type Variable } from '@zplab/core/types/Variable';
+import { isGroup, type LabelObject, type Page } from '@lwlabel/core/types/Group';
+import { emitsFieldJustify } from '@lwlabel/core/registry';
+import { extractTemplateRefs } from '@lwlabel/core/lib/fnTemplate';
+import { formulaRefs } from '@lwlabel/core/lib/formula';
+import { textSourcesOf } from '@lwlabel/core/lib/textSource';
+import { isExpressionVariable, type Variable } from '@lwlabel/core/types/Variable';
 import { EMIT_AFFECTING_KEYS, NON_EMITTING_PROP_KEYS } from './labelStore.internals';
 
 // Centralizes round-trip dirty-tracking that was otherwise scattered across every

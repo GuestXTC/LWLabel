@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
-import { parseZPL, type ImportFindingKind } from '@zplab/core/lib/zplParser';
-import { getObjectStringContent } from '@zplab/core/lib/variableBinding';
-import { blockOverlaySchema } from '@zplab/core/lib/zplOverlay/overlay';
+import { parseZPL, type ImportFindingKind } from '@lwlabel/core/lib/zplParser';
+import { getObjectStringContent } from '@lwlabel/core/lib/variableBinding';
+import { blockOverlaySchema } from '@lwlabel/core/lib/zplOverlay/overlay';
 import { commandsOf, defined, findingsOf, parseSingle, serialOf } from '../test/helpers';
 
 // ZD230-measured (2026-09-09): a field's content since ^FO/^FT is discarded

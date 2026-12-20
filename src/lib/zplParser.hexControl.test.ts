@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
-import { parseZPL } from '@zplab/core/lib/zplParser';
-import { importZplText } from '@zplab/core/lib/zplImportService';
-import { getObjectStringContent } from '@zplab/core/lib/variableBinding';
+import { parseZPL } from '@lwlabel/core/lib/zplParser';
+import { importZplText } from '@lwlabel/core/lib/zplImportService';
+import { getObjectStringContent } from '@lwlabel/core/lib/variableBinding';
 import { defined, findingsOf, parseSingle } from '../test/helpers';
 
 // ZD230-measured (2026-09-13/14): a ^FH-decoded 00, 0A, 0C or 0D ends the printed text of a

@@ -1,5 +1,5 @@
-import type { ImportFinding } from '@zplab/core/lib/importReport';
-import type { SetupCommandChoice } from '@zplab/core/lib/zplImportService';
+import type { ImportFinding } from '@lwlabel/core/lib/importReport';
+import type { SetupCommandChoice } from '@lwlabel/core/lib/zplImportService';
 import { useT } from '../../hooks/useT';
 import { formatTemplate } from '../../lib/formatTemplate';
 import { FindingRow } from './ImportSummary';

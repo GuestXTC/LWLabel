@@ -1,5 +1,5 @@
 import { XMarkIcon } from '@heroicons/react/16/solid';
-import type { SourceApplyOk } from '@zplab/core/lib/zplSourceEdit';
+import type { SourceApplyOk } from '@lwlabel/core/lib/zplSourceEdit';
 import { DialogShell } from '../ui/DialogShell';
 import { ImportSummaryBody } from './ImportSummary';
 import { describeEditorLoss } from '../../lib/importReport';

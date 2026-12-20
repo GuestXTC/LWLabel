@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { computeOverlaps, leafBoxesDots } from "@zplab/core/lib/objectOverlap";
-import type { ObjectBoundsCtx } from "@zplab/core/lib/objectBounds";
-import type { PageLabel } from "@zplab/core/types/LabelConfig";
-import type { LeafObject } from "@zplab/core/registry";
+import { computeOverlaps, leafBoxesDots } from "@lwlabel/core/lib/objectOverlap";
+import type { ObjectBoundsCtx } from "@lwlabel/core/lib/objectBounds";
+import type { PageLabel } from "@lwlabel/core/types/LabelConfig";
+import type { LeafObject } from "@lwlabel/core/registry";
 
 const label = { widthMm: 100, heightMm: 50, dpmm: 8 } as PageLabel;
 const ctx: ObjectBoundsCtx = { label };

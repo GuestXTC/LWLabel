@@ -1,1 +1,1 @@
-export { errorMessage } from "@zplab/core/lib/errorMessage";
+export { errorMessage } from "@lwlabel/core/lib/errorMessage";

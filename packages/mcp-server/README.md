@@ -1,4 +1,4 @@
-# @zplab/mcp-server
+# @lwlabel/mcp-server
 
 An MCP server that lets an assistant build LWLabel label drafts and turn them into ZPL.
 
@@ -26,14 +26,14 @@ over 256 KB is rejected (`ok: false`).
 ## Run
 
 ```
-pnpm --filter @zplab/mcp-server exec tsx src/index.ts
+pnpm --filter @lwlabel/mcp-server exec tsx src/index.ts
 ```
 
 Default transport is stdio. Passing `--http` serves the Streamable HTTP transport
 instead, bound to `127.0.0.1` only:
 
 ```
-pnpm --filter @zplab/mcp-server exec tsx src/index.ts --http --port 4923 --token <token>
+pnpm --filter @lwlabel/mcp-server exec tsx src/index.ts --http --port 4923 --token <token>
 ```
 
 `--port` and `--token` are both required with `--http`. Every request must carry
@@ -47,9 +47,9 @@ Most MCP clients (Claude Desktop and others) accept this `mcpServers` shape:
 ```json
 {
   "mcpServers": {
-    "zplab": {
+    "lwlabel": {
       "command": "pnpm",
-      "args": ["--filter", "@zplab/mcp-server", "exec", "tsx", "src/index.ts"],
+      "args": ["--filter", "@lwlabel/mcp-server", "exec", "tsx", "src/index.ts"],
       "cwd": "/path/to/zpl_label_designer"
     }
   }

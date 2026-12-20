@@ -5,8 +5,8 @@ import { PrinterObjectActions, PrinterStorageBar } from "./PrinterStorage";
 import { useLabelStore } from "../../store/labelStore";
 import { DEFAULT_PRINT_TARGET } from "../../lib/printTarget";
 import { fallbackTranslations as en } from "../../locales";
-import type { HostObject } from "@zplab/core/lib/hostDirectory";
-import type { StoredObjectOrigin } from "@zplab/core/lib/storedObjectOrigins";
+import type { HostObject } from "@lwlabel/core/lib/hostDirectory";
+import type { StoredObjectOrigin } from "@lwlabel/core/lib/storedObjectOrigins";
 import type * as PrinterObjects from "../../lib/printerObjects";
 
 const readPrinterObjects = vi.fn();

@@ -41,7 +41,7 @@ import type { PreflightReport } from "../../lib/preflightApi";
 import { applyAutoFixes, autoFixableIssues } from "../../lib/preflightFix";
 import type { LocalChannel } from "../../lib/printChannel";
 import { PrintFormRuntimeStep } from "./PrintFormRuntimeStep";
-import { planImpositionRun, type ImpositionRequest } from "@zplab/core/lib/imposition";
+import { planImpositionRun, type ImpositionRequest } from "@lwlabel/core/lib/imposition";
 import { impositionStrings } from "../../locales/impositionStrings";
 
 type SheetPreset = "a4p" | "a4l" | "a3p" | "letter" | "custom";

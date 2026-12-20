@@ -3,7 +3,7 @@ import { describe, it, expect, afterEach, beforeEach } from "vitest";
 import { render, cleanup, fireEvent, act, within } from "@testing-library/react";
 import { StoredFontsTab } from "./StoredFontsTab";
 import { useLabelStore } from "../../store/labelStore";
-import { getAllFonts, loadFontBytes, removeFont } from "@zplab/core/lib/fontCache";
+import { getAllFonts, loadFontBytes, removeFont } from "@lwlabel/core/lib/fontCache";
 import { fallbackTranslations as en } from "../../locales";
 
 beforeEach(async () => {

@@ -1,5 +1,5 @@
 import { useEffect, useMemo } from "react";
-import type { LabelObject } from "@zplab/core/types/Group";
+import type { LabelObject } from "@lwlabel/core/types/Group";
 import { rasterizePathText } from "../../lib/pathTextRaster";
 import { useLabelStore } from "../../store/labelStore";
 

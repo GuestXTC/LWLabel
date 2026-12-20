@@ -20,7 +20,7 @@ import {
   validateDraft,
   validateZpl,
   zplInputShape,
-} from "@zplab/headless";
+} from "@lwlabel/headless";
 
 export interface BuildServerOptions {
   /** This transport can reach a desktop window. HTTP only: the app tools talk
@@ -81,7 +81,7 @@ export const SERVER_INSTRUCTIONS =
 export function buildServer(options: BuildServerOptions = {}): McpServer {
   // Display identity the MCP client shows; matches the config-snippet key.
   const server = new McpServer(
-    { name: "zplab", version: "0.0.0" },
+    { name: "lwlabel", version: "0.0.0" },
     {
       instructions:
         options.hosted === true

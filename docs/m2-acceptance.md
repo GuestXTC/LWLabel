@@ -33,9 +33,9 @@
 
 ```powershell
 cd packages/server
-$env:ZPLAB_TOKEN='accept-token-2026'; $env:ZPLAB_PORT='8801'
-$env:ZPLAB_DB='<临时库路径>.db'; $env:ZPLAB_VERSION='0.11.0-m2'
-$env:ZPLAB_PRINTERS='[{"id":"p1","name":"Dead queue","host":"127.0.0.1","port":9}]'
+$env:LWLABEL_TOKEN='accept-token-2026'; $env:LWLABEL_PORT='8801'
+$env:LWLABEL_DB='<临时库路径>.db'; $env:LWLABEL_VERSION='0.11.0-m2'
+$env:LWLABEL_PRINTERS='[{"id":"p1","name":"Dead queue","host":"127.0.0.1","port":9}]'
 pnpm start
 # 另开终端按上表顺序发请求
 ```

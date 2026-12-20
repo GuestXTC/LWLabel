@@ -1,11 +1,11 @@
-import type { LeafObject } from "@zplab/core/registry";
-import { getEntry, SHAPE_PRIMITIVE_TYPES } from "@zplab/core/registry";
+import type { LeafObject } from "@lwlabel/core/registry";
+import { getEntry, SHAPE_PRIMITIVE_TYPES } from "@lwlabel/core/registry";
 import {
   isRightAnchoredField,
   rightAnchorBoxWidthDots,
   rightAnchorShiftDots,
   type BoundingBoxDots,
-} from "@zplab/core/lib/objectBounds";
+} from "@lwlabel/core/lib/objectBounds";
 import { makeFree } from "./lineConstrain";
 
 export interface MultiResizeChange {

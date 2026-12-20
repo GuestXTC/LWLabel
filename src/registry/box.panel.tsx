@@ -8,11 +8,11 @@ import { FieldLabel, ZplCmd } from '../components/Properties/ZplCmd';
 import { Select } from '../components/ui/Select';
 import { fieldGridCols, fieldGridCell } from '../components/ui/formStyles';
 import { ShapeModeToggle } from '../components/Properties/ShapeModeToggle';
-import { BOX_PROP_SPECS, type BoxProps } from '@zplab/core/registry/box';
-import { boxCornerRadii } from '@zplab/core/lib/shapeGeometry';
-import { editBounds } from '@zplab/core/types/propSpec';
-import { effectiveDpmm } from '@zplab/core/types/LabelConfig';
-import { dotsToUnit, unitLabel } from '@zplab/core/lib/units';
+import { BOX_PROP_SPECS, type BoxProps } from '@lwlabel/core/registry/box';
+import { boxCornerRadii } from '@lwlabel/core/lib/shapeGeometry';
+import { editBounds } from '@lwlabel/core/types/propSpec';
+import { effectiveDpmm } from '@lwlabel/core/types/LabelConfig';
+import { dotsToUnit, unitLabel } from '@lwlabel/core/lib/units';
 import { currentPageLabel } from '../store/labelStore.selectors';
 
 const ROUNDING_BOUNDS = editBounds(BOX_PROP_SPECS.rounding);

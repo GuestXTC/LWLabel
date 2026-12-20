@@ -1,4 +1,4 @@
-import { DPMM_VALUES, type Dpmm } from "@zplab/core/types/LabelConfig";
+import { DPMM_VALUES, type Dpmm } from "@lwlabel/core/types/LabelConfig";
 
 /** Standard thermal head densities a design can be stored in. Printers in the
  *  field report 203/300/600 dpi (occasionally 152/406), so map any reported

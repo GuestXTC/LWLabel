@@ -1,10 +1,10 @@
 import { describe, it, expect } from 'vitest';
-import { decodeGraphicToImage } from '@zplab/core/lib/zplParser/decoders/graphic';
-import { GF_MAX_DECODED_BYTES, gfPayloadToBytes } from '@zplab/core/lib/zplParser/decoders/gfa';
-import { getAllImages, getImage } from '@zplab/core/lib/imageCache';
-import { rasterFromGfa } from '@zplab/core/lib/gfaDecode';
+import { decodeGraphicToImage } from '@lwlabel/core/lib/zplParser/decoders/graphic';
+import { GF_MAX_DECODED_BYTES, gfPayloadToBytes } from '@lwlabel/core/lib/zplParser/decoders/gfa';
+import { getAllImages, getImage } from '@lwlabel/core/lib/imageCache';
+import { rasterFromGfa } from '@lwlabel/core/lib/gfaDecode';
 import { commandsOf, parseSingle } from '../test/helpers';
-import { GF_MAX_BYTES_PER_ROW, GF_MAX_ROWS } from '@zplab/core/registry/image';
+import { GF_MAX_BYTES_PER_ROW, GF_MAX_ROWS } from '@lwlabel/core/registry/image';
 
 describe('decodeGraphicToImage', () => {
   it('hands the row back and writes nothing to the cache', () => {

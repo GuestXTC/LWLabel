@@ -3,9 +3,9 @@ import {
   PRINT_CONDITION_OPS,
   type PrintCondition,
   type PrintConditionOp,
-} from '@zplab/core/types/PrintCondition';
-import { newId } from '@zplab/core/lib/ids';
-import { findObjectById } from '@zplab/core/types/Group';
+} from '@lwlabel/core/types/PrintCondition';
+import { newId } from '@lwlabel/core/lib/ids';
+import { findObjectById } from '@lwlabel/core/types/Group';
 import { useLabelStore } from '../../store/labelStore';
 import { SectionCard } from './SectionCard';
 import { inputCls, buttonCls, primaryButtonCls } from '../ui/formStyles';

@@ -1,4 +1,4 @@
-import type { MeasuredFootprint } from "@zplab/core/lib/objectBounds";
+import type { MeasuredFootprint } from "@lwlabel/core/lib/objectBounds";
 import { jsonInit, serverRequest, type ServerResult } from "./serverClient";
 
 /** One finding of the server-side gate, as `POST /preflight` returns it. */

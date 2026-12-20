@@ -11,10 +11,10 @@ import {
   type ColumnMapping,
   type CsvParseOptionsPersisted,
   type Variable,
-} from '@zplab/core/types/Variable';
-import type { DatasetInput } from '@zplab/core/types/DataSource';
+} from '@lwlabel/core/types/Variable';
+import type { DatasetInput } from '@lwlabel/core/types/DataSource';
 import { decodeImportedText, parseCsvText } from '../../lib/csvImport';
-import { newId } from '@zplab/core/lib/ids';
+import { newId } from '@lwlabel/core/lib/ids';
 
 export interface DraftOptions {
   /** Stored as PapaParse delimiter string. '' means auto-detect. */

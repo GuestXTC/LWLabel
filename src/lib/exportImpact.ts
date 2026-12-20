@@ -1,10 +1,10 @@
-import { parseZPL } from "@zplab/core/lib/zplParser";
-import { dedupCommandsByKind } from "@zplab/core/lib/importReport";
+import { parseZPL } from "@lwlabel/core/lib/zplParser";
+import { dedupCommandsByKind } from "@lwlabel/core/lib/importReport";
 import { formatTemplate } from "./formatTemplate";
 import type { Translations } from "../locales";
-import type { Page } from "@zplab/core/types/Group";
-import { contestedFormatKeys, recallOnlyPath } from "@zplab/core/lib/storedFormat";
-import { storageKey } from "@zplab/core/lib/storagePath";
+import type { Page } from "@lwlabel/core/types/Group";
+import { contestedFormatKeys, recallOnlyPath } from "@lwlabel/core/lib/storedFormat";
+import { storageKey } from "@lwlabel/core/lib/storagePath";
 
 export interface PrinterImpact {
   setup: string[];

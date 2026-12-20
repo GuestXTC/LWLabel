@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useId, useMemo, useState } from "react";
 import { ArrowPathIcon, PlusIcon } from "@heroicons/react/24/outline";
-import { serializeDesign } from "@zplab/core/lib/designFile";
-import { designStamp, isConflictStatus, syncStateOf } from "@zplab/core/lib/cloudSync";
+import { serializeDesign } from "@lwlabel/core/lib/designFile";
+import { designStamp, isConflictStatus, syncStateOf } from "@lwlabel/core/lib/cloudSync";
 import { useLabelStore } from "../../store/labelStore";
 import { templateStringsFor, type TemplateStrings } from "../../locales/templateStrings";
 import { failureText, type TemplateFailure, type TemplateResult, type TemplateSummary, type TemplateVersionDiff, type TemplateVersionSummary } from "../../lib/templateApi";

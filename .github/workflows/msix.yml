@@ -57,7 +57,7 @@ jobs:
       - run: pnpm msix:build
 
       # The sidecar had its Authenticode table cut off, so prove the SEA binary still starts.
-      - run: pnpm --filter @zplab/mcp-server build:sea && pnpm --filter @zplab/mcp-server smoke:sea
+      - run: pnpm --filter @lwlabel/mcp-server build:sea && pnpm --filter @lwlabel/mcp-server smoke:sea
 
       # Launched through its package identity, as a Store install runs.
       - name: smoke-launch the packaged app
@@ -117,7 +117,7 @@ jobs:
       - uses: actions/upload-artifact@v7
         if: always()
         with:
-          name: zplab-msix
+          name: lwlabel-msix
           path: ${{ env.MSIX_DIR }}/*.msix
           if-no-files-found: error
           # An MSIX is already a zip.

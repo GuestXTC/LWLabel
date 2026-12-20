@@ -1,4 +1,4 @@
-import { SGD_ALL_SETTINGS, parseSgdDump, sgdAllSettingsWhole, sgdGetvar, type SgdSetting } from "@zplab/core/lib/sgd";
+import { SGD_ALL_SETTINGS, parseSgdDump, sgdAllSettingsWhole, sgdGetvar, type SgdSetting } from "@lwlabel/core/lib/sgd";
 import { readPrinterReply, type PrinterOutcome } from "./printerQuery";
 import type { QueryTarget } from "./printTarget";
 

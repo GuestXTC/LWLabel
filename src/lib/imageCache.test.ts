@@ -10,8 +10,8 @@ import {
   loadImageFile,
   subscribe,
   MAX_IMAGE_BYTES,
-} from '@zplab/core/lib/imageCache';
-import type { CachedImage } from '@zplab/core/lib/imageCache';
+} from '@lwlabel/core/lib/imageCache';
+import type { CachedImage } from '@lwlabel/core/lib/imageCache';
 
 function makeFakeImage(id: string): CachedImage {
   return {

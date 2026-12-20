@@ -7,10 +7,10 @@ import { isDpmm } from "../types/LabelConfig";
 import type { SourceSpan } from "./zplParser/types";
 
 /** Namespace so a foreign ^FX comment can't be mistaken for our metadata. */
-const SIDECAR_PREFIX = "ZPLab:";
-/** The 0.4.x envelope, read forever. */
-const LEGACY_SIDECAR_PREFIX = "ZPLLAB:";
-const SIDECAR_PREFIXES = [SIDECAR_PREFIX, LEGACY_SIDECAR_PREFIX];
+const SIDECAR_PREFIX = "LWLabel:";
+/** Older envelopes, read forever so existing designs re-import losslessly. */
+const LEGACY_SIDECAR_PREFIXES = ["ZPLab:", "ZPLLAB:"];
+const SIDECAR_PREFIXES = [SIDECAR_PREFIX, ...LEGACY_SIDECAR_PREFIXES];
 
 const MM_MIN = 1;
 const MM_MAX = 5000;
@@ -50,7 +50,7 @@ export function stripSidecarComments(zpl: string): string {
   return zpl.replace(SIDECAR_LINE_RE, "");
 }
 
-/** The ZPL that leaves ZPLab: plain unless the caller wants its metadata back. */
+/** The ZPL that leaves LWLabel: plain unless the caller wants its metadata back. */
 export function zplForExport(zpl: string, keepMetadata = false): string {
   return keepMetadata ? zpl : stripSidecarComments(zpl);
 }

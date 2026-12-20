@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState } from "react";
-import { lineThicknessMax } from "@zplab/core/registry/line";
+import { lineThicknessMax } from "@lwlabel/core/registry/line";
 import { useNodeDraggable } from "./hooks/useNodeDraggable";
 import { Group, Line as KLine, Rect } from "react-konva";
 import type Konva from "konva";
-import type { LabelObject } from "@zplab/core/types/Group";
-import { dotsToPx, pxToDots, pxToDotsExact } from "@zplab/core/lib/coordinates";
+import type { LabelObject } from "@lwlabel/core/types/Group";
+import { dotsToPx, pxToDots, pxToDotsExact } from "@lwlabel/core/lib/coordinates";
 import {
   constrainLine,
   centeredEndpointCommit,
@@ -16,7 +16,7 @@ import {
   computeResizeSnap,
   type SnapRect,
 } from "../../lib/snapGuides";
-import { diagonalPolygonPoints } from "@zplab/core/lib/shapeGeometry";
+import { diagonalPolygonPoints } from "@lwlabel/core/lib/shapeGeometry";
 import { selectionHandlers, type KonvaObjectProps, MIN_HIT_STROKE_PX, lineHandlesNodeId, lineRootNodeId } from "./konvaObjectProps";
 import { CAPTURE_CHROME } from "../../lib/canvasImage";
 import { LINE_HANDLE_NAME } from "./altClickCycle";

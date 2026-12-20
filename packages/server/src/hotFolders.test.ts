@@ -3,7 +3,7 @@ import { existsSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { onTestFinished, describe, expect, it } from "vitest";
-import { createDraft } from "@zplab/headless";
+import { createDraft } from "@lwlabel/headless";
 import { parseCsvText } from "./csv.js";
 import { HotFolderService, parseHotFolders, type HotFolderRule } from "./hotFolders.js";
 

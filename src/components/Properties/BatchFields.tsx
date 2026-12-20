@@ -1,8 +1,8 @@
 import { useLabelStore, useCurrentObjects } from "../../store/labelStore";
-import { findObjectById, hasLockedAncestor, isGroup } from "@zplab/core/types/Group";
-import { getEntry } from "@zplab/core/registry";
-import type { PropSpec } from "@zplab/core/types/propSpec";
-import { sizeChange, sharedSize, supportsSizeKey, type BatchTarget } from "@zplab/core/lib/batchEdit";
+import { findObjectById, hasLockedAncestor, isGroup } from "@lwlabel/core/types/Group";
+import { getEntry } from "@lwlabel/core/registry";
+import type { PropSpec } from "@lwlabel/core/types/propSpec";
+import { sizeChange, sharedSize, supportsSizeKey, type BatchTarget } from "@lwlabel/core/lib/batchEdit";
 import { useT } from "../../hooks/useT";
 import { UnitNumberInput } from "./UnitNumberInput";
 import { fieldGridCols, fieldGridCell } from "../ui/formStyles";

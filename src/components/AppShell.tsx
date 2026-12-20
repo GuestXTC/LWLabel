@@ -52,7 +52,7 @@ import {
 } from "@heroicons/react/16/solid";
 import { useLabelStore, useHistory, selectEffectivePreviewProvider, selectEditorFrozen, selectSourceEditing, selectSourceEditDirty, selectDocumentEmits } from "../store/labelStore";
 import { isDarkTheme } from "../store/slices/uiSlice";
-import { datasetTimestamp } from "@zplab/core/types/DataSource";
+import { datasetTimestamp } from "@lwlabel/core/types/DataSource";
 import { isCurrentDataContext, settleDatasetReplace } from "../store/datasetActions";
 import { ConfirmDialog } from "./ui/ConfirmDialog";
 import { formatTemplate } from "../lib/formatTemplate";
@@ -75,7 +75,7 @@ import { PrintJobsPanel } from "./PrintJobs/PrintJobsPanel";
 import { Gs1ContentModal } from "./Barcode/Gs1ContentModal";
 import { ContentBuilderModal } from "./Barcode/ContentBuilderModal";
 import { VariableBuilderModal } from "./Properties/VariableBuilderModal";
-import { mmToUnit } from "@zplab/core/lib/units";
+import { mmToUnit } from "@lwlabel/core/lib/units";
 import { localeOptions } from "../locales";
 import { useT } from "../hooks/useT";
 import { useAutosaveRecovery } from "../hooks/useAutosaveRecovery";

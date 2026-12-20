@@ -1,4 +1,4 @@
-import { parseGs1ToSegments, segmentsToContent } from "@zplab/core/lib/gs1";
+import { parseGs1ToSegments, segmentsToContent } from "@lwlabel/core/lib/gs1";
 import { currentValidationContext, runVisionTemplateTask } from "./ai/engine";
 import { validateAiOutput, type ValidatedAiResult } from "./ai/validate";
 import type { TemplateDocument, TemplateElement, TemplateVariableDef } from "./ai/templateSchema";

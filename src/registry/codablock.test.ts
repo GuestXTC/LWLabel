@@ -1,8 +1,8 @@
 import { describe, it, expect } from 'vitest';
-import { generateZPL } from '@zplab/core/lib/zplGenerator';
-import { clampCodablockColumns, type CodablockProps } from '@zplab/core/registry/codablock';
-import type { LabelConfig } from '@zplab/core/types/LabelConfig';
-import type { LabelObject } from '@zplab/core/types/Group';
+import { generateZPL } from '@lwlabel/core/lib/zplGenerator';
+import { clampCodablockColumns, type CodablockProps } from '@lwlabel/core/registry/codablock';
+import type { LabelConfig } from '@lwlabel/core/types/LabelConfig';
+import type { LabelObject } from '@lwlabel/core/types/Group';
 import { parseSingle } from '../test/helpers';
 
 const BASE_LABEL: LabelConfig = { widthMm: 100, heightMm: 50, dpmm: 8 };

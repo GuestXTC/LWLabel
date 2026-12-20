@@ -1,7 +1,7 @@
 /**
  * 表格布局 —— 二次开发便利层。
  *
- * 几何算法已经挪到 `@zplab/core/lib/tableGeometry`，渲染（TableObject）与打印
+ * 几何算法已经挪到 `@lwlabel/core/lib/tableGeometry`，渲染（TableObject）与打印
  * （registry/table 的 toZPL）共用同一份；这里只保留编辑用的表结构类型与合并/拆分
  * 这类纯函数，供表格编辑器使用。
  */
@@ -19,9 +19,9 @@ import {
   type CellAlign,
   type TableGeometrySpec,
   type TableMergeRect,
-} from "@zplab/core/lib/tableGeometry";
+} from "@lwlabel/core/lib/tableGeometry";
 
-export type { CellAlign, TableMergeRect, TableSegment, TableCellText } from "@zplab/core/lib/tableGeometry";
+export type { CellAlign, TableMergeRect, TableSegment, TableCellText } from "@lwlabel/core/lib/tableGeometry";
 export {
   colOffsets,
   colWidthsOf,

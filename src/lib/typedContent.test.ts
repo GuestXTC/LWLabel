@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { encodeContent, markerUnsafeChars, markerStandIn, parseContent, recommendedEc, isContentComplete, typedContentFieldIssues, typedContentIncompleteRows, typedContentMarkerFindings, type ContentType, type ContentFields, CONTENT_TYPES, MECARD_FIELDS, VCARD_FIELDS } from "@zplab/core/lib/typedContent";
+import { encodeContent, markerUnsafeChars, markerStandIn, parseContent, recommendedEc, isContentComplete, typedContentFieldIssues, typedContentIncompleteRows, typedContentMarkerFindings, type ContentType, type ContentFields, CONTENT_TYPES, MECARD_FIELDS, VCARD_FIELDS } from "@lwlabel/core/lib/typedContent";
 
 function roundtrip(type: ContentType, fields: ContentFields) {
   const parsed = parseContent(encodeContent(type, fields));

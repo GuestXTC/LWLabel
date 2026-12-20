@@ -10,7 +10,7 @@ import { HriAboveRow } from '../components/Properties/HriAboveRow';
 import { FieldLabel } from '../components/Properties/ZplCmd';
 import { Select } from '../components/ui/Select';
 import { fieldGridCols, fieldGridCell } from '../components/ui/formStyles';
-import { CODE49_PROP_SPECS, type Code49Props, type Code49Mode, CODE49_MODES, code49MinHeight, code49MaxHeight } from '@zplab/core/registry/code49';
+import { CODE49_PROP_SPECS, type Code49Props, type Code49Mode, CODE49_MODES, code49MinHeight, code49MaxHeight } from '@lwlabel/core/registry/code49';
 
 export const code49Panel: ObjectTypeUi<Code49Props> = {
   PropertiesPanel: ({ obj, onChange }) => {

@@ -14,8 +14,8 @@ import { useT } from "../../hooks/useT";
 import { useChrome } from "../../hooks/useChrome";
 import { formatTemplate } from "../../lib/formatTemplate";
 import { useSystemDirectoryFonts } from "../../hooks/useSystemDirectoryFontGroup";
-import { dotsToUnit, unitToMm, unitLabel } from "@zplab/core/lib/units";
-import { effectiveDpmm } from "@zplab/core/types/LabelConfig";
+import { dotsToUnit, unitToMm, unitLabel } from "@lwlabel/core/lib/units";
+import { effectiveDpmm } from "@lwlabel/core/types/LabelConfig";
 import {
   SYSTEM_FONT_PREFIX,
   loadSystemFont,
@@ -24,10 +24,10 @@ import {
   curatedSystemFonts,
 } from "../../lib/systemFontPick";
 import type { SystemFont } from "../../lib/systemFonts";
-import { resolveTextMode } from "@zplab/core/registry/text";
-import type { TextProps } from "@zplab/core/registry/text";
-import type { LabelObject } from "@zplab/core/types/Group";
-import { BLOCK_JUSTIFY_VALUES, type BlockJustify } from "@zplab/core/lib/zebraTextLayout";
+import { resolveTextMode } from "@lwlabel/core/registry/text";
+import type { TextProps } from "@lwlabel/core/registry/text";
+import type { LabelObject } from "@lwlabel/core/types/Group";
+import { BLOCK_JUSTIFY_VALUES, type BlockJustify } from "@lwlabel/core/lib/zebraTextLayout";
 
 /** 取第一个值，全部选出对象一致时才算「共同值」，否则给 undefined（控件显示为空）。 */
 function common<T>(values: T[]): T | undefined {

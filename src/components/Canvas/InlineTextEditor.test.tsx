@@ -2,8 +2,8 @@
 import { describe, it, expect, afterEach, vi } from "vitest";
 import { render, fireEvent, cleanup } from "@testing-library/react";
 import { InlineTextEditor } from "./InlineTextEditor";
-import type { LeafObject } from "@zplab/core/registry";
-import type { TextProps } from "@zplab/core/registry/text";
+import type { LeafObject } from "@lwlabel/core/registry";
+import type { TextProps } from "@lwlabel/core/registry/text";
 
 afterEach(cleanup);
 

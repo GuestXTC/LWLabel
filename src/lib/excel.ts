@@ -1,4 +1,4 @@
-import type { DatasetInput } from '@zplab/core/types/DataSource';
+import type { DatasetInput } from '@lwlabel/core/types/DataSource';
 import type { DbRows } from './db';
 
 /** Native pick the excel_* commands require a path to come from, see scope::PathGrants.

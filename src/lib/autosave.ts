@@ -6,7 +6,8 @@
  * seconds. Nothing here throws: a disabled or full storage must never break
  * editing, it only costs the safety net.
  */
-export const AUTOSAVE_KEY = 'zplab.autosave.v1';
+export const AUTOSAVE_KEY = 'lwlabel.autosave.v1';
+const LEGACY_AUTOSAVE_KEY = 'zplab.autosave.v1';
 
 export interface AutosaveSnapshot {
   /** Bumped when the shape changes so an old app never misreads a new file. */
@@ -43,7 +44,9 @@ export function parseAutosave(raw: string | null | undefined): AutosaveSnapshot 
 
 export function readAutosave(): AutosaveSnapshot | null {
   try {
-    return parseAutosave(storage()?.getItem(AUTOSAVE_KEY));
+    const store = storage();
+    if (!store) return null;
+    return parseAutosave(store.getItem(AUTOSAVE_KEY)) ?? parseAutosave(store.getItem(LEGACY_AUTOSAVE_KEY));
   } catch {
     return null;
   }
@@ -56,6 +59,7 @@ export function writeAutosave(text: string, objects: number, now = Date.now()): 
   try {
     const snapshot: AutosaveSnapshot = { v: 1, savedAt: now, objects, text };
     store.setItem(AUTOSAVE_KEY, JSON.stringify(snapshot));
+    store.removeItem(LEGACY_AUTOSAVE_KEY);
     return true;
   } catch {
     return false;
@@ -64,7 +68,9 @@ export function writeAutosave(text: string, objects: number, now = Date.now()): 
 
 export function clearAutosave(): void {
   try {
-    storage()?.removeItem(AUTOSAVE_KEY);
+    const store = storage();
+    store?.removeItem(AUTOSAVE_KEY);
+    store?.removeItem(LEGACY_AUTOSAVE_KEY);
   } catch {
     // A storage that refuses removal is also one that refuses writes; nothing to do.
   }

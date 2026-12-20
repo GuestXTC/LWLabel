@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeEach } from "vitest";
 import { useLabelStore } from "./labelStore";
-import type { Variable } from "@zplab/core/types/Variable";
+import type { Variable } from "@lwlabel/core/types/Variable";
 
 const variables: Variable[] = [
   { id: "v1", name: "v1", fnNumber: 1, defaultValue: "AAA" },

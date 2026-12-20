@@ -1,13 +1,13 @@
 import { useT } from '../../hooks/useT';
-import { hasTemplateMarkers } from '@zplab/core/lib/fnTemplate';
-import { validateEanUpc, type EanUpcType, type EanUpcStatus } from '@zplab/core/lib/eanUpcValidate';
+import { hasTemplateMarkers } from '@lwlabel/core/lib/fnTemplate';
+import { validateEanUpc, type EanUpcType, type EanUpcStatus } from '@lwlabel/core/lib/eanUpcValidate';
 import { eanPrefixKey } from '../../lib/eanPrefix';
 import {
   formatEan13Hri,
   formatEan8Hri,
   formatUpcaHri,
   formatUpceHri,
-} from '@zplab/core/registry/hriFormatters';
+} from '@lwlabel/core/registry/hriFormatters';
 
 // The exact printed HRI per type, so the full-code display can never drift from
 // the renderer (incl. UPC-E's number-system prefix). Check digit = last char.

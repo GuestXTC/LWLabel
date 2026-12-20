@@ -3,7 +3,7 @@ import { describe, it, expect, afterEach, beforeEach } from "vitest";
 import { render, cleanup, screen, fireEvent, act } from "@testing-library/react";
 import { Gs1ContentModal } from "./Gs1ContentModal";
 import { useLabelStore } from "../../store/labelStore";
-import { gtin14WithCheck, GS1_GS } from "@zplab/core/lib/gs1";
+import { gtin14WithCheck, GS1_GS } from "@lwlabel/core/lib/gs1";
 
 afterEach(cleanup);
 

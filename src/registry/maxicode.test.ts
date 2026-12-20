@@ -1,8 +1,8 @@
 import { describe, it, expect } from "vitest";
-import { ObjectRegistry } from "@zplab/core/registry";
+import { ObjectRegistry } from "@lwlabel/core/registry";
 import { validateMaxicodeBwip } from "../components/Canvas/bwipHelpers";
-import type { LabelObjectBase } from "@zplab/core/types/LabelObject";
-import type { MaxicodeProps } from "@zplab/core/registry/maxicode";
+import type { LabelObjectBase } from "@lwlabel/core/types/LabelObject";
+import type { MaxicodeProps } from "@lwlabel/core/registry/maxicode";
 import { defined, parseSingle } from "../test/helpers";
 
 function makeObj(props: MaxicodeProps, overrides?: Partial<LabelObjectBase>): LabelObjectBase & { props: MaxicodeProps } {

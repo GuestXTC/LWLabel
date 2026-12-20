@@ -1,9 +1,9 @@
 import { describe, it, expect } from 'vitest';
-import { code49 } from '@zplab/core/registry/code49';
-import { stackExtentDots, stackRowHeightDots } from '@zplab/core/registry/transformHelpers';
-import type { Code49Props } from '@zplab/core/registry/code49';
-import type { LabelObjectBase } from '@zplab/core/types/LabelObject';
-import type { PreflightCtx } from '@zplab/core/types/preflight';
+import { code49 } from '@lwlabel/core/registry/code49';
+import { stackExtentDots, stackRowHeightDots } from '@lwlabel/core/registry/transformHelpers';
+import type { Code49Props } from '@lwlabel/core/registry/code49';
+import type { LabelObjectBase } from '@lwlabel/core/types/LabelObject';
+import type { PreflightCtx } from '@lwlabel/core/types/preflight';
 /**
  * Five paths write ^B4's height; all resolve through code49RowMultiplier.
  * The UI row is HTML min/max and is not unit-tested here.

@@ -9,7 +9,7 @@ import {
   isValidVariableName,
   type ColumnMapping,
   type Variable,
-} from '@zplab/core/types/Variable';
+} from '@lwlabel/core/types/Variable';
 
 function mapping(
   headerSnapshot: string[],

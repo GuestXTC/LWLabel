@@ -21,7 +21,7 @@ import {
   visibleLeaves,
   type GroupObject,
   type LabelObject,
-} from '@zplab/core/types/Group';
+} from '@lwlabel/core/types/Group';
 
 function leaf(id: string): LabelObject {
   // The tree helpers under test only inspect id / type / children, never

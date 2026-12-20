@@ -3,7 +3,7 @@ import { describe, it, expect, beforeEach, afterEach } from "vitest";
 import { renderHook, cleanup, waitFor } from "@testing-library/react";
 import { useZplOutputView } from "./useZplOutputView";
 import { useLabelStore } from "../store/labelStore";
-import type { LabelObject, Page } from "@zplab/core/types/Group";
+import type { LabelObject, Page } from "@lwlabel/core/types/Group";
 
 const text = (id: string, content: string, y = 10): LabelObject =>
   ({
@@ -36,7 +36,7 @@ describe("useZplOutputView gating", () => {
   });
 
   it("surfaces impact notices in the visible export view", async () => {
-    const r = await import("@zplab/core/lib/zplImportService");
+    const r = await import("@lwlabel/core/lib/zplImportService");
     const imported = r.importZplText("^XA^JUS\n^FO10,10^A0N,30,30^FDX^FS\n^XZ", 8);
     seed(imported.pages, { variables: imported.variables });
     const { result } = renderHook(() => useZplOutputView(false));
@@ -95,6 +95,6 @@ describe("useZplOutputView and the export sidecar setting", () => {
   it("keeps the sidecars in the source pane even when exports drop them", () => {
     seed([{ objects: [text("a", "Alpha")] }], { keepExportMetadata: false });
     const { result } = renderHook(() => useZplOutputView(true));
-    expect(result.current.zpl).toContain("^FXZPLab:");
+    expect(result.current.zpl).toContain("^FXLWLabel:");
   });
 });

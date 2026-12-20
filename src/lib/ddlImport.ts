@@ -41,14 +41,14 @@ function attrs(source: string): Record<string, string> {
   return out;
 }
 
-import { DPMM_VALUES } from '@zplab/core/types/LabelConfig';
+import { DPMM_VALUES } from '@lwlabel/core/types/LabelConfig';
 
 const num = (v: string | undefined, fallback = 0): number => {
   const n = parseFloat(v ?? '');
   return Number.isFinite(n) ? n : fallback;
 };
 
-/** `.ddl` 的 printerdpi 换成 ZPLab 用的每毫米点数。缺省或换算不出可用档位时
+/** `.ddl` 的 printerdpi 换成 LWLabel 用的每毫米点数。缺省或换算不出可用档位时
  *  返回 0，交给调用方用 8 点/毫米兜底——把 0 当成 1 dpmm 画出来只会更糟。 */
 export function dpmmFromDpi(dpi: number): number {
   const known = { 203: 8, 300: 12, 600: 24 } as Record<number, number>;

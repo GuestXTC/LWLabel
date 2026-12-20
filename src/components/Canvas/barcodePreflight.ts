@@ -1,12 +1,12 @@
-import type { LeafObject } from "@zplab/core/registry";
+import type { LeafObject } from "@lwlabel/core/registry";
 import {
   barcodeEncodeFindingsCore,
   resolveForEncode,
   type EncodeEnv,
   type EncodeVerdict,
-} from "@zplab/core/lib/barcodeEncodePreflight";
-import type { PreflightFinding } from "@zplab/core/lib/preflight";
-import { getObjectStringContent } from "@zplab/core/lib/variableBinding";
+} from "@lwlabel/core/lib/barcodeEncodePreflight";
+import type { PreflightFinding } from "@lwlabel/core/lib/preflight";
+import { getObjectStringContent } from "@lwlabel/core/lib/variableBinding";
 import { renderBarcodeCanvas } from "./bwipHelpers";
 
 export type { EncodeEnv, EncodeVerdict };

@@ -1,12 +1,12 @@
-import { FN_NUMBER_MAX } from '@zplab/core/types/Variable';
+import { FN_NUMBER_MAX } from '@lwlabel/core/types/Variable';
 import { describe, it, expect } from 'vitest';
-import { ObjectRegistry } from '@zplab/core/registry';
-import { parseDesignFile, serializeDesign, CURRENT_DESIGN_SCHEMA_VERSION } from '@zplab/core/lib/designFile';
-import { importZplText } from '@zplab/core/lib/zplImportService';
-import type { LabelObject } from '@zplab/core/types/Group';
-import type { Variable } from '@zplab/core/types/Variable';
-import type { PrintFormDefinition } from '@zplab/core/types/PrintForm';
-import type { PrinterBinding } from '@zplab/core/types/PrinterBinding';
+import { ObjectRegistry } from '@lwlabel/core/registry';
+import { parseDesignFile, serializeDesign, CURRENT_DESIGN_SCHEMA_VERSION } from '@lwlabel/core/lib/designFile';
+import { importZplText } from '@lwlabel/core/lib/zplImportService';
+import type { LabelObject } from '@lwlabel/core/types/Group';
+import type { Variable } from '@lwlabel/core/types/Variable';
+import type { PrintFormDefinition } from '@lwlabel/core/types/PrintForm';
+import type { PrinterBinding } from '@lwlabel/core/types/PrinterBinding';
 
 const SAMPLE_OBJECTS: LabelObject[] = [
   {

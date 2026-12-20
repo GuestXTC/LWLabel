@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { useLabelStore, selectRenderDesignLabel } from "../../store/labelStore";
-import { dotsToPx } from "@zplab/core/lib/coordinates";
-import { getTextRenderMetrics } from "@zplab/core/lib/labelGeometry/textRenderMetrics";
-import { ZPL_FONT_HEIGHT_TO_CSS_RATIO } from "@zplab/core/lib/labelGeometry/textPositionTransforms";
-import { resolveTextMode, type TextProps } from "@zplab/core/registry/text";
-import type { LeafObject } from "@zplab/core/registry";
+import { dotsToPx } from "@lwlabel/core/lib/coordinates";
+import { getTextRenderMetrics } from "@lwlabel/core/lib/labelGeometry/textRenderMetrics";
+import { ZPL_FONT_HEIGHT_TO_CSS_RATIO } from "@lwlabel/core/lib/labelGeometry/textPositionTransforms";
+import { resolveTextMode, type TextProps } from "@lwlabel/core/registry/text";
+import type { LeafObject } from "@lwlabel/core/registry";
 
 type TextFieldObj = LeafObject & { type: "text"; props: TextProps };
 

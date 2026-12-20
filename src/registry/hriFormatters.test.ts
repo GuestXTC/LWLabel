@@ -8,8 +8,8 @@ import {
   formatLogmarsHri,
   formatUpcEanExtensionHri,
   formatCode128Hri,
-} from '@zplab/core/registry/hriFormatters';
-import { upceData6FromFd } from '@zplab/core/registry/firmwareRules';
+} from '@lwlabel/core/registry/hriFormatters';
+import { upceData6FromFd } from '@lwlabel/core/registry/firmwareRules';
 
 describe('HRI formatters', () => {
   describe('formatEan13Hri', () => {

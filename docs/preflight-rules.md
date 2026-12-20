@@ -66,7 +66,7 @@
 3. 需要更严格时在 `STRICT_LEVEL` 里给输出前级别。
 4. 在 `packages/headless/src/preflight.test.ts` 补一例；服务端路由无需改动。
 
-注意服务端 import 契约：只能从 `@zplab/headless` 门面取用，不能直接 import `@zplab/core/*`。
+注意服务端 import 契约：只能从 `@lwlabel/headless` 门面取用，不能直接 import `@lwlabel/core/*`。
 
 ## 5. 回归
 

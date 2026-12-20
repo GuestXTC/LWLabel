@@ -13,8 +13,8 @@ import {
   XMarkIcon,
 } from '@heroicons/react/16/solid';
 import { useLabelStore, selectEditorFrozen, currentPageLabel } from '../../store/labelStore';
-import { formatDelivery } from '@zplab/core/lib/storedFormat';
-import { datasetDisplayName, dbRefDisplayName } from '@zplab/core/types/DataSource';
+import { formatDelivery } from '@lwlabel/core/lib/storedFormat';
+import { datasetDisplayName, dbRefDisplayName } from '@lwlabel/core/types/DataSource';
 import { currentDataContext, isCurrentDataContext } from '../../store/datasetActions';
 import { useDbConnectActions } from '../../hooks/useDbConnectActions';
 import { formatTemplate } from '../../lib/formatTemplate';
@@ -26,7 +26,7 @@ import {
   nextDefaultVariableName,
   isValidVariableName,
   type Variable,
-} from '@zplab/core/types/Variable';
+} from '@lwlabel/core/types/Variable';
 import { inputCls } from '../Properties/styles';
 import { ConfirmDialog } from '../ui/ConfirmDialog';
 import { Tooltip } from '../ui/Tooltip';
@@ -38,12 +38,12 @@ import {
   getVariableSource,
   makeVariableValueOf,
   type VariableSource,
-} from '@zplab/core/lib/variableBinding';
-import { countBindings } from '@zplab/core/lib/variableField';
-import { textSourcesOf } from '@zplab/core/lib/textSource';
-import { textSourceLookup } from '@zplab/core/lib/markerResolve';
-import { checkFormula } from '@zplab/core/lib/formula';
-import { PROMPT_MAX_LENGTH } from '@zplab/core/types/Variable';
+} from '@lwlabel/core/lib/variableBinding';
+import { countBindings } from '@lwlabel/core/lib/variableField';
+import { textSourcesOf } from '@lwlabel/core/lib/textSource';
+import { textSourceLookup } from '@lwlabel/core/lib/markerResolve';
+import { checkFormula } from '@lwlabel/core/lib/formula';
+import { PROMPT_MAX_LENGTH } from '@lwlabel/core/types/Variable';
 import { formulaStrings, type FormulaStrings } from '../../locales/formulaStrings';
 import { VariableSourceBadge } from './VariableSourceBadge';
 import { PrintFormDesignerDialog } from './PrintFormDesignerDialog';

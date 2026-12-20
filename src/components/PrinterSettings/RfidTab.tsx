@@ -9,7 +9,7 @@ import {
   SLEW_DOT_ROWS_RANGE,
   SPEED_RANGE,
   type RfidErrorHandling,
-} from "@zplab/core/types/LabelConfig";
+} from "@lwlabel/core/types/LabelConfig";
 import {
   BoundedIntControl,
   SafeStringInput,
@@ -36,14 +36,14 @@ import {
   epcSetTrailing,
   epcTotalRange,
   splitEpcBits,
-} from "@zplab/core/lib/rfidEpc";
+} from "@lwlabel/core/lib/rfidEpc";
 import {
   rfidAmountRange,
   rfidPositionConvert,
   rfidPositionFromParts,
   rfidPositionParts,
   type RfidPositionMode,
-} from "@zplab/core/lib/rfidPosition";
+} from "@lwlabel/core/lib/rfidPosition";
 import { RegionFocus } from "./printerIllustration";
 import { deviceControlStrings } from "../../locales/deviceControlStrings";
 import {
@@ -53,8 +53,8 @@ import {
   RFID_WRITE_LENGTH_RANGE,
   RFID_WRITE_OPERATIONS,
   type RfidWriteBank,
-} from "@zplab/core/types/LabelConfig";
-import { rfidWriteCommand, sanitizeRfidData, type RfidWriteConfig } from "@zplab/core/lib/rfidWrite";
+} from "@lwlabel/core/types/LabelConfig";
+import { rfidWriteCommand, sanitizeRfidData, type RfidWriteConfig } from "@lwlabel/core/lib/rfidWrite";
 
 type LocRfid = ReturnType<typeof useT>["printerSettings"]["rfid"];
 

@@ -1,7 +1,7 @@
-import { ObjectRegistry, getEntry } from '@zplab/core/registry';
-import { SHAPE_KINDS, type ShapeKind } from '@zplab/core/lib/shapeOutline';
-import type { ObjectGroup } from '@zplab/core/types/LabelObject';
-import type { ObjectTypeCore } from '@zplab/core/types/ObjectType';
+import { ObjectRegistry, getEntry } from '@lwlabel/core/registry';
+import { SHAPE_KINDS, type ShapeKind } from '@lwlabel/core/lib/shapeOutline';
+import type { ObjectGroup } from '@lwlabel/core/types/LabelObject';
+import type { ObjectTypeCore } from '@lwlabel/core/types/ObjectType';
 import type { Translations } from '../locales';
 import { shapeName } from '../locales/shapeNames';
 

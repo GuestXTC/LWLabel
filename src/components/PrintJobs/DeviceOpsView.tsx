@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
-import type { DeviceOpsProfile } from "@zplab/core/lib/deviceOps";
-import { computeDeviceOps } from "@zplab/core/lib/deviceOps";
-import type { OpsTelemetry } from "@zplab/core/lib/deviceOps";
+import type { DeviceOpsProfile } from "@lwlabel/core/lib/deviceOps";
+import { computeDeviceOps } from "@lwlabel/core/lib/deviceOps";
+import type { OpsTelemetry } from "@lwlabel/core/lib/deviceOps";
 import { useLabelStore } from "../../store/labelStore";
 import { deviceOpsStrings } from "../../locales/deviceOpsStrings";
 import { loadDeviceOpsProfile, saveDeviceOpsProfile } from "../../lib/deviceOpsStore";

@@ -10,7 +10,7 @@ import {
   PRINTER_NAME_MAX_LEN,
   PRINTER_PASSWORD_REGEX,
   toggleModeProtection,
-} from "@zplab/core/types/PrinterProfile";
+} from "@lwlabel/core/types/PrinterProfile";
 import {
   SafeStringInput,
   ZplCheckbox,

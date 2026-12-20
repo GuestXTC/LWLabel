@@ -1,5 +1,5 @@
 import bwipjs from "bwip-js";
-import { bwipRetryOptions } from "@zplab/core/lib/barcodeDims";
+import { bwipRetryOptions } from "@lwlabel/core/lib/barcodeDims";
 
 function bwipPng(opts: Record<string, unknown>): Promise<Buffer> {
   return new Promise<Buffer>((resolve, reject) => {

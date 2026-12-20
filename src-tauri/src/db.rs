@@ -921,7 +921,7 @@ mod tests {
   }
 
   async fn open_seeded(tag: &str) -> DbConn {
-    let dir = std::env::temp_dir().join(format!("zplab-db-test-{tag}"));
+    let dir = std::env::temp_dir().join(format!("lwlabel-db-test-{tag}"));
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(&dir).unwrap();
     let path = seeded_db(&dir).await;
@@ -931,7 +931,7 @@ mod tests {
   #[test]
   fn real_cells_print_fifteen_significant_digits() {
     rt().block_on(async {
-      let dir = std::env::temp_dir().join("zplab-db-test-real");
+      let dir = std::env::temp_dir().join("lwlabel-db-test-real");
       let _ = std::fs::remove_dir_all(&dir);
       std::fs::create_dir_all(&dir).unwrap();
       let path = dir.join("r.sqlite").to_string_lossy().into_owned();
@@ -960,7 +960,7 @@ mod tests {
   #[test]
   fn non_utf8_blob_decodes_lossy_without_sinking_the_fetch() {
     rt().block_on(async {
-      let dir = std::env::temp_dir().join("zplab-db-test-blob");
+      let dir = std::env::temp_dir().join("lwlabel-db-test-blob");
       let _ = std::fs::remove_dir_all(&dir);
       std::fs::create_dir_all(&dir).unwrap();
       let path = dir.join("b.sqlite").to_string_lossy().into_owned();
@@ -1204,10 +1204,10 @@ mod tests {
 
   // Live network-driver tests (`--ignored`) against throwaway containers
   // (postgres:16 on 5432, mariadb:11 on 3307, db `zpltest`); password from env
-  // ZPLAB_LIVE_DB_PW, through the real keychain path via a test entry.
+  // LWLABEL_LIVE_DB_PW, through the real keychain path via a test entry.
   fn live_pw() -> String {
-    std::env::var("ZPLAB_LIVE_DB_PW")
-      .expect("set ZPLAB_LIVE_DB_PW to the throwaway container password")
+    std::env::var("LWLABEL_LIVE_DB_PW")
+      .expect("set LWLABEL_LIVE_DB_PW to the throwaway container password")
   }
   fn live_spec(driver: &str, port: u16, user: &str, profile_id: &str) -> DbSpec {
     serde_json::from_str(&format!(
@@ -1300,7 +1300,7 @@ mod tests {
   #[test]
   fn filters_order_and_limits_by_validated_names() {
     rt().block_on(async {
-      let dir = std::env::temp_dir().join("zplab-db-test-query");
+      let dir = std::env::temp_dir().join("lwlabel-db-test-query");
       let _ = std::fs::remove_dir_all(&dir);
       std::fs::create_dir_all(&dir).unwrap();
       let path = seeded_db(&dir).await;

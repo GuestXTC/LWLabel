@@ -7,8 +7,8 @@
  * full round-trip without structural loss.
  */
 import { describe, it, expect } from 'vitest';
-import { generateZPL } from '@zplab/core/lib/zplGenerator';
-import type { LabelConfig } from '@zplab/core/types/LabelConfig';
+import { generateZPL } from '@lwlabel/core/lib/zplGenerator';
+import type { LabelConfig } from '@lwlabel/core/types/LabelConfig';
 import { props, defined, parseSingle, commandsOf } from './helpers';
 
 const BASE: LabelConfig = { widthMm: 100, heightMm: 60, dpmm: 8 };
@@ -724,7 +724,7 @@ describe('round-trip — label geometry sidecar', () => {
   it('recovers dpmm + exact mm even when re-parsed at a different dpmm', () => {
     const label: LabelConfig = { widthMm: 57, heightMm: 32, dpmm: 12 };
     const zpl = generateZPL(label, []);
-    expect(zpl).toContain('^FXZPLab:');
+    expect(zpl).toContain('^FXLWLabel:');
     // Re-parse at the wrong external dpmm: ^PW/^LL alone would give 85.5×48mm
     // at 8dpmm, but the sidecar restores the authored geometry exactly.
     const parsed = parseSingle(zpl, 8);

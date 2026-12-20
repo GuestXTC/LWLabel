@@ -6,9 +6,9 @@ import {
   csvParseErrors,
   type CsvParseResult,
 } from "../lib/csvImport";
-import { isMappingCompatibleWith, type ColumnMapping } from "@zplab/core/types/Variable";
+import { isMappingCompatibleWith, type ColumnMapping } from "@lwlabel/core/types/Variable";
 import { pickFileBytes, pickViaMenu, CSV_FILTER } from "../lib/fileDialogs";
-import { datasetDisplayName } from "@zplab/core/types/DataSource";
+import { datasetDisplayName } from "@lwlabel/core/types/DataSource";
 import { needsMappingReview, currentDataContext, isCurrentDataContext } from "../store/datasetActions";
 
 /** Captures everything decided during parse so the caller can either

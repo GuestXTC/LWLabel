@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { STARTER_TEMPLATES, getStarter } from "@zplab/core/lib/starterTemplates";
+import { STARTER_TEMPLATES, getStarter } from "@lwlabel/core/lib/starterTemplates";
 import { renderToStaticMarkup } from "react-dom/server";
 import { StarterPreview } from "./StarterPreview";
 

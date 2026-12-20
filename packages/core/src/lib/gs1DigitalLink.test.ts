@@ -112,7 +112,7 @@ describe("parseDigitalLink", () => {
       foreignQuery: [],
     });
     expect(parseDigitalLink("https://«a:b c»/01/09506000134352")?.domain).toBe("https://«a:b c»");
-    expect(parseDigitalLink("https://zplabm0m/01/09506000134352/10/«pw»")).toMatchObject({ domain: "https://zplabm0m", segments: [{ ai: "01", value: "09506000134352" }, { ai: "10", value: "«pw»" }] });
+    expect(parseDigitalLink("https://lwlabelm0m/01/09506000134352/10/«pw»")).toMatchObject({ domain: "https://lwlabelm0m", segments: [{ ai: "01", value: "09506000134352" }, { ai: "10", value: "«pw»" }] });
     expect(parseDigitalLink("https://cdn.example.com/img/401/abcdefghij")?.domain).toBe("https://cdn.example.com/img");
   });
 

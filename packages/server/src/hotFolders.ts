@@ -2,14 +2,14 @@ import { copyFile, mkdir, readFile, readdir, rename, stat, unlink, writeFile } f
 import { existsSync } from "node:fs";
 import { basename, dirname, extname, isAbsolute, relative, resolve } from "node:path";
 import { z } from "zod";
-import { exportZpl, schemaToolError, type ToolError } from "@zplab/headless";
+import { exportZpl, schemaToolError, type ToolError } from "@lwlabel/headless";
 import { parseBatchData, type BatchData } from "./batchData.js";
 
 const ruleSchema = z.strictObject({
   // The id is shown in logs and status.
   id: z.string().regex(/^[A-Za-z0-9_-]{1,64}$/, "must be 1 to 64 letters, digits, - or _"),
   dir: z.string().min(1),
-  /** Printer id from ZPLAB_PRINTERS; mutually optional with outDir, but at least one is required. */
+  /** Printer id from LWLABEL_PRINTERS; mutually optional with outDir, but at least one is required. */
   printer: z.string().min(1).optional(),
   /** Where generated ZPL files are written instead of (or before) sending. */
   outDir: z.string().min(1).optional(),
@@ -67,14 +67,14 @@ export interface HotFolderHooks {
 
 export type ParseHotFoldersResult = { ok: true; rules: HotFolderRule[] } | ToolError;
 
-/** Parse ZPLAB_HOT_FOLDERS JSON. Paths are resolved against cwd at startup. */
+/** Parse LWLABEL_HOT_FOLDERS JSON. Paths are resolved against cwd at startup. */
 export function parseHotFolders(raw: string | undefined, cwd = process.cwd()): ParseHotFoldersResult {
   if (!raw?.trim()) return { ok: true, rules: [] };
   let listed: unknown;
   try {
     listed = JSON.parse(raw);
   } catch {
-    return { ok: false, errors: ["ZPLAB_HOT_FOLDERS is not JSON"] };
+    return { ok: false, errors: ["LWLABEL_HOT_FOLDERS is not JSON"] };
   }
   const parsed = z.array(ruleSchema).safeParse(listed);
   if (!parsed.success) return schemaToolError(parsed.error, "hot folders");

@@ -1,8 +1,8 @@
 import { describe, it, expect } from "vitest";
 import { spanCoveredLines } from "./emitSpanHighlight";
-import { generateMultiPageZplWithMap } from "@zplab/core/lib/zplGenerator";
-import type { LabelConfig } from "@zplab/core/types/LabelConfig";
-import type { LabelObject, Page } from "@zplab/core/types/Group";
+import { generateMultiPageZplWithMap } from "@lwlabel/core/lib/zplGenerator";
+import type { LabelConfig } from "@lwlabel/core/types/LabelConfig";
+import type { LabelObject, Page } from "@lwlabel/core/types/Group";
 
 const label: LabelConfig = { widthMm: 70, heightMm: 40, dpmm: 8 };
 const text = (id: string, content: string, y = 10): LabelObject =>

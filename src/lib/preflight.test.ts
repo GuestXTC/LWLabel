@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { computePreflight, markerValueFindings, suppressPristineEmpty, templateFieldFindings, gs1NormalizationFindings, type PreflightFinding } from "@zplab/core/lib/preflight";
-import { textSourcesOf } from "@zplab/core/lib/textSource";
-import { getEntry } from "@zplab/core/registry";
-import type { ObjectBoundsCtx } from "@zplab/core/lib/objectBounds";
-import type { LabelObject } from "@zplab/core/types/Group";
-import type { LeafObject } from "@zplab/core/registry";
-import type { PageLabel } from "@zplab/core/types/LabelConfig";
+import { computePreflight, markerValueFindings, suppressPristineEmpty, templateFieldFindings, gs1NormalizationFindings, type PreflightFinding } from "@lwlabel/core/lib/preflight";
+import { textSourcesOf } from "@lwlabel/core/lib/textSource";
+import { getEntry } from "@lwlabel/core/registry";
+import type { ObjectBoundsCtx } from "@lwlabel/core/lib/objectBounds";
+import type { LabelObject } from "@lwlabel/core/types/Group";
+import type { LeafObject } from "@lwlabel/core/registry";
+import type { PageLabel } from "@lwlabel/core/types/LabelConfig";
 
 const label = { widthMm: 100, heightMm: 50, dpmm: 8 } as PageLabel; // printable 800 x 400
 const ctx: ObjectBoundsCtx = { label };

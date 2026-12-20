@@ -1,12 +1,12 @@
 import { describe, it, expect } from 'vitest';
 import { zlibSync } from 'fflate';
-import { generateZPL, generateMultiPageZPL, generateBatchZpl } from '@zplab/core/lib/zplGenerator';
-import { parseZPL } from '@zplab/core/lib/zplParser';
-import type { LabelConfig, PageLabel } from '@zplab/core/types/LabelConfig';
-import type { GroupObject, LabelObject } from '@zplab/core/types/Group';
+import { generateZPL, generateMultiPageZPL, generateBatchZpl } from '@lwlabel/core/lib/zplGenerator';
+import { parseZPL } from '@lwlabel/core/lib/zplParser';
+import type { LabelConfig, PageLabel } from '@lwlabel/core/types/LabelConfig';
+import type { GroupObject, LabelObject } from '@lwlabel/core/types/Group';
 import { defined, parseSingle, props, serialOf, commandsOf, makeZ64Field } from '../test/helpers';
 import { NON_EMITTING_CONFIG_KEYS } from '../store/labelStore.internals';
-import { putImage } from '@zplab/core/lib/imageCache';
+import { putImage } from '@lwlabel/core/lib/imageCache';
 
 const BASE_LABEL: LabelConfig = {
   widthMm: 100,
@@ -459,7 +459,7 @@ describe('generateZPL — printer params', () => {
   });
 
   it('emits ~DY before ^XA when embedInZpl is true and bytes are cached', async () => {
-    const { loadFontBytes, removeFont } = await import('@zplab/core/lib/fontCache');
+    const { loadFontBytes, removeFont } = await import('@lwlabel/core/lib/fontCache');
     // Tiny fake TTF; content does not need to be valid for the emit
     // path to pick up the bytes; the formatter just hex-encodes them.
     const bytes = new Uint8Array([0x00, 0x01, 0xff, 0xab]);
@@ -503,7 +503,7 @@ describe('generateZPL — printer params', () => {
   });
 
   it('ships one ~DY for a file two aliases point at, and a ^CW for each', async () => {
-    const { loadFontBytes, removeFont } = await import('@zplab/core/lib/fontCache');
+    const { loadFontBytes, removeFont } = await import('@lwlabel/core/lib/fontCache');
     await loadFontBytes(new Uint8Array([0xab, 0xcd, 0xef, 0x12]), 'E:TWICE.TTF');
     try {
       const zpl = generateZPL(
@@ -525,7 +525,7 @@ describe('generateZPL — printer params', () => {
   });
 
   it('ships an embed whose legacy previewFontName no longer spells the cache row', async () => {
-    const { loadFontBytes, removeFont } = await import('@zplab/core/lib/fontCache');
+    const { loadFontBytes, removeFont } = await import('@lwlabel/core/lib/fontCache');
     await loadFontBytes(new Uint8Array([1, 2, 3, 4]), 'E:LEGACY.TTF');
     try {
       const zpl = generateZPL(
@@ -539,7 +539,7 @@ describe('generateZPL — printer params', () => {
   });
 
   it('ships an embedded font once per document, not once per page', async () => {
-    const { loadFontBytes, removeFont } = await import('@zplab/core/lib/fontCache');
+    const { loadFontBytes, removeFont } = await import('@lwlabel/core/lib/fontCache');
     await loadFontBytes(new Uint8Array([1, 2, 3, 4]), 'E:ONCE.TTF');
     try {
       const zpl = generateMultiPageZPL(
@@ -554,7 +554,7 @@ describe('generateZPL — printer params', () => {
   });
 
   it('round-trips embedInZpl: ~DY emit → ~DY parse preserves the flag', async () => {
-    const { loadFontBytes, removeFont } = await import('@zplab/core/lib/fontCache');
+    const { loadFontBytes, removeFont } = await import('@lwlabel/core/lib/fontCache');
     const bytes = new Uint8Array([0xab, 0xcd, 0xef, 0x12]);
     await loadFontBytes(bytes, 'E:ROUND.TTF');
     try {
@@ -603,7 +603,7 @@ describe('generateZPL — printer params', () => {
   });
 
   it('spells ~DY and ^CW from one trimmed path, whatever spacing the mapping carries', async () => {
-    const { loadFontBytes, removeFont } = await import('@zplab/core/lib/fontCache');
+    const { loadFontBytes, removeFont } = await import('@lwlabel/core/lib/fontCache');
     await loadFontBytes(new Uint8Array([1, 2, 3]), 'E:ARIAL.TTF');
     try {
       for (const path of ['E:ARIAL.TTF ', ' E:ARIAL.TTF']) {
@@ -1022,7 +1022,7 @@ describe('generateZPL — ^TB text block', () => {
     const zpl = generateZPL(BASE_LABEL, [single, template], vars);
     expect(zpl).toMatchInlineSnapshot(`
       "^XA
-      ^FXZPLab:{"dpmm":8,"w":100,"h":50}^FS
+      ^FXLWLabel:{"dpmm":8,"w":100,"h":50}^FS
       ^PW800
       ^LL400
       ^CI28

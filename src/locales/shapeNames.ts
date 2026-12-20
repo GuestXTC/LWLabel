@@ -1,4 +1,4 @@
-import type { ShapeKind } from '@zplab/core/lib/shapeOutline';
+import type { ShapeKind } from '@lwlabel/core/lib/shapeOutline';
 
 /** Shape names in the three languages this fork hand-writes. Every other
  *  locale falls back to English, the same rule `serverStrings` follows —

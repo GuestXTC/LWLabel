@@ -1,4 +1,4 @@
-import type { PreflightFinding } from "@zplab/core/lib/preflight";
+import type { PreflightFinding } from "@lwlabel/core/lib/preflight";
 import { sameFindingLine } from "./printFields";
 
 export interface EnterMemory {

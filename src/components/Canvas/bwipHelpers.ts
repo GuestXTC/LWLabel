@@ -1,14 +1,14 @@
 // Browser-side bwip helpers: canvas rendering and validation on top of the
-// headless dimension kernel in @zplab/core/lib/barcodeDims (which the MCP
+// headless dimension kernel in @lwlabel/core/lib/barcodeDims (which the MCP
 // sidecar shares); this file owns everything that needs a real canvas.
 
 import bwipjs from "bwip-js/browser";
 import { errorMessage } from "../../lib/errorMessage";
-import { type LeafObject } from "@zplab/core/registry";
-import { dotsToPx, pxToDots } from "@zplab/core/lib/coordinates";
-import { getObjectStringContent } from "@zplab/core/lib/variableBinding";
-import { placeholderContentFor, samplePropsFor } from "@zplab/core/registry/placeholderContent";
-import { EAN_TEXT_ZONE_DOTS, EAN_UPC_TYPES } from "@zplab/core/lib/bwipConstants";
+import { type LeafObject } from "@lwlabel/core/registry";
+import { dotsToPx, pxToDots } from "@lwlabel/core/lib/coordinates";
+import { getObjectStringContent } from "@lwlabel/core/lib/variableBinding";
+import { placeholderContentFor, samplePropsFor } from "@lwlabel/core/registry/placeholderContent";
+import { EAN_TEXT_ZONE_DOTS, EAN_UPC_TYPES } from "@lwlabel/core/lib/bwipConstants";
 import {
   drawBarRects,
   firstRawEntry,
@@ -17,7 +17,7 @@ import {
   zebraWidthBarGeometry,
   zebraWidthBarText,
   type ZebraWidthBarType,
-} from "@zplab/core/lib/barcodeRawGeometry";
+} from "@lwlabel/core/lib/barcodeRawGeometry";
 import {
   buildBwipOptions,
   BWIP_SCALE,
@@ -36,11 +36,11 @@ import {
   type BwipEngine,
   type EanUpcType,
   type Tlc39RenderProps,
-} from "@zplab/core/lib/barcodeDims";
-import type { DataMatrixProps } from "@zplab/core/registry/datamatrix";
+} from "@lwlabel/core/lib/barcodeDims";
+import type { DataMatrixProps } from "@lwlabel/core/registry/datamatrix";
 
-export { buildBwipOptions, get1DBwipScale, getDisplaySize } from "@zplab/core/lib/barcodeDims";
-export type { BarcodeDisplaySize, EanUpcType, EanUpcHriFragment } from "@zplab/core/lib/barcodeDims";
+export { buildBwipOptions, get1DBwipScale, getDisplaySize } from "@lwlabel/core/lib/barcodeDims";
+export type { BarcodeDisplaySize, EanUpcType, EanUpcHriFragment } from "@lwlabel/core/lib/barcodeDims";
 
 const bwipEngine = bwipjs as unknown as BwipEngine;
 

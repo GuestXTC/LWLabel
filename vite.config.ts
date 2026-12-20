@@ -15,6 +15,7 @@ const LICENSE_FILES = [
   { fileName: 'NOTICE.md', src: './NOTICE.md' },
   { fileName: 'THIRD-PARTY-LICENSES.md', src: './THIRD-PARTY-LICENSES.md' },
   { fileName: 'THIRD-PARTY-LICENSES-RUST.md', src: './src-tauri/THIRD-PARTY-LICENSES-RUST.md' },
+  { fileName: 'LICENSE-APACHE-2.0.txt', src: './src/assets/fonts/LICENSE-APACHE-2.0.txt' },
 ]
 
 function thirdPartyLicenses(): Plugin {

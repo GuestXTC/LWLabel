@@ -1,5 +1,5 @@
 import { useEffect, useId, useState } from "react";
-import type { SgdSetting } from "@zplab/core/lib/sgd";
+import type { SgdSetting } from "@lwlabel/core/lib/sgd";
 import { useReplyRead } from "../../hooks/useReplyRead";
 import { useT } from "../../hooks/useT";
 import { useLabelStore, selectReadsPrinter } from "../../store/labelStore";

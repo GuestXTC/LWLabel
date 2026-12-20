@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { ddlToZpl, dpmmFromDpi, isDdlDocument } from './ddlImport';
 import { classifyLabelFile } from './openLabelFile';
-import { importZplText } from '@zplab/core/lib/zplImportService';
+import { importZplText } from '@lwlabel/core/lib/zplImportService';
 
 const wrap = (paper: string, objects: string) => `<?xml version='1.0' encoding='UTF-8' standalone='yes' ?>
 <DLabel source="pc" version="3.2.5" previewimage="">

@@ -1,8 +1,8 @@
 import { describe, it, expect, beforeEach } from "vitest";
 import { useLabelStore } from "../labelStore";
-import { serializeDesign } from "@zplab/core/lib/designFile";
+import { serializeDesign } from "@lwlabel/core/lib/designFile";
 import { MAX_REPLACED_DESIGN_CHARS } from "./restoreSlice";
-import type { LabelObject } from "@zplab/core/types/Group";
+import type { LabelObject } from "@lwlabel/core/types/Group";
 
 const text = (id: string, content: string): LabelObject =>
   ({ id, type: "text", x: 10, y: 10, rotation: 0, props: { content, fontHeight: 30, fontWidth: 0, rotation: "N" } }) as never;

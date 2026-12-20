@@ -7,7 +7,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const pkgDir = dirname(dirname(fileURLToPath(import.meta.url)));
-const exe = join(pkgDir, "dist-sea", process.platform === "win32" ? "zplab-server.exe" : "zplab-server");
+const exe = join(pkgDir, "dist-sea", process.platform === "win32" ? "lwlabel-server.exe" : "lwlabel-server");
 const PORT = 18788;
 const TOKEN = "smoketok";
 const ORIGIN = `http://127.0.0.1:${PORT}`;
@@ -29,7 +29,7 @@ const check = (name, cond, detail = "") => {
   if (!cond) failed = true;
 };
 
-const designer = mkdtempSync(join(tmpdir(), "zplab-smoke-"));
+const designer = mkdtempSync(join(tmpdir(), "lwlabel-smoke-"));
 writeFileSync(join(designer, "index.html"), PAGE);
 
 const printer = createServer().unref();
@@ -51,10 +51,10 @@ const nextLink = () =>
 const child = spawn(exe, [], {
   env: {
     ...process.env,
-    ZPLAB_TOKEN: TOKEN,
-    ZPLAB_PORT: String(PORT),
-    ZPLAB_DESIGNER_DIR: designer,
-    ZPLAB_PRINTERS: JSON.stringify([{ id: "stub", host: "127.0.0.1", port: printer.address().port }]),
+    LWLABEL_TOKEN: TOKEN,
+    LWLABEL_PORT: String(PORT),
+    LWLABEL_DESIGNER_DIR: designer,
+    LWLABEL_PRINTERS: JSON.stringify([{ id: "stub", host: "127.0.0.1", port: printer.address().port }]),
   },
   stdio: ["ignore", "pipe", "inherit"],
 });

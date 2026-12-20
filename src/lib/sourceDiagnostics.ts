@@ -1,6 +1,6 @@
-import type { UnbalancedFormat } from '@zplab/core/lib/zplParser';
-import type { ImportFinding } from '@zplab/core/lib/importReport';
-import type { SourceRefusalInfo } from '@zplab/core/lib/zplSourceEdit';
+import type { UnbalancedFormat } from '@lwlabel/core/lib/zplParser';
+import type { ImportFinding } from '@lwlabel/core/lib/importReport';
+import type { SourceRefusalInfo } from '@lwlabel/core/lib/zplSourceEdit';
 import { describeFinding } from './importReport';
 import { formatTemplate } from './formatTemplate';
 import type { Translations } from '../locales';

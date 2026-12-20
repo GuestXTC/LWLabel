@@ -3,7 +3,7 @@ import { describe, it, expect, afterEach, beforeEach } from "vitest";
 import { render, cleanup, screen, fireEvent, within, act } from "@testing-library/react";
 import { ContentBuilderModal } from "./ContentBuilderModal";
 import { useLabelStore } from "../../store/labelStore";
-import { MECARD_FIELDS, VCARD_FIELDS } from "@zplab/core/lib/typedContent";
+import { MECARD_FIELDS, VCARD_FIELDS } from "@lwlabel/core/lib/typedContent";
 import en from "../../locales/en";
 
 afterEach(cleanup);

@@ -1,4 +1,4 @@
-import { ZD230_HI } from "@zplab/core/lib/hostStatus.fixture";
+import { ZD230_HI } from "@lwlabel/core/lib/hostStatus.fixture";
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { readPrinterConfiguration, readPrinterStatus } from "./printerStatus";
 import type * as PrinterQuery from "./printerQuery";

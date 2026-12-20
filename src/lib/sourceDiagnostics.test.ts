@@ -3,7 +3,7 @@ import { buildSourceDiagnostics } from "./sourceDiagnostics";
 import { describeFinding } from "./importReport";
 import { formatTemplate } from "./formatTemplate";
 import { fallbackTranslations as en } from "../locales";
-import type { BrowserLimitReason, ImportFinding } from "@zplab/core/lib/importReport";
+import type { BrowserLimitReason, ImportFinding } from "@lwlabel/core/lib/importReport";
 
 describe("buildSourceDiagnostics", () => {
   it("names each imbalance kind with the bytes it found and offers the missing command", () => {

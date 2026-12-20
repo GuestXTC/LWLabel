@@ -1,6 +1,6 @@
 import { describeFinding } from '../../lib/importReport';
 import type { ImportResult } from '../../lib/importReport';
-import type { ImportFinding, ImportFindingKind } from '@zplab/core/lib/importReport';
+import type { ImportFinding, ImportFindingKind } from '@lwlabel/core/lib/importReport';
 import { useT } from '../../hooks/useT';
 
 export type { ImportResult };

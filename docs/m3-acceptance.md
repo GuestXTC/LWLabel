@@ -18,7 +18,7 @@
 实现方式：引擎放在 `packages/headless/src/preflight.ts`，复用编辑器同一套
 `computePreflight` 生产者（几何、越界、超长、条码可扫性），只把输出前的级别
 提升为 error（画布仍保持 warning，不改设计期 UX）；数据侧空字段、DPI、切刀
-三条由门面补齐。服务端只经 `@zplab/headless` 门面取用，符合 import 契约。
+三条由门面补齐。服务端只经 `@lwlabel/headless` 门面取用，符合 import 契约。
 
 ## 2. 现场实测（真实 HTTP + SQLite 临时库）
 

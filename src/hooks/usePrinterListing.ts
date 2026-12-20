@@ -1,4 +1,4 @@
-import { hostListing, type HostListing } from "@zplab/core/lib/storedObjectOrigins";
+import { hostListing, type HostListing } from "@lwlabel/core/lib/storedObjectOrigins";
 import { selectPrinterObjects, useLabelStore } from "../store/labelStore";
 
 export function usePrinterListing(): HostListing | undefined {

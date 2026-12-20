@@ -11,15 +11,15 @@ import { VariableCsvPanel } from "./VariableCsvPanel";
 import { useT } from "../../hooks/useT";
 import { labelCls } from "../ui/formStyles";
 import { useLabelStore, getCurrentObjects } from "../../store/labelStore";
-import { findObjectById } from "@zplab/core/types/Group";
-import { markerOf } from "@zplab/core/types/Variable";
-import { fieldIsMultiline } from "@zplab/core/registry/text";
-import { objectResolvesCtrl, specForObject } from "@zplab/core/registry";
-import { contentSanitiser } from "@zplab/core/registry/contentSpec";
+import { findObjectById } from "@lwlabel/core/types/Group";
+import { markerOf } from "@lwlabel/core/types/Variable";
+import { fieldIsMultiline } from "@lwlabel/core/registry/text";
+import { objectResolvesCtrl, specForObject } from "@lwlabel/core/registry";
+import { contentSanitiser } from "@lwlabel/core/registry/contentSpec";
 import { removeMarkerAt } from "../../lib/markerTokens";
-import { extractTemplateRefs, renameTemplateMarker } from "@zplab/core/lib/fnTemplate";
-import { extractClockTokens } from "@zplab/core/lib/fcTemplate";
-import { ctrlMarkerReGlobal } from "@zplab/core/types/controlKey";
+import { extractTemplateRefs, renameTemplateMarker } from "@lwlabel/core/lib/fnTemplate";
+import { extractClockTokens } from "@lwlabel/core/lib/fcTemplate";
+import { ctrlMarkerReGlobal } from "@lwlabel/core/types/controlKey";
 
 interface LeafProps {
   content?: string;

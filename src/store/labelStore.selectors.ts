@@ -1,22 +1,22 @@
-import type { ImportFinding } from '@zplab/core/lib/importReport';
-import { type LabelObject, type Page, pageEmits, pageLabelConfig, pageHostCommands } from '@zplab/core/types/Group';
-import { boundColumnIndex } from '@zplab/core/lib/variableBinding';
-import { applyFormAnswers } from '@zplab/core/lib/printForm';
+import type { ImportFinding } from '@lwlabel/core/lib/importReport';
+import { type LabelObject, type Page, pageEmits, pageLabelConfig, pageHostCommands } from '@lwlabel/core/types/Group';
+import { boundColumnIndex } from '@lwlabel/core/lib/variableBinding';
+import { applyFormAnswers } from '@lwlabel/core/lib/printForm';
 import { printReach } from '../lib/printReach';
-import { recordsPerPrint } from '@zplab/core/lib/labelsAcross';
+import { recordsPerPrint } from '@lwlabel/core/lib/labelsAcross';
 import { queryKeyFor, readsPrinter, type PrintTransport } from '../lib/printTarget';
 import type { PrinterState } from './slices/printerStateSlice';
 import type { PrinterObjectsState } from './slices/printerObjectsSlice';
 import type { Dataset } from './slices/dataSlice';
 import type { PreviewProvider } from './slices/uiSlice';
-import type { ColumnMapping, Variable } from '@zplab/core/types/Variable';
-import { printDocument, printVariables } from '@zplab/core/lib/printValues';
+import type { ColumnMapping, Variable } from '@lwlabel/core/types/Variable';
+import { printDocument, printVariables } from '@lwlabel/core/lib/printValues';
 import type { LabelState } from './labelStore';
-import { serializeDesign } from '@zplab/core/lib/designFile';
+import { serializeDesign } from '@lwlabel/core/lib/designFile';
 import type { PageState } from './labelStore.internals';
-import type { SourceApplyOk, SourceDocumentState } from '@zplab/core/lib/zplSourceEdit';
-import { datasetDisplayName } from '@zplab/core/types/DataSource';
-import { designAsPageLabel, PER_LABEL_ZPL_FIELDS, type LabelConfig, type PageLabel } from '@zplab/core/types/LabelConfig';
+import type { SourceApplyOk, SourceDocumentState } from '@lwlabel/core/lib/zplSourceEdit';
+import { datasetDisplayName } from '@lwlabel/core/types/DataSource';
+import { designAsPageLabel, PER_LABEL_ZPL_FIELDS, type LabelConfig, type PageLabel } from '@lwlabel/core/types/LabelConfig';
 
 export const currentObjects = (state: PageState): LabelObject[] =>
   state.pages[state.currentPageIndex]?.objects ?? [];

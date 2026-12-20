@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
-import { applyBindingToObject } from "@zplab/core/lib/variableBinding";
-import type { LabelObject } from "@zplab/core/types/Group";
+import { applyBindingToObject } from "@lwlabel/core/lib/variableBinding";
+import type { LabelObject } from "@lwlabel/core/types/Group";
 
 const newTextObj = (content: string): LabelObject =>
   ({

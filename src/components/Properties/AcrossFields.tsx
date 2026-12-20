@@ -1,6 +1,6 @@
-import { LABELS_ACROSS_MAX, type LabelConfig } from "@zplab/core/types/LabelConfig";
-import { acrossGapForWidthMm, acrossWidthMm, labelsAcrossWithCount } from "@zplab/core/lib/labelsAcross";
-import { mmToUnit, unitLabel, unitStep, unitToMm, type Unit } from "@zplab/core/lib/units";
+import { LABELS_ACROSS_MAX, type LabelConfig } from "@lwlabel/core/types/LabelConfig";
+import { acrossGapForWidthMm, acrossWidthMm, labelsAcrossWithCount } from "@lwlabel/core/lib/labelsAcross";
+import { mmToUnit, unitLabel, unitStep, unitToMm, type Unit } from "@lwlabel/core/lib/units";
 import { useT } from "../../hooks/useT";
 import { InformationCircleIcon } from "@heroicons/react/16/solid";
 import { fieldGridCols, fieldGridCell } from "../ui/formStyles";

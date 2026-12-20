@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { designFileErrors } from "@zplab/core/lib/designFile";
+import { designFileErrors } from "@lwlabel/core/lib/designFile";
 import { useLabelStore } from "../store/labelStore";
 import { isDesktopShell } from "../lib/platform";
 import { openLabelFileText, editableOpenedPath } from "../lib/openLabelFile";

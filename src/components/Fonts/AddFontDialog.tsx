@@ -1,7 +1,7 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { XMarkIcon } from '@heroicons/react/16/solid';
-import { FONT_FILE_ACCEPT } from '@zplab/core/lib/fontCache';
-import { prepareFontBytes, prepareFontUpload, printerFontFileName, type FontNameIssue } from '@zplab/core/lib/customFonts';
+import { FONT_FILE_ACCEPT } from '@lwlabel/core/lib/fontCache';
+import { prepareFontBytes, prepareFontUpload, printerFontFileName, type FontNameIssue } from '@lwlabel/core/lib/customFonts';
 import { useT } from '../../hooks/useT';
 import { useUpload } from '../../hooks/useUpload';
 import { isDesktopShell } from '../../lib/platform';

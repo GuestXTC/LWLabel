@@ -6,8 +6,8 @@ import type Konva from "konva";
 import { BarcodeObject } from "./BarcodeObject";
 import { naturalRect } from "./nodeRect";
 import { convertSymbologyMapper } from "../../lib/symbologySwitch";
-import { ObjectRegistry, type LeafType } from "@zplab/core/registry";
-import type { LeafObject } from "@zplab/core/registry";
+import { ObjectRegistry, type LeafType } from "@lwlabel/core/registry";
+import type { LeafObject } from "@lwlabel/core/registry";
 import { stubKonvaCanvas2d } from "../../test/helpers";
 
 beforeAll(stubKonvaCanvas2d);

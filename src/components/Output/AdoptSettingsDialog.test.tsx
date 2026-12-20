@@ -1,8 +1,8 @@
 // @vitest-environment jsdom
 import { describe, it, expect, afterEach, beforeEach, vi } from "vitest";
 import { render, cleanup, fireEvent, act } from "@testing-library/react";
-import { parseSgdDump } from "@zplab/core/lib/sgd";
-import { ZD230_ALLCV_EXCERPT } from "@zplab/core/lib/sgd.fixture";
+import { parseSgdDump } from "@lwlabel/core/lib/sgd";
+import { ZD230_ALLCV_EXCERPT } from "@lwlabel/core/lib/sgd.fixture";
 import { AdoptSettingsDialog } from "./AdoptSettingsDialog";
 import { useLabelStore } from "../../store/labelStore";
 import { fallbackTranslations as en } from "../../locales";

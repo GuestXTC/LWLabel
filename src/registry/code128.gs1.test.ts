@@ -1,13 +1,13 @@
 import { describe, it, expect } from 'vitest';
-import { code128 } from '@zplab/core/registry/code128';
-import { parseZPL } from '@zplab/core/lib/zplParser';
-import { generateZPL, generateBatchZpl } from '@zplab/core/lib/zplGenerator';
-import type { Variable } from '@zplab/core/types/Variable';
-import { GS1_SAMPLE_CONTENT, GS1_GS, elementStringToContent } from '@zplab/core/lib/gs1';
+import { code128 } from '@lwlabel/core/registry/code128';
+import { parseZPL } from '@lwlabel/core/lib/zplParser';
+import { generateZPL, generateBatchZpl } from '@lwlabel/core/lib/zplGenerator';
+import type { Variable } from '@lwlabel/core/types/Variable';
+import { GS1_SAMPLE_CONTENT, GS1_GS, elementStringToContent } from '@lwlabel/core/lib/gs1';
 import { PALETTE_PRESET_IDS } from './palettePresets';
-import { gs1EnablePatch } from '@zplab/core/registry/gs1FieldSpec';
-import type { PageLabel } from '@zplab/core/types/LabelConfig';
-import type { LabelObject } from '@zplab/core/types/Group';
+import { gs1EnablePatch } from '@lwlabel/core/registry/gs1FieldSpec';
+import type { PageLabel } from '@lwlabel/core/types/LabelConfig';
+import type { LabelObject } from '@lwlabel/core/types/Group';
 import { parseSingle } from '../test/helpers';
 
 const LABEL = { widthMm: 100, heightMm: 50, dpmm: 8 } as PageLabel;

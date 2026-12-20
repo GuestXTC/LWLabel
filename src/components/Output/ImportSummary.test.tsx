@@ -2,7 +2,7 @@
 import { describe, it, expect, afterEach, vi } from "vitest";
 import { render, cleanup, fireEvent } from "@testing-library/react";
 import { ImportSummaryBody } from "./ImportSummary";
-import type { ImportReport } from "@zplab/core/lib/zplParser";
+import type { ImportReport } from "@lwlabel/core/lib/zplParser";
 
 const clean = { findings: [] } as unknown as ImportReport;
 

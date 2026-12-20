@@ -5,7 +5,7 @@ import { Select } from "../ui/Select";
 import { Tooltip } from "../ui/Tooltip";
 import { FieldLabel } from "./ZplCmd";
 import { SafeStringInput } from "../PrinterSettings/zplFieldPrimitives";
-import { canonicalStoredFormatPath, MAX_STORED_FORMAT_NAME_LEN, parseStoragePath, sanitizeStoredFormatName, STORAGE_DEVICES } from "@zplab/core/lib/storagePath";
+import { canonicalStoredFormatPath, MAX_STORED_FORMAT_NAME_LEN, parseStoragePath, sanitizeStoredFormatName, STORAGE_DEVICES } from "@lwlabel/core/lib/storagePath";
 
 /** The page's ^DF as drive plus name and the path it stores under. */
 export function StoredFormatField({

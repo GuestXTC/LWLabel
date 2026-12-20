@@ -1,4 +1,4 @@
-import { documentReplies } from "@zplab/core/lib/documentReplies";
+import { documentReplies } from "@lwlabel/core/lib/documentReplies";
 import { asksPrinter, type DocumentQueryFacts, type OutputSource } from "../lib/outputChoice";
 import { sendZpl } from "../lib/sendZpl";
 import { useLabelStore } from "../store/labelStore";

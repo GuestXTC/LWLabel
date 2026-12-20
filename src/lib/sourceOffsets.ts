@@ -1,7 +1,7 @@
 // String offsets of the store buffer vs CodeMirror positions: CM counts a \r\n
 // as ONE position under either line-separator facet, so every seam crossing
 // from one to the other derives the mapping here.
-import { countBefore } from "@zplab/core/lib/sortedCount";
+import { countBefore } from "@lwlabel/core/lib/sortedCount";
 
 /** Pure-CRLF test for the editor's lineSeparator facet: only a buffer with no
  *  bare \n may pin CRLF, else the LF parts collapse into one editor line. The

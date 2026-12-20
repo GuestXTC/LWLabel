@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeEach } from "vitest";
-import { isGroup } from "@zplab/core/types/Group";
+import { isGroup } from "@lwlabel/core/types/Group";
 import { useLabelStore } from "./labelStore";
-import { patchCustomFontMapping } from "@zplab/core/lib/customFonts";
+import { patchCustomFontMapping } from "@lwlabel/core/lib/customFonts";
 import { defined, props } from "../test/helpers";
 
 const state = () => useLabelStore.getState();

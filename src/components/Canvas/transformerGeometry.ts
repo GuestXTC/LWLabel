@@ -1,5 +1,5 @@
-import type { Range } from "@zplab/core/types/propSpec";
-import { isAxisSwapped, type ZplRotation } from "@zplab/core/registry/rotation";
+import type { Range } from "@lwlabel/core/types/propSpec";
+import { isAxisSwapped, type ZplRotation } from "@lwlabel/core/registry/rotation";
 
 export interface BoundingBox {
   x: number;

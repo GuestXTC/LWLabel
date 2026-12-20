@@ -1,4 +1,4 @@
-import type { ViewRotation } from "@zplab/core/registry/rotation";
+import type { ViewRotation } from "@lwlabel/core/registry/rotation";
 import type { SnapLines } from "./snapGuides";
 
 /** Ruler guides in label mm: `x` along the label width, `y` along its height. */

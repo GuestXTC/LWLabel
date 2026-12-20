@@ -1,19 +1,19 @@
 import { useState, useEffect, useRef, type ReactElement } from "react";
 import { useNodeDraggable } from "./hooks/useNodeDraggable";
 import { Group, Image as KImage, Path, Rect } from "react-konva";
-import type { LabelObject } from "@zplab/core/types/Group";
-import { dotsToPx, pxToDots } from "@zplab/core/lib/coordinates";
-import { getImage } from "@zplab/core/lib/imageCache";
-import { rasterFromGfa } from "@zplab/core/lib/gfaDecode";
-import { headerByteSource, imageEmitRotation, isImageRotatable } from "@zplab/core/registry/image";
-import { loadImage } from "@zplab/core/lib/loadImage";
-import { monoPreviewCanvas, rasterPreviewCanvas } from "@zplab/core/lib/imageToZpl";
+import type { LabelObject } from "@lwlabel/core/types/Group";
+import { dotsToPx, pxToDots } from "@lwlabel/core/lib/coordinates";
+import { getImage } from "@lwlabel/core/lib/imageCache";
+import { rasterFromGfa } from "@lwlabel/core/lib/gfaDecode";
+import { headerByteSource, imageEmitRotation, isImageRotatable } from "@lwlabel/core/registry/image";
+import { loadImage } from "@lwlabel/core/lib/loadImage";
+import { monoPreviewCanvas, rasterPreviewCanvas } from "@lwlabel/core/lib/imageToZpl";
 import { useColorScheme } from "../../hooks/useColorScheme";
 import { selectionHandlers, type KonvaObjectProps } from "./konvaObjectProps";
 import { CAPTURE_CHROME, CAPTURE_SELECTION } from "../../lib/canvasImage";
 import { setMeasuredBounds, clearMeasuredBounds } from "../../lib/measuredBoundsCache";
 import { rotatedGroupTransform } from "./rotatedGroupTransform";
-import { isAxisSwapped, objectRotation } from "@zplab/core/registry/rotation";
+import { isAxisSwapped, objectRotation } from "@lwlabel/core/registry/rotation";
 
 type ImageLabelObject = Extract<LabelObject, { type: "image" }>;
 type Props = Omit<KonvaObjectProps, "obj"> & { obj: ImageLabelObject };

@@ -5,7 +5,7 @@ import { useSystemDirectoryFonts } from "../hooks/useSystemDirectoryFontGroup";
 import { buttonCls, labelCls } from "../components/Properties/styles";
 import { useLabelStore } from "../store/labelStore";
 import { currentObjects, currentPageLabel } from "../store/labelStore.selectors";
-import { reverseTextHasBacking, reverseTextHasOwnBacking } from "@zplab/core/lib/reverseBacking";
+import { reverseTextHasBacking, reverseTextHasOwnBacking } from "@lwlabel/core/lib/reverseBacking";
 import { RotationSelect } from "../components/Properties/RotationSelect";
 import { UnitNumberInput } from "../components/Properties/UnitNumberInput";
 import { ContentEditorButton } from "../components/Properties/ContentEditorButton";
@@ -25,7 +25,7 @@ import {
 } from "../lib/systemFontPick";
 import type { SystemFont } from "../lib/systemFonts";
 import { fieldGridCols, fieldGridCell } from "../components/ui/formStyles";
-import { type TextProps } from "@zplab/core/registry/text";
+import { type TextProps } from "@lwlabel/core/registry/text";
 import { objectEditorStrings } from "../locales/objectEditorStrings";
 
 export const textPanel: ObjectTypeUi<TextProps> = {

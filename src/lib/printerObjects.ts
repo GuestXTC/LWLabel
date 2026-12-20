@@ -1,6 +1,6 @@
-import { fontSampleZpl, type SampleMedia } from "@zplab/core/lib/fontSample";
-import { rasterFromGfa } from "@zplab/core/lib/gfaDecode";
-import { HOST_LISTING_DEVICES, hostObjectKind, hostObjectPath, parseHostDirectories, parseHostGraphic, type HostDirectory, type HostGraphic, type HostObject } from "@zplab/core/lib/hostDirectory";
+import { fontSampleZpl, type SampleMedia } from "@lwlabel/core/lib/fontSample";
+import { rasterFromGfa } from "@lwlabel/core/lib/gfaDecode";
+import { HOST_LISTING_DEVICES, hostObjectKind, hostObjectPath, parseHostDirectories, parseHostGraphic, type HostDirectory, type HostGraphic, type HostObject } from "@lwlabel/core/lib/hostDirectory";
 import { bitmapToDataUrl, fetchPrinterPreview } from "./printerPreview";
 import { queryPrinter, type PrinterOutcome, type PrinterQueryFailure } from "./printerQuery";
 import type { QueryTarget } from "./printTarget";

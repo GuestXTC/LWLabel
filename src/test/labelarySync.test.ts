@@ -14,14 +14,14 @@ import {
   zebraWidthBarGeometry,
   zebraWidthBarText,
   type ZebraWidthBarType,
-} from "@zplab/core/lib/barcodeRawGeometry";
-import { dotsToPx } from "@zplab/core/lib/coordinates";
-import { getObjectStringContent } from "@zplab/core/lib/variableBinding";
-import { upcSuppTextZoneDots, QR_FT_MODULE_OFFSET } from "@zplab/core/lib/bwipConstants";
-import { qrPrintsAsGraphic, barcodeFtAnchorOffset } from "@zplab/core/lib/objectBounds";
-import { qrByHeight } from "@zplab/core/registry/qrcode";
-import { ObjectRegistry } from "@zplab/core/registry";
-import { objectRotation } from "@zplab/core/registry/rotation";
+} from "@lwlabel/core/lib/barcodeRawGeometry";
+import { dotsToPx } from "@lwlabel/core/lib/coordinates";
+import { getObjectStringContent } from "@lwlabel/core/lib/variableBinding";
+import { upcSuppTextZoneDots, QR_FT_MODULE_OFFSET } from "@lwlabel/core/lib/bwipConstants";
+import { qrPrintsAsGraphic, barcodeFtAnchorOffset } from "@lwlabel/core/lib/objectBounds";
+import { qrByHeight } from "@lwlabel/core/registry/qrcode";
+import { ObjectRegistry } from "@lwlabel/core/registry";
+import { objectRotation } from "@lwlabel/core/registry/rotation";
 import { createHash } from "node:crypto";
 import { defined } from "./helpers";
 import { bwipPngWithRetry } from "./bwipPng";

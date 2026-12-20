@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ObjectRegistry, type LeafType } from "@zplab/core/registry";
+import { ObjectRegistry, type LeafType } from "@lwlabel/core/registry";
 
 describe("digitalLinkCarrier tripwire", () => {
   it("names the carriers GS1 approves for a Digital Link URI, each a typed-content carrier", () => {

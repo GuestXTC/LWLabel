@@ -3,8 +3,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { useLabelStore } from "../../store/labelStore";
 import { printStationStrings } from "../../locales/printStationStrings";
-import type { PrintFormDefinition } from "@zplab/core/types/PrintForm";
-import type { Variable } from "@zplab/core/types/Variable";
+import type { PrintFormDefinition } from "@lwlabel/core/types/PrintForm";
+import type { Variable } from "@lwlabel/core/types/Variable";
 
 vi.mock("../../hooks/usePrintWays", () => ({
   usePrintWays: () => ({

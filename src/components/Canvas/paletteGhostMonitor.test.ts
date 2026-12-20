@@ -2,9 +2,9 @@ import { describe, it, expect } from "vitest";
 import type { DragEndEvent, DragMoveEvent } from "@dnd-kit/core";
 import { paletteGhostHandlers, PALETTE_GHOST_ID, type PaletteGhostDeps } from "./paletteGhostMonitor";
 import { CANVAS_DROPPABLE_ID } from "../../dnd/types";
-import type { LeafObject } from "@zplab/core/registry";
+import type { LeafObject } from "@lwlabel/core/registry";
 import { centeredSpawnAnchor } from "../../lib/spawn";
-import type { PageLabel } from "@zplab/core/types/LabelConfig";
+import type { PageLabel } from "@lwlabel/core/types/LabelConfig";
 
 const CANVAS = CANVAS_DROPPABLE_ID;
 const LABEL = { widthMm: 100, heightMm: 60, dpmm: 8 } as PageLabel;

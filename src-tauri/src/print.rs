@@ -425,7 +425,7 @@ pub async fn send_zpl_local(
 /// 二进制原始流（TSPL 的 BITMAP 数据段必须是二进制，不能是 ASCII 十六进制串）。
 /// 前端把字节流做 base64 传进来，这里解码后按 RAW 类型直发队列。
 fn dump_last_raw(raw: &[u8]) -> std::io::Result<()> {
-  let path = std::env::temp_dir().join("zplab-last-raw.bin");
+  let path = std::env::temp_dir().join("lwlabel-last-raw.bin");
   std::fs::write(path, raw)
 }
 
@@ -440,7 +440,7 @@ pub async fn send_raw_local(
     .decode(data_b64.as_bytes())
     .map_err(|e| format!("bad payload: {e}"))?;
   check_payload(raw.len())?;
-  // 留下最后一包原始字节，出偏差时可以直接解回来逐点比对（形如 %TEMP%\zplab-last-raw.bin）。
+  // 留下最后一包原始字节，出偏差时可以直接解回来逐点比对（形如 %TEMP%\lwlabel-last-raw.bin）。
   let _ = dump_last_raw(&raw);
   let started = Instant::now();
   let bytes = raw.len();

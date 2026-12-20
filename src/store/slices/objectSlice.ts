@@ -1,6 +1,6 @@
 import type { StateCreator } from 'zustand';
-import type { ObjectChanges } from '@zplab/core/types/LabelObject';
-import type { PropSpec } from '@zplab/core/types/propSpec';
+import type { ObjectChanges } from '@lwlabel/core/types/LabelObject';
+import type { PropSpec } from '@lwlabel/core/types/propSpec';
 import {
   type GroupObject,
   type LabelObject,
@@ -13,27 +13,27 @@ import {
   mapObjectById,
   pageHostCommands,
   reparentNodes,
-} from '@zplab/core/types/Group';
-import { getEntry } from '@zplab/core/registry';
+} from '@lwlabel/core/types/Group';
+import { getEntry } from '@lwlabel/core/registry';
 import { anchorRepin } from '../anchorRepin';
 import { reorderForZ, type ZOrderDir } from '../../lib/zorder';
-import { makeReverseBackingBox, precedingBackingExists, isOwnReverseBacking } from '@zplab/core/lib/reverseBacking';
+import { makeReverseBackingBox, precedingBackingExists, isOwnReverseBacking } from '@lwlabel/core/lib/reverseBacking';
 import { spawnRotationOverride } from '../../lib/spawn';
-import { defaultStyleProps } from '@zplab/core/lib/defaultStyles';
-import { renameTextSource } from '@zplab/core/lib/textSourceOps';
+import { defaultStyleProps } from '@lwlabel/core/lib/defaultStyles';
+import { renameTextSource } from '@lwlabel/core/lib/textSourceOps';
 import {
   applyPickedStyle,
   familyOfGroup,
   pickStyle,
   type PickedStyle,
-} from '@zplab/core/lib/formatPainter';
+} from '@lwlabel/core/lib/formatPainter';
 import {
   normalizeStyleName,
   styleNameTaken,
   toNamedStyle,
   toPickedStyle,
   type NamedStyle,
-} from '@zplab/core/lib/namedStyles';
+} from '@lwlabel/core/lib/namedStyles';
 import {
   applyObjectChanges,
   DUPLICATE_OFFSET_DOTS,
@@ -45,9 +45,9 @@ import {
 import { selectEditorFrozen, selectPreviewLocksEditor, selectRenderPages, clampPageIndex, currentObjects, currentPageLabel } from '../labelStore.selectors';
 import type { LabelState } from '../labelStore';
 
-import { newId } from "@zplab/core/lib/ids";
-import { decoupledRepeats, toggledRepeat } from "@zplab/core/lib/repeatCopies";
-import { lineWidthKeysFor } from "@zplab/core/lib/lineWidthKeys";
+import { newId } from "@lwlabel/core/lib/ids";
+import { decoupledRepeats, toggledRepeat } from "@lwlabel/core/lib/repeatCopies";
+import { lineWidthKeysFor } from "@lwlabel/core/lib/lineWidthKeys";
 export interface ObjectSlice {
   pages: Page[];
   currentPageIndex: number;

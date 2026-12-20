@@ -1,5 +1,5 @@
-import { getAllLeaves } from "@zplab/core/types/Group";
-import type { DesignDoc } from "@zplab/core/lib/designOps";
+import { getAllLeaves } from "@lwlabel/core/types/Group";
+import type { DesignDoc } from "@lwlabel/core/lib/designOps";
 import { selectEditorFrozen, useLabelStore } from "../../store/labelStore";
 import { AiCallError, streamAiChat } from "./api";
 import { chatCandidateSchemes } from "./providers";

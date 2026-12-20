@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { safeAreaRectDots, safeAreaRectsDots } from "./safeArea";
-import type { PageLabel } from "@zplab/core/types/LabelConfig";
+import type { PageLabel } from "@lwlabel/core/types/LabelConfig";
 
 const base = { widthMm: 100, heightMm: 50, dpmm: 8 } as PageLabel;
 

@@ -1,9 +1,9 @@
 import { describe, it, expect, vi } from 'vitest';
-import { parseZPL } from '@zplab/core/lib/zplParser';
-import { decodeGraphicToImage } from '@zplab/core/lib/zplParser/decoders/graphic';
-import type * as GraphicDecoder from '@zplab/core/lib/zplParser/decoders/graphic';
+import { parseZPL } from '@lwlabel/core/lib/zplParser';
+import { decodeGraphicToImage } from '@lwlabel/core/lib/zplParser/decoders/graphic';
+import type * as GraphicDecoder from '@lwlabel/core/lib/zplParser/decoders/graphic';
 
-vi.mock('@zplab/core/lib/zplParser/decoders/graphic', async (importOriginal) => {
+vi.mock('@lwlabel/core/lib/zplParser/decoders/graphic', async (importOriginal) => {
   const original = await importOriginal<typeof GraphicDecoder>();
   return { ...original, decodeGraphicToImage: vi.fn(original.decodeGraphicToImage) };
 });

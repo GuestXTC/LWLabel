@@ -3,13 +3,13 @@
 // steps. Every leaf rotates its VISUAL centre to stay rigid despite per-type
 // anchor quirks; see leafChanges for the per-type handling.
 
-import type { LabelObject, LeafObject } from "@zplab/core/types/Group";
-import { isGroup } from "@zplab/core/types/Group";
-import { rightAnchorShiftDots, objectBoundsDots, selectionUnionDots, type BoundingBoxDots, type ObjectBoundsCtx } from "@zplab/core/lib/objectBounds";
-import { ZPL_ROTATIONS, isZplRotation, type ZplRotation } from "@zplab/core/registry/rotation";
-import { barSubRect } from "@zplab/core/lib/bwipConstants";
-import { barcodeTextZoneDots, barcodeZoneAbove } from "@zplab/core/lib/barcodeHri";
-import type { ObjectChanges } from "@zplab/core/types/LabelObject";
+import type { LabelObject, LeafObject } from "@lwlabel/core/types/Group";
+import { isGroup } from "@lwlabel/core/types/Group";
+import { rightAnchorShiftDots, objectBoundsDots, selectionUnionDots, type BoundingBoxDots, type ObjectBoundsCtx } from "@lwlabel/core/lib/objectBounds";
+import { ZPL_ROTATIONS, isZplRotation, type ZplRotation } from "@lwlabel/core/registry/rotation";
+import { barSubRect } from "@lwlabel/core/lib/bwipConstants";
+import { barcodeTextZoneDots, barcodeZoneAbove } from "@lwlabel/core/lib/barcodeHri";
+import type { ObjectChanges } from "@lwlabel/core/types/LabelObject";
 
 interface Vec { x: number; y: number }
 

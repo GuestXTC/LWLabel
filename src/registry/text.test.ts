@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
-import { text, textZplCmd, resolveTextMode } from '@zplab/core/registry/text';
-import type { TextProps } from '@zplab/core/registry/text';
-import type { LabelObjectBase } from '@zplab/core/types/LabelObject';
+import { text, textZplCmd, resolveTextMode } from '@lwlabel/core/registry/text';
+import type { TextProps } from '@lwlabel/core/registry/text';
+import type { LabelObjectBase } from '@lwlabel/core/types/LabelObject';
 
 describe('textZplCmd', () => {
   it('plain text emits ^A', () => {

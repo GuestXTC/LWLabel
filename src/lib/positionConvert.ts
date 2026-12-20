@@ -1,5 +1,5 @@
-import type { LeafObject } from "@zplab/core/registry";
-import { objectBoundsDots, type ObjectBoundsCtx } from "@zplab/core/lib/objectBounds";
+import type { LeafObject } from "@lwlabel/core/registry";
+import { objectBoundsDots, type ObjectBoundsCtx } from "@lwlabel/core/lib/objectBounds";
 
 export const positionTypeOf = (obj: { positionType?: "FO" | "FT" }): "FO" | "FT" =>
   obj.positionType === "FT" ? "FT" : "FO";

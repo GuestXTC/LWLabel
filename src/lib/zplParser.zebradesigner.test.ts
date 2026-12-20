@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { parseZPL } from "@zplab/core/lib/zplParser";
+import { parseZPL } from "@lwlabel/core/lib/zplParser";
 import { commandsOf } from "../test/helpers";
 
 // Authentic ZDesigner ZD230-203dpi driver output (GDI job captured via

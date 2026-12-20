@@ -1,5 +1,5 @@
 import type { StateCreator } from 'zustand';
-import { getAllLeaves } from '@zplab/core/types/Group';
+import { getAllLeaves } from '@lwlabel/core/types/Group';
 import { selectDesignText, selectDocumentEmits, selectSourceEditDirty } from '../labelStore.selectors';
 import type { LabelState } from '../labelStore';
 

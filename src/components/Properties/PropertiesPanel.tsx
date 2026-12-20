@@ -4,27 +4,27 @@ import { useLabelStore, useCurrentObjects, currentPageLabel, selectEditorFrozen 
 import type { LabelCanvasHandle } from "../Canvas/LabelCanvas";
 import type { AlignOp, DistributeAxis, AlignRef } from "../../lib/align";
 import type { AlignSelectionRef } from "../../store/slices/uiSlice";
-import { getEntry, BARCODE_1D_TYPES } from "@zplab/core/registry";
+import { getEntry, BARCODE_1D_TYPES } from "@lwlabel/core/registry";
 import { getPanel } from "../../registry/panels";
-import { canGroupSelection, findObjectById, hasLockedAncestor, isGroup } from "@zplab/core/types/Group";
-import { repeatSwitch } from "@zplab/core/lib/repeatCopies";
+import { canGroupSelection, findObjectById, hasLockedAncestor, isGroup } from "@lwlabel/core/types/Group";
+import { repeatSwitch } from "@lwlabel/core/lib/repeatCopies";
 import { symbologyTargets } from "../../lib/symbologySwitch";
 import { typeLabelFor } from "../../registry/palettePresets";
 import { SymbologySelect } from "./SymbologySelect";
 import { JUSTIFY_ICONS } from "./justifyIcons";
-import { BWIP_APPROX_SEVERITY } from "@zplab/core/lib/bwipConstants";
-import { stripZplCommandChars } from "@zplab/core/registry/zplHelpers";
-import { dotsToMm, mmToDots } from "@zplab/core/lib/coordinates";
-import { lineWidthKeysFor } from "@zplab/core/lib/lineWidthKeys";
-import { objectBoundsDots } from "@zplab/core/lib/objectBounds";
+import { BWIP_APPROX_SEVERITY } from "@lwlabel/core/lib/bwipConstants";
+import { stripZplCommandChars } from "@lwlabel/core/registry/zplHelpers";
+import { dotsToMm, mmToDots } from "@lwlabel/core/lib/coordinates";
+import { lineWidthKeysFor } from "@lwlabel/core/lib/lineWidthKeys";
+import { objectBoundsDots } from "@lwlabel/core/lib/objectBounds";
 import {
   mmToUnit,
   unitToMm,
   unitLabel,
   unitStep,
   SNAP_DEFAULT_MM,
-} from "@zplab/core/lib/units";
-import type { Unit } from "@zplab/core/lib/units";
+} from "@lwlabel/core/lib/units";
+import type { Unit } from "@lwlabel/core/lib/units";
 import { useT } from "../../hooks/useT";
 import { useChrome } from "../../hooks/useChrome";
 import { formatTemplate } from "../../lib/formatTemplate";
@@ -54,16 +54,16 @@ import { DensityRescaleModal } from "./DensityRescaleModal";
 import { PrintConditionSection } from "./PrintConditionSection";
 import { inputCls, labelCls } from "./styles";
 import { fieldGridCols, fieldGridCell } from "../ui/formStyles";
-import { getObjectStringContent } from "@zplab/core/lib/variableBinding";
-import { textSourceIssue } from "@zplab/core/lib/textSource";
+import { getObjectStringContent } from "@lwlabel/core/lib/variableBinding";
+import { textSourceIssue } from "@lwlabel/core/lib/textSource";
 import { textSourceStrings } from "../../locales/textSourceStrings";
 import { autoLengthStrings } from "../../locales/autoLengthStrings";
 import { backgroundStrings } from "../../locales/backgroundStrings";
 import { defaultStylesStrings } from "../../locales/defaultStylesStrings";
-import { hasDefaultStyles } from "@zplab/core/lib/defaultStyles";
-import type { LabelConfig } from "@zplab/core/types/LabelConfig";
-import { effectiveDpmm } from "@zplab/core/types/LabelConfig";
-import type { LabelObjectBase } from "@zplab/core/types/LabelObject";
+import { hasDefaultStyles } from "@lwlabel/core/lib/defaultStyles";
+import type { LabelConfig } from "@lwlabel/core/types/LabelConfig";
+import { effectiveDpmm } from "@lwlabel/core/types/LabelConfig";
+import type { LabelObjectBase } from "@lwlabel/core/types/LabelObject";
 
 /** Tooltip-icon flagging that the canvas render is approximate for
  *  the given object type. Two severities collapse into one icon

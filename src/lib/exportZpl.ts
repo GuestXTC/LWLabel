@@ -1,4 +1,4 @@
-import { zplForExport } from "@zplab/core/lib/zplLabelMeta";
+import { zplForExport } from "@lwlabel/core/lib/zplLabelMeta";
 import { useLabelStore, selectKeepExportMetadata } from "../store/labelStore";
 
 /** Every export channel reads the setting here; previews strip unconditionally. */

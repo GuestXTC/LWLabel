@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { STARTER_CATEGORIES, STARTER_TEMPLATES } from "@zplab/core/lib/starterTemplates";
+import { STARTER_CATEGORIES, STARTER_TEMPLATES } from "@lwlabel/core/lib/starterTemplates";
 import { starterStrings } from "./starterStrings";
 
 describe("starterStrings", () => {

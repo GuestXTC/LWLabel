@@ -4,8 +4,8 @@ import { Tooltip } from "../ui/Tooltip";
 import { labelCls, inputCls } from "../ui/formStyles";
 import { SegmentedControl } from "../ui/SegmentedControl";
 import { Select } from "../ui/Select";
-import { clampBoundedInt, readBoundedInt } from "@zplab/core/lib/inputParse";
-import { stripUnsafeChars } from "@zplab/core/types/PrinterProfile";
+import { clampBoundedInt, readBoundedInt } from "@lwlabel/core/lib/inputParse";
+import { stripUnsafeChars } from "@lwlabel/core/types/PrinterProfile";
 
 /** Read-only command tag inside the settings dialog: a small grey pill rather than bare mono text. */
 export const commandTagCls =

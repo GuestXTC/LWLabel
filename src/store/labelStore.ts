@@ -3,8 +3,8 @@ import { temporal, type ZundoOptions } from 'zundo';
 import { persist, createJSONStorage } from 'zustand/middleware';
 import { dirtyTracking } from './dirtyTracking';
 import { editDelta } from './historyCoalesce';
-import type { ObjectChanges } from '@zplab/core/types/LabelObject';
-import { PRINTER_PROFILE_FIELDS, repairPrinterProfile } from '@zplab/core/types/PrinterProfile';
+import type { ObjectChanges } from '@lwlabel/core/types/LabelObject';
+import { PRINTER_PROFILE_FIELDS, repairPrinterProfile } from '@lwlabel/core/types/PrinterProfile';
 import {
   visitLeavesInPages,
   foldSerialLeaf,
@@ -12,16 +12,16 @@ import {
   migrateGs1DatabarLeaf,
   bindSingleMarkerLeaf,
   safeUniqueNameById,
-} from '@zplab/core/lib/objectTree';
-import { sanitiseLoadedVariables } from '@zplab/core/lib/loadedVariables';
-import { insertReverseBackingBoxes, pageNeedsReverseBacking } from '@zplab/core/lib/reverseBacking';
-import { dropLegacyFontBindings } from '@zplab/core/lib/customFonts';
-import { removeVariables } from '@zplab/core/lib/variableRemoval';
-import { pinBareFontDriveLeaf, reconstructLegacyHeads } from '@zplab/core/lib/designFile';
-import type { DesignFilePage } from '@zplab/core/lib/designFile';
-import type { CustomFontMapping, JmDensity, LabelConfig } from '@zplab/core/types/LabelConfig';
-import { findObjectById, type LabelObject, type Page } from '@zplab/core/types/Group';
-import { documentUsage, fileDeletability, liveUsage, usageOfDesignText, type BlockingOwner, type LiveUsage, type Usage } from '@zplab/core/lib/liveUsage';
+} from '@lwlabel/core/lib/objectTree';
+import { sanitiseLoadedVariables } from '@lwlabel/core/lib/loadedVariables';
+import { insertReverseBackingBoxes, pageNeedsReverseBacking } from '@lwlabel/core/lib/reverseBacking';
+import { dropLegacyFontBindings } from '@lwlabel/core/lib/customFonts';
+import { removeVariables } from '@lwlabel/core/lib/variableRemoval';
+import { pinBareFontDriveLeaf, reconstructLegacyHeads } from '@lwlabel/core/lib/designFile';
+import type { DesignFilePage } from '@lwlabel/core/lib/designFile';
+import type { CustomFontMapping, JmDensity, LabelConfig } from '@lwlabel/core/types/LabelConfig';
+import { findObjectById, type LabelObject, type Page } from '@lwlabel/core/types/Group';
+import { documentUsage, fileDeletability, liveUsage, usageOfDesignText, type BlockingOwner, type LiveUsage, type Usage } from '@lwlabel/core/lib/liveUsage';
 import {
   createPrinterProfileSlice,
   type PrinterProfileSlice,
@@ -45,7 +45,7 @@ import { createSourceEditSlice, type SourceEditSlice } from './slices/sourceEdit
 import { createRestoreSlice, type ReplacedDesign, type RestoreSlice } from './slices/restoreSlice';
 import { createAgentEditSlice, type AgentEditSlice } from './slices/agentEditSlice';
 import { createPrintFormSlice, type PrintFormSlice } from './slices/printFormSlice';
-import { type ColumnMapping, type Variable } from '@zplab/core/types/Variable';
+import { type ColumnMapping, type Variable } from '@lwlabel/core/types/Variable';
 
 export { __resetPreviewCacheForTests } from './slices/previewSlice';
 export type { ObjectChanges };

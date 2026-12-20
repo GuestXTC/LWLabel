@@ -1,5 +1,5 @@
 import { useCallback } from "react";
-import { serializeDesign } from "@zplab/core/lib/designFile";
+import { serializeDesign } from "@lwlabel/core/lib/designFile";
 import { useLabelStore } from "../store/labelStore";
 import { runPreflight, type PreflightReport } from "../lib/preflightApi";
 import { currentServerBase } from "../lib/serverEndpoint";

@@ -1,5 +1,5 @@
-import type { LabelObject } from "@zplab/core/types/Group";
-import { boxCornerRadii, diagonalPolygonPoints, outlineInset, traceRoundedBox, traceRoundedBoxRing } from "@zplab/core/lib/shapeGeometry";
+import type { LabelObject } from "@lwlabel/core/types/Group";
+import { boxCornerRadii, diagonalPolygonPoints, outlineInset, traceRoundedBox, traceRoundedBoxRing } from "@lwlabel/core/lib/shapeGeometry";
 
 /** Inward-extruded ^GE / ^GC ring or solid disc for the ellipse type
  *  (circles round-trip as ellipse with `lockAspect:true`, sharing the

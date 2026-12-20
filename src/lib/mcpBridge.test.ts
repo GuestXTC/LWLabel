@@ -7,7 +7,7 @@ import { setMeasuredBounds, clearMeasuredBounds } from "./measuredBoundsCache";
 
 // jsdom never settles an Image for a synthetic data URL, so the decode is
 // stubbed: these tests are about the size guard and the reply shape.
-vi.mock("@zplab/core/lib/loadImage", () => ({
+vi.mock("@lwlabel/core/lib/loadImage", () => ({
   loadImage: vi.fn(async (src: string) => {
     if (src.includes("!!!")) throw new Error("Failed to load image for GFA conversion");
     return { naturalWidth: 100, naturalHeight: 1000 } as unknown as HTMLImageElement;

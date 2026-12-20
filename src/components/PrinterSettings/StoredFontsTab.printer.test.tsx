@@ -1,14 +1,14 @@
 // @vitest-environment jsdom
 import { describe, it, expect, afterEach, beforeEach, vi } from "vitest";
 import { render, cleanup, fireEvent, act } from "@testing-library/react";
-import { loadFontBytes, removeFont } from "@zplab/core/lib/fontCache";
+import { loadFontBytes, removeFont } from "@lwlabel/core/lib/fontCache";
 import { StoredFontsTab } from "./StoredFontsTab";
 import { PrinterStorageUsage } from "./PrinterStorage";
 import { StoredObjectHoverProvider } from "./storedObjectHover";
 import { useLabelStore } from "../../store/labelStore";
 import { DEFAULT_PRINT_TARGET } from "../../lib/printTarget";
 import { fallbackTranslations as en } from "../../locales";
-import type { HostDirectory } from "@zplab/core/lib/hostDirectory";
+import type { HostDirectory } from "@lwlabel/core/lib/hostDirectory";
 
 vi.mock("../../lib/platform", async (importOriginal) => ({ ...(await importOriginal<Record<string, unknown>>()), isDesktopShell: true }));
 

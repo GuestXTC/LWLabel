@@ -14,7 +14,7 @@ const SCRIPT = `console.log("asset");${"//".repeat(600)}`;
 const IMMUTABLE = "public, max-age=31536000, immutable";
 const SECRET = "not for the wire";
 
-const base = mkdtempSync(join(tmpdir(), "zplab-designer-"));
+const base = mkdtempSync(join(tmpdir(), "lwlabel-designer-"));
 const dir = join(base, "site");
 mkdirSync(join(dir, "assets"), { recursive: true });
 writeFileSync(join(dir, "index.html"), PAGE);

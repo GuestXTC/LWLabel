@@ -1,6 +1,6 @@
-import { effectiveDpmm, type PageLabel } from "@zplab/core/types/LabelConfig";
-import { acrossLayoutDots } from "@zplab/core/lib/labelsAcross";
-import { dotsToPx, mmToDots } from "@zplab/core/lib/coordinates";
+import { effectiveDpmm, type PageLabel } from "@lwlabel/core/types/LabelConfig";
+import { acrossLayoutDots } from "@lwlabel/core/lib/labelsAcross";
+import { dotsToPx, mmToDots } from "@lwlabel/core/lib/coordinates";
 import type { RulerGuides } from "../../lib/rulerGuides";
 
 /** Node name of a gap between two labels. */

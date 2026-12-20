@@ -1,11 +1,11 @@
-import { getEntry, isGs1Active, ObjectRegistry } from "@zplab/core/registry";
-import { resolveContentSpec, hasValidLength, violatesCharset } from "@zplab/core/registry/contentSpec";
-import type { ContentSpec } from "@zplab/core/types/contentSpec";
-import type { LeafType } from "@zplab/core/registry/leafObject";
-import type { ObjectGroup } from "@zplab/core/types/LabelObject";
-import type { LabelObject } from "@zplab/core/types/Group";
-import { mapLiteralSpans } from "@zplab/core/lib/fnTemplate";
-import { hasControlMarkers, resolveControlMarkers } from "@zplab/core/types/controlKey";
+import { getEntry, isGs1Active, ObjectRegistry } from "@lwlabel/core/registry";
+import { resolveContentSpec, hasValidLength, violatesCharset } from "@lwlabel/core/registry/contentSpec";
+import type { ContentSpec } from "@lwlabel/core/types/contentSpec";
+import type { LeafType } from "@lwlabel/core/registry/leafObject";
+import type { ObjectGroup } from "@lwlabel/core/types/LabelObject";
+import type { LabelObject } from "@lwlabel/core/types/Group";
+import { mapLiteralSpans } from "@lwlabel/core/lib/fnTemplate";
+import { hasControlMarkers, resolveControlMarkers } from "@lwlabel/core/types/controlKey";
 
 const BARCODE_GROUPS: ReadonlySet<ObjectGroup> = new Set(["code-1d", "code-2d", "legacy"]);
 

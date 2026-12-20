@@ -2,9 +2,9 @@ import { useId, useState } from 'react';
 import { useLabelStore, currentPageLabel } from '../../store/labelStore';
 import { inputCls } from './styles';
 import { FieldLabel } from './ZplCmd';
-import { dotsToUnit, unitToMm, unitLabel, unitStep } from '@zplab/core/lib/units';
-import { mmToDots } from '@zplab/core/lib/coordinates';
-import { effectiveDpmm } from '@zplab/core/types/LabelConfig';
+import { dotsToUnit, unitToMm, unitLabel, unitStep } from '@lwlabel/core/lib/units';
+import { mmToDots } from '@lwlabel/core/lib/coordinates';
+import { effectiveDpmm } from '@lwlabel/core/types/LabelConfig';
 
 interface UnitNumberInputProps {
   label: string;

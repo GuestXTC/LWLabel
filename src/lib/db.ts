@@ -1,4 +1,4 @@
-import type { DatasetInput } from '@zplab/core/types/DataSource';
+import type { DatasetInput } from '@lwlabel/core/types/DataSource';
 
 interface DbProfileBase {
   id: string;

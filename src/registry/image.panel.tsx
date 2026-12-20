@@ -3,24 +3,24 @@ import type { ObjectTypeUi } from './panelTypes';
 import { useT } from '../hooks/useT';
 import { buttonCls, inputCls, labelCls } from '../components/Properties/styles';
 import { disabledCls } from '../components/ui/formStyles';
-import { loadImageFile, getImage } from '@zplab/core/lib/imageCache';
-import { DITHER_MODES, imageToGFA, normalizeCrop, type DitherMode, type ImageCrop } from '@zplab/core/lib/imageToZpl';
-import { formatStoragePath, MAX_STORAGE_NAME_LEN, sanitizeStorageName, STORAGE_DEVICES, uploadedGraphicPath } from '@zplab/core/lib/storagePath';
+import { loadImageFile, getImage } from '@lwlabel/core/lib/imageCache';
+import { DITHER_MODES, imageToGFA, normalizeCrop, type DitherMode, type ImageCrop } from '@lwlabel/core/lib/imageToZpl';
+import { formatStoragePath, MAX_STORAGE_NAME_LEN, sanitizeStorageName, STORAGE_DEVICES, uploadedGraphicPath } from '@lwlabel/core/lib/storagePath';
 import { SectionCard, StaticSectionCard } from '../components/Properties/SectionCard';
 import { UnitNumberInput } from '../components/Properties/UnitNumberInput';
 import { RotationSelect } from '../components/Properties/RotationSelect';
 import { FieldLabel } from '../components/Properties/ZplCmd';
 import { Select } from '../components/ui/Select';
-import { IMAGE_PROP_SPECS, isImageRotatable, profileGraphicRecall, recallCommand, recalledSetupEntry, recallStoragePath, retiredSources, setupGraphicState, type ImageProps } from '@zplab/core/registry/image';
-import { applyGraphicDelivery, draftGraphicIdentity, graphicDelivery, graphicWayBlocks, providedGraphic, type GraphicWayBlock, type ResourceDelivery } from '@zplab/core/lib/resourceDelivery';
-import { findSetupEntry } from '@zplab/core/lib/setupEntries';
-import { listsStoredGraphic, storedGraphicRows } from '@zplab/core/lib/storedObjects';
+import { IMAGE_PROP_SPECS, isImageRotatable, profileGraphicRecall, recallCommand, recalledSetupEntry, recallStoragePath, retiredSources, setupGraphicState, type ImageProps } from '@lwlabel/core/registry/image';
+import { applyGraphicDelivery, draftGraphicIdentity, graphicDelivery, graphicWayBlocks, providedGraphic, type GraphicWayBlock, type ResourceDelivery } from '@lwlabel/core/lib/resourceDelivery';
+import { findSetupEntry } from '@lwlabel/core/lib/setupEntries';
+import { listsStoredGraphic, storedGraphicRows } from '@lwlabel/core/lib/storedObjects';
 import { DeliverySelect } from '../components/Properties/DeliverySelect';
 import { useCachedImages } from '../hooks/useCachedImages';
 import { useLabelStore } from '../store/labelStore';
 import { imageStrings } from '../locales/imageStrings';
 import { CropFields } from '../components/Properties/CropFields';
-import { buildImageMap } from '@zplab/core/lib/variableImage';
+import { buildImageMap } from '@lwlabel/core/lib/variableImage';
 
 export const imagePanel: ObjectTypeUi<ImageProps> = {
   PropertiesPanel: ({ obj, onChange, locked }) => {

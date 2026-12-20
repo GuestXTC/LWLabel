@@ -1,4 +1,4 @@
-import type { PrinterBinding } from "@zplab/core/types/PrinterBinding";
+import type { PrinterBinding } from "@lwlabel/core/types/PrinterBinding";
 
 /** Whether the target names a real device/address. A bare transport with no
  *  address is the factory default and is not worth writing into a `.lw`. */

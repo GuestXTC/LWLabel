@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { buildPreviewZpl } from "./printPreview";
-import type { PageLabel } from "@zplab/core/types/LabelConfig";
-import type { LabelObject } from "@zplab/core/types/Group";
+import type { PageLabel } from "@lwlabel/core/types/LabelConfig";
+import type { LabelObject } from "@lwlabel/core/types/Group";
 
 const label = { widthMm: 100, heightMm: 50, dpmm: 8 } as PageLabel;
 
@@ -58,9 +58,9 @@ describe("buildPreviewZpl blank-field samples", () => {
 });
 
 describe("buildPreviewZpl metadata", () => {
-  it("never carries ZPLab metadata: a preview is rendered, not re-imported", () => {
+  it("never carries LWLabel metadata: a preview is rendered, not re-imported", () => {
     const zpl = buildPreviewZpl(label, blankBarcode(), [], null);
-    expect(zpl).not.toContain("ZPLab:");
+    expect(zpl).not.toContain("LWLabel:");
     expect(zpl).toContain("^PW800");
   });
 });

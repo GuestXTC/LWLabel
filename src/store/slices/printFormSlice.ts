@@ -4,9 +4,9 @@ import {
   type PrintFormField,
   type PrintFormFieldType,
   EMPTY_PRINT_FORM,
-} from '@zplab/core/types/PrintForm';
-import { sanitisePrintForm, type FormAnswers } from '@zplab/core/lib/printForm';
-import { newId } from '@zplab/core/lib/ids';
+} from '@lwlabel/core/types/PrintForm';
+import { sanitisePrintForm, type FormAnswers } from '@lwlabel/core/lib/printForm';
+import { newId } from '@lwlabel/core/lib/ids';
 import { selectEditorFrozen } from '../labelStore.selectors';
 import type { LabelState } from '../labelStore';
 

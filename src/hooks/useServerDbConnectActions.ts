@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { newId } from '@zplab/core/lib/ids';
+import { newId } from '@lwlabel/core/lib/ids';
 import { useLabelStore } from '../store/labelStore';
 import { dbListTables, dbPasswordCred, dbSetPassword, enqueueCredWrite } from '../lib/db';
 import { deleteCredential } from '../lib/credentialStore';

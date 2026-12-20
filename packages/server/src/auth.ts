@@ -1,6 +1,6 @@
 import { createHash, timingSafeEqual } from "node:crypto";
 import type { MiddlewareHandler } from "hono";
-import type { ToolError } from "@zplab/headless";
+import type { ToolError } from "@lwlabel/headless";
 
 /** Every error on the wire, whichever layer raised it. */
 export const toolError = (message: string): ToolError => ({ ok: false, errors: [message] });

@@ -1,4 +1,4 @@
-import { editBounds } from '@zplab/core/types/propSpec';
+import { editBounds } from '@lwlabel/core/types/propSpec';
 import type { ObjectTypeUi } from './panelTypes';
 import { useT } from '../hooks/useT';
 import { useLabelStore } from '../store/labelStore';
@@ -8,7 +8,7 @@ import { SectionCard } from '../components/Properties/SectionCard';
 import { TypedContentSection } from './typedContentSection';
 import { FieldLabel } from '../components/Properties/ZplCmd';
 import { Select } from '../components/ui/Select';
-import { QRCODE_PROP_SPECS, type QrCodeProps } from '@zplab/core/registry/qrcode';
+import { QRCODE_PROP_SPECS, type QrCodeProps } from '@lwlabel/core/registry/qrcode';
 
 export const qrcodePanel: ObjectTypeUi<QrCodeProps> = {
   PropertiesPanel: ({ obj, onChange }) => {

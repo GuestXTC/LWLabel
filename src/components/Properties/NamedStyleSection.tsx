@@ -1,9 +1,9 @@
 import { useState } from "react";
 import { useLabelStore } from "../../store/labelStore";
-import type { LabelObject } from "@zplab/core/types/Group";
-import { getEntry } from "@zplab/core/registry";
-import { familyOfGroup } from "@zplab/core/lib/formatPainter";
-import { NAMED_STYLE_NAME_MAX, normalizeStyleName, stylesForFamily } from "@zplab/core/lib/namedStyles";
+import type { LabelObject } from "@lwlabel/core/types/Group";
+import { getEntry } from "@lwlabel/core/registry";
+import { familyOfGroup } from "@lwlabel/core/lib/formatPainter";
+import { NAMED_STYLE_NAME_MAX, normalizeStyleName, stylesForFamily } from "@lwlabel/core/lib/namedStyles";
 import { SectionCard } from "./SectionCard";
 import { inputCls } from "./styles";
 import { namedStyleStrings } from "../../locales/namedStyleStrings";
