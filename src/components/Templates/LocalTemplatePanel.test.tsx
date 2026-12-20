@@ -36,6 +36,11 @@ vi.mock("../../lib/openLabelFile", async (importOriginal) => {
 });
 
 const t = templateStringsFor("en");
+const validDesign = {
+  schemaVersion: 7,
+  label: { widthMm: 50, heightMm: 30, dpmm: 8 },
+  pages: [{ objects: [] }],
+};
 const entry = (path: string) => ({
   path,
   name: path.replace(/^.*\//, "").replace(/\.lw$/, ""),
@@ -116,10 +121,9 @@ describe("LocalTemplatePanel", () => {
   });
 
   it("uploads a selected local template to the cloud library", async () => {
-    const design = { label: { widthMm: 50, heightMm: 30, dpmm: 8 }, pages: [] };
     vi.mocked(local.readStoredLocalTemplateDir).mockReturnValue("D:/templates");
     vi.mocked(local.listLocalTemplates).mockResolvedValue([entry("sub/box.lw")]);
-    vi.mocked(local.readLocalTemplate).mockResolvedValue(JSON.stringify(design));
+    vi.mocked(local.readLocalTemplate).mockResolvedValue(JSON.stringify(validDesign));
     vi.mocked(cloudApi.createTemplate).mockResolvedValue({
       kind: "ok",
       value: {
@@ -147,33 +151,31 @@ describe("LocalTemplatePanel", () => {
       expect(cloudApi.createTemplate).toHaveBeenCalledWith({
         name: "box",
         folder: "/sub",
-        designFile: design,
+        designFile: validDesign,
       }),
     );
     expect(local.readLocalTemplate).toHaveBeenCalledWith("D:/templates", "sub/box.lw");
     await waitFor(() => expect(screen.getByText(t.localUploadedFmt.replace("{name}", "box"))).toBeTruthy());
   });
 
-  it("refuses to upload a local file that is not a design", async () => {
+  it("refuses to upload JSON that is not a label design", async () => {
     vi.mocked(local.readStoredLocalTemplateDir).mockReturnValue("D:/templates");
     vi.mocked(local.listLocalTemplates).mockResolvedValue([entry("broken.lw")]);
-    vi.mocked(local.readLocalTemplate).mockResolvedValue("{broken");
+    vi.mocked(local.readLocalTemplate).mockResolvedValue(JSON.stringify({ label: "not a label", pages: [] }));
     render(<LocalTemplatePanel t={t} onClose={vi.fn()} />);
 
     await waitFor(() => expect(screen.getByText("broken")).toBeTruthy());
     fireEvent.click(screen.getByText("broken"));
     fireEvent.click(screen.getByRole("button", { name: t.localUploadToCloud }));
 
-    await waitFor(() => expect(screen.getByText(t.localUploadDesignOnly)).toBeTruthy());
+    await waitFor(() => expect(screen.getByText(t.localUploadInvalidFile)).toBeTruthy());
     expect(cloudApi.createTemplate).not.toHaveBeenCalled();
   });
 
   it("shows the server failure when the cloud library is unreachable", async () => {
     vi.mocked(local.readStoredLocalTemplateDir).mockReturnValue("D:/templates");
     vi.mocked(local.listLocalTemplates).mockResolvedValue([entry("box.lw")]);
-    vi.mocked(local.readLocalTemplate).mockResolvedValue(
-      JSON.stringify({ label: { widthMm: 50, heightMm: 30, dpmm: 8 }, pages: [] }),
-    );
+    vi.mocked(local.readLocalTemplate).mockResolvedValue(JSON.stringify(validDesign));
     vi.mocked(cloudApi.createTemplate).mockResolvedValue({ kind: "no_server" });
     render(<LocalTemplatePanel t={t} onClose={vi.fn()} />);
 

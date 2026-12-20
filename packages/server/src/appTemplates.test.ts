@@ -37,6 +37,24 @@ describe("template routes", () => {
     expect(JSON.stringify(json)).toMatch(/draft/);
   });
 
+  it("rejects inputs that are not valid label designs", async () => {
+    const notLabel = await call("POST", "/templates", { name: "x", designFile: { label: "not a label", pages: [] } });
+    expect(notLabel.status).toBe(400);
+    const emptyPages = await call("POST", "/templates", { name: "x", designFile: { ...designFile, pages: [] } });
+    expect(emptyPages.status).toBe(400);
+    const zeroWidth = await call("POST", "/templates", {
+      name: "x",
+      designFile: { ...designFile, label: { ...designFile.label, widthMm: 0 } },
+    });
+    expect(zeroWidth.status).toBe(400);
+
+    const created = await create();
+    const badVersion = await call("POST", `/templates/${created.json.id as string}/versions`, {
+      designFile: { ...designFile, label: { ...designFile.label, dpmm: 0 } },
+    });
+    expect(badVersion.status).toBe(400);
+  });
+
   it("lists newest first and hides archived templates", async () => {
     const a = await create("A");
     await create("B");

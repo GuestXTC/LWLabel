@@ -8,7 +8,7 @@ import type { LocalTemplateEntry } from "../../lib/localTemplateApi";
 import * as cloudApi from "../../lib/templateApi";
 import { openDocument } from "../../lib/documentTabs";
 import { openLabelFileText } from "../../lib/openLabelFile";
-import { designFileFromText } from "../../lib/templateImport";
+import { cloudTemplateDesignFileFromText } from "../../lib/templateImport";
 
 type LoadState = "idle" | "loading" | "ready" | "failed";
 
@@ -151,10 +151,11 @@ export function LocalTemplatePanel({ t, onClose }: { t: TemplateStrings; onClose
     setUploading(true);
     setNotice("");
     try {
-      const text = await local.readLocalTemplate(dir, entry.path);
-      const designFile = designFileFromText(text);
+      const eligible = /\.(?:lw|json)$/i.test(entry.fileName);
+      const text = eligible ? await local.readLocalTemplate(dir, entry.path) : "";
+      const designFile = eligible ? cloudTemplateDesignFileFromText(text) : null;
       if (!designFile) {
-        setNotice(t.localUploadDesignOnly);
+        setNotice(t.localUploadInvalidFile);
       } else {
         const result = await cloudApi.createTemplate({
           name: entry.name,

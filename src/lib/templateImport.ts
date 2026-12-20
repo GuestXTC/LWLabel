@@ -1,4 +1,5 @@
-import { serializeDesign } from "@lwlabel/core/lib/designFile";
+import { parseDesignFile, serializeDesign } from "@lwlabel/core/lib/designFile";
+import { designSizeIssue } from "@lwlabel/core/lib/designLimits";
 import { importZplText, routeSetupCommands } from "@lwlabel/core/lib/zplImportService";
 import { classifyLabelFile } from "./openLabelFile";
 import { useLabelStore } from "../store/labelStore";
@@ -27,4 +28,30 @@ export function designFileFromText(text: string): unknown | null {
   return JSON.parse(
     serializeDesign(label, routed.pages, imported.variables, imported.batch?.columnMapping ?? null, null),
   );
+}
+
+/**
+ * Parses a local file for upload to the cloud template library. Unlike
+ * `designFileFromText`, raw ZPL and arbitrary JSON are not accepted: the file
+ * must be a persisted LWLabel design with a real label size, density and at
+ * least one page. The returned object is the validated, current-schema design.
+ */
+export function cloudTemplateDesignFileFromText(text: string): unknown | null {
+  const parsed = parseDesignFile(text.replace(/^\uFEFF/, ""));
+  if (!parsed.ok) return null;
+  const { label, pages, variables, columnMapping, dataSource, printForm, printer } = parsed.value;
+  const { widthMm, heightMm, dpmm } = label;
+  if (
+    pages.length === 0 ||
+    designSizeIssue(pages) !== null ||
+    !Number.isFinite(widthMm) ||
+    widthMm <= 0 ||
+    !Number.isFinite(heightMm) ||
+    heightMm <= 0 ||
+    !Number.isFinite(dpmm) ||
+    dpmm <= 0
+  ) {
+    return null;
+  }
+  return JSON.parse(serializeDesign(label, pages, variables, columnMapping, dataSource, printForm, printer));
 }

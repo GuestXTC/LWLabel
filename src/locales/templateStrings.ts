@@ -61,7 +61,7 @@ export interface TemplateStrings {
   localUploadToCloud: string;
   localUploading: string;
   localUploadedFmt: string;
-  localUploadDesignOnly: string;
+  localUploadInvalidFile: string;
   localSavedFmt: string;
   localReadFailedFmt: string;
   localWriteFailedFmt: string;
@@ -140,7 +140,7 @@ const en: TemplateStrings = {
   localUploadToCloud: "Upload to cloud templates",
   localUploading: "Uploading…",
   localUploadedFmt: "Uploaded to cloud templates: {name}",
-  localUploadDesignOnly: "Could not upload: this file is not a valid saved design or raw ZPL. Open legacy .ddl / .xtc files on the canvas and save them as .lw first.",
+  localUploadInvalidFile: "Could not upload: only a valid LWLabel template (.lw / .json label design with a real label size and at least one page) can be uploaded. Open legacy .ddl / .xtc or other files on the canvas and save them as .lw first.",
   localSavedFmt: "Saved to {path}",
   localReadFailedFmt: "Could not read the template: {message}",
   localWriteFailedFmt: "Could not write the template: {message}",
@@ -219,7 +219,7 @@ const zhHans: TemplateStrings = {
   localUploadToCloud: "上传到云端模板",
   localUploading: "上传中…",
   localUploadedFmt: "已上传到云端模板：{name}",
-  localUploadDesignOnly: "无法上传：这不是有效的保存设计或 ZPL 文本。旧版 .ddl / .xtc 请先在画布中打开，再另存为 .lw。",
+  localUploadInvalidFile: "无法上传：仅支持有效的 LWLabel 标签模板（.lw / .json 设计文件，需包含有效的标签尺寸和至少一个页面）。旧版 .ddl / .xtc 或其他文件请先在画布中打开，再另存为 .lw。",
   localSavedFmt: "已保存到 {path}",
   localReadFailedFmt: "读取模板失败：{message}",
   localWriteFailedFmt: "保存模板失败：{message}",
@@ -298,7 +298,7 @@ const zhHant: TemplateStrings = {
   localUploadToCloud: "上傳到雲端範本",
   localUploading: "上傳中…",
   localUploadedFmt: "已上傳到雲端範本：{name}",
-  localUploadDesignOnly: "無法上傳：這不是有效的儲存設計或 ZPL 文字。舊版 .ddl / .xtc 請先在畫布中開啟，再另存為 .lw。",
+  localUploadInvalidFile: "無法上傳：僅支援有效的 LWLabel 標籤範本（.lw / .json 設計檔，需包含有效的標籤尺寸和至少一個頁面）。舊版 .ddl / .xtc 或其他檔案請先在畫布中開啟，再另存為 .lw。",
   localSavedFmt: "已儲存到 {path}",
   localReadFailedFmt: "讀取範本失敗：{message}",
   localWriteFailedFmt: "儲存範本失敗：{message}",

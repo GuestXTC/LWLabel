@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { designFileFromText } from "./templateImport";
+import { cloudTemplateDesignFileFromText, designFileFromText } from "./templateImport";
 
 const ZPL = "^XA\n^PW400\n^FO20,20^A0N,30,30^FDM1 验收^FS\n^FO20,80^BCN,60,Y,N,N^FD12345678^FS\n^XZ";
 
@@ -37,5 +37,36 @@ describe("designFileFromText", () => {
 
   it("refuses plain text that is neither a design nor ZPL", () => {
     expect(designFileFromText("hello")).toBeNull();
+  });
+});
+
+describe("cloudTemplateDesignFileFromText", () => {
+  const label = { widthMm: 50, heightMm: 30, dpmm: 8 };
+  const valid = { schemaVersion: 7, label, pages: [{ objects: [] }] };
+
+  it("accepts a valid persisted label design and returns the current schema", () => {
+    expect(cloudTemplateDesignFileFromText(JSON.stringify(valid))).toEqual(valid);
+  });
+
+  it("upgrades an older valid design schema", () => {
+    const old = { schemaVersion: 3, label, pages: [{ objects: [] }] };
+    expect(cloudTemplateDesignFileFromText(JSON.stringify(old))).toMatchObject({ schemaVersion: 7, label });
+  });
+
+  it("refuses arbitrary JSON, even when it happens to contain a label key", () => {
+    expect(cloudTemplateDesignFileFromText(JSON.stringify({ label: "not a label", pages: [] }))).toBeNull();
+    expect(cloudTemplateDesignFileFromText(JSON.stringify({ name: "config", version: 2 }))).toBeNull();
+  });
+
+  it("refuses designs without a usable label size, density or page", () => {
+    expect(cloudTemplateDesignFileFromText(JSON.stringify({ ...valid, label: { ...label, widthMm: 0 } }))).toBeNull();
+    expect(cloudTemplateDesignFileFromText(JSON.stringify({ ...valid, label: { ...label, heightMm: -10 } }))).toBeNull();
+    expect(cloudTemplateDesignFileFromText(JSON.stringify({ ...valid, label: { ...label, dpmm: 0 } }))).toBeNull();
+    expect(cloudTemplateDesignFileFromText(JSON.stringify({ ...valid, pages: [] }))).toBeNull();
+  });
+
+  it("refuses raw ZPL and broken JSON for template upload", () => {
+    expect(cloudTemplateDesignFileFromText(ZPL)).toBeNull();
+    expect(cloudTemplateDesignFileFromText("{broken")).toBeNull();
   });
 });

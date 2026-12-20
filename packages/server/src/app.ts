@@ -18,6 +18,7 @@ import {
   importZplReportSchema,
   INSIDE_DESIGN_FILE,
   INSIDE_OBJECT_ENTRY,
+  parseEnvelope,
   patchDesign,
   patchDesignShape,
   schemaResultSchema,
@@ -213,6 +214,19 @@ const templateStatusSchema = z.enum(["draft", "in_review", "approved", "archived
 const designFileSchema = z
   .custom<DesignFileJson>((value) => typeof value === "object" && value !== null && "label" in value)
   .meta({ type: "object", additionalProperties: {}, description: "A LWLabel design file, with its label and pages" });
+
+/** Inputs must be an actual LWLabel label design, not arbitrary JSON or raw ZPL. */
+function isLabelDesignFile(value: unknown): value is DesignFileJson {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return false;
+  const parsed = parseEnvelope(value as DesignFileJson);
+  if (!parsed.ok) return false;
+  const { widthMm, heightMm, dpmm } = parsed.value.label;
+  return parsed.value.pages.length > 0 && widthMm > 0 && heightMm > 0 && dpmm > 0;
+}
+
+const designFileInputSchema = designFileSchema.refine(isLabelDesignFile, {
+  message: "designFile must be a valid LWLabel label design with a positive label size and at least one page",
+});
 
 const templateSchema = z.object({
   id: z.string(),
@@ -435,7 +449,7 @@ const templateRoutes = {
             {
               name: z.string().min(1),
               folder: z.string().optional(),
-              designFile: designFileSchema,
+              designFile: designFileInputSchema,
               note: z.string().optional(),
               author: z.string().optional(),
               variantGroup: z.string().min(1).optional(),
@@ -526,7 +540,7 @@ const templateRoutes = {
       body: {
         ...json(
           strictBody(
-            { designFile: designFileSchema, note: z.string().optional(), author: z.string().optional() },
+            { designFile: designFileInputSchema, note: z.string().optional(), author: z.string().optional() },
             INSIDE_DESIGN_FILE,
           ),
           "request",

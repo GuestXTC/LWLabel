@@ -7,7 +7,7 @@
 | 渠道 | 地址 |
 | --- | --- |
 | GitHub Releases | <https://github.com/GuestXTC/LWLabel/releases/latest> |
-| 当前版本直链 | <https://github.com/GuestXTC/LWLabel/releases/download/v0.0.51/LWLabel_0.0.51_x64-setup.exe> |
+| 当前版本直链 | <https://github.com/GuestXTC/LWLabel/releases/download/v0.0.52/LWLabel_0.0.52_x64-setup.exe> |
 | 更新清单 | <https://github.com/GuestXTC/LWLabel/releases/latest/download/latest.json> |
 | Gitee 仓库 | <https://gitee.com/GuestXTC/LWLabel> |
 
@@ -15,6 +15,7 @@
 
 | 版本 | 安装包 | 主要变更 |
 | --- | --- | --- |
+| 0.0.52（0.52） | `LWLabel_0.0.52_x64-setup.exe` | 收紧本地模板上传校验：必须是 `.lw` / `.json` 的完整 LWLabel 标签设计（有效 schema、正的宽高与密度、至少一个页面、通过页面/对象规模检查），拒绝任意 JSON、裸 ZPL 和旧版 `.ddl` / `.xtc` 内容；服务端新增创建模板和追加版本的标签设计校验 |
 | 0.0.51（0.51） | `LWLabel_0.0.51_x64-setup.exe` | 模板库新增「本地模板上传到云端模板」：本地模板面板选中 `.lw` / `.json` 模板后一键上传到云端模板库，保留名称与目录并生成首个草稿版本；成功、非法文件和服务器不可用均有明确提示，不影响当前画布与云端关联 |
 | 0.0.50（0.50） | `LWLabel_0.0.50_x64-setup.exe` | 修复桌面端无法连接公网服务器：Tauri CSP 的 `connect-src` 放开 `http:` / `https:`，设置页填写 `https://lwlabel.cn` 后可正常探测与同步；补充 CSP 回归测试 |
 | 0.0.49（0.49） | `LWLabel_0.0.49_x64-setup.exe` | 手机端体验重做（P0–P2）：释放画布并收敛为缩放胶囊与精简工具条，组件库改为半屏三列大卡片抽屉，属性抽屉固定「完成」；选中迷你属性条、长按对象菜单、单指平移/双指缩放/双击适应、标尺默认收起；横屏/平板分栏，打印三步向导，变量、模板库、行业模板与菜单（含 JSON 设计文件）卡片化；PC 三栏布局与快捷键保持不变 |
