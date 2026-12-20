@@ -78,7 +78,7 @@ export function DocumentTabs({ inline = false }: { inline?: boolean }) {
       })}
       <button
         type="button"
-        onClick={newDocument}
+        onClick={() => newDocument()}
         title={dt.newDoc}
         aria-label={dt.newDoc}
         className={`${inline ? "ml-1" : "ml-2"} flex h-6 w-6 shrink-0 items-center justify-center self-center text-muted transition-colors hover:text-accent`}

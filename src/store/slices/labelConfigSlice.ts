@@ -29,8 +29,10 @@ export interface LabelConfigSlice {
   setLabelConfig: (config: Partial<LabelConfig>) => void;
   /** Clear every PER_LABEL_ZPL_FIELDS override back to unset (printer default). */
   resetPerLabelConfig: () => void;
-  /** Empty document on the same media: the label meta trio and the printer profile stay. */
-  newDesign: () => void;
+  /** Empty document on the same media: the label meta trio and the printer profile stay.
+   *  Passing a partial label config starts a blank document on new media (the
+   *  guided new-label dialog); job settings still fall back to printer defaults. */
+  newDesign: (label?: Partial<LabelConfig>) => void;
   /** Atomic file-open: resets label, pages, currentPageIndex,
    *  selectedIds, variables, columnMapping, dataset in one set() so
    *  zundo records one undo step and no intermediate state leaks.
@@ -87,9 +89,9 @@ export const createLabelConfigSlice: StateCreator<LabelState, [], [], LabelConfi
     ),
 
   // Like the menu: only a source-edit session blocks; a preview is superseded by loadDesign.
-  newDesign: () => {
+  newDesign: (overrides) => {
     if (selectSourceEditing(get())) return;
-    get().loadDesign(labelMetaOf(get().label), []);
+    get().loadDesign(labelMetaOf({ ...get().label, ...overrides }), []);
   },
 
   loadDesign: (label, pages, variables, columnMapping, dataSource, printForm) => {

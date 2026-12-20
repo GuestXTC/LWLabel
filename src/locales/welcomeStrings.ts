@@ -21,11 +21,11 @@ const S = {
     'zh-hans': '新建一个空白标签，或打开已有设计开始编辑。',
     'zh-hant': '新建一個空白標籤，或開啟已有設計開始編輯。',
   },
-  newBlank: { en: 'New blank label', 'zh-hans': '新建空白标签', 'zh-hant': '新建空白標籤' },
+  newBlank: { en: 'New label', 'zh-hans': '新建标签', 'zh-hant': '新建標籤' },
   newBlankHint: {
-    en: 'Start from the default label size.',
-    'zh-hans': '从默认标签尺寸开始。',
-    'zh-hant': '從預設標籤尺寸開始。',
+    en: 'Pick a size and resolution, then start designing.',
+    'zh-hans': '选择常用尺寸和分辨率，然后开始设计。',
+    'zh-hant': '選擇常用尺寸和解析度，然後開始設計。',
   },
   templates: { en: 'Browse templates', 'zh-hans': '浏览模板', 'zh-hant': '瀏覽範本' },
   templatesHint: {

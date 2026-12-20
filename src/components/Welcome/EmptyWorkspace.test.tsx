@@ -24,14 +24,14 @@ describe('EmptyWorkspace', () => {
   it('offers new, open and template entry points', () => {
     renderEmpty();
     expect(screen.getByText('未打开标签')).toBeDefined();
-    expect(screen.getByText('新建空白标签')).toBeDefined();
+    expect(screen.getByText('新建标签')).toBeDefined();
     expect(screen.getByText('打开设计文件')).toBeDefined();
     expect(screen.getByText('浏览模板')).toBeDefined();
   });
 
   it('routes each entry point to its handler', () => {
     const h = renderEmpty();
-    fireEvent.click(screen.getByText('新建空白标签'));
+    fireEvent.click(screen.getByText('新建标签'));
     expect(h.onNew).toHaveBeenCalledTimes(1);
     fireEvent.click(screen.getByText('打开设计文件'));
     expect(h.onOpenFile).toHaveBeenCalledTimes(1);

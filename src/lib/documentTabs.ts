@@ -1,4 +1,5 @@
 import { serializeDesign, designFileErrors } from '@lwlabel/core/lib/designFile';
+import type { LabelConfig } from '@lwlabel/core/types/LabelConfig';
 import { printerBindingForSave } from './printerBinding';
 import { useLabelStore } from '../store/labelStore';
 import { docTabsStrings } from '../locales/docTabsStrings';
@@ -124,12 +125,22 @@ export function subscribeDocuments(fn: () => void): () => void {
  *  treats the fresh `loadDesign` as a user edit — it auto-registers a blank
  *  "Untitled" tab when none exists (leaving a phantom tab beside the real one)
  *  and marks the outgoing clean document dirty. */
-export function newDocument(): void {
+/** Strip a user-supplied tab name down to a safe `.lw` display name. */
+function namedBlankTab(name: string): { id: string; name: string } {
+  const tab = nextBlankTab();
+  const base = name.trim().replace(/\.lw$/i, '').replace(/[\\/:*?"<>|]/g, '-').trim();
+  if (base) tab.name = `${base}.lw`;
+  return tab;
+}
+
+/** New blank document; `label` starts it on the chosen media and `name` sets
+ *  the tab's display name. Both are optional so plain New keeps its defaults. */
+export function newDocument(label?: Partial<LabelConfig>, name?: string): void {
   writeActive();
   const before = useLabelStore.getState();
   loading = true;
   try {
-    useLabelStore.getState().newDesign();
+    useLabelStore.getState().newDesign(label);
   } finally {
     loading = false;
   }
@@ -138,9 +149,9 @@ export function newDocument(): void {
   // show the untouched old document under an empty-document name.
   if (after.pages === before.pages && after.label === before.label) return;
   clearCloudLink();
-  const { id, name } = nextBlankTab();
-  tabs = [...tabs, { id, name, design: snapshot(), dirty: false }];
-  activeId = id;
+  const tab = name?.trim() ? namedBlankTab(name) : nextBlankTab();
+  tabs = [...tabs, { ...tab, design: snapshot(), dirty: false }];
+  activeId = tab.id;
   emit();
 }
 

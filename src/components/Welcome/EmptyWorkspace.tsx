@@ -6,7 +6,8 @@ import { welcomeStrings } from "../../locales/welcomeStrings";
 /**
  * 没有打开任何标签时的空工作区。标签页模型里“0 个标签”是真实状态，
  * 此时不应该再画一张空白标签纸冒充新文档；给三个明确入口，等用户真的
- * 新建或打开后再挂载画布。
+ * 新建或打开后再挂载画布。新建入口打开尺寸向导，避免默认 100×60 成为
+ * 新手唯一能拿到的规格。
  */
 export function EmptyWorkspace({
   onNew,

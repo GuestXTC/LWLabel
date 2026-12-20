@@ -81,6 +81,14 @@ describe('documentTabs', () => {
     expect(state().activeId).toBe(second);
   });
 
+  it('starts a named blank tab on the chosen media', () => {
+    newDocument({ widthMm: 50, heightMm: 30, dpmm: 12 }, '箱唛/50x30.lw');
+    const tab = activeTab();
+    expect(tab?.name).toBe('箱唛-50x30.lw');
+    expect(useLabelStore.getState().label).toEqual({ widthMm: 50, heightMm: 30, dpmm: 12 });
+    expect(useLabelStore.getState().pages).toEqual([{ objects: [] }]);
+  });
+
   it('marks the active tab dirty after an edit and clean after save', () => {
     expect(activeTab()?.dirty).toBe(false);
     useLabelStore.getState().newDesign(); // 相当于用户动了一下画布

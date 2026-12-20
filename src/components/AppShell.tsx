@@ -8,7 +8,7 @@ import { Ribbon } from "./Ribbon";
 import { MenuBar } from "./Chrome/MenuBar";
 import { StatusBar } from "./Chrome/StatusBar";
 import { DocumentTabs } from "./Documents/DocumentTabs";
-import { getDocuments, shouldShowCanvas, subscribeDocuments } from "../lib/documentTabs";
+import { getDocuments, newDocument, shouldShowCanvas, subscribeDocuments } from "../lib/documentTabs";
 import { TitleBar } from "./Chrome/TitleBar";
 import { WindowResizeHandles } from "./Chrome/WindowResizeHandles";
 import { TextToolbar } from "./Chrome/TextToolbar";
@@ -71,6 +71,7 @@ import { TemplateLibraryModal } from "./Templates/TemplateLibraryModal";
 import { StarterLibraryModal } from "./Templates/StarterLibraryModal";
 import { WelcomeCard } from "./Welcome/WelcomeCard";
 import { EmptyWorkspace } from "./Welcome/EmptyWorkspace";
+import { NewLabelWizard } from "./Welcome/NewLabelWizard";
 import { PrintJobsPanel } from "./PrintJobs/PrintJobsPanel";
 import { Gs1ContentModal } from "./Barcode/Gs1ContentModal";
 import { ContentBuilderModal } from "./Barcode/ContentBuilderModal";
@@ -259,6 +260,7 @@ export function AppShell() {
   const [libraryOpen, setLibraryOpen] = useState(true);
   const [aiOpen, setAiOpen] = useState(false);
   const [legacyRestoreOpen, setLegacyRestoreOpen] = useState(false);
+  const [newLabelWizardOpen, setNewLabelWizardOpen] = useState(false);
   const setSidebarTab = useLabelStore((s) => s.setSidebarTab);
 
   // One menu model for both surfaces: the DOM dropdown in the web header, and the native OS menu on
@@ -504,6 +506,19 @@ export function AppShell() {
       <VariableBuilderModal />
       {aiOpen && <AiAssistantModal onClose={() => setAiOpen(false)} />}
       {legacyRestoreOpen && <LegacyRestoreModal onClose={() => setLegacyRestoreOpen(false)} />}
+      {newLabelWizardOpen && (
+        <NewLabelWizard
+          onClose={() => setNewLabelWizardOpen(false)}
+          onOpenTemplates={() => {
+            setNewLabelWizardOpen(false);
+            setStarterLibraryOpen(true);
+          }}
+          onCreate={(labelConfig, name) => {
+            newDocument(labelConfig, name);
+            setNewLabelWizardOpen(false);
+          }}
+        />
+      )}
     </>
   );
 
@@ -831,7 +846,7 @@ export function AppShell() {
             />
           ) : (
             <EmptyWorkspace
-              onNew={handleNew}
+              onNew={() => setNewLabelWizardOpen(true)}
               onOpenFile={handleOpen}
               onOpenTemplates={() => setStarterLibraryOpen(true)}
             />
