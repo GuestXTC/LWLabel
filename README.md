@@ -36,6 +36,13 @@ Current version **0.0.55 (0.55)**:
 - Portable: <https://github.com/GuestXTC/LWLabel/releases/download/v0.0.55/LWLabel_0.0.55-portable.exe>
 - Gitee mirror: <https://gitee.com/GuestXTC/LWLabel> (releases page; installers are published on GitHub Releases)
 
+**macOS**
+
+- Apple Silicon (arm64): <https://github.com/GuestXTC/LWLabel/releases/download/v0.0.55/LWLabel_0.0.55_aarch64.dmg>
+- Intel (x64): <https://github.com/GuestXTC/LWLabel/releases/download/v0.0.55/LWLabel_0.0.55_x64.dmg>
+
+The macOS builds are ad-hoc signed (not notarized). On first launch, right-click the app and choose **Open**, or run `xattr -dr com.apple.quarantine /Applications/LWLabel.app` after dragging it into Applications.
+
 **Linux x86_64**
 
 - AppImage: <https://github.com/GuestXTC/LWLabel/releases/download/v0.0.55/LWLabel_0.0.55_amd64.AppImage>
