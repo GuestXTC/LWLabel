@@ -15,7 +15,7 @@ export async function openBlankLabel(page: Page): Promise<void> {
   await page.goto('/');
   const welcome = page.getByRole('heading', { name: 'No label open' });
   if (await welcome.isVisible().catch(() => false)) {
-    await page.getByRole('button', { name: /New blank label/ }).click();
+    await page.getByRole('button', { name: /New label/ }).click();
     await expect(welcome).toBeHidden();
   }
   // The canvas is the thing every caller needs. The File button is not usable
