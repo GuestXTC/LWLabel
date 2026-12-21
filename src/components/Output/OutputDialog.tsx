@@ -12,6 +12,7 @@ import { needsRawChannel, type PrintWay } from "../../lib/printTarget";
 import { printerKind } from "../../lib/localPrint";
 import { printerCommandSet } from "../../lib/tspl";
 import { wayHint, wayLabel } from "../../lib/printWayText";
+import { PrintWayIcon } from "./PrintWayIcon";
 import {
   effectiveKind,
   effectiveScope,
@@ -163,6 +164,7 @@ export function OutputDialog({ zpl, source, facts, onClose, onPrintImage, onPrin
     key,
     label: wayLabel(loc, key),
     hint: wayHint(loc, key, isDesktopShell),
+    icon: <PrintWayIcon way={key} />,
   }));
 
   // The render can take a moment, and the dialog stays to show that it is working.
@@ -464,7 +466,7 @@ export function OutputDialog({ zpl, source, facts, onClose, onPrintImage, onPrin
               <div className="flex flex-col gap-1.5 px-5 py-3 border-b border-border">
                 <span className={sectionHeadingCls}>{loc.wayHeading}</span>
                 <div>
-                  <SegmentedStrip label={loc.wayHeading} segments={waySegments} current={ways.way} onPick={ways.choose} />
+                  <SegmentedStrip label={loc.wayHeading} segments={waySegments} current={ways.way} onPick={ways.choose} iconOnly />
                 </div>
               </div>
               {/* 所有打印机共用这一个份数入口；不按打印机/通道分开保存。 */}

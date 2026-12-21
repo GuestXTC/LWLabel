@@ -207,7 +207,7 @@ describe("OutputDialog", () => {
     });
 
     expect(r.queryByDisplayValue("172.17.17.175")).toBeNull();
-    expect(r.getByText(loc.tabSystem).getAttribute("aria-current")).toBe("page");
+    expect(r.getByRole("button", { name: loc.tabSystem }).getAttribute("aria-current")).toBe("page");
     expect(useLabelStore.getState().printTarget.transport).toBe("network");
   });
 

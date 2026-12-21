@@ -18,6 +18,7 @@ import { needsRawChannel, type PrintWay } from "../../lib/printTarget";
 import type { OutputFacts } from "../../lib/outputChoice";
 import type { LocalChannel } from "../../lib/printChannel";
 import { wayHint, wayLabel } from "../../lib/printWayText";
+import { PrintWayIcon } from "../Output/PrintWayIcon";
 import { useLabelStore, selectEffectivePreviewProvider, selectPrinterReading } from "../../store/labelStore";
 import { printFormStrings } from "../../locales/printFormStrings";
 import { printStationStrings } from "../../locales/printStationStrings";
@@ -125,6 +126,7 @@ function Station({ zpl, facts, onPrintImage, onPrintTspl, onPrintChannel, captur
     key,
     label: wayLabel(t.zebraPrint, key),
     hint: wayHint(t.zebraPrint, key, isDesktopShell),
+    icon: <PrintWayIcon way={key} />,
   }));
 
   const [rendering, setRendering] = useState(false);
@@ -286,6 +288,7 @@ function Station({ zpl, facts, onPrintImage, onPrintTspl, onPrintChannel, captur
                       segments={waySegments}
                       current={ways.way}
                       onPick={ways.choose}
+                      iconOnly
                     />
                   </div>
                 </div>

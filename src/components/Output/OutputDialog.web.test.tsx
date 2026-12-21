@@ -24,7 +24,7 @@ describe("OutputDialog in the browser", () => {
     const r = showDialog({ facts: webFacts });
 
     // The ways strip belongs to the print kind, and system print is the one marked on it.
-    expect(r.getByText(loc.tabSystem).getAttribute("aria-current")).toBe("page");
+    expect(r.getByRole("button", { name: loc.tabSystem }).getAttribute("aria-current")).toBe("page");
     expect(r.queryByText(loc.tabBrowserPrint)).toBeNull();
     expect(r.queryByText(loc.agentNotFound)).toBeNull();
     expect(r.queryByText(en.app.exportPdf)).toBeNull();
@@ -42,14 +42,14 @@ describe("OutputDialog in the browser", () => {
     });
     const r = showDialog({ facts: webFacts });
 
-    expect(r.getByText(loc.tabSystem).getAttribute("aria-current")).toBe("page");
-    expect(r.getByText(loc.tabSystem).textContent).toBe(en.zebraPrint.tabSystem);
+    expect(r.getByRole("button", { name: loc.tabSystem }).getAttribute("aria-current")).toBe("page");
+    expect(r.getByRole("button", { name: loc.tabSystem }).textContent).toBe(en.zebraPrint.tabSystem);
   });
 
   it("keeps System Print on a blank label", () => {
     const r = showDialog({ facts: { ...webFacts, hasObjects: false } });
 
-    expect(r.getByText(loc.tabSystem).getAttribute("aria-current")).toBe("page");
+    expect(r.getByRole("button", { name: loc.tabSystem }).getAttribute("aria-current")).toBe("page");
     expect(r.queryByText(loc.kindFile)).toBeNull();
   });
 
