@@ -1,9 +1,19 @@
 // @vitest-environment jsdom
-import { describe, it, expect, beforeEach, afterEach } from "vitest";
-import { renderHook, cleanup } from "@testing-library/react";
+import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
+import { act, renderHook, cleanup } from "@testing-library/react";
 import { useZplImportExport } from "./useZplImportExport";
 import { useLabelStore } from "../store/labelStore";
+import { printLabel } from "../lib/printSheet";
 import type { Page } from "@lwlabel/core/types/Group";
+
+vi.mock("../lib/labelImage", async (importOriginal) => ({
+  ...(await importOriginal<Record<string, unknown>>()),
+  renderLabelImageUrl: vi.fn(async () => "blob:capture"),
+}));
+vi.mock("../lib/printSheet", async (importOriginal) => ({
+  ...(await importOriginal<Record<string, unknown>>()),
+  printLabel: vi.fn(async () => undefined),
+}));
 
 const pages: Page[] = [
   {
@@ -45,5 +55,14 @@ describe("direct-print ZPL and the sidecar setting", () => {
     useLabelStore.setState({ keepExportMetadata: true });
     const { result } = renderHook(() => useZplImportExport({ current: null }));
     expect(result.current.currentZpl()).toContain("^FXLWLabel:");
+  });
+
+  it("hands the shared print quantity to system printing", async () => {
+    useLabelStore.setState({ label: { widthMm: 70, heightMm: 40, dpmm: 8, printQuantity: 4 } });
+    const { result } = renderHook(() => useZplImportExport({ current: null }));
+    await act(async () => {
+      await result.current.handlePrint();
+    });
+    expect(printLabel).toHaveBeenCalledWith("blob:capture", { widthMm: 70, heightMm: 40 }, 4);
   });
 });

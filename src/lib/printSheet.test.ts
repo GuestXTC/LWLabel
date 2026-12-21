@@ -78,6 +78,23 @@ describe("printLabel", () => {
     expect(revoked).toEqual(["blob:label"]);
   });
 
+  it("repeats the rendered label once per copy for the shared print quantity", async () => {
+    let copyCountAtPrint = 0;
+    let srcsAtPrint: string[] = [];
+    print.mockImplementation(() => {
+      copyCountAtPrint = document.querySelectorAll(".print-sheet .print-copy").length;
+      srcsAtPrint = [...document.querySelectorAll<HTMLImageElement>(".print-sheet .print-copy img")].map((img) => img.src);
+      announcesAfterprint();
+    });
+
+    await printLabel("blob:many", undefined, 3);
+
+    expect(print).toHaveBeenCalledOnce();
+    expect(copyCountAtPrint).toBe(3);
+    expect(srcsAtPrint).toEqual(["blob:many", "blob:many", "blob:many"]);
+    expect(revoked).toEqual(["blob:many"]);
+  });
+
   it("leaves nothing listening once the job is through", async () => {
     await printLabel("blob:over");
 

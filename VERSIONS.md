@@ -7,7 +7,7 @@
 | 渠道 | 地址 |
 | --- | --- |
 | GitHub Releases | <https://github.com/GuestXTC/LWLabel/releases/latest> |
-| 当前版本直链 | <https://github.com/GuestXTC/LWLabel/releases/download/v0.0.53/LWLabel_0.0.53_x64-setup.exe> |
+| 当前版本直链 | <https://github.com/GuestXTC/LWLabel/releases/download/v0.0.54/LWLabel_0.0.54_x64-setup.exe> |
 | 更新清单 | <https://github.com/GuestXTC/LWLabel/releases/latest/download/latest.json> |
 | Gitee 仓库 | <https://gitee.com/GuestXTC/LWLabel> |
 
@@ -15,6 +15,7 @@
 
 | 版本 | 安装包 | 主要变更 |
 | --- | --- | --- |
+| 0.0.54（0.54） | `LWLabel_0.0.54_x64-setup.exe` | 新增 WPS 表格加载项（`wps-addin/`）：WPS 功能区增加「LWLabel」选项卡，读取选区（首行表头）→ 选择本地模板 → 自动/手动字段对应 → 选择打印机与份数 → 调用本机 LWLabel 批量打印；桌面端新增仅监听 127.0.0.1:17878 的本地桥（health / printers / templates / print，Origin 白名单 + X-LWLabel-Bridge 头校验），打印复用现有 ZPL / TSPL / GDI 通道与打印队列，结束后关闭临时标签页并恢复原文档。修复打印份数：所有打印机共用份数，输出对话框与打印站始终显示份数输入，ZPL / TSPL / GDI / 系统打印 / 本地其它打印机 / WPS 桥接全通道按输入份数输出，空值与非法值归一为 1 |
 | 0.0.53（0.53） | `LWLabel_0.0.53_x64-setup.exe` | 修复 Rust 格式检查失败；云端模板上传改为核心规范化：按对象注册表白名单重建，剥离未知字段/未知对象属性/可再生的 `_gfaCache`，校验 `rawGf` 负载，拒绝二进制/NUL、重复 ID 与未知对象类型，上限 4 MB；服务端创建模板与追加版本入库前同样规范化，三地语言提示同步更新 |
 | 0.0.52（0.52） | `LWLabel_0.0.52_x64-setup.exe` | 收紧本地模板上传校验：必须是 `.lw` / `.json` 的完整 LWLabel 标签设计（有效 schema、正的宽高与密度、至少一个页面、通过页面/对象规模检查），拒绝任意 JSON、裸 ZPL 和旧版 `.ddl` / `.xtc` 内容；服务端新增创建模板和追加版本的标签设计校验 |
 | 0.0.51（0.51） | `LWLabel_0.0.51_x64-setup.exe` | 模板库新增「本地模板上传到云端模板」：本地模板面板选中 `.lw` / `.json` 模板后一键上传到云端模板库，保留名称与目录并生成首个草稿版本；成功、非法文件和服务器不可用均有明确提示，不影响当前画布与云端关联 |

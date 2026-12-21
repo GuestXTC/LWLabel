@@ -7,7 +7,8 @@ import {
   useLabelStore,
 } from "../store/labelStore";
 import { generateMultiPageZPL } from "@lwlabel/core/lib/zplGenerator";
-import { sendZpl } from "../lib/sendZpl";
+import { sendPrintZpl, sendZpl } from "../lib/sendZpl";
+import { printCopiesOf } from "../lib/printCopies";
 import { generateSetupScript, setupFormatBlocks } from "../lib/zplSetupScript";
 import { printErrorMessage, printLabel, printReplaced } from "../lib/printSheet";
 import { saveTextFile, saveErrorMessage, ZPL_SAVE_FILTERS } from "../lib/fileDialogs";
@@ -84,7 +85,7 @@ export function useZplImportExport(canvasRef: RefObject<LabelCanvasHandle | null
       return;
     }
     try {
-      await printLabel(image, { widthMm: page.widthMm, heightMm: page.heightMm });
+      await printLabel(image, { widthMm: page.widthMm, heightMm: page.heightMm }, printCopiesOf(useLabelStore.getState().label));
       clearUserError();
     } catch (e) {
       if (e !== printReplaced) setUserError(printErrorMessage);
@@ -113,7 +114,7 @@ export function useZplImportExport(canvasRef: RefObject<LabelCanvasHandle | null
     const script = tsplFromMono(shifted, {
       widthMm: label.widthMm,
       heightMm: label.heightMm,
-      copies: s.label.printQuantity ?? 1,
+      copies: printCopiesOf(s.label),
       density: override.density,
     });
     printQueue.enqueue({
@@ -197,7 +198,7 @@ export function useZplImportExport(canvasRef: RefObject<LabelCanvasHandle | null
     if (outputSource === 'setupScript') {
       return generateSetupScript(s.printerProfile, setupFormatBlocks(s.label, s.pages, s.variables));
     }
-    return sendZpl(s);
+    return sendPrintZpl(s);
   };
 
   return {

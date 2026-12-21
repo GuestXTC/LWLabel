@@ -34,7 +34,7 @@ export function ZplCommandLabel({
   tooltip,
 }: {
   text: string;
-  command: string;
+  command?: string;
   htmlFor?: string;
   tooltip?: string;
 }) {
@@ -44,7 +44,7 @@ export function ZplCommandLabel({
         {text}
         <LabelTooltip text={tooltip} />
       </label>
-      <span className={commandTagCls}>{command}</span>
+      {command ? <span className={commandTagCls}>{command}</span> : null}
     </div>
   );
 }
@@ -401,7 +401,7 @@ export function ZplBoundedIntInput({
   width = "w-36",
 }: {
   label: string;
-  command: string;
+  command?: string;
   min: number;
   max: number;
   value: number | undefined;

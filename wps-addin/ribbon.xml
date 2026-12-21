@@ -1,0 +1,12 @@
+<customUI xmlns="http://schemas.microsoft.com/office/2006/01/customui" onLoad="OnAddinLoad">
+    <ribbon startFromScratch="false">
+        <tabs>
+            <tab id="lwLabelTab" label="LWLabel">
+                <group id="lwLabelGroupPrint" label="标签打印">
+                    <button id="btnLwLabelPane" label="打印标签" onAction="OnAction" getImage="GetImage" getEnabled="OnGetEnabled" visible="true" size="large"/>
+                    <button id="btnLwLabelRefresh" label="刷新选区" onAction="OnAction" getImage="GetImage" getEnabled="OnGetEnabled" visible="true" size="large"/>
+                </group>
+            </tab>
+        </tabs>
+    </ribbon>
+</customUI>

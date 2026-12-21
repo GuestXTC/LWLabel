@@ -1280,8 +1280,20 @@ html, body, #root {
 
   html.printing-label .print-sheet {
     position: static;
-    /* Was the @page margin; keeps 标签顶离纸边 10mm，喷墨机头不进的那几毫米不吞字。 */
+    padding: 0;
+  }
+
+  /* Was the @page margin; keeps 标签顶离纸边 10mm，喷墨机头不进的那几毫米不吞字。
+     Each copy is its own page so one print starts N labels on non-label printers too. */
+  .print-sheet .print-copy {
     padding: 10mm;
+    break-after: page;
+    page-break-after: always;
+  }
+
+  .print-sheet .print-copy:last-child {
+    break-after: auto;
+    page-break-after: auto;
   }
 
   /* A 100x150 label is taller than a sheet, and without the cap its foot lands on a second page.

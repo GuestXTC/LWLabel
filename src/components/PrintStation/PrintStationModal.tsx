@@ -11,7 +11,7 @@ import { usePreflightGate } from "../../hooks/usePreflightGate";
 import { usePrintWays } from "../../hooks/usePrintWays";
 import { applyAutoFixes, autoFixableIssues } from "../../lib/preflightFix";
 import type { PreflightReport } from "../../lib/preflightApi";
-import { designQuantitySteersSend } from "../../lib/sendZpl";
+import { printerKind } from "../../lib/localPrint";
 import { isDesktopShell } from "../../lib/platform";
 import { printerCommandSet } from "../../lib/tspl";
 import { needsRawChannel, type PrintWay } from "../../lib/printTarget";
@@ -116,10 +116,11 @@ function Station({ zpl, facts, onPrintImage, onPrintTspl, onPrintChannel, captur
   const { query } = useDocumentQuery("label", zpl);
   const renderer = useLabelStore(selectEffectivePreviewProvider);
   const checking = useLabelStore(selectPrinterReading);
-  const quantitySteersDesign = useLabelStore(designQuantitySteersSend);
   const localDevice = ways.devices.local.devices.find((d) => d.system_name === ways.devices.local.selectedId);
   const tsplLocal = ways.way === "local" && localDevice !== undefined && printerCommandSet(localDevice) === "tspl";
-  const quantityApplies = ways.way !== "system" && (quantitySteersDesign || tsplLocal);
+  const imageLocal = ways.way === "local" && localDevice !== undefined && printerKind(localDevice) === "other";
+  const localChannel = useLabelStore((s) => s.printTarget.localChannel);
+  const quantityCommand = tsplLocal ? "PRINT" : ways.way === "system" || imageLocal || localChannel === "gdi" ? null : "^PQ";
   const waySegments: Segment<PrintWay>[] = ways.offered.map((key) => ({
     key,
     label: wayLabel(t.zebraPrint, key),
@@ -288,11 +289,10 @@ function Station({ zpl, facts, onPrintImage, onPrintTspl, onPrintChannel, captur
                     />
                   </div>
                 </div>
-                {quantityApplies && query.labels > 0 && (
-                  <div className="px-3 py-2.5 border-b border-border">
-                    <PrintQuantityInput command={tsplLocal ? "PRINT" : "^PQ"} />
-                  </div>
-                )}
+                {/* 标签打印始终显示同一份份数设置，不随打印机/通道/模板变化。 */}
+                <div className="px-3 py-2.5 border-b border-border">
+                  <PrintQuantityInput command={quantityCommand} />
+                </div>
               </div>
               <div className="flex-1 min-h-0 overflow-y-auto">
                 {ways.way === "system" ? (

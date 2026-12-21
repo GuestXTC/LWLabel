@@ -4,7 +4,7 @@ import { cleanup, act, fireEvent } from "@testing-library/react";
 import { importZplText } from "@lwlabel/core/lib/zplImportService";
 import { useLabelStore } from "../../store/labelStore";
 import { formatTemplate } from "../../lib/formatTemplate";
-import { sendZpl } from "../../lib/sendZpl";
+import { sendPrintZpl, sendZpl } from "../../lib/sendZpl";
 import { listLocalPrinters } from "../../lib/localPrint";
 import { fallbackTranslations as en } from "../../locales";
 import { BASE_STATE, batch, loc, showDialog } from "./OutputDialog.testkit";
@@ -103,44 +103,52 @@ describe("the print quantity in the output dialog", () => {
     expect(r.container.textContent).toContain(formatTemplate(loc.batchNoticeQtyFmt, { n: "6", rows: "3", q: "2" }));
   });
 
-  it("is not offered on the system way, which prints one rendered image", () => {
+  it("is offered on the system way too, because the one quantity is shared by every printer", () => {
     act(() => {
       useLabelStore.getState().setOutputChoice({ printWay: "system" });
+      useLabelStore.setState({ label: { ...LABEL, printQuantity: 3 } });
     });
-    expect(showDialog().queryByLabelText(en.label.printQuantity)).toBeNull();
+    expect(quantityField(showDialog()).value).toBe("3");
   });
 
   it("is not offered for a setup script, which prints no label", () => {
     expect(showDialog({ source: "setupScript" }).queryByLabelText(en.label.printQuantity)).toBeNull();
   });
 
-  it("is not offered while a page recalls a format the printer holds", () => {
+  it("is offered while a page recalls a format the printer holds, and overrides the recall's ^PQ", () => {
     act(() => {
-      useLabelStore.setState({ pages: [{ objects: [text], storedFormatPath: "E:JOB.ZPL", storedFormatDelivery: "printer" }] });
+      useLabelStore.setState({
+        label: { ...LABEL, printQuantity: 4 },
+        pages: [{ objects: [text], storedFormatPath: "E:JOB.ZPL", storedFormatDelivery: "printer" }],
+      });
     });
-    expect(showDialog().queryByLabelText(en.label.printQuantity)).toBeNull();
+    expect(quantityField(showDialog()).value).toBe("4");
+    expect(sendPrintZpl(useLabelStore.getState())).toContain("^PQ4^XZ");
   });
 
-  it("is not offered while a page replays its imported bytes", () => {
+  it("is offered while a page replays its imported bytes, and overrides the imported ^PQ", () => {
     const imported = importZplText("^XA^FO10,10^A0N,30,30^FDone^FS^PQ2^XZ", 8);
     act(() => {
       useLabelStore.setState({ label: { ...LABEL, ...imported.labelConfig }, pages: imported.pages, variables: imported.variables });
     });
-    expect(showDialog().queryByLabelText(en.label.printQuantity)).toBeNull();
+    const field = quantityField(showDialog());
+    expect(field.value).toBe("2");
+    typeQuantity(field, "5");
+    expect(sendPrintZpl(useLabelStore.getState())).toContain("^PQ5");
   });
 
-  it("is not offered for a send that only stores the format", () => {
+  it("stays visible for a send that only stores the format, so the field never disappears", () => {
     act(() => {
       useLabelStore.setState({ pages: [{ objects: [text], storedFormatPath: "E:JOB.ZPL" }] });
     });
-    expect(showDialog().queryByLabelText(en.label.printQuantity)).toBeNull();
+    expect(quantityField(showDialog()).value).toBe("1");
   });
 
-  it("is not offered for a send that only asks the printer's host commands", () => {
+  it("stays visible for a send that only asks the printer's host commands", () => {
     act(() => {
       useLabelStore.setState({ pages: [{ objects: [], hostCommands: ["~HS"] }] });
     });
-    expect(showDialog().queryByLabelText(en.label.printQuantity)).toBeNull();
+    expect(quantityField(showDialog()).value).toBe("1");
   });
 
   it("shows the quantity again when the field is left empty", () => {

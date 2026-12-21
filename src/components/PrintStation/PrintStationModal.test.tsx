@@ -106,6 +106,11 @@ describe("PrintStationModal", () => {
     expect(useLabelStore.getState().runtimeAnswers).toBeNull();
   });
 
+  it("shows the shared print quantity field on the print station", () => {
+    render(<PrintStationModal {...props()} />);
+    expect((screen.getByLabelText("Print quantity") as HTMLInputElement).value).toBe("1");
+  });
+
   it("explains when the design has no print form yet", () => {
     useLabelStore.setState({ printForm: null });
     render(<PrintStationModal {...props()} />);

@@ -17,6 +17,7 @@ mod templates;
 mod transport;
 mod updates;
 mod usb;
+mod wps;
 
 pub use db::{clear_inherited_pg_env, PgEnvCleared};
 
@@ -28,6 +29,7 @@ pub fn run(_: PgEnvCleared) {
   profile_migration::migrate_legacy_profile();
   let builder = tauri::Builder::default()
     .manage(mcp::McpState::default())
+    .manage(wps::WpsState::default())
     .manage(system_fonts::SystemFonts::default())
     .manage(transport::QueryStops::default())
     // In setup, not manage(): loading the persisted grants needs the app paths.
@@ -38,6 +40,8 @@ pub fn run(_: PgEnvCleared) {
       print_log::init(app.handle());
       // AI provider schemes live in app config; API keys live in the OS keyring.
       app.manage(ai::AiState::load(app.handle()));
+      // Loopback HTTP bridge for the WPS add-in (LWLABEL_WPS_PORT, 0 = off).
+      wps::start(app.handle().clone());
       Ok(())
     })
     .invoke_handler(tauri::generate_handler![
@@ -91,6 +95,8 @@ pub fn run(_: PgEnvCleared) {
       mcp::mcp_status,
       mcp::mcp_listeners_ready,
       mcp::mcp_reply,
+      wps::wps_listeners_ready,
+      wps::wps_reply,
       updates::app_update_supported,
       os_open::open_design_arg,
       os_open::open_design_ready,

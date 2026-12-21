@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<JsPlugin>
+  <ApiVersion>1.0.0</ApiVersion>
+  <Name>LWLabel</Name>
+  <Description>LWLabel 标签打印：在 WPS 表格中选中数据选区，调用本机 LWLabel 按模板批量打印标签</Description>
+</JsPlugin>

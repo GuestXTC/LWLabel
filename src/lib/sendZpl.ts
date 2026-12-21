@@ -1,6 +1,7 @@
 import { generateBatchZpl, generateMultiPageZPL } from "@lwlabel/core/lib/zplGenerator";
 import { zplForExport } from "@lwlabel/core/lib/zplLabelMeta";
 import { recallOnlyPath } from "@lwlabel/core/lib/storedFormat";
+import { printCopiesOf, withPrintCopies } from "./printCopies";
 import {
   currentObjects,
   currentPageLabel,
@@ -32,4 +33,12 @@ export function designQuantitySteersSend(s: LabelState): boolean {
   if (s.pages.some((p) => p.overlay !== undefined)) return false;
   const printed = selectBatchInputs(s) ? [currentPageLabel(s)] : s.pages;
   return printed.every((p) => recallOnlyPath(p) === undefined);
+}
+
+/** What a printer transport sends. Generated labels already carry the config's ^PQ; replayed or recalled
+ *  frames are overridden at send time so the single quantity field works for those designs too. */
+export function sendPrintZpl(s: LabelState, sampleRows?: number): string {
+  const zpl = sendZpl(s, sampleRows);
+  if (designQuantitySteersSend(s)) return zpl;
+  return withPrintCopies(zpl, printCopiesOf(s.label));
 }

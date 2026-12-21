@@ -88,6 +88,7 @@ import { useGlobalShortcuts } from "../hooks/useGlobalShortcuts";
 import { useDesignFileActions } from "../hooks/useDesignFileActions";
 import { useOpenDesignFromOs } from "../hooks/useOpenDesignFromOs";
 import { useMcpBridge } from "../hooks/useMcpBridge";
+import { useWpsBridge } from "../hooks/useWpsBridge";
 import { useCsvImportActions } from "../hooks/useCsvImportActions";
 import { useZplImportExport } from "../hooks/useZplImportExport";
 import { useOutputPanel, OUTPUT_DEFAULT_H } from "../hooks/useOutputPanel";
@@ -231,6 +232,8 @@ export function AppShell() {
   const datasetKey = useLabelStore((s) => s.dataset && datasetTimestamp(s.dataset.source));
   // Imperative handle to the canvas: live render bboxes for the properties panel and the label capture for print and PDF.
   const canvasRef = useRef<LabelCanvasHandle>(null);
+  // WPS add-in bridge: requests forwarded by the Rust loopback server print through this canvas.
+  useWpsBridge(canvasRef);
   // Stable, so the print preview re-shoots only when the drawing itself changed
   // rather than on every render of this shell.
   const capturePreview = useCallback(async () => (await canvasRef.current?.captureLabel()) ?? null, []);

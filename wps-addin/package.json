@@ -1,0 +1,14 @@
+{
+  "name": "lwlabel",
+  "version": "1.0.0",
+  "private": true,
+  "description": "LWLabel WPS 表格加载项：选中单元格区域，调用本机 LWLabel 桌面端按模板批量打印标签",
+  "addonType": "et",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "install-addon": "node scripts/install.mjs",
+    "uninstall-addon": "node scripts/install.mjs --uninstall",
+    "mock": "node scripts/mock-server.mjs",
+    "test": "node --test tests/core.test.mjs"
+  }
+}

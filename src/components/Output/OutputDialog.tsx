@@ -9,7 +9,7 @@ import { useLabelStore, selectPrinterReading, selectEffectivePreviewProvider } f
 import { formatTemplate } from "../../lib/formatTemplate";
 import { isDesktopShell } from "../../lib/platform";
 import { needsRawChannel, type PrintWay } from "../../lib/printTarget";
-import { designQuantitySteersSend } from "../../lib/sendZpl";
+import { printerKind } from "../../lib/localPrint";
 import { printerCommandSet } from "../../lib/tspl";
 import { wayHint, wayLabel } from "../../lib/printWayText";
 import {
@@ -149,14 +149,16 @@ export function OutputDialog({ zpl, source, facts, onClose, onPrintImage, onPrin
   const route: OutputRoute = kind === "print" ? { kind, way: ways.way } : { kind, format: choice.fileFormat, scope };
   // 焦点陷阱先抓关闭按钮，所以取值表单的聚焦排在它后面。
   useEffect(focusPrintForm, []);
-  // 打印份数：Zebra 通道写进 ^PQ，一份 = 一张标签；系统打印交给操作系统的份数设置。
-  // 召回格式和带 overlay 的页面按打印机里的字节打印，改 ^PQ 不会生效，这时不显示该字段。
-  // TSPL 队列例外：它不发送 ZPL，而是把整页画成位图后用 PRINT 1,n 控制份数，所以照样可调。
-  const quantitySteersDesign = useLabelStore(designQuantitySteersSend);
+  // 打印份数是所有打印机共用的一份设置：输出对话框始终给同一个入口，各发送通道自行落实份数
+  // （ZPL 写 ^PQ / 覆盖回放字节、TSPL 写 PRINT 1,n、GDI 位图多页、系统打印按份数重复渲染页面）。
   const localDevice = ways.devices.local.devices.find((d) => d.system_name === ways.devices.local.selectedId);
   const tsplLocal = ways.way === "local" && localDevice !== undefined && printerCommandSet(localDevice) === "tspl";
-  const quantityApplies = ways.way !== "system" && (quantitySteersDesign || tsplLocal);
+  const imageLocal = ways.way === "local" && localDevice !== undefined && printerKind(localDevice) === "other";
+  const localChannel = useLabelStore((s) => s.printTarget.localChannel);
+  const quantityCommand = tsplLocal ? "PRINT" : ways.way === "system" || imageLocal || localChannel === "gdi" ? null : "^PQ";
   const { sample, query } = useDocumentQuery(source, zpl);
+  // 标签打印始终显示同一份份数设置；绝不因打印机、通道、模板来源或空内容而隐藏。
+  const quantityApplies = source === "label";
   const waySegments: Segment<PrintWay>[] = ways.offered.map((key) => ({
     key,
     label: wayLabel(loc, key),
@@ -408,9 +410,9 @@ export function OutputDialog({ zpl, source, facts, onClose, onPrintImage, onPrin
                       {ways.way !== "system" && <ImpactNotices zpl={sample} />}
                     </>
                   )}
-                  {source === "label" && quantityApplies && query.labels > 0 && (
+                  {quantityApplies && (
                     <div className="m-output-card">
-                      <PrintQuantityInput command={tsplLocal ? "PRINT" : "^PQ"} />
+                      <PrintQuantityInput command={quantityCommand} />
                     </div>
                   )}
                   <div className="m-output-card m-output-send">
@@ -465,10 +467,10 @@ export function OutputDialog({ zpl, source, facts, onClose, onPrintImage, onPrin
                   <SegmentedStrip label={loc.wayHeading} segments={waySegments} current={ways.way} onPick={ways.choose} />
                 </div>
               </div>
-              {/* ZPL 通道把份数写成 ^PQ；TSPL 队列画位图后写 PRINT 1,n；系统打印由操作系统的对话框问份数。 */}
-              {source === "label" && quantityApplies && query.labels > 0 && (
+              {/* 所有打印机共用这一个份数入口；不按打印机/通道分开保存。 */}
+              {quantityApplies && (
                 <div className="px-3 py-2.5 border-b border-border">
-                  <PrintQuantityInput command={tsplLocal ? "PRINT" : "^PQ"} />
+                  <PrintQuantityInput command={quantityCommand} />
                 </div>
               )}
             </div>

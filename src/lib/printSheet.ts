@@ -1,5 +1,8 @@
+import { printCopiesOf } from "./printCopies";
+
 /** The sheet the print shows. One at a time, so the class needs no instance of its own. */
 const SHEET_CLASS = "print-sheet";
+const COPY_CLASS = "print-copy";
 /** Without this flag on the root the user's own Ctrl+P would hide the app and print a blank page. */
 const PRINTING_CLASS = "printing-label";
 
@@ -22,7 +25,11 @@ interface Standing {
 }
 
 /** Prints through this document because a Tauri webview opens no second window. */
-export async function printLabel(url: string, size?: { widthMm: number; heightMm: number }): Promise<void> {
+export async function printLabel(
+  url: string,
+  size?: { widthMm: number; heightMm: number },
+  copies = 1,
+): Promise<void> {
   const ticket = ++issued;
   const img = document.createElement("img");
   img.alt = "";
@@ -43,14 +50,20 @@ export async function printLabel(url: string, size?: { widthMm: number; heightMm
     URL.revokeObjectURL(url);
     throw printReplaced;
   }
-  return printNow(img, url);
+  return printNow(img, url, copies);
 }
 
 /** No await before the print, so a second print can never find a half-installed first one. */
-function printNow(img: HTMLImageElement, url: string): Promise<void> {
+function printNow(img: HTMLImageElement, url: string, copies: number): Promise<void> {
   const sheet = document.createElement("div");
   sheet.className = SHEET_CLASS;
-  sheet.append(img);
+  // One label per page, repeated for the single shared quantity. The OS copy box stays at its default 1.
+  for (let i = 0; i < printCopiesOf({ printQuantity: copies }); i += 1) {
+    const page = document.createElement("div");
+    page.className = COPY_CLASS;
+    page.append(i === 0 ? img : (img.cloneNode(true) as HTMLImageElement));
+    sheet.append(page);
+  }
   retire(standing?.sheet);
   const { promise, settle } = deferred();
   // Tracked before it can be seen, or a throw below would orphan the sheet for the session.
