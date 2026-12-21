@@ -25,15 +25,30 @@ This project is built on the open-source **ZPLab** project (MIT, by u8array). In
 - Built-in MCP server on desktop for connecting local AI assistants.
 - **Built-in AI assistant**: supports online providers (DeepSeek, Qwen DashScope-compatible mode, SiliconFlow, OpenRouter, Kimi, Zhipu, OpenAI, etc.) and local runtimes (LM Studio, Ollama; OpenAI-compatible `/v1`, just change the Base URL). The model only outputs constrained template JSON / structured edit operations / field mappings, which are validated by LWLabel's schema, out-of-bounds and overlap checks, serialization, and ZPL rendering before touching the canvas; edits can be undone in one step. Supports streaming output, automatic fallback providers, API keys stored in the system credential store, a separately configured vector model, and token usage estimation.
 
-## Installer download
+## Downloads
 
-Current version **0.0.55 (0.55)** (Windows x64, NSIS installer):
+Current version **0.0.55 (0.55)**:
+
+**Windows x64**
 
 - GitHub Releases (recommended): <https://github.com/GuestXTC/LWLabel/releases/latest>
-- Direct link: <https://github.com/GuestXTC/LWLabel/releases/download/v0.0.55/LWLabel_0.0.55_x64-setup.exe>
+- Installer (NSIS): <https://github.com/GuestXTC/LWLabel/releases/download/v0.0.55/LWLabel_0.0.55_x64-setup.exe>
+- Portable: <https://github.com/GuestXTC/LWLabel/releases/download/v0.0.55/LWLabel_0.0.55-portable.exe>
 - Gitee mirror: <https://gitee.com/GuestXTC/LWLabel> (releases page; installers are published on GitHub Releases)
 
-Each release also includes `LWLabel_0.0.55-portable.exe`. The in-app "Check for updates" reads `releases/latest/download/latest.json` when a signed update manifest is published.
+**Linux x86_64**
+
+- AppImage: <https://github.com/GuestXTC/LWLabel/releases/download/v0.0.55/LWLabel_0.0.55_amd64.AppImage>
+- Debian / Ubuntu (`.deb`): <https://github.com/GuestXTC/LWLabel/releases/download/v0.0.55/LWLabel_0.0.55_amd64.deb>
+- Fedora / openSUSE / RHEL (`.rpm`): <https://github.com/GuestXTC/LWLabel/releases/download/v0.0.55/LWLabel-0.0.55-1.x86_64.rpm>
+
+```bash
+chmod +x LWLabel_0.0.55_amd64.AppImage && ./LWLabel_0.0.55_amd64.AppImage
+sudo apt install ./LWLabel_0.0.55_amd64.deb
+sudo dnf install ./LWLabel-0.0.55-1.x86_64.rpm
+```
+
+SHA-256 checksums are listed in the [v0.0.55 release notes](https://github.com/GuestXTC/LWLabel/releases/tag/v0.0.55). The in-app "Check for updates" reads `releases/latest/download/latest.json` when a signed update manifest is published.
 
 See [`VERSIONS.md`](VERSIONS.md) for release notes. The version number increases by 0.01 on every commit (0.01 → 0.02 → 0.03 ...); the UI displays the trailing part.
 
