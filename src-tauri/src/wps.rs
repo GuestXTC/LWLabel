@@ -123,9 +123,11 @@ impl HttpRequest {
   }
 }
 
+type ParsedHead = (String, String, Vec<(String, String)>);
+
 /// Parses the request head: request line + header fields. Returns the status
 /// to answer with on a malformed or oversized head.
-fn parse_head(head: &str) -> Result<(String, String, Vec<(String, String)>), u16> {
+fn parse_head(head: &str) -> Result<ParsedHead, u16> {
   let mut lines = head.split("\r\n");
   let request_line = lines.next().unwrap_or("");
   let mut parts = request_line.split_whitespace();
