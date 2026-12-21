@@ -1,0 +1,101 @@
+name: macOS Build
+
+# 在 GitHub Actions 的 macOS 构建机上打包 macOS 安装包（DMG）：
+# 云主机是 Linux，无法运行 Tauri 的 macOS 打包工具链，所以由这个手动触发的
+# 工作流负责出 Apple Silicon（arm64）和 Intel（x64）两个 DMG，挂到当前版本的
+# GitHub Release 上。无 Apple 开发者证书时使用 ad-hoc 签名，首次打开需要右键 → 打开。
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: macos-build
+  cancel-in-progress: false
+
+jobs:
+  build-macos:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: pnpm/action-setup@v6
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - name: add Rust targets
+        run: rustup target add aarch64-apple-darwin x86_64-apple-darwin
+
+      - uses: swatinem/rust-cache@v2
+        with:
+          workspaces: './src-tauri -> target'
+          key: macos
+
+      - run: pnpm install --frozen-lockfile
+
+      - name: read version
+        run: |
+          set -euo pipefail
+          VERSION=$(node -p "require('./package.json').version")
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+          echo "version=$VERSION"
+
+      # SEA 侧车（lwlabel-mcp）由 Node 二进制注入脚本生成，必须使用目标架构的
+      # Node 可执行文件；从 nodejs.org 下载与当前 runner 同版本的 arm64 / x64 Node。
+      - name: prepare target Node for SEA sidecars
+        run: |
+          set -euo pipefail
+          NODE_VERSION=$(node -v)
+          for arch in arm64 x64; do
+            curl -fsSL "https://nodejs.org/dist/${NODE_VERSION}/node-${NODE_VERSION}-darwin-${arch}.tar.gz" -o "/tmp/node-${arch}.tar.gz"
+            mkdir -p "/tmp/node-${arch}"
+            tar -xzf "/tmp/node-${arch}.tar.gz" -C "/tmp/node-${arch}" --strip-components=1
+          done
+
+      - name: build Apple Silicon (arm64) DMG
+        env:
+          LWLABEL_SEA_NODE: /tmp/node-arm64/bin/node
+        run: pnpm tauri build --target aarch64-apple-darwin --bundles dmg --config '{"bundle":{"createUpdaterArtifacts":false}}'
+
+      - name: build Intel (x64) DMG
+        env:
+          LWLABEL_SEA_NODE: /tmp/node-x64/bin/node
+        run: pnpm tauri build --target x86_64-apple-darwin --bundles dmg --config '{"bundle":{"createUpdaterArtifacts":false}}'
+
+      - name: stage assets
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/release"
+          ARM_DMG=$(find src-tauri/target/aarch64-apple-darwin/release/bundle/dmg -maxdepth 1 -name '*.dmg' | head -n1)
+          X64_DMG=$(find src-tauri/target/x86_64-apple-darwin/release/bundle/dmg -maxdepth 1 -name '*.dmg' | head -n1)
+          [ -n "$ARM_DMG" ] && [ -n "$X64_DMG" ]
+          cp "$ARM_DMG" "$RUNNER_TEMP/release/LWLabel_${VERSION}_aarch64.dmg"
+          cp "$X64_DMG" "$RUNNER_TEMP/release/LWLabel_${VERSION}_x64.dmg"
+          ls -lh "$RUNNER_TEMP/release"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: macos-${{ env.VERSION }}
+          path: ${{ runner.temp }}/release/*.dmg
+          if-no-files-found: error
+
+      - name: verify release exists
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh release view "v${VERSION}" --repo "$GITHUB_REPOSITORY" > /dev/null
+
+      - name: attach DMGs to release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          gh release upload "v${VERSION}" \
+            "$RUNNER_TEMP/release/LWLabel_${VERSION}_aarch64.dmg" \
+            "$RUNNER_TEMP/release/LWLabel_${VERSION}_x64.dmg" \
+            --repo "$GITHUB_REPOSITORY" --clobber
