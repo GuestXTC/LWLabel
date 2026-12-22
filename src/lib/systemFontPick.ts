@@ -210,23 +210,111 @@ const CJK_FALLBACKS = [
   '宋体',
 ];
 
+/** 常见中文字族的中英文名/文件名别名：DDL 里写「微软雅黑」「宋体」，
+ *  Windows 字体列表里往往报英文族名，只按 family 精确比较会误回退到微软雅黑。 */
+const FAMILY_ALIASES: Record<string, readonly string[]> = {
+  微软雅黑: ['microsoftyahei', 'msyh'],
+  microsoftyahei: ['微软雅黑', 'msyh'],
+  宋体: ['simsun', 'nsimsun'],
+  simsun: ['宋体', 'nsimsun'],
+  新宋体: ['nsimsun', 'simsun'],
+  nsimsun: ['新宋体', 'simsun'],
+  黑体: ['simhei'],
+  simhei: ['黑体'],
+  等线: ['dengxian', 'deng'],
+  dengxian: ['等线', 'deng'],
+  楷体: ['kaiti', 'simkai'],
+  kaiti: ['楷体', 'simkai'],
+  仿宋: ['fangsong', 'simfang'],
+  fangsong: ['仿宋', 'simfang'],
+};
+
+/** 字体列表还没预取完（比如刚启动就双击打开 .ddl）时的兜底文件名，
+ *  后续 useEnsureSystemFonts 会按文件名从系统字体目录异步载入缓存。 */
+const KNOWN_FONT_FILES: Record<string, string> = {
+  微软雅黑: 'msyh.ttc',
+  microsoftyahei: 'msyh.ttc',
+  msyh: 'msyh.ttc',
+  宋体: 'simsun.ttc',
+  simsun: 'simsun.ttc',
+  nsimsun: 'simsun.ttc',
+  新宋体: 'simsun.ttc',
+  黑体: 'simhei.ttf',
+  simhei: 'simhei.ttf',
+  等线: 'Deng.ttf',
+  dengxian: 'Deng.ttf',
+  deng: 'Deng.ttf',
+  楷体: 'simkai.ttf',
+  kaiti: 'simkai.ttf',
+  仿宋: 'simfang.ttf',
+  fangsong: 'simfang.ttf',
+};
+
+const fileStem = (file: string) => file.replace(/\.[^.]+$/, '');
+const styleRank = (f: SystemFont): number => {
+  const style = (f.style ?? '').toLowerCase();
+  if (!style || style === 'regular' || style === 'normal') return 0;
+  if (style.includes('bold') || style.includes('heavy') || style.includes('black')) return 3;
+  if (style.includes('light') || style.includes('thin')) return 2;
+  return 1;
+};
+const bestMatch = (names: readonly string[]): SystemFont | undefined => {
+  let best: SystemFont | undefined;
+  for (const f of cache) {
+    const famN = norm(f.family);
+    const stemN = norm(fileStem(f.file_name));
+    const hit = names.some((name) => {
+      const want = norm(name);
+      return famN === want || stemN === want;
+    });
+    if (!hit) continue;
+    if (
+      !best ||
+      styleRank(f) < styleRank(best) ||
+      (styleRank(f) === styleRank(best) && f.file_name.localeCompare(best.file_name) < 0)
+    ) {
+      best = f;
+    }
+  }
+  return best;
+};
+
 /** ZPL 的 ^A 表达不了字族，导入后按系统字体挑一个顶上。
- * 这里挑一个本机可用的字体文件顶上去：先精确匹配字族，再按中文黑体的常见替代顺序。
+ * 这里优先挑常规字重（Regular），避免把宋体/微软雅黑误配成粗体；先精确匹配
+ * 字族（含中英文别名），再按中文黑体的常见替代顺序。
  */
 export function findSystemFontFor(families: readonly string[]): SystemFont | undefined {
+  const expanded: string[] = [];
   for (const fam of families) {
-    const want = norm(fam);
-    const hit = cache.find((f) => norm(f.family) === want);
-    if (hit) return hit;
+    const key = norm(fam);
+    expanded.push(fam, ...(FAMILY_ALIASES[key] ?? []));
   }
-  for (const fb of CJK_FALLBACKS) {
-    const want = norm(fb);
-    const hit = cache.find((f) => norm(f.family) === want);
-    if (hit) return hit;
-  }
+  const exact = bestMatch(expanded);
+  if (exact) return exact;
+  const fallback = bestMatch(CJK_FALLBACKS);
+  if (fallback) return fallback;
   // 再按文件名认：中文黑体/宋体的文件名（msyh.ttc、Deng.ttf、simhei.ttf…）比家族名更好认。
-  const byFile = cache.find((f) => /msyh|deng|simhei|simsun|sourcehan|noto|msjh|hei/i.test(f.file_name));
+  const byFile = cache
+    .filter((f) => /msyh|deng|simhei|simsun|sourcehan|noto|msjh|hei/i.test(f.file_name))
+    .sort((a, b) => styleRank(a) - styleRank(b) || a.file_name.localeCompare(b.file_name))[0];
   if (byFile) return byFile;
+  // 缓存还没预取时，仍按已知字族给出标准文件名，避免首开直接退回内置粗体。
+  if (cache.length === 0) {
+    for (const fam of families) {
+      const file = KNOWN_FONT_FILES[norm(fam)];
+      if (!file) continue;
+      return {
+        family: fam,
+        style: 'Regular',
+        path: '',
+        file_name: file,
+        bytes: 0,
+        restricted: false,
+        variable: false,
+        bundled: false,
+      };
+    }
+  }
   // 最后一档：家族名本身就是中文的字体。
   return cache.find((f) => /[\u4e00-\u9fa5]/.test(f.family)) ?? undefined;
 }

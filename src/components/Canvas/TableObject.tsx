@@ -4,7 +4,10 @@ import type Konva from "konva";
 import { dotsToPx, pxToDots } from "@lwlabel/core/lib/coordinates";
 import { colOffsets, colWidthsOf, rowHeightsOf, rowOffsets, tableCellTexts, tableSize } from "@lwlabel/core/lib/tableGeometry";
 import type { TableProps } from "@lwlabel/core/registry/table";
+import { builtinFontFamily } from "@lwlabel/core/lib/customFonts";
+import { getFontFamily } from "@lwlabel/core/lib/fontCache";
 import { CAPTURE_CHROME } from "../../lib/canvasImage";
+import { useFontCacheVersion } from "../../hooks/useFontCacheVersion";
 
 import { selectionHandlers } from "./konvaObjectProps";
 
@@ -83,6 +86,8 @@ export function TableObject({
   const sig = geometrySig(p);
   const [live, setLive] = useState<Live | null>(null);
   const spec: TableProps = live && live.sig === sig ? live.props : p;
+  // 系统字体异步载入完成后要重画，否则表格文字一直停在回退字体。
+  const fontVersion = useFontCacheVersion();
 
   const drag = useRef<DividerDrag | null>(null);
 
@@ -151,7 +156,10 @@ export function TableObject({
 
   /** 一次画完整张表：所有网格线合在一条 path 里，再逐块写文字。 */
   const drawTable = (ctx: Konva.Context, geo: TableProps) => {
-    const fontFamily = "'PrintLab ZPL', sans-serif";
+    const cachedFamily = geo.printerFontName ? getFontFamily(geo.printerFontName) : undefined;
+    const builtin = builtinFontFamily(geo.fontId);
+    const fontFamily = cachedFamily ?? builtin ?? "'PrintLab ZPL', sans-serif";
+    const fontWeight = geo.bold || !(cachedFamily || builtin) ? "bold" : "normal";
     const px = (dots: number) => dotsToPx(dots, scale, dpmm);
     const cx = colOffsets(geo);
     const cy = rowOffsets(geo);
@@ -202,8 +210,16 @@ export function TableObject({
     }
 
     // 文字：合并块只画左上角，空白格不画
-    ctx.font = `${fontPx}px ${fontFamily}`;
-    ctx.textBaseline = "middle";
+    ctx.font = `${fontWeight} ${fontPx}px ${fontFamily}`;
+    // 原软件按字形实际墨迹在格子里垂直居中。canvas 的 middle 基线对齐的是
+    // 字体 EM 框中点，微软雅黑等 CJK 字形墨迹会比它高约 0.14em；改为读取
+    // 实际墨迹上升/下降高度算基线，保证各系统字体都居中。
+    const probe = ctx.measureText("国");
+    const hasInkBox =
+      typeof probe.actualBoundingBoxAscent === "number" &&
+      typeof probe.actualBoundingBoxDescent === "number" &&
+      probe.actualBoundingBoxAscent + probe.actualBoundingBoxDescent > 0;
+    ctx.textBaseline = hasInkBox ? "alphabetic" : "middle";
     ctx.textAlign = geo.align === "L" ? "left" : geo.align === "R" ? "right" : "center";
     for (const t of tableCellTexts(geo)) {
       const leftPx = px(t.x);
@@ -211,7 +227,15 @@ export function TableObject({
       const boxH = px(t.height);
       const tx =
         geo.align === "L" ? leftPx + 1 : geo.align === "R" ? leftPx + boxW - 1 : leftPx + boxW / 2;
-      ctx.fillText(t.text, tx, px(t.y) + boxH / 2);
+      const centerY = px(t.y) + boxH / 2;
+      if (!hasInkBox) {
+        ctx.fillText(t.text, tx, centerY);
+        continue;
+      }
+      const m = ctx.measureText(t.text);
+      const asc = m.actualBoundingBoxAscent ?? probe.actualBoundingBoxAscent;
+      const desc = m.actualBoundingBoxDescent ?? probe.actualBoundingBoxDescent;
+      ctx.fillText(t.text, tx, centerY + (asc - desc) / 2);
     }
     ctx.restore();
   };
@@ -227,7 +251,13 @@ export function TableObject({
       onDragEnd={handleDragEnd}
     >
       {/* 整张表：网格线 + 格子文字，一次 sceneFunc 画完 */}
-      <Shape width={widthPx} height={heightPx} listening={false} sceneFunc={(ctx) => drawTable(ctx, spec)} />
+      <Shape
+        key={fontVersion}
+        width={widthPx}
+        height={heightPx}
+        listening={false}
+        sceneFunc={(ctx) => drawTable(ctx, spec)}
+      />
 
       {/* 整块命中区：点表格任意位置（含空格子）都能选中并拖动这张表 */}
       <Rect width={widthPx} height={heightPx} fill="rgba(0,0,0,0.001)" />

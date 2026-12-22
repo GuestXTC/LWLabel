@@ -4,9 +4,12 @@ import { commitUsedImages } from '@lwlabel/core/lib/imageUsage';
 import { newId } from '@lwlabel/core/lib/ids';
 import { DEFAULT_DPMM } from '@lwlabel/core/types/LabelConfig';
 import type { LabelObject } from '@lwlabel/core/types/Group';
+import type { TextProps } from '@lwlabel/core/registry/text';
+import type { TableProps } from '@lwlabel/core/registry/table';
 import { useLabelStore } from '../store/labelStore';
-import { ddlToZpl, isDdlDocument, type DdlTableObject } from './ddlImport';
+import { ddlToZpl, isDdlDocument, type DdlTableObject, type DdlTextStyle } from './ddlImport';
 import { isXtcDoc, xtcDocToZpl } from './xtcDoc';
+import { findSystemFontFor } from './systemFontPick';
 
 export type LabelFileKind = 'design' | 'zpl' | 'ddl' | 'xtc' | 'unknown';
 
@@ -47,8 +50,14 @@ export function editableOpenedPath(path: string | undefined, text: string): stri
 }
 
 /** 原始 ZPL 走导入管线，替换当前设计。`.ddl`/旧工程里的表格不写进 ZPL，
- *  在这里补成原生表格对象，落到第一页。 */
-function importAsZpl(zpl: string, dpmm: number, tables: DdlTableObject[] = []): void {
+ *  在这里补成原生表格对象，落到第一页最底层（最先绘制，压在文字/图形下面）；
+ *  同时把 ^A 表达不了的字体族/粗细补回文字和表格对象。 */
+function importAsZpl(
+  zpl: string,
+  dpmm: number,
+  tables: DdlTableObject[] = [],
+  textStyles: DdlTextStyle[] = [],
+): void {
   const { applyZplImport } = useLabelStore.getState();
   const imported = importZplText(zpl, dpmm);
   // 替身密度要写进 labelConfig：replace 只在导入自带密度时才覆盖当前标签，
@@ -57,23 +66,46 @@ function importAsZpl(zpl: string, dpmm: number, tables: DdlTableObject[] = []): 
   // ZPL 里的 ^MMT/^JUS 之类机器指令交给既有路由逻辑处理，不弹额外询问。
   const routed = routeSetupCommands('keep', imported);
   const basePages = routed.pages;
-  const pages = tables.length && basePages.length > 0
-    ? basePages.map((page, i) => (i === 0
-      ? {
+  let textCursor = 0;
+  const tableObjects = tables.map((t) => {
+    const resolved = findSystemFontFor(t.fontFamily ? [t.fontFamily] : []);
+    const props: TableProps = { ...t.props };
+    if (resolved) {
+      props.printerFontName = resolved.file_name;
+      props.fontId = undefined;
+    }
+    if (t.bold) props.bold = true;
+    return {
+      id: newId(),
+      type: 'table',
+      x: t.x,
+      y: t.y,
+      rotation: 0,
+      props,
+    } as unknown as LabelObject;
+  });
+  const pages = tables.length || textStyles.length
+    ? basePages.map((page, i) => {
+      if (i !== 0) return page;
+      const objects = page.objects.map((obj) => {
+        if (obj.type !== 'text') return obj;
+        const style = textStyles[textCursor++];
+        if (!style) return obj;
+        const resolved = findSystemFontFor(style.fontFamily ? [style.fontFamily] : []);
+        const props: TextProps = { ...obj.props };
+        if (resolved) {
+          props.printerFontName = resolved.file_name;
+          props.fontId = undefined;
+        }
+        if (style.bold) props.bold = true;
+        return { ...obj, props };
+      });
+      return {
         ...page,
-        objects: [
-          ...page.objects,
-          ...tables.map((t) => ({
-            id: newId(),
-            type: 'table',
-            x: t.x,
-            y: t.y,
-            rotation: 0,
-            props: t.props,
-          } as unknown as LabelObject)),
-        ],
-      }
-      : page))
+        // 表格放最底层，避免表格线/白底盖住文字；层列表中也在最下面。
+        objects: [...tableObjects, ...objects],
+      };
+    })
     : basePages;
   applyZplImport({
     mode: 'replace',
@@ -103,7 +135,7 @@ export function openLabelFileText(text: string): LabelFileKind {
     // `.ddl` 的坐标是毫米、按文件里的 printerdpi 换算。用同一个 dpmm 生成和读回，
     // 300dpi 的旧文件才不会被当成 203dpi 而整体缩水。
     const converted = ddlToZpl(text);
-    importAsZpl(converted.zpl, converted.dpmm, converted.tables);
+    importAsZpl(converted.zpl, converted.dpmm, converted.tables, converted.textStyles);
     return kind;
   }
   if (kind === 'zpl') {
@@ -119,7 +151,7 @@ export function openLabelFileText(text: string): LabelFileKind {
     // 毫米→点、表格 formDataJson 的语义就只维护一份。
     const doc = JSON.parse(text.replace(/^\uFEFF/, '')) as Parameters<typeof xtcDocToZpl>[0];
     const converted = xtcDocToZpl(doc);
-    importAsZpl(converted.zpl, converted.dpmm, converted.tables);
+    importAsZpl(converted.zpl, converted.dpmm, converted.tables, converted.textStyles);
     return kind;
   }
   store.setUserError(designFileErrors.parse_error);

@@ -7,7 +7,7 @@
 | 渠道 | 地址 |
 | --- | --- |
 | GitHub Releases | <https://github.com/GuestXTC/LWLabel/releases/latest> |
-| 当前版本直链 | <https://github.com/GuestXTC/LWLabel/releases/download/v0.0.58/LWLabel_0.0.58_x64-setup.exe>（同一 Release 包含便携版、`latest.json`、macOS DMG 与 Linux AppImage/DEB/RPM） |
+| 当前版本直链 | <https://github.com/GuestXTC/LWLabel/releases/download/v0.0.60/LWLabel_0.0.60_x64-setup.exe>（同一 Release 包含便携版、`latest.json`、macOS DMG 与 Linux AppImage/DEB/RPM） |
 | 更新清单 | <https://github.com/GuestXTC/LWLabel/releases/latest/download/latest.json> |
 | Gitee 仓库 | <https://gitee.com/GuestXTC/LWLabel> |
 
@@ -15,6 +15,8 @@
 
 | 版本 | 安装包 | 主要变更 |
 | --- | --- | --- |
+| 0.0.60（0.60） | `LWLabel_0.0.60_x64-setup.exe` | 修复 `.xtc`/`.ddl` 导入：表格对象放到最底层（不再压住文字），保留文本与表格单元格的字体族/字重并映射到本机系统字体（微软雅黑、宋体等），修正导入文字垂直位置偏上；同时包含 0.0.59 的白色/反白图形预览修复 |
+| 0.0.59（0.59） | `LWLabel_0.0.59_x64-setup.exe` | 修复跨平台 `.lw` 预览中白色与反白图形不可见：`color:"W"` 图形按画布浅灰 `#cccccc` 显示，`reverse:true` 图形以白色叠加 `mix-blend-mode:difference` 还原反白/镂空效果，覆盖矩形、椭圆、形状、矢量图标与线条；Windows 资源管理器、macOS Quick Look、Linux 缩略图同步生效 |
 | 0.0.58（0.58） | `LWLabel_0.0.58_x64-setup.exe` | 跨平台 `.lw` 预览：macOS DMG 内嵌 Finder Quick Look 扩展（`LWLabelPreview.appex`，空白键预览首屏）；Linux `.deb`/`.rpm` 安装 freedesktop 缩略图生成器 `lwlabel-thumbnailer`、MIME XML 与 `.thumbnailer` 注册（GNOME Files / Dolphin / Thunar 等显示缩略图）；三端共用同一 Rust SVG→PNG 渲染器与内置字体回退，补充中文字体跨平台匹配 |
 | 0.0.57（0.57） | `LWLabel_0.0.57_x64-setup.exe` | Windows 资源管理器预览窗格支持 `.lw` 标签设计：安装时注册轻量 COM 预览处理器（不启动主程序），直接解析 `.lw` 并绘制文字、图形、表格（含列宽/行高/合并单元格）、条码、二维码等，文本变量使用默认值；卸载时自动清理注册表 |
 | 0.0.56（0.56） | `LWLabel_0.0.56_x64-setup.exe` | 修复画布双击文字的就地编辑框宽度：改用实际字体测量文本真实宽度并移除 520px 固定上限，长中文/宽字符备注编辑时编辑框完整展开，不再把后半段文字露在框外；同步处理字符间距 |

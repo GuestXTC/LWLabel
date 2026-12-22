@@ -63,4 +63,37 @@ describe("openLabelFileText", () => {
     expect(label.widthMm).toBe(80);
     expect(label.heightMm).toBe(40);
   });
+
+  it("keeps .ddl tables at the bottom layer and restores their font metadata", () => {
+    const formData = JSON.stringify([
+      {
+        datas: [
+          {
+            textList: [{ text: '10-20g' }],
+            crossColumns: 1,
+            crossRows: 1,
+            itemScaleWidth: 40,
+            itemScaleHeight: 8,
+            fontFamily: '微软雅黑',
+            fontSize: 9,
+            fontBold: false,
+          },
+        ],
+      },
+    ]).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    const xml = `<?xml version='1.0' encoding='UTF-8'?><DLabel><paper w="57" h="40" printerdpi="203"><labelobjects>
+      <drawobj l="4" t="2" w="40" h="5" itemtype="5" alignment="4" fontfamily="微软雅黑" fontsize="9" fontbold="false"><textlist><text value="苏州市越阳电子材料有限公司" /></textlist></drawobj>
+      <drawobj l="1" t="1" w="53" h="37" itemtype="12" row="1" column="1" tablelinewidth="0.3" formDataJson="${formData}"/>
+    </labelobjects></paper></DLabel>`;
+    expect(openLabelFileText(xml)).toBe("ddl");
+    const objects = useLabelStore.getState().pages[0]!.objects;
+    expect(objects[0]!.type).toBe("table");
+    expect(objects[1]!.type).toBe("text");
+    // 字体族映射到系统字体文件名，并保留粗细；默认内置粗体会导致字体不像原文件。
+    const tableProps = (objects[0] as { props?: { printerFontName?: string } }).props;
+    expect(tableProps?.printerFontName).toMatch(/msyh/i);
+    const textProps = (objects[1] as { props?: { printerFontName?: string; bold?: boolean } }).props;
+    expect(textProps?.printerFontName).toMatch(/msyh/i);
+    expect(textProps?.bold).toBeUndefined();
+  });
 });

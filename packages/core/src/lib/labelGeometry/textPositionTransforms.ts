@@ -72,6 +72,15 @@ export function modelToZplAnchor(
   return { x: objectX + d.dx, y: objectY + d.dy };
 }
 
+/** Offset from a text object's EM-top (canvas y) down to its ^FO cap-top
+ *  anchor. Old .ddl/.xtc files store the EM-top in `t`; feeding that straight
+ *  into ^FO made the importer subtract this delta a second time, lifting the
+ *  text by ~0.15×fontHeight. Adding it back before writing ^FO keeps the
+ *  imported model y equal to the file's t. */
+export function emTopToZplAnchorY(emTopY: number, fontHeight: number): number {
+  return emTopY + fontHeight * (EM_TOP_ABOVE_CAP - RENDER_Y_BIAS);
+}
+
 /** ZPL anchor coordinate (parsed from ^FO/^FT) → obj.x/y storage. */
 export function zplAnchorToModel(
   anchorX: number,

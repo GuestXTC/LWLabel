@@ -9,7 +9,7 @@
  *   的毫米→点换算和文本/表格排布，保证「打开旧 .xtc」和「打开同源 .ddl」一致。
  * - `exportXtcDoc`：当前设计 → 旧工程 JSON，让旧应用也能打开我们存的 .xtc。
  */
-import { ddlToZpl, type DdlTableObject } from './ddlImport';
+import { ddlToZpl, type DdlTableObject, type DdlTextStyle } from './ddlImport';
 
 type P = Record<string, unknown>;
 
@@ -184,9 +184,9 @@ export function xtcDocToDdlXml(doc: XtcDoc): string {
               blackGround: false,
               crossColumns: origin ? mg.cs : spanned ? 0 : 1,
               crossRows: origin ? mg.rs : spanned ? 0 : 1,
-              fontFamily: '微软雅黑',
-              fontSize: 4,
-              fontBold: false,
+              fontFamily: String(e.cellFontFamily ?? e.fontFamily ?? '微软雅黑'),
+              fontSize: num(e.cellFontSize, 3.15) / 0.35,
+              fontBold: !!e.cellFontBold,
               fontItalic: false,
               itemScaleWidth: cellW,
               itemScaleHeight: cellH,
@@ -224,10 +224,22 @@ export function isXtcDoc(value: unknown): value is XtcDoc {
 }
 
 /** 旧工程 → ZPL + 该用的 dpmm（表格单独带出，导入时建成原生表格对象）。 */
-export function xtcDocToZpl(doc: XtcDoc): { zpl: string; dpmm: number; skipped: number; tables: DdlTableObject[] } {
+export function xtcDocToZpl(doc: XtcDoc): {
+  zpl: string;
+  dpmm: number;
+  skipped: number;
+  tables: DdlTableObject[];
+  textStyles: DdlTextStyle[];
+} {
   const xml = xtcDocToDdlXml(doc);
   const converted = ddlToZpl(xml);
-  return { zpl: converted.zpl, dpmm: converted.dpmm, skipped: converted.skipped, tables: converted.tables };
+  return {
+    zpl: converted.zpl,
+    dpmm: converted.dpmm,
+    skipped: converted.skipped,
+    tables: converted.tables,
+    textStyles: converted.textStyles,
+  };
 }
 
 interface DesignObj {

@@ -13,7 +13,7 @@ ${objects}
  </paper>
 </DLabel>`;
 
- const text = (attrs: string, value: string) => `   <drawobj ${attrs} itemtype="5" alignment="4" fontfamily="微软雅黑" fontsize="14">
+ const text = (attrs: string, value: string, tail = 'alignment="4" fontfamily="微软雅黑" fontsize="14"') => `   <drawobj ${attrs} itemtype="5" ${tail}>
     <textlist><text value="${value}" /></textlist>
    </drawobj>`;
 
@@ -62,12 +62,14 @@ describe('ddlToZpl', () => {
     const zpl = r.zpl;
     expect(zpl).toContain('^PW800');
     expect(zpl).toContain('^LL560');
-    // t=5mm → 40 dots；x 被居中偏移过，见下一条
-    expect(zpl).toContain(',40^A0N,39,0');
+    // 原软件把字在 drawobj 框（t=5..11mm）内垂直居中：fontsize 14 → 4.9mm 字高，
+      // EM-top=5+(6-4.9)/2=5.55mm；微软雅黑 Konva 行框比墨迹中线高 0.045em，再扣
+      // 0.2205mm → 5.3295mm → 43 dots；^FO 加 round(0.154×39)=6 → 49。
+    expect(zpl).toContain(',49^A0N,39,0');
     // fontsize 14 → 4.9mm → 39 dots
     expect(zpl).toContain('^A0N,39,0');
     // 居中靠按估算字宽平移 ^FO（7 个方块字 ≈ 273 点，80mm 框 640 点 → 左移居中 +184）
-    expect(zpl).toContain('^FO264,40');
+    expect(zpl).toContain('^FO264,49');
     // 不再用会按框宽裁字的 ^FB
     expect(zpl).not.toContain('^FB');
     expect(zpl).toContain('^FD苏州正亚新材料^FS');
@@ -140,7 +142,7 @@ describe('ddlToZpl', () => {
     expect(zpl).toContain('^BQN,2,6^FDLA,ABC123^FS');
   });
 
-  it('produces ZPL the app importer accepts as objects', () => {
+  it('vertically centers text inside its box and imports at the centered y', () => {
     const xml = wrap(
       'w="100" h="70" printerdpi="203"',
       `${text('l="10" t="5" w="80" h="6"', '型号：YY-5006')}
@@ -149,9 +151,44 @@ describe('ddlToZpl', () => {
     const converted = ddlToZpl(xml);
     const imported = importZplText(converted.zpl, converted.dpmm);
     const objects = imported.pages[0]?.objects ?? [];
-    expect(objects.some((o) => o.type === 'text' && (o.props as { content?: string }).content?.includes('YY-5006'))).toBe(true);
+    const textObj = objects.find((o) => o.type === 'text' && (o.props as { content?: string }).content?.includes('YY-5006'));
+    expect(textObj).toBeDefined();
+    // 文字在 t=5mm / h=6mm 的框内垂直居中并扣除微软雅黑 0.045em 墨迹偏移：
+    // fontsize 14 → 4.9mm 字高，EM-top=5+(6-4.9)/2-0.045×4.9=5.3295mm → ^FO 49，
+    // 回读模型 y=49-0.154×39≈42.99。
+    expect(textObj!.y).toBeCloseTo(42.99, 1);
     expect(objects.some((o) => o.type === 'line')).toBe(true);
     expect(imported.labelConfig.widthMm).toBe(100);
     expect(imported.labelConfig.heightMm).toBe(70);
+  });
+
+  it('keeps the font family and weight metadata for text and table cells', () => {
+    const formData = JSON.stringify([
+      {
+        datas: [
+          {
+            textList: [{ text: '10-20g' }],
+            crossColumns: 1,
+            crossRows: 1,
+            itemScaleWidth: 40,
+            itemScaleHeight: 8,
+            fontFamily: '微软雅黑',
+            fontSize: 9,
+            fontBold: false,
+          },
+        ],
+      },
+    ]).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    const xml = wrap(
+      'w="57" h="40" printerdpi="203"',
+      `${text('l="4" t="2" w="40" h="5"', '苏州市越阳', 'alignment="4" fontfamily="宋体" fontsize="9" fontbold="true"')}
+   <drawobj l="1" t="1" w="53" h="37" itemtype="12" row="1" column="1" tablelinewidth="0.3" formDataJson="${formData}"/>`,
+    );
+    const converted = ddlToZpl(xml);
+    expect(converted.textStyles[0]).toEqual({ fontFamily: '宋体', bold: true });
+    expect(converted.tables[0]!.fontFamily).toBe('微软雅黑');
+    expect(converted.tables[0]!.bold).toBeUndefined();
+    // fontSize 9 → 9*0.35mm → 3.15mm → 25 dots（不再用过大的根 fallback 3.5mm=28）
+    expect(converted.tables[0]!.props.cellFontSize).toBe(25);
   });
 });

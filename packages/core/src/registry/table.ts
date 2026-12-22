@@ -25,6 +25,8 @@ export interface TableProps extends TableGeometrySpec {
   /** 单元格字体：两种写法互斥，与文字对象同一套解析 */
   fontId?: string;
   printerFontName?: string;
+  /** 单元格粗体（从 .ddl/.xtc 还原的样式；ZPL 无法表达，仅画布/预览用） */
+  bold?: boolean;
 }
 
 export const TABLE_PROP_SPECS: PropSpecs<TableProps> = {
@@ -42,6 +44,7 @@ export const TABLE_PROP_SPECS: PropSpecs<TableProps> = {
   cells: { type: 'array' },
   fontId: { type: 'string' },
   printerFontName: { type: 'string' },
+  bold: { type: 'boolean' },
 };
 
 /** 网格线换成 ^GB：横线是「长 × 线宽」，竖线是「线宽 × 长」。 */

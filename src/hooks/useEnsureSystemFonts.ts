@@ -3,7 +3,7 @@ import type { LabelObject, Page } from '@lwlabel/core/types/Group';
 import { ensureSystemFontByName } from '../lib/systemFontPick';
 import { useLabelStore } from '../store/labelStore';
 
-/** 画布上所有文字对象引用到的字体文件名（去重）。 */
+/** 画布上所有文字/表格对象引用到的字体文件名（去重）。 */
 function referencedFontNames(pages: readonly Page[]): string[] {
   const names = new Set<string>();
   const walk = (objects: readonly LabelObject[]) => {
@@ -12,7 +12,7 @@ function referencedFontNames(pages: readonly Page[]): string[] {
         walk(obj.children);
         continue;
       }
-      if (obj.type !== 'text') continue;
+      if (obj.type !== 'text' && obj.type !== 'table') continue;
       const name = (obj.props as { printerFontName?: string }).printerFontName;
       if (name) names.add(name);
     }

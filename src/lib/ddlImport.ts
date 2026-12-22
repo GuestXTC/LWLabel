@@ -42,6 +42,7 @@ function attrs(source: string): Record<string, string> {
 }
 
 import { DPMM_VALUES } from '@lwlabel/core/types/LabelConfig';
+import { emTopToZplAnchorY } from '@lwlabel/core/lib/labelGeometry/textPositionTransforms';
 
 const num = (v: string | undefined, fallback = 0): number => {
   const n = parseFloat(v ?? '');
@@ -92,11 +93,20 @@ export function estimateTextWidthDots(content: string, fontHeightDots: number): 
   return Math.round(sum);
 }
 
+/** 文本样式（字体族/粗细）：ZPL 的 ^A 表达不了，导入后按顺序补回文字对象。 */
+export interface DdlTextStyle {
+  fontFamily?: string;
+  bold?: boolean;
+}
+
 /** 表格：不写进 ZPL（否则会变成一堆 ^GB 线条对象），单独交给调用方
  *  建成一个原生表格对象，位置与尺寸都是 dots。 */
 export interface DdlTableObject {
   x: number;
   y: number;
+  /** 单元格里最常见的字族 / 粗细，导入时解析成本机字体。 */
+  fontFamily?: string;
+  bold?: boolean;
   props: {
     rows: number;
     cols: number;
@@ -123,6 +133,23 @@ export interface DdlToZplResult {
   skipped: number;
   /** 表格对象：导入时补成原生表格，而不是散落的线条。 */
   tables: DdlTableObject[];
+  /** 与 zpl 中文本字段发出顺序一一对应的字体信息。 */
+  textStyles: DdlTextStyle[];
+}
+
+function mostCommon<T>(values: readonly T[]): T | undefined {
+  const counts = new Map<string, { value: T; count: number }>();
+  for (const v of values) {
+    const key = `${typeof v}:${String(v)}`;
+    const hit = counts.get(key);
+    if (hit) hit.count += 1;
+    else counts.set(key, { value: v, count: 1 });
+  }
+  let best: { value: T; count: number } | undefined;
+  for (const entry of counts.values()) {
+    if (!best || entry.count > best.count) best = entry;
+  }
+  return best?.value;
 }
 
 interface DrawObject {
@@ -158,11 +185,23 @@ interface TableCell {
   cellH: number;
   spanCols: number;
   spanRows: number;
+  fontFamily: string;
+  fontSize: number;
+  bold: boolean;
 }
 
 function tableCells(formDataJson: string, rows: number, cols: number): TableCell[][] {
   const grid: TableCell[][] = Array.from({ length: rows }, () =>
-    Array.from({ length: cols }, () => ({ text: '', cellW: 0, cellH: 0, spanCols: 1, spanRows: 1 })),
+    Array.from({ length: cols }, () => ({
+      text: '',
+      cellW: 0,
+      cellH: 0,
+      spanCols: 1,
+      spanRows: 1,
+      fontFamily: '',
+      fontSize: 0,
+      bold: false,
+    })),
   );
   if (!formDataJson) return grid;
   let parsed: unknown;
@@ -183,11 +222,37 @@ function tableCells(formDataJson: string, rows: number, cols: number): TableCell
       const spanRows = Math.max(1, Math.round(num(String(data['crossRows'] ?? 1), 1)));
       const w = num(String(data['itemScaleWidth'] ?? data['itemCombineScaleWidth'] ?? 0));
       const h = num(String(data['itemScaleHeight'] ?? data['itemCombineScaleHeight'] ?? 0));
+      const fontFamily = typeof data['fontFamily'] === 'string' ? data['fontFamily'].trim() : '';
+      const fontSize = num(String(data['fontSize'] ?? 0));
+      const bold = data['fontBold'] === true || String(data['fontBold'] ?? '').toLowerCase() === 'true';
       const row = grid[r];
-      if (row) row[c] = { text, cellW: w, cellH: h, spanCols, spanRows };
+      if (row) row[c] = { text, cellW: w, cellH: h, spanCols, spanRows, fontFamily, fontSize, bold };
     });
   });
   return grid;
+}
+
+/**
+ * Konva Text 把字体的 fontBoundingBox 中线对齐到行框中线，而原 DDL 软件是按
+ * 字形实际墨迹在 drawobj 框内居中。两者对常见中文字体的差值约为固定的 em
+ * 比例（Canvas TextMetrics 实测：微软雅黑 4.5%、宋体 -0.5%、等线 -2% 等）；
+ * 导入时从 EM-top 里扣掉该差值，避免字整体偏上/偏下。
+ */
+function fontInkCenterOffsetEm(fontFamily: string): number {
+  const f = fontFamily.toLowerCase();
+  if (/yahei|微软雅黑|msyh/.test(f)) return 0.045;
+  if (/simsun|nsimsun|宋体/.test(f)) return -0.005;
+  if (/dengxian|等线/.test(f)) return -0.02;
+  if (/kaiti|楷体/.test(f)) return 0.02;
+  if (/fangsong|仿宋/.test(f)) return 0.01;
+  return 0;
+}
+
+function textEmTopDots(a: Record<string, string>, fontMm: number, dpmm: number): number {
+  const top = num(a['t']);
+  const height = Math.abs(num(a['h']));
+  const offset = fontInkCenterOffsetEm(a['fontfamily'] ?? '') * fontMm;
+  return Math.round((top + Math.max(0, (height - fontMm) / 2) - offset) * dpmm);
 }
 
 /**
@@ -208,6 +273,7 @@ export function ddlToZpl(xml: string, opts?: { dpmmFallback?: number }): DdlToZp
   const lines: string[] = ['^XA', `^PW${dots(widthMm)}`, `^LL${dots(heightMm)}`, '^CI28'];
   let skipped = 0;
   const tables: DdlTableObject[] = [];
+  const textStyles: DdlTextStyle[] = [];
 
   const objects = drawObjects(clean).sort(
     (a, b) => num(a.attrs['zvalue']) - num(b.attrs['zvalue']),
@@ -236,8 +302,15 @@ export function ddlToZpl(xml: string, opts?: { dpmmFallback?: number }): DdlToZp
         const slack = w - textW;
         fieldX = x + (justify === 'C' ? Math.round(slack / 2) : Math.round(slack));
       }
-      let field = `^FO${fieldX},${y}^A0N,${fh},0`;
+      // 原软件把一行字在 drawobj 的 l/t/w/h 框内垂直居中：框 4.5mm、9pt 字
+      // 3.15mm 时上下各留约 0.67mm。直接拿 t 当 EM-top 会让字贴到框顶（偏上
+      // 约 0.2×字高），所以先算居中后的 EM-top，再修正系统字体的墨迹偏移。
+      const textTopY = textEmTopDots(a, fontMm, dpmm);
+      let field = `^FO${fieldX},${Math.round(emTopToZplAnchorY(textTopY, fh))}^A0N,${fh},0`;
       if (a['blackground'] === 'true') field = `${field}^FR`;
+      const fontFamily = (a['fontfamily'] ?? '').trim();
+      const bold = (a['fontbold'] ?? '').toLowerCase() === 'true' || a['fontbold'] === '1';
+      textStyles.push({ fontFamily: fontFamily || undefined, bold: bold || undefined });
       lines.push(`${field}^FD${fdEscape(content)}^FS`);
       continue;
     }
@@ -310,9 +383,28 @@ export function ddlToZpl(xml: string, opts?: { dpmmFallback?: number }): DdlToZp
       const cols = Math.max(1, Math.min(30, Math.round(num(a['column'], 1))));
       const cells = tableCells(a['formdatajson'] ?? '', rows, cols);
       const cellAt = (r: number, c: number): TableCell =>
-        cells[r]?.[c] ?? { text: '', cellW: 0, cellH: 0, spanCols: 1, spanRows: 1 };
+        cells[r]?.[c] ?? {
+          text: '',
+          cellW: 0,
+          cellH: 0,
+          spanCols: 1,
+          spanRows: 1,
+          fontFamily: '',
+          fontSize: 0,
+          bold: false,
+        };
       const border = Math.max(1, Math.round(num(a['tablelinewidth'], 0.3) * dpmm));
-      const cellFont = Math.max(6, dots(num(a['cellfontsize'], 3.5)));
+      const flatCells = cells.flat();
+      const rootCellFont = num(a['cellfontsize'], 0);
+      const cellFontPt = mostCommon(flatCells.map((cell) => cell.fontSize).filter((v) => v > 0));
+      const cellFont = Math.max(
+        6,
+        rootCellFont > 0 ? dots(rootCellFont) : dots(cellFontPt ? cellFontPt * 0.35 : 3.5),
+      );
+      const tableFontFamily =
+        mostCommon(flatCells.map((cell) => cell.fontFamily).filter((v) => v !== '')) ??
+        (a['cellfontfamily'] ?? '').trim();
+      const tableBold = mostCommon(flatCells.filter((cell) => cell.text).map((cell) => cell.bold)) ?? false;
 
       // 列宽：只统计不跨列的格子，再按合并格把宽度摊到它覆盖的那几列。
       const colW: number[] = [];
@@ -378,6 +470,8 @@ export function ddlToZpl(xml: string, opts?: { dpmmFallback?: number }): DdlToZp
       tables.push({
         x,
         y,
+        fontFamily: tableFontFamily || undefined,
+        bold: tableBold || undefined,
         props: {
           rows,
           cols,
@@ -399,13 +493,18 @@ export function ddlToZpl(xml: string, opts?: { dpmmFallback?: number }): DdlToZp
     // 未知对象里如果带文字就保留成文本，避免整页空白。
     const fallback = textValues(obj.body, a);
     if (fallback) {
-      const fh = Math.max(6, dots(num(a['fontsizemm'] ?? a['fontsize'], 3) * 0.35));
-      lines.push(`^FO${x},${y}^A0N,${fh},0^FD${fdEscape(fallback)}^FS`);
+      const fontMm = a['fontsizemm'] ? num(a['fontsizemm']) : num(a['fontsize'], 3) * 0.35;
+      const fh = Math.max(6, dots(fontMm));
+      const textTopY = textEmTopDots(a, fontMm, dpmm);
+      const fontFamily = (a['fontfamily'] ?? '').trim();
+      const bold = (a['fontbold'] ?? '').toLowerCase() === 'true' || a['fontbold'] === '1';
+      textStyles.push({ fontFamily: fontFamily || undefined, bold: bold || undefined });
+      lines.push(`^FO${x},${Math.round(emTopToZplAnchorY(textTopY, fh))}^A0N,${fh},0^FD${fdEscape(fallback)}^FS`);
     } else {
       skipped += 1;
     }
   }
 
   lines.push('^XZ');
-  return { zpl: lines.join('\n'), widthMm, heightMm, dpmm, skipped, tables };
+  return { zpl: lines.join('\n'), widthMm, heightMm, dpmm, skipped, tables, textStyles };
 }
