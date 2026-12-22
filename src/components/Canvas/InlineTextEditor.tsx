@@ -27,6 +27,42 @@ const ZPL_ROTATION_DEG: Record<TextProps["rotation"], number> = {
   B: 270,
 };
 
+let inlineMeasureCtx: CanvasRenderingContext2D | null = null;
+
+/** Measure CSS text with the same font the textarea paints, so CJK / wide
+ *  glyphs get their real advance instead of a per-character guess. */
+function measureInlineTextPx(
+  text: string,
+  fontSize: number,
+  fontFamily: string,
+  bold: boolean,
+  letterSpacingPx: number,
+): number {
+  const lines = text.split("\n");
+  if (inlineMeasureCtx === null && typeof document !== "undefined") {
+    inlineMeasureCtx = document.createElement("canvas").getContext("2d");
+  }
+  const ctx = inlineMeasureCtx;
+  if (ctx && typeof ctx.measureText === "function") {
+    ctx.font = `${bold ? "bold" : "normal"} ${fontSize}px ${fontFamily}`;
+    return Math.max(
+      ...lines.map(
+        (line) =>
+          ctx.measureText(line).width +
+          letterSpacingPx * Math.max(0, line.length - 1),
+      ),
+    );
+  }
+  // Non-DOM fallback (unit tests): keep the old estimate but without a cap.
+  return Math.max(
+    ...lines.map(
+      (line) =>
+        line.length * fontSize * 0.78 +
+        letterSpacingPx * Math.max(0, line.length - 1),
+    ),
+  );
+}
+
 /**
  * 画布上的就地文字输入框：双击文字对象时盖在文字原位，直接输入即可改内容。
  * 单行文字回车/失焦提交、Esc 取消；多行（^FB/^TB）回车换行，Ctrl/Cmd+回车提交。
@@ -74,20 +110,36 @@ export function InlineTextEditor({
     // Only focus once per mounted editor instance.
   }, []);
 
-  const multiline = resolveTextMode(obj.props) !== "normal" || value.includes("\n");
+  const blockMode = resolveTextMode(obj.props) !== "normal";
+  const multiline = blockMode || value.includes("\n");
   const rotationDeg = ZPL_ROTATION_DEG[obj.props.rotation] ?? 0;
   const quarterTurn = rotationDeg === 90 || rotationDeg === 270;
   const cx = rect.x + rect.width / 2;
   const cy = rect.y + rect.height / 2;
   const baseW = Math.max(quarterTurn ? rect.height : rect.width, 48);
   const baseH = Math.max(quarterTurn ? rect.width : rect.height, cssFontSize * 1.25, 22);
-  // Grow the box while typing so long content stays readable instead of
-  // scrolling inside a tiny footprint (capped so it doesn't cover the label).
-  const width = multiline
-    ? baseW
-    : Math.min(520, Math.max(baseW, value.length * cssFontSize * 0.78 + 16));
-  const textColor = obj.props.reverse ? "#111111" : (obj.props.color ?? "#111111");
+  const fontFamily = metrics?.fontFamily ?? "sans-serif";
   const bold = metrics?.fontStyle === "bold";
+  const fpDirection = obj.props.fpDirection;
+  const fpCharGap = obj.props.fpCharGap ?? 0;
+  const fpLetterSpacingPx =
+    fpDirection !== "V" && fpCharGap > 0 ? dotsToPx(fpCharGap, scale, dpmm) : 0;
+  const letterSpacingPx =
+    fpLetterSpacingPx + dotsToPx(metrics?.letterSpacingDots ?? 0, scale, dpmm);
+  // Single-line editing grows with the real painted text width (CJK glyphs
+  // are ~1em, not the old 0.78em estimate) and has no small fixed cap, so the
+  // textarea always covers the whole object while typing.
+  const measuredW = measureInlineTextPx(
+    value,
+    cssFontSize,
+    fontFamily,
+    bold,
+    letterSpacingPx,
+  );
+  const width = blockMode
+    ? baseW
+    : Math.max(baseW, Math.ceil(measuredW) + 12);
+  const textColor = obj.props.reverse ? "#111111" : (obj.props.color ?? "#111111");
   const background = label.backgroundColor || "#ffffff";
 
   // One overlay layer carries the canvas view rotation around the label center
@@ -146,9 +198,10 @@ export function InlineTextEditor({
           background,
           color: textColor,
           fontSize: cssFontSize,
-          fontFamily: metrics?.fontFamily ?? "sans-serif",
+          fontFamily,
           fontWeight: bold ? 700 : 400,
           fontStyle: "normal",
+          letterSpacing: letterSpacingPx || undefined,
           lineHeight: 1.05,
           textAlign: "left",
           whiteSpace: multiline ? "pre-wrap" : "pre",

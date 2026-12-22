@@ -82,6 +82,23 @@ describe("InlineTextEditor", () => {
     expect(onCancel).not.toHaveBeenCalled();
   });
 
+  it("grows single-line editor width with long CJK content instead of capping at 520px", () => {
+    const { container } = render(
+      <InlineTextEditor
+        {...baseProps}
+        obj={textObj("备注：75um蓝色原膜")}
+        onCommit={vi.fn()}
+        onCancel={vi.fn()}
+      />,
+    );
+    const ta = container.querySelector("textarea") as HTMLTextAreaElement;
+    const initial = Number.parseFloat(ta.style.width);
+    fireEvent.change(ta, { target: { value: "备注：75um蓝色原膜交0-3g 第二行备注内容" } });
+    const grown = Number.parseFloat(ta.style.width);
+    expect(grown).toBeGreaterThan(520);
+    expect(grown).toBeGreaterThan(initial);
+  });
+
   it("keeps Enter as a newline in block (multiline) text and commits on Ctrl+Enter", () => {
     const onCommit = vi.fn();
     const onCancel = vi.fn();
