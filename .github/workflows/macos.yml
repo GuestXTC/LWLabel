@@ -3,7 +3,10 @@ name: macOS Build
 # 在 GitHub Actions 的 macOS 构建机上打包 macOS 安装包（DMG）：
 # 云主机是 Linux，无法运行 Tauri 的 macOS 打包工具链，所以由这个手动触发的
 # 工作流负责出 Apple Silicon（arm64）和 Intel（x64）两个 DMG，挂到当前版本的
-# GitHub Release 上。无 Apple 开发者证书时使用 ad-hoc 签名，首次打开需要右键 → 打开。
+# GitHub Release 上。同时编译并注入 .lw 的 Finder Quick Look 扩展
+# （LWLabelPreview.appex，使用与 Windows/Linux 预览相同的 Rust 渲染库），
+# 再对 .app 做 ad-hoc 签名并重新生成 DMG。无 Apple 开发者证书时首次打开需要
+# 右键 → 打开。
 on:
   workflow_dispatch:
 
@@ -34,10 +37,15 @@ jobs:
 
       - uses: swatinem/rust-cache@v2
         with:
-          workspaces: './src-tauri -> target'
+          workspaces: |
+            ./src-tauri -> target
+            ./src-tauri/preview-handler -> target
           key: macos
 
       - run: pnpm install --frozen-lockfile
+
+      - name: install xcodegen
+        run: brew install xcodegen
 
       - name: read version
         run: |
@@ -58,25 +66,63 @@ jobs:
             tar -xzf "/tmp/node-${arch}.tar.gz" -C "/tmp/node-${arch}" --strip-components=1
           done
 
-      - name: build Apple Silicon (arm64) DMG
-        env:
-          LWLABEL_SEA_NODE: /tmp/node-arm64/bin/node
-        run: pnpm tauri build --target aarch64-apple-darwin --bundles dmg --config '{"bundle":{"createUpdaterArtifacts":false}}'
-
-      - name: build Intel (x64) DMG
-        env:
-          LWLABEL_SEA_NODE: /tmp/node-x64/bin/node
-        run: pnpm tauri build --target x86_64-apple-darwin --bundles dmg --config '{"bundle":{"createUpdaterArtifacts":false}}'
-
-      - name: stage assets
+      - name: build DMGs with Quick Look extension
         run: |
           set -euo pipefail
-          mkdir -p "$RUNNER_TEMP/release"
-          ARM_DMG=$(find src-tauri/target/aarch64-apple-darwin/release/bundle/dmg -maxdepth 1 -name '*.dmg' | head -n1)
-          X64_DMG=$(find src-tauri/target/x86_64-apple-darwin/release/bundle/dmg -maxdepth 1 -name '*.dmg' | head -n1)
-          [ -n "$ARM_DMG" ] && [ -n "$X64_DMG" ]
-          cp "$ARM_DMG" "$RUNNER_TEMP/release/LWLabel_${VERSION}_aarch64.dmg"
-          cp "$X64_DMG" "$RUNNER_TEMP/release/LWLabel_${VERSION}_x64.dmg"
+          mkdir -p "$RUNNER_TEMP/release" "$RUNNER_TEMP/qlbuild"
+          for pair in "aarch64-apple-darwin arm64 aarch64" "x86_64-apple-darwin x64 x64"; do
+            set -- $pair
+            TARGET="$1"; ARCH="$2"; LABEL="$3"
+            echo "::group::build $TARGET"
+            LWLABEL_SEA_NODE="/tmp/node-$ARCH/bin/node" \
+              pnpm tauri build --target "$TARGET" --bundles app \
+              --config '{"bundle":{"createUpdaterArtifacts":false}}'
+            APP=$(find "src-tauri/target/$TARGET/release/bundle/macos" -maxdepth 1 -name '*.app' | head -n1)
+            [ -n "$APP" ]
+
+            # Build the shared Rust renderer as a static library for this arch.
+            cargo build --release --target "$TARGET" \
+              --manifest-path src-tauri/preview-handler/Cargo.toml --lib --features cli
+            LIBDIR=$(cd "src-tauri/preview-handler/target/$TARGET/release" && pwd)
+
+            # Build the Quick Look preview extension (.appex).
+            (cd packages/macos-quicklook && xcodegen generate)
+            rm -rf "$RUNNER_TEMP/qlbuild/$LABEL"
+            xcodebuild \
+              -project packages/macos-quicklook/LWLabelPreview.xcodeproj \
+              -scheme LWLabelPreview \
+              -configuration Release \
+              -derivedDataPath "$RUNNER_TEMP/qlbuild/$LABEL" \
+              -ARCHS="$ARCH" ONLY_ACTIVE_ARCH=NO \
+              CODE_SIGNING_ALLOWED=NO \
+              MARKETING_VERSION="$VERSION" CURRENT_PROJECT_VERSION="$VERSION" \
+              LWLABEL_PREVIEW_LIB_DIR="$LIBDIR" \
+              build
+            APPEX=$(find "$RUNNER_TEMP/qlbuild/$LABEL/Build/Products/Release" -maxdepth 1 -name '*.appex' | head -n1)
+            [ -n "$APPEX" ]
+
+            mkdir -p "$APP/Contents/PlugIns"
+            rm -rf "$APP/Contents/PlugIns/LWLabelPreview.appex"
+            cp -R "$APPEX" "$APP/Contents/PlugIns/LWLabelPreview.appex"
+            codesign --force --sign - --timestamp=none "$APP/Contents/PlugIns/LWLabelPreview.appex"
+            codesign --force --deep --sign - --timestamp=none "$APP"
+            codesign --verify --deep --strict --verbose=2 "$APP"
+            echo "--- app Info.plist document types"
+            /usr/libexec/PlistBuddy -c "Print :CFBundleDocumentTypes" "$APP/Contents/Info.plist" || true
+            /usr/libexec/PlistBuddy -c "Print :UTExportedTypeDeclarations" "$APP/Contents/Info.plist" || true
+            echo "--- extension Info.plist"
+            /usr/libexec/PlistBuddy -c "Print :NSExtension" "$APP/Contents/PlugIns/LWLabelPreview.appex/Contents/Info.plist"
+            find "$APP/Contents/Resources" -maxdepth 3 -type d | head -20 || true
+
+            # Repack the app into a distributable DMG after injection/signing.
+            STAGE="$RUNNER_TEMP/dmg-$LABEL"
+            rm -rf "$STAGE"; mkdir -p "$STAGE"
+            cp -R "$APP" "$STAGE/LWLabel.app"
+            ln -s /Applications "$STAGE/Applications"
+            hdiutil create -volname "LWLabel" -srcfolder "$STAGE" -ov -format UDZO \
+              "$RUNNER_TEMP/release/LWLabel_${VERSION}_${LABEL}.dmg"
+            echo "::endgroup::"
+          done
           ls -lh "$RUNNER_TEMP/release"
 
       - uses: actions/upload-artifact@v4

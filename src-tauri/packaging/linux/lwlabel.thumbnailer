@@ -1,0 +1,4 @@
+[Thumbnailer Entry]
+TryExec=/usr/bin/lwlabel-thumbnailer
+Exec=/usr/bin/lwlabel-thumbnailer %i %o %s %u
+MimeType=application/x-lwlabel;

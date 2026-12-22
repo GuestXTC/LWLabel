@@ -2,3 +2,6 @@
 set -e
 udevadm control --reload-rules || true
 udevadm trigger --subsystem-match=usbmisc --subsystem-match=usb || true
+if command -v update-mime-database >/dev/null 2>&1; then
+  update-mime-database /usr/share/mime >/dev/null 2>&1 || true
+fi

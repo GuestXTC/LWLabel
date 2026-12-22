@@ -46,7 +46,11 @@
         "name": "LWLabel.Design",
         "description": "LWLabel 标签设计文件",
         "role": "Editor",
-        "mimeType": "application/x-lwlabel"
+        "mimeType": "application/x-lwlabel",
+        "exportedType": {
+          "identifier": "cn.lwlabel.design",
+          "conformsTo": ["public.data"]
+        }
       },
       {
         "ext": ["prn"],

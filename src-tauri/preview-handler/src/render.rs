@@ -29,6 +29,23 @@ impl RenderedImage {
 
 static FONT_RESOLVER: OnceLock<usvg::FontdbResolver> = OnceLock::new();
 
+fn pick_family(db: &usvg::fontdb::Database, candidates: &[&str], fallback: &str) -> String {
+  for candidate in candidates {
+    if db.faces().any(|face| {
+      face
+        .families
+        .iter()
+        .any(|(name, _)| name.eq_ignore_ascii_case(candidate))
+    }) {
+      return (*candidate).to_string();
+    }
+  }
+  db.faces()
+    .next()
+    .and_then(|face| face.families.first().map(|(name, _)| name.clone()))
+    .unwrap_or_else(|| fallback.to_string())
+}
+
 fn font_resolver(fonts_dir: Option<&Path>) -> &'static usvg::FontdbResolver {
   FONT_RESOLVER.get_or_init(|| {
     let extra: Option<PathBuf> = fonts_dir.map(Path::to_path_buf);
@@ -38,12 +55,61 @@ fn font_resolver(fonts_dir: Option<&Path>) -> &'static usvg::FontdbResolver {
       if let Some(dir) = extra {
         db.load_fonts_dir(dir);
       }
-      db.set_sans_serif_family("Microsoft YaHei");
-      db.set_serif_family("SimSun");
-      db.set_monospace_family("Consolas");
+      // Keep the same families as the Windows handler when installed beside
+      // the app; fall back to fonts available on the host OS otherwise.
+      let sans = pick_family(
+        &db,
+        &[
+          "Microsoft YaHei",
+          "Noto Sans SC",
+          "Noto Sans CJK SC",
+          "PingFang SC",
+          "Hiragino Sans GB",
+          "WenQuanYi Micro Hei",
+          "DejaVu Sans",
+          "Arial",
+        ],
+        "sans-serif",
+      );
+      let serif = pick_family(
+        &db,
+        &[
+          "SimSun",
+          "Noto Serif SC",
+          "Noto Serif CJK SC",
+          "Songti SC",
+          "DejaVu Serif",
+          "Times New Roman",
+        ],
+        "serif",
+      );
+      let mono = pick_family(
+        &db,
+        &[
+          "Consolas",
+          "Sarasa Mono SC",
+          "Menlo",
+          "DejaVu Sans Mono",
+          "Courier New",
+        ],
+        "monospace",
+      );
+      db.set_sans_serif_family(sans);
+      db.set_serif_family(serif);
+      db.set_monospace_family(mono);
       db
     })
   })
+}
+
+fn default_font_family() -> &'static str {
+  if cfg!(target_os = "windows") {
+    "Microsoft YaHei"
+  } else if cfg!(target_os = "macos") {
+    "PingFang SC"
+  } else {
+    "Noto Sans SC"
+  }
 }
 
 /// Render a `.lw` file's text into an opaque RGBA bitmap. The longest edge is
@@ -56,7 +122,7 @@ pub fn render_lw_to_rgba(
   let svg = design_to_svg(text)?;
   let resolver = font_resolver(fonts_dir);
   let options = usvg::Options {
-    font_family: "Microsoft YaHei".to_string(),
+    font_family: default_font_family().to_string(),
     font_size: 12.0,
     ..Default::default()
   };
@@ -101,6 +167,32 @@ fn vg_render(tree: &usvg::Tree, scale: f32, pixmap: &mut tiny_skia::Pixmap) {
     tiny_skia::Transform::from_scale(scale, scale),
     &mut pixmap.as_mut(),
   );
+}
+
+/// Encode a rendered bitmap as an 8-bit RGBA PNG. Optional key/value pairs
+/// become PNG `tEXt` chunks (used for the freedesktop Thumbnail Managing
+/// Standard's `Thumb::URI` and `Thumb::MTime` fields).
+#[cfg(feature = "cli")]
+pub fn encode_png(img: &RenderedImage, metadata: &[(&str, String)]) -> Result<Vec<u8>, String> {
+  let mut out = Vec::new();
+  let mut encoder = png::Encoder::new(&mut out, img.width, img.height);
+  encoder.set_color(png::ColorType::Rgba);
+  encoder.set_depth(png::BitDepth::Eight);
+  for (key, value) in metadata {
+    encoder
+      .add_text_chunk((*key).to_string(), value.clone())
+      .map_err(|e| format!("PNG metadata failed: {e}"))?;
+  }
+  let mut writer = encoder
+    .write_header()
+    .map_err(|e| format!("PNG header failed: {e}"))?;
+  writer
+    .write_image_data(&img.rgba)
+    .map_err(|e| format!("PNG encode failed: {e}"))?;
+  writer
+    .finish()
+    .map_err(|e| format!("PNG finish failed: {e}"))?;
+  Ok(out)
 }
 
 #[cfg(test)]

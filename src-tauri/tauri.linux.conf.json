@@ -1,0 +1,35 @@
+{
+  "$schema": "../node_modules/@tauri-apps/cli/config.schema.json",
+  "bundle": {
+    "externalBin": ["binaries/lwlabel-mcp", "binaries/lwlabel-thumbnailer"],
+    "linux": {
+      "appimage": {
+        "files": {
+          "/usr/share/metainfo/cn.lwlabel.desktop.metainfo.xml": "packaging/linux/cn.lwlabel.desktop.metainfo.xml",
+          "/usr/share/thumbnailers/lwlabel.thumbnailer": "packaging/linux/lwlabel.thumbnailer",
+          "/usr/share/mime/packages/lwlabel.xml": "packaging/linux/lwlabel-mime.xml"
+        }
+      },
+      "deb": {
+        "files": {
+          "/usr/lib/udev/rules.d/70-lwlabel.rules": "packaging/udev/70-lwlabel.rules",
+          "/usr/share/metainfo/cn.lwlabel.desktop.metainfo.xml": "packaging/linux/cn.lwlabel.desktop.metainfo.xml",
+          "/usr/share/thumbnailers/lwlabel.thumbnailer": "packaging/linux/lwlabel.thumbnailer",
+          "/usr/share/mime/packages/lwlabel.xml": "packaging/linux/lwlabel-mime.xml"
+        },
+        "postInstallScript": "packaging/linux/postinst",
+        "postRemoveScript": "packaging/linux/postrm"
+      },
+      "rpm": {
+        "files": {
+          "/usr/lib/udev/rules.d/70-lwlabel.rules": "packaging/udev/70-lwlabel.rules",
+          "/usr/share/metainfo/cn.lwlabel.desktop.metainfo.xml": "packaging/linux/cn.lwlabel.desktop.metainfo.xml",
+          "/usr/share/thumbnailers/lwlabel.thumbnailer": "packaging/linux/lwlabel.thumbnailer",
+          "/usr/share/mime/packages/lwlabel.xml": "packaging/linux/lwlabel-mime.xml"
+        },
+        "postInstallScript": "packaging/linux/postinst",
+        "postRemoveScript": "packaging/linux/postrm"
+      }
+    }
+  }
+}
