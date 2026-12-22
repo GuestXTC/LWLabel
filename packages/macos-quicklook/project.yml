@@ -26,7 +26,7 @@ targets:
         MARKETING_VERSION: "0.0.58"
         CURRENT_PROJECT_VERSION: "0.0.58"
         LIBRARY_SEARCH_PATHS: "$(inherited) $(LWLABEL_PREVIEW_LIB_DIR)"
-        OTHER_LDFLAGS: "$(inherited) -llwlabel_preview -liconv -framework CoreFoundation -framework CoreGraphics -framework CoreText"
+        OTHER_LDFLAGS: "$(inherited) $(LWLABEL_PREVIEW_LIB_DIR)/liblwlabel_preview.a -liconv -framework CoreFoundation -framework CoreGraphics -framework CoreText"
         SWIFT_OBJC_BRIDGING_HEADER: Sources/Bridging-Header.h
         SKIP_INSTALL: YES
         INSTALL_PATH: "/Applications/PlugIns"

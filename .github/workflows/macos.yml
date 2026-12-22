@@ -93,7 +93,7 @@ jobs:
               -scheme LWLabelPreview \
               -configuration Release \
               -derivedDataPath "$RUNNER_TEMP/qlbuild/$LABEL" \
-              -ARCHS="$ARCH" ONLY_ACTIVE_ARCH=NO \
+              ARCHS="$ARCH" ONLY_ACTIVE_ARCH=NO \
               CODE_SIGNING_ALLOWED=NO \
               MARKETING_VERSION="$VERSION" CURRENT_PROJECT_VERSION="$VERSION" \
               LWLABEL_PREVIEW_LIB_DIR="$LIBDIR" \
