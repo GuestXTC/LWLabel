@@ -49,9 +49,12 @@ jobs:
           set -euo pipefail
           curl -fsSL https://github.com/yonaskolb/XcodeGen/releases/download/2.49.1/xcodegen.zip -o /tmp/xcodegen.zip
           unzip -q -o /tmp/xcodegen.zip -d /tmp/xcodegen
-          chmod +x /tmp/xcodegen/bin/xcodegen
-          echo "/tmp/xcodegen/bin" >> "$GITHUB_PATH"
-          /tmp/xcodegen/bin/xcodegen --version
+          find /tmp/xcodegen -maxdepth 4 -type f | head -20
+          XCODEGEN=$(find /tmp/xcodegen -type f -name xcodegen | head -n1)
+          [ -n "$XCODEGEN" ]
+          chmod +x "$XCODEGEN"
+          echo "$(dirname "$XCODEGEN")" >> "$GITHUB_PATH"
+          "$XCODEGEN" --version
 
       - name: read version
         run: |
