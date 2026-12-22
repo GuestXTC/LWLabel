@@ -85,8 +85,17 @@ describe("page-label seam", () => {
 
     beforeAll(() => {
       // Not from `packages`: that would walk every installed dependency.
-      // No existence check: a renamed tree must fail, not shrink the scan.
-      const packageTrees = readdirSync(root + "packages").map((p) => `packages/${p}/src`);
+      // Match the real directory spelling (`Sources` on Swift packages) so the
+      // scan works on case-sensitive Linux checkouts too. A package with
+      // neither directory fails instead of silently shrinking the scan.
+      const packageTrees = readdirSync(root + "packages").map((p) => {
+        const dirs = readdirSync(`${root}packages/${p}`);
+        const sourceDir = dirs.find((d) => d === "src" || d === "Sources");
+        if (!sourceDir) {
+          throw new Error(`package ${p} has no src or Sources directory`);
+        }
+        return `packages/${p}/${sourceDir}`;
+      });
       sources = ["src", "e2e", ...packageTrees]
         .flatMap((tree) =>
           readdirSync(root + tree, { recursive: true, encoding: "utf8" }).map(
