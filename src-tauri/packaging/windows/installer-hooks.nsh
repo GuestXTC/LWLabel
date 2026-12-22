@@ -28,11 +28,23 @@ lwlabel_preview_unreg_64:
 lwlabel_preview_unreg_done:
 !macroend
 
+; The preview DLL is loaded into Explorer's prevhost.exe while a preview pane is
+; open; stop it before copying/removing files so the DLL is not left locked.
+!macro LWLabel_ClosePrevhost
+  nsExec::Exec 'taskkill /f /im prevhost.exe'
+  Pop $0
+!macroend
+
+!macro NSIS_HOOK_PREINSTALL
+  !insertmacro LWLabel_ClosePrevhost
+!macroend
+
 !macro NSIS_HOOK_POSTINSTALL
   !insertmacro LWLabel_PreviewReg
 !macroend
 
 !macro NSIS_HOOK_PREUNINSTALL
+  !insertmacro LWLabel_ClosePrevhost
   !insertmacro LWLabel_PreviewUnreg
 !macroend
 
