@@ -13,10 +13,11 @@
 
 ## 产物
 
-| 文件 | 说明 |
-| --- | --- |
-| `LWLabel_0.0.56_x64-setup.exe` | NSIS 安装程序，Windows x64 |
-| `LWLabel_0.0.56-portable.exe` | 便携版主程序，Windows x64 |
+| 文件 | 大小 | SHA-256 |
+| --- | --- | --- |
+| `LWLabel_0.0.56_x64-setup.exe` | 51,361,705 字节 | `e44307111a47b0bba62927fef87b039e5b9466bc376ba523e527af420b1d8766` |
+| `LWLabel_0.0.56-portable.exe` | 13,270,016 字节 | `0cf601e19c7f0713ec9688ad1b21efbb98aa1fe73db96216c53e14ea5774f2d4` |
+| `latest.json` | Tauri 更新清单 | — |
 
 ## 升级
 

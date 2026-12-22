@@ -27,23 +27,23 @@ This project is built on the open-source **ZPLab** project (MIT, by u8array). In
 
 ## Downloads
 
-Current version **0.0.55 (0.55)**:
+Current version **0.0.56 (0.56)**:
 
 **Windows x64**
 
 - GitHub Releases (recommended): <https://github.com/GuestXTC/LWLabel/releases/latest>
-- Installer (NSIS): <https://github.com/GuestXTC/LWLabel/releases/download/v0.0.55/LWLabel_0.0.55_x64-setup.exe>
-- Portable: <https://github.com/GuestXTC/LWLabel/releases/download/v0.0.55/LWLabel_0.0.55-portable.exe>
+- Installer (NSIS): <https://github.com/GuestXTC/LWLabel/releases/download/v0.0.56/LWLabel_0.0.56_x64-setup.exe>
+- Portable: <https://github.com/GuestXTC/LWLabel/releases/download/v0.0.56/LWLabel_0.0.56-portable.exe>
 - Gitee mirror: <https://gitee.com/GuestXTC/LWLabel> (releases page; installers are published on GitHub Releases)
 
-**macOS**
+**macOS (latest build: 0.0.55)**
 
 - Apple Silicon (arm64): <https://github.com/GuestXTC/LWLabel/releases/download/v0.0.55/LWLabel_0.0.55_aarch64.dmg>
 - Intel (x64): <https://github.com/GuestXTC/LWLabel/releases/download/v0.0.55/LWLabel_0.0.55_x64.dmg>
 
 The macOS builds are ad-hoc signed (not notarized). On first launch, right-click the app and choose **Open**, or run `xattr -dr com.apple.quarantine /Applications/LWLabel.app` after dragging it into Applications.
 
-**Linux x86_64**
+**Linux x86_64 (latest build: 0.0.55)**
 
 - AppImage: <https://github.com/GuestXTC/LWLabel/releases/download/v0.0.55/LWLabel_0.0.55_amd64.AppImage>
 - Debian / Ubuntu (`.deb`): <https://github.com/GuestXTC/LWLabel/releases/download/v0.0.55/LWLabel_0.0.55_amd64.deb>
@@ -55,7 +55,7 @@ sudo apt install ./LWLabel_0.0.55_amd64.deb
 sudo dnf install ./LWLabel-0.0.55-1.x86_64.rpm
 ```
 
-SHA-256 checksums are listed in the [v0.0.55 release notes](https://github.com/GuestXTC/LWLabel/releases/tag/v0.0.55). The in-app "Check for updates" reads `releases/latest/download/latest.json` when a signed update manifest is published.
+SHA-256 checksums are listed in the [v0.0.56 release notes](https://github.com/GuestXTC/LWLabel/releases/tag/v0.0.56). The in-app "Check for updates" reads `releases/latest/download/latest.json` when a signed update manifest is published.
 
 See [`VERSIONS.md`](VERSIONS.md) for release notes. The version number increases by 0.01 on every commit (0.01 → 0.02 → 0.03 ...); the UI displays the trailing part.
 
