@@ -1,5 +1,6 @@
-//! Windows Shell COM preview handler (`IPreviewHandler` + `IInitializeWithFile`)
-//! that hosts a child window and paints the rendered `.lw` bitmap with GDI.
+//! Windows Shell COM preview handler (`IPreviewHandler` + `IInitializeWithFile`
+//! + `IInitializeWithStream`) that hosts a child window on a dedicated UI
+//! thread and paints the rendered `.lw` bitmap with GDI.
 //! The same module also owns COM registration (HKCU, per-user install).
 
 use crate::render::{render_lw_to_rgba, RenderedImage};
@@ -20,25 +21,28 @@ use windows::Win32::Graphics::Gdi::{
   DIB_RGB_COLORS, DT_CENTER, DT_NOPREFIX, DT_VCENTER, DT_WORDBREAK, HALFTONE, PAINTSTRUCT, SRCCOPY,
   TRANSPARENT,
 };
-use windows::Win32::System::Com::{IClassFactory, IClassFactory_Impl};
+use windows::Win32::System::Com::{IClassFactory, IClassFactory_Impl, IStream};
 use windows::Win32::System::LibraryLoader::{
   GetModuleFileNameW, GetModuleHandleExW, GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS,
   GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT,
 };
 use windows::Win32::System::Registry::{
-  RegCloseKey, RegCreateKeyExW, RegDeleteTreeW, RegSetValueExW, HKEY, HKEY_CURRENT_USER, KEY_WRITE,
-  REG_DWORD, REG_OPTION_NON_VOLATILE, REG_SZ, REG_VALUE_TYPE,
+  RegCloseKey, RegCreateKeyExW, RegDeleteTreeW, RegDeleteValueW, RegSetValueExW, HKEY,
+  HKEY_CURRENT_USER, KEY_WRITE, REG_DWORD, REG_OPTION_NON_VOLATILE, REG_SZ, REG_VALUE_TYPE,
 };
 use windows::Win32::UI::Input::KeyboardAndMouse::{GetFocus, SetFocus};
-use windows::Win32::UI::Shell::PropertiesSystem::{IInitializeWithFile, IInitializeWithFile_Impl};
+use windows::Win32::UI::Shell::PropertiesSystem::{
+  IInitializeWithFile, IInitializeWithFile_Impl, IInitializeWithStream, IInitializeWithStream_Impl,
+};
 use windows::Win32::UI::Shell::{
   IPreviewHandler, IPreviewHandler_Impl, SHChangeNotify, SHCNE_ASSOCCHANGED, SHCNF_IDLIST,
 };
 use windows::Win32::UI::WindowsAndMessaging::{
-  CreateWindowExW, DefWindowProcW, DestroyWindow, GetClientRect, IsWindow, LoadCursorW, MoveWindow,
-  RegisterClassExW, SetWindowPos, ShowWindow, CS_HREDRAW, CS_VREDRAW, HWND_TOP, IDC_ARROW, MSG,
-  SWP_NOACTIVATE, SWP_NOMOVE, SWP_NOSIZE, SW_SHOWNA, WINDOW_EX_STYLE, WM_DESTROY, WM_ERASEBKGND,
-  WM_NCDESTROY, WM_PAINT, WNDCLASSEXW, WS_CHILD, WS_VISIBLE,
+  CreateWindowExW, DefWindowProcW, DestroyWindow, DispatchMessageW, GetClientRect, GetMessageW,
+  IsWindow, LoadCursorW, MoveWindow, PostQuitMessage, RegisterClassExW, SendMessageW, SetWindowPos,
+  ShowWindow, TranslateMessage, CS_HREDRAW, CS_VREDRAW, HWND_TOP, IDC_ARROW, MSG, SWP_NOACTIVATE,
+  SWP_NOMOVE, SWP_NOSIZE, SW_SHOWNA, WINDOW_EX_STYLE, WM_DESTROY, WM_ERASEBKGND, WM_NCDESTROY,
+  WM_PAINT, WNDCLASSEXW, WS_CHILD, WS_VISIBLE,
 };
 
 pub const PREVIEW_CLSID: &str = "{B6D8E6F2-6C1B-4B7E-9D0E-2D5B2C8F7A41}";
@@ -47,6 +51,7 @@ const PREVIEW_CLSID_GUID: windows::core::GUID =
 const PREVIEWER_SHELLEX_KEY: &str = r"ShellEx\{8895B1C6-B41F-4C1C-A562-0D564250836F}";
 const MAX_FILE_BYTES: u64 = 64 * 1024 * 1024;
 const PREVIEW_MAX_EDGE: u32 = 1600;
+const WM_DESTROY_PANE: u32 = 0x8001;
 
 struct Bitmap {
   width: u32,
@@ -62,6 +67,7 @@ struct PreviewState {
   bitmap: Option<Bitmap>,
   error: Option<String>,
   loading: bool,
+  closing: bool,
 }
 
 impl Drop for PreviewState {
@@ -71,7 +77,7 @@ impl Drop for PreviewState {
         map.remove(&(hwnd.0 as isize));
       }
       unsafe {
-        let _ = DestroyWindow(hwnd);
+        let _ = SendMessageW(hwnd, WM_DESTROY_PANE, None, None);
       }
     }
   }
@@ -85,6 +91,7 @@ impl PreviewState {
       bitmap: None,
       error: None,
       loading: false,
+      closing: false,
     }
   }
 }
@@ -121,10 +128,13 @@ fn dll_path() -> Option<PathBuf> {
 }
 
 fn bundled_fonts_dir() -> Option<PathBuf> {
-  dll_path()
-    .and_then(|p| p.parent().map(Path::to_path_buf))
-    .map(|dir| dir.join("resources").join("fonts"))
-    .filter(|dir| dir.is_dir())
+  let resources = dll_path().and_then(|p| p.parent().map(Path::to_path_buf))?;
+  [
+    resources.join("fonts"),
+    resources.join("resources").join("fonts"),
+  ]
+  .into_iter()
+  .find(|dir| dir.is_dir())
 }
 
 fn pcwstr_to_string(p: PCWSTR) -> Option<String> {
@@ -142,10 +152,12 @@ fn pcwstr_to_string(p: PCWSTR) -> Option<String> {
   }
 }
 
-#[implement(IPreviewHandler, IInitializeWithFile)]
+#[implement(IPreviewHandler, IInitializeWithFile, IInitializeWithStream)]
 struct PreviewHandler {
   state: Arc<Mutex<PreviewState>>,
   path: Mutex<Option<PathBuf>>,
+  data: Mutex<Option<Vec<u8>>>,
+  ui_thread: Mutex<Option<std::thread::JoinHandle<()>>>,
 }
 
 impl PreviewHandler {
@@ -153,6 +165,8 @@ impl PreviewHandler {
     Self {
       state: Arc::new(Mutex::new(PreviewState::new())),
       path: Mutex::new(None),
+      data: Mutex::new(None),
+      ui_thread: Mutex::new(None),
     }
   }
 }
@@ -219,6 +233,52 @@ fn create_child_window(
     let _ = ShowWindow(child, SW_SHOWNA);
   }
   Ok(child)
+}
+
+fn spawn_ui_thread(parent: HWND, state: Arc<Mutex<PreviewState>>) -> std::thread::JoinHandle<()> {
+  let parent_raw = parent.0 as isize;
+  std::thread::spawn(move || {
+    let parent = HWND(parent_raw as *mut c_void);
+    let rect = state.lock().map(|st| st.rect).unwrap_or_default();
+    match create_child_window(parent, &rect, &state) {
+      Ok(child) => {
+        let (latest_rect, closing) = {
+          let Ok(mut st) = state.lock() else {
+            return;
+          };
+          if st.closing {
+            drop(st);
+            unsafe {
+              let _ = DestroyWindow(child);
+            }
+            return;
+          }
+          st.child = Some(child);
+          (st.rect, st.closing)
+        };
+        if closing {
+          return;
+        }
+        move_child(child, &latest_rect);
+        unsafe {
+          let _ = InvalidateRect(Some(child), None, true);
+          let _ = UpdateWindow(child);
+        }
+        let mut msg = MSG::default();
+        while unsafe { GetMessageW(&mut msg, None, 0, 0) }.0 > 0 {
+          unsafe {
+            let _ = TranslateMessage(&msg);
+            DispatchMessageW(&msg);
+          }
+        }
+      }
+      Err(e) => {
+        if let Ok(mut st) = state.lock() {
+          st.error = Some(format!("无法创建预览窗口：{}", e.message()));
+        }
+      }
+    }
+  })
 }
 
 fn move_child(child: HWND, rect: &RECT) {
@@ -337,7 +397,22 @@ unsafe extern "system" fn wnd_proc(
       LRESULT(0)
     }
     WM_ERASEBKGND => LRESULT(1),
-    WM_NCDESTROY | WM_DESTROY => {
+    WM_DESTROY_PANE => {
+      unsafe {
+        let _ = DestroyWindow(hwnd);
+      }
+      LRESULT(0)
+    }
+    WM_DESTROY => {
+      if let Ok(mut map) = pane_states().lock() {
+        map.remove(&(hwnd.0 as isize));
+      }
+      unsafe {
+        PostQuitMessage(0);
+      }
+      LRESULT(0)
+    }
+    WM_NCDESTROY => {
       if let Ok(mut map) = pane_states().lock() {
         map.remove(&(hwnd.0 as isize));
       }
@@ -357,6 +432,7 @@ impl IPreviewHandler_Impl for PreviewHandler_Impl {
     let existing = {
       let mut st = self.state.lock().map_err(|_| E_FAIL)?;
       st.rect = rect;
+      st.closing = false;
       st.child
     };
     if let Some(child) = existing {
@@ -365,29 +441,37 @@ impl IPreviewHandler_Impl for PreviewHandler_Impl {
         return Ok(());
       }
     }
-    let child = create_child_window(hwnd, &rect, &self.state)?;
-    let mut st = self.state.lock().map_err(|_| E_FAIL)?;
-    st.child = Some(child);
+    let handle = spawn_ui_thread(hwnd, Arc::clone(&self.state));
+    if let Ok(mut thread) = self.ui_thread.lock() {
+      *thread = Some(handle);
+    }
     Ok(())
   }
 
   fn SetRect(&self, rect: *const RECT) -> Result<()> {
-    let mut st = self.state.lock().map_err(|_| E_FAIL)?;
-    if !rect.is_null() {
-      st.rect = unsafe { *rect };
-    }
-    if let Some(child) = st.child {
-      move_child(child, &st.rect);
+    let (rect, child) = {
+      let mut st = self.state.lock().map_err(|_| E_FAIL)?;
+      if !rect.is_null() {
+        st.rect = unsafe { *rect };
+      }
+      (st.rect, st.child)
+    };
+    if let Some(child) = child {
+      move_child(child, &rect);
     }
     Ok(())
   }
 
   fn DoPreview(&self) -> Result<()> {
     let path = self.path.lock().map_err(|_| E_FAIL)?.clone();
-    let Some(path) = path else {
+    let data = self.data.lock().map_err(|_| E_FAIL)?.clone();
+    let (result, error) = if let Some(path) = path {
+      render_path(&path)
+    } else if let Some(data) = data {
+      render_bytes(&data)
+    } else {
       return Err(E_FAIL.into());
     };
-    let (result, error) = render_path(&path);
     let child = {
       let mut st = self.state.lock().map_err(|_| E_FAIL)?;
       st.loading = false;
@@ -414,21 +498,28 @@ impl IPreviewHandler_Impl for PreviewHandler_Impl {
   }
 
   fn Unload(&self) -> Result<()> {
-    let child = {
+    let (child, thread) = {
       let mut st = self.state.lock().map_err(|_| E_FAIL)?;
       st.bitmap = None;
       st.error = None;
-      st.child.take()
+      st.closing = true;
+      let child = st.child.take();
+      let thread = self.ui_thread.lock().map_err(|_| E_FAIL)?.take();
+      (child, thread)
     };
     if let Some(child) = child {
       if let Ok(mut map) = pane_states().lock() {
         map.remove(&(child.0 as isize));
       }
       unsafe {
-        let _ = DestroyWindow(child);
+        let _ = SendMessageW(child, WM_DESTROY_PANE, None, None);
       }
     }
+    if let Some(thread) = thread {
+      let _ = thread.join();
+    }
     *self.path.lock().map_err(|_| E_FAIL)? = None;
+    *self.data.lock().map_err(|_| E_FAIL)? = None;
     Ok(())
   }
 
@@ -457,6 +548,39 @@ impl IInitializeWithFile_Impl for PreviewHandler_Impl {
       return Err(E_POINTER.into());
     };
     *self.path.lock().map_err(|_| E_FAIL)? = Some(PathBuf::from(path));
+    *self.data.lock().map_err(|_| E_FAIL)? = None;
+    Ok(())
+  }
+}
+
+impl IInitializeWithStream_Impl for PreviewHandler_Impl {
+  fn Initialize(&self, pstream: Ref<IStream>, _grfmode: u32) -> Result<()> {
+    let stream = pstream.ok()?;
+    let mut data = Vec::new();
+    let mut buf = [0u8; 64 * 1024];
+    loop {
+      let mut read = 0u32;
+      let hr = unsafe {
+        stream.Read(
+          buf.as_mut_ptr() as *mut c_void,
+          buf.len() as u32,
+          Some(&mut read),
+        )
+      };
+      hr.ok()?;
+      if read == 0 {
+        break;
+      }
+      if data.len() + read as usize > MAX_FILE_BYTES as usize {
+        return Err(E_FAIL.into());
+      }
+      data.extend_from_slice(&buf[..read as usize]);
+      if hr == S_FALSE {
+        break;
+      }
+    }
+    *self.path.lock().map_err(|_| E_FAIL)? = None;
+    *self.data.lock().map_err(|_| E_FAIL)? = Some(data);
     Ok(())
   }
 }
@@ -484,17 +608,28 @@ fn render_path(path: &Path) -> (Option<RenderedImage>, Option<String>) {
     Ok(b) => b,
     Err(_) => return (None, Some(preview_error_text(path, "无法读取文件"))),
   };
-  let text = match String::from_utf8(bytes) {
+  render_bytes(&bytes)
+}
+
+fn render_bytes(bytes: &[u8]) -> (Option<RenderedImage>, Option<String>) {
+  let name = Path::new("设计文件");
+  if bytes.len() as u64 > MAX_FILE_BYTES {
+    return (
+      None,
+      Some(preview_error_text(name, "文件过大（超过 64 MB）")),
+    );
+  }
+  let text = match std::str::from_utf8(bytes) {
     Ok(t) => t,
     Err(_) => {
       return (
         None,
-        Some(preview_error_text(path, "不是有效的 LWLabel 设计文件")),
+        Some(preview_error_text(name, "不是有效的 LWLabel 设计文件")),
       )
     }
   };
   let fonts_dir = bundled_fonts_dir();
-  match render_lw_to_rgba(&text, fonts_dir.as_deref(), PREVIEW_MAX_EDGE) {
+  match render_lw_to_rgba(text, fonts_dir.as_deref(), PREVIEW_MAX_EDGE) {
     Ok(img) => (Some(img), None),
     Err(e) => {
       let reason = if e.contains("invalid JSON")
@@ -508,7 +643,7 @@ fn render_path(path: &Path) -> (Option<RenderedImage>, Option<String>) {
       } else {
         "无法生成预览"
       };
-      (None, Some(preview_error_text(path, reason)))
+      (None, Some(preview_error_text(name, reason)))
     }
   }
 }
@@ -659,11 +794,23 @@ pub fn register_server(dll: &str) -> Result<()> {
   set_sz(inproc, w!("VersionIndependentProgID"), "LWLabel.Design")?;
   close_key(inproc);
 
-  let list = create_key(&format!(
-    r"Software\Microsoft\Windows\CurrentVersion\PreviewHandlers\{PREVIEW_CLSID}"
-  ))?;
-  set_sz(list, w!(""), "LWLabel Design Preview Handler")?;
+  let list = create_key(r"Software\Microsoft\Windows\CurrentVersion\PreviewHandlers")?;
+  set_sz(
+    list,
+    w!("{B6D8E6F2-6C1B-4B7E-9D0E-2D5B2C8F7A41}"),
+    "LWLabel Design Preview Handler",
+  )?;
   close_key(list);
+  // Remove the legacy subkey form written by older builds; Explorer looks
+  // for a REG_SZ value named after the CLSID under PreviewHandlers.
+  {
+    let legacy = HSTRING::from(format!(
+      r"Software\Microsoft\Windows\CurrentVersion\PreviewHandlers\{PREVIEW_CLSID}"
+    ));
+    unsafe {
+      let _ = RegDeleteTreeW(HKEY_CURRENT_USER, &legacy);
+    }
+  }
 
   register_progid_handler(&format!(r"Software\Classes\.lw\{PREVIEWER_SHELLEX_KEY}"))?;
   register_progid_handler(&format!(
@@ -693,6 +840,13 @@ pub fn unregister_server() -> Result<()> {
     unsafe {
       let _ = RegDeleteTreeW(HKEY_CURRENT_USER, &k);
     }
+  }
+  if let Ok(list) = create_key(r"Software\Microsoft\Windows\CurrentVersion\PreviewHandlers") {
+    let name = HSTRING::from(PREVIEW_CLSID);
+    unsafe {
+      let _ = RegDeleteValueW(list, &name);
+    }
+    close_key(list);
   }
   unsafe {
     SHChangeNotify(SHCNE_ASSOCCHANGED, SHCNF_IDLIST, None, None);

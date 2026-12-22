@@ -70,9 +70,9 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p "$RUNNER_TEMP/release" "$RUNNER_TEMP/qlbuild"
-          for pair in "aarch64-apple-darwin arm64 aarch64" "x86_64-apple-darwin x64 x64"; do
+          for pair in "aarch64-apple-darwin arm64 aarch64 arm64" "x86_64-apple-darwin x64 x64 x86_64"; do
             set -- $pair
-            TARGET="$1"; ARCH="$2"; LABEL="$3"
+            TARGET="$1"; ARCH="$2"; LABEL="$3"; XCODE_ARCH="$4"
             echo "::group::build $TARGET"
             LWLABEL_SEA_NODE="/tmp/node-$ARCH/bin/node" \
               pnpm tauri build --target "$TARGET" --bundles app \
@@ -93,7 +93,7 @@ jobs:
               -scheme LWLabelPreview \
               -configuration Release \
               -derivedDataPath "$RUNNER_TEMP/qlbuild/$LABEL" \
-              ARCHS="$ARCH" ONLY_ACTIVE_ARCH=NO \
+              ARCHS="$XCODE_ARCH" ONLY_ACTIVE_ARCH=NO \
               CODE_SIGNING_ALLOWED=NO \
               MARKETING_VERSION="$VERSION" CURRENT_PROJECT_VERSION="$VERSION" \
               LWLABEL_PREVIEW_LIB_DIR="$LIBDIR" \
