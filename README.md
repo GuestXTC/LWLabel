@@ -36,23 +36,23 @@ Current version **0.0.56 (0.56)**:
 - Portable: <https://github.com/GuestXTC/LWLabel/releases/download/v0.0.56/LWLabel_0.0.56-portable.exe>
 - Gitee mirror: <https://gitee.com/GuestXTC/LWLabel> (releases page; installers are published on GitHub Releases)
 
-**macOS (latest build: 0.0.55)**
+**macOS (latest build: 0.0.56)**
 
-- Apple Silicon (arm64): <https://github.com/GuestXTC/LWLabel/releases/download/v0.0.55/LWLabel_0.0.55_aarch64.dmg>
-- Intel (x64): <https://github.com/GuestXTC/LWLabel/releases/download/v0.0.55/LWLabel_0.0.55_x64.dmg>
+- Apple Silicon (arm64): <https://github.com/GuestXTC/LWLabel/releases/download/v0.0.56/LWLabel_0.0.56_aarch64.dmg>
+- Intel (x64): <https://github.com/GuestXTC/LWLabel/releases/download/v0.0.56/LWLabel_0.0.56_x64.dmg>
 
 The macOS builds are ad-hoc signed (not notarized). On first launch, right-click the app and choose **Open**, or run `xattr -dr com.apple.quarantine /Applications/LWLabel.app` after dragging it into Applications.
 
-**Linux x86_64 (latest build: 0.0.55)**
+**Linux x86_64 (latest build: 0.0.56)**
 
-- AppImage: <https://github.com/GuestXTC/LWLabel/releases/download/v0.0.55/LWLabel_0.0.55_amd64.AppImage>
-- Debian / Ubuntu (`.deb`): <https://github.com/GuestXTC/LWLabel/releases/download/v0.0.55/LWLabel_0.0.55_amd64.deb>
-- Fedora / openSUSE / RHEL (`.rpm`): <https://github.com/GuestXTC/LWLabel/releases/download/v0.0.55/LWLabel-0.0.55-1.x86_64.rpm>
+- AppImage: <https://github.com/GuestXTC/LWLabel/releases/download/v0.0.56/LWLabel_0.0.56_amd64.AppImage>
+- Debian / Ubuntu (`.deb`): <https://github.com/GuestXTC/LWLabel/releases/download/v0.0.56/LWLabel_0.0.56_amd64.deb>
+- Fedora / openSUSE / RHEL (`.rpm`): <https://github.com/GuestXTC/LWLabel/releases/download/v0.0.56/LWLabel-0.0.56-1.x86_64.rpm>
 
 ```bash
-chmod +x LWLabel_0.0.55_amd64.AppImage && ./LWLabel_0.0.55_amd64.AppImage
-sudo apt install ./LWLabel_0.0.55_amd64.deb
-sudo dnf install ./LWLabel-0.0.55-1.x86_64.rpm
+chmod +x LWLabel_0.0.56_amd64.AppImage && ./LWLabel_0.0.56_amd64.AppImage
+sudo apt install ./LWLabel_0.0.56_amd64.deb
+sudo dnf install ./LWLabel-0.0.56-1.x86_64.rpm
 ```
 
 SHA-256 checksums are listed in the [v0.0.56 release notes](https://github.com/GuestXTC/LWLabel/releases/tag/v0.0.56). The in-app "Check for updates" reads `releases/latest/download/latest.json` when a signed update manifest is published.
@@ -63,7 +63,7 @@ See [`VERSIONS.md`](VERSIONS.md) for release notes. The version number increases
 
 ```powershell
 # Silent install (in-place upgrade)
-.\LWLabel_0.0.55_x64-setup.exe /S
+.\LWLabel_0.0.56_x64-setup.exe /S
 ```
 
 If SmartScreen blocks the first launch, click "More info → Run anyway". Installers published before SignPath Foundation signing is enabled are not code-signed yet; once enabled, only signed installers will be released.
