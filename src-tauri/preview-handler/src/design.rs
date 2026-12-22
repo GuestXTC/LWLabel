@@ -165,7 +165,11 @@ fn object_rotation(props: &Value) -> String {
 }
 
 fn ink_color(props: &Value, default: &str) -> String {
-  if str_val(props, "color", "B") == "W" {
+  // Reverse fields print white dots via ^FR; the canvas previews them with a
+  // difference blend over white, which reads as black ink on an empty label
+  // and knocks out any darker object underneath. Keep the same white ink and
+  // apply `mix-blend-mode:difference` in the SVG.
+  if bool_val(props, "reverse", false) {
     return "#ffffff".to_string();
   }
   if let Some(c) = props.get("strokeColor").and_then(Value::as_str) {
@@ -173,7 +177,24 @@ fn ink_color(props: &Value, default: &str) -> String {
       return c.to_string();
     }
   }
+  if str_val(props, "color", "B") == "W" {
+    return "#cccccc".to_string();
+  }
   default.to_string()
+}
+
+fn reverse_group_start(props: &Value, out: &mut String) -> bool {
+  let reverse = bool_val(props, "reverse", false);
+  if reverse {
+    out.push_str(r#"<g style="mix-blend-mode:difference">"#);
+  }
+  reverse
+}
+
+fn reverse_group_end(reverse: bool, out: &mut String) {
+  if reverse {
+    out.push_str("</g>");
+  }
 }
 
 fn text_color(props: &Value, default: &str) -> String {
@@ -408,6 +429,7 @@ fn render_box_ellipse(kind: &str, x: f64, y: f64, props: &Value, out: &mut Strin
   let thickness = f64_val(props, "thickness", 3.0).max(0.4);
   let filled = bool_val(props, "filled", false);
   let ink = ink_color(props, INK);
+  let reverse = reverse_group_start(props, out);
   if kind == "ellipse" {
     let _ = write!(
       out,
@@ -435,6 +457,7 @@ fn render_box_ellipse(kind: &str, x: f64, y: f64, props: &Value, out: &mut Strin
       sw = if filled { 0.0 } else { thickness }
     );
   }
+  reverse_group_end(reverse, out);
 }
 
 fn shape_outline(kind: &str, w: f64, h: f64) -> String {
@@ -562,6 +585,7 @@ fn render_shape(x: f64, y: f64, props: &Value, out: &mut String) {
   let filled = bool_val(props, "filled", false);
   let ink = ink_color(props, INK);
   let rotation = rotation_degrees(&object_rotation(props));
+  let reverse = reverse_group_start(props, out);
   if rotation != 0 {
     let _ = write!(out, r#"<g transform="rotate({rotation} {x:.2} {y:.2})">"#);
   }
@@ -617,6 +641,7 @@ fn render_shape(x: f64, y: f64, props: &Value, out: &mut String) {
   if rotation != 0 {
     out.push_str("</g>");
   }
+  reverse_group_end(reverse, out);
 }
 
 fn render_vector(x: f64, y: f64, props: &Value, out: &mut String) {
@@ -629,6 +654,7 @@ fn render_vector(x: f64, y: f64, props: &Value, out: &mut String) {
   let stroke = f64_val(props, "strokeWidth", 6.0).max(0.5) * 24.0 / w.min(h).max(1.0);
   let color = ink_color(props, INK);
   let rotation = rotation_degrees(&object_rotation(props));
+  let reverse = reverse_group_start(props, out);
   let _ = write!(
     out,
     r#"<g transform="translate({x:.2} {y:.2}) rotate({rotation}) scale({sx:.5} {sy:.5})"><path d="{}" fill="none" stroke="{color}" stroke-width="{stroke:.2}" stroke-linecap="round" stroke-linejoin="round"/></g>"#,
@@ -636,6 +662,7 @@ fn render_vector(x: f64, y: f64, props: &Value, out: &mut String) {
     sx = w / 24.0,
     sy = h / 24.0
   );
+  reverse_group_end(reverse, out);
 }
 
 fn render_line(x: f64, y: f64, props: &Value, out: &mut String) {
@@ -648,10 +675,12 @@ fn render_line(x: f64, y: f64, props: &Value, out: &mut String) {
   let x2 = x + length * angle.cos();
   let y2 = y + length * angle.sin();
   let ink = ink_color(props, INK);
+  let reverse = reverse_group_start(props, out);
   let _ = write!(
     out,
     r#"<line x1="{x:.2}" y1="{y:.2}" x2="{x2:.2}" y2="{y2:.2}" stroke="{ink}" stroke-width="{thickness:.2}" stroke-linecap="butt"/>"#
   );
+  reverse_group_end(reverse, out);
 }
 
 fn render_table(x: f64, y: f64, props: &Value, vars: &HashMap<String, String>, out: &mut String) {
@@ -1257,6 +1286,29 @@ mod tests {
     assert!(design_to_svg("not json").is_err());
     assert!(design_to_svg("{}").is_err());
     assert!(design_to_svg(r#"{"label":{"widthMm":50,"heightMm":30},"pages":[]}"#).is_err());
+  }
+
+  #[test]
+  fn white_and_reverse_graphics_use_visible_ink_and_difference_blend() {
+    let lw = r#"{
+            "schemaVersion": 7,
+            "label": {"widthMm": 50, "heightMm": 30, "dpmm": 8},
+            "pages": [{"objects": [
+                {"id":"wbox","type":"box","x":20,"y":20,"rotation":0,"props":{
+                    "width":80,"height":60,"thickness":6,"filled":false,"color":"W"
+                }},
+                {"id":"rshape","type":"shape","x":120,"y":20,"rotation":0,"props":{
+                    "kind":"hexagon","width":80,"height":60,"thickness":6,"filled":false,"color":"B","reverse":true
+                }},
+                {"id":"wvec","type":"vector","x":20,"y":120,"rotation":0,"props":{
+                    "d":"M 2 2 L 22 22","width":40,"height":40,"strokeWidth":6,"color":"W"
+                }}
+            ]}]
+        }"#;
+    let svg = design_to_svg(lw).expect("svg");
+    assert!(svg.contains("stroke=\"#cccccc\""));
+    assert_eq!(svg.matches("mix-blend-mode:difference").count(), 1);
+    assert!(svg.contains("stroke=\"#ffffff\""));
   }
 
   #[test]

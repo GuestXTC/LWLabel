@@ -200,6 +200,62 @@ mod tests {
   use super::*;
 
   #[test]
+  fn renders_white_and_reverse_graphics_against_white_and_black() {
+    let lw = r#"{
+            "schemaVersion": 7,
+            "label": {"widthMm": 50, "heightMm": 30, "dpmm": 8},
+            "pages": [{"objects": [
+                {"id":"wbox","type":"box","x":20,"y":20,"rotation":0,"props":{
+                    "width":80,"height":60,"thickness":6,"filled":false,"color":"W"
+                }},
+                {"id":"rbox","type":"box","x":120,"y":20,"rotation":0,"props":{
+                    "width":80,"height":60,"thickness":6,"filled":false,"color":"B","reverse":true
+                }},
+                {"id":"black","type":"box","x":20,"y":120,"rotation":0,"props":{
+                    "width":160,"height":80,"thickness":2,"filled":true,"color":"B"
+                }},
+                {"id":"rfill","type":"box","x":80,"y":140,"rotation":0,"props":{
+                    "width":60,"height":40,"thickness":2,"filled":true,"color":"B","reverse":true
+                }}
+            ]}]
+        }"#;
+    let img = render_lw_to_rgba(lw, None, 800).expect("render");
+    let pixel = |x: u32, y: u32| -> [u8; 3] {
+      let i = ((y * img.width + x) * 4) as usize;
+      [img.rgba[i], img.rgba[i + 1], img.rgba[i + 2]]
+    };
+
+    // White (`color: "W"`) non-reverse artwork stays visible as light grey on
+    // the white label, matching the canvas editor.
+    let white_box_edge = pixel(22, 50);
+    assert!(
+      (180..=230).contains(&white_box_edge[0])
+        && (180..=230).contains(&white_box_edge[1])
+        && (180..=230).contains(&white_box_edge[2]),
+      "white box edge pixel: {white_box_edge:?}"
+    );
+
+    // A reverse outline blends to black over the white label background.
+    let reverse_edge = pixel(122, 50);
+    assert!(
+      reverse_edge.iter().all(|&v| v < 80),
+      "reverse box edge pixel: {reverse_edge:?}"
+    );
+
+    // A reverse fill knocks the black box beneath it back to near-white.
+    let knocked_out = pixel(110, 160);
+    assert!(
+      knocked_out.iter().all(|&v| v > 200),
+      "reverse fill knockout pixel: {knocked_out:?}"
+    );
+    let black_only = pixel(40, 160);
+    assert!(
+      black_only.iter().all(|&v| v < 80),
+      "black box pixel: {black_only:?}"
+    );
+  }
+
+  #[test]
   fn rasterizes_a_simple_label_to_opaque_pixels() {
     let lw = r#"{
             "schemaVersion": 7,
