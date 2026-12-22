@@ -15,6 +15,7 @@ This project is built on the open-source **ZPLab** project (MIT, by u8array). In
 - **Works with all printers**: Zebra printers use ZPL (network / USB / system print queue); TSPL models such as the QR-588 use the built-in TSPL direct sender. Windows supports driverless direct USB and Bluetooth SPP serial connections, and mobile browsers support WebUSB / Web Bluetooth direct printing. Other brands can print through the system print queue as long as a Windows driver is installed.
 - **Tables**: a table is a standalone object drawn in a single Canvas pass. Drag inner vertical lines to change column widths, drag horizontal lines to change row heights, right-click to merge / split cells, and type text directly into cells.
 - **Opens legacy `.ddl` / `.xtc` files**: both can be opened directly and converted into an editable design (text, lines, boxes, barcodes / 2D codes, and table grids are restored; embedded images are not imported yet). Once installed, `.xtc` files can be opened by double-clicking them with LWLabel.
+- **Windows Explorer preview for `.lw` designs**: installing on Windows registers a lightweight in-process preview handler, so selecting a `.lw` file in Explorer shows its first page in the Preview pane without launching the app. Text (with default variable values), shapes, tables (column widths, row heights, merged cells), barcodes, and QR / Data Matrix codes are rendered; embedded images appear as placeholders because `.lw` files do not store image data. Uninstalling removes the registration.
 - **What you see is what you print**: the canvas renders with the original system fonts, and printing no longer substitutes fonts, avoiding the classic "looks fine on screen, prints with overlapping characters" problem.
 - Visual canvas: layers, alignment guides, text, serial numbers, 28 barcode types, shapes, images, and graphic symbols.
 - Editable ZPL source with a reference entry for every ZPL II command.
@@ -27,13 +28,13 @@ This project is built on the open-source **ZPLab** project (MIT, by u8array). In
 
 ## Downloads
 
-Current version **0.0.56 (0.56)**:
+Current version **0.0.57 (0.57)**:
 
 **Windows x64**
 
 - GitHub Releases (recommended): <https://github.com/GuestXTC/LWLabel/releases/latest>
-- Installer (NSIS): <https://github.com/GuestXTC/LWLabel/releases/download/v0.0.56/LWLabel_0.0.56_x64-setup.exe>
-- Portable: <https://github.com/GuestXTC/LWLabel/releases/download/v0.0.56/LWLabel_0.0.56-portable.exe>
+- Installer (NSIS): <https://github.com/GuestXTC/LWLabel/releases/download/v0.0.57/LWLabel_0.0.57_x64-setup.exe>
+- Portable: <https://github.com/GuestXTC/LWLabel/releases/download/v0.0.57/LWLabel_0.0.57-portable.exe>
 - Gitee mirror: <https://gitee.com/GuestXTC/LWLabel> (releases page; installers are published on GitHub Releases)
 
 **macOS (latest build: 0.0.56)**
@@ -55,7 +56,7 @@ sudo apt install ./LWLabel_0.0.56_amd64.deb
 sudo dnf install ./LWLabel-0.0.56-1.x86_64.rpm
 ```
 
-SHA-256 checksums are listed in the [v0.0.56 release notes](https://github.com/GuestXTC/LWLabel/releases/tag/v0.0.56). The in-app "Check for updates" reads `releases/latest/download/latest.json` when a signed update manifest is published.
+SHA-256 checksums are listed in the release notes for each build ([v0.0.57 Windows](https://github.com/GuestXTC/LWLabel/releases/tag/v0.0.57), [v0.0.56 macOS / Linux](https://github.com/GuestXTC/LWLabel/releases/tag/v0.0.56)). The in-app "Check for updates" reads `releases/latest/download/latest.json` when a signed update manifest is published.
 
 See [`VERSIONS.md`](VERSIONS.md) for release notes. The version number increases by 0.01 on every commit (0.01 → 0.02 → 0.03 ...); the UI displays the trailing part.
 
@@ -63,7 +64,7 @@ See [`VERSIONS.md`](VERSIONS.md) for release notes. The version number increases
 
 ```powershell
 # Silent install (in-place upgrade)
-.\LWLabel_0.0.56_x64-setup.exe /S
+.\LWLabel_0.0.57_x64-setup.exe /S
 ```
 
 If SmartScreen blocks the first launch, click "More info → Run anyway". Installers published before SignPath Foundation signing is enabled are not code-signed yet; once enabled, only signed installers will be released.

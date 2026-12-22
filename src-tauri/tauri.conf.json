@@ -8,7 +8,7 @@
     "frontendDist": "../dist",
     "devUrl": "http://localhost:5173",
     "beforeDevCommand": "pnpm dev",
-    "beforeBuildCommand": "pnpm build && pnpm --filter @lwlabel/mcp-server build:sea"
+    "beforeBuildCommand": "pnpm build && pnpm --filter @lwlabel/mcp-server build:sea && node scripts/build-preview-handler.mjs"
   },
   "app": {
     "windows": [

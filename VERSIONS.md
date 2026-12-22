@@ -7,7 +7,7 @@
 | 渠道 | 地址 |
 | --- | --- |
 | GitHub Releases | <https://github.com/GuestXTC/LWLabel/releases/latest> |
-| 当前版本直链 | <https://github.com/GuestXTC/LWLabel/releases/download/v0.0.56/LWLabel_0.0.56_x64-setup.exe>（同一 Release 亦包含 macOS DMG 与 Linux AppImage/DEB/RPM） |
+| 当前版本直链 | <https://github.com/GuestXTC/LWLabel/releases/download/v0.0.57/LWLabel_0.0.57_x64-setup.exe>（同一 Release 包含便携版与 `latest.json`；macOS DMG 与 Linux AppImage/DEB/RPM 最新构建见 v0.0.56） |
 | 更新清单 | <https://github.com/GuestXTC/LWLabel/releases/latest/download/latest.json> |
 | Gitee 仓库 | <https://gitee.com/GuestXTC/LWLabel> |
 
@@ -15,6 +15,7 @@
 
 | 版本 | 安装包 | 主要变更 |
 | --- | --- | --- |
+| 0.0.57（0.57） | `LWLabel_0.0.57_x64-setup.exe` | Windows 资源管理器预览窗格支持 `.lw` 标签设计：安装时注册轻量 COM 预览处理器（不启动主程序），直接解析 `.lw` 并绘制文字、图形、表格（含列宽/行高/合并单元格）、条码、二维码等，文本变量使用默认值；卸载时自动清理注册表 |
 | 0.0.56（0.56） | `LWLabel_0.0.56_x64-setup.exe` | 修复画布双击文字的就地编辑框宽度：改用实际字体测量文本真实宽度并移除 520px 固定上限，长中文/宽字符备注编辑时编辑框完整展开，不再把后半段文字露在框外；同步处理字符间距 |
 | 0.0.55（0.55） | `LWLabel_0.0.55_x64-setup.exe` | 优化输出对话框与打印站左侧「打印机连接方式」：五段按钮改为等宽图标按钮（网络、本地、USB / 蓝牙、服务器、系统打印），不再挤出竖排换行；鼠标悬停或键盘聚焦时以提示显示连接方式名称和说明，保留无障碍名称与现有测试选择方式 |
 | 0.0.54（0.54） | `LWLabel_0.0.54_x64-setup.exe` | 新增 WPS 表格加载项（`wps-addin/`）：WPS 功能区增加「LWLabel」选项卡，读取选区（首行表头）→ 选择本地模板 → 自动/手动字段对应 → 选择打印机与份数 → 调用本机 LWLabel 批量打印；桌面端新增仅监听 127.0.0.1:17878 的本地桥（health / printers / templates / print，Origin 白名单 + X-LWLabel-Bridge 头校验），打印复用现有 ZPL / TSPL / GDI 通道与打印队列，结束后关闭临时标签页并恢复原文档。修复打印份数：所有打印机共用份数，输出对话框与打印站始终显示份数输入，ZPL / TSPL / GDI / 系统打印 / 本地其它打印机 / WPS 桥接全通道按输入份数输出，空值与非法值归一为 1 |

@@ -1,0 +1,134 @@
+//! Rasterises the generated `.lw` SVG with resvg (pure Rust, no browser or app
+//! process needed inside Explorer's preview host).
+
+use crate::design::design_to_svg;
+use std::path::{Path, PathBuf};
+use std::sync::OnceLock;
+
+/// An opaque, white-composited RGBA bitmap ready for PNG or GDI.
+#[derive(Clone, Debug)]
+pub struct RenderedImage {
+  pub width: u32,
+  pub height: u32,
+  pub rgba: Vec<u8>,
+}
+
+impl RenderedImage {
+  /// Convert to top-down BGRA (GDI's 32-bit BI_RGB layout).
+  pub fn to_bgra(&self) -> Vec<u8> {
+    let mut out = vec![0u8; self.rgba.len()];
+    for (src, dst) in self.rgba.chunks_exact(4).zip(out.chunks_exact_mut(4)) {
+      dst[0] = src[2];
+      dst[1] = src[1];
+      dst[2] = src[0];
+      dst[3] = 255;
+    }
+    out
+  }
+}
+
+static FONT_RESOLVER: OnceLock<usvg::FontdbResolver> = OnceLock::new();
+
+fn font_resolver(fonts_dir: Option<&Path>) -> &'static usvg::FontdbResolver {
+  FONT_RESOLVER.get_or_init(|| {
+    let extra: Option<PathBuf> = fonts_dir.map(Path::to_path_buf);
+    usvg::FontdbResolver::new(move || {
+      let mut db = usvg::fontdb::Database::new();
+      db.load_system_fonts();
+      if let Some(dir) = extra {
+        db.load_fonts_dir(dir);
+      }
+      db.set_sans_serif_family("Microsoft YaHei");
+      db.set_serif_family("SimSun");
+      db.set_monospace_family("Consolas");
+      db
+    })
+  })
+}
+
+/// Render a `.lw` file's text into an opaque RGBA bitmap. The longest edge is
+/// capped at `max_edge` pixels so a 600 dpi label cannot allocate huge pixmaps.
+pub fn render_lw_to_rgba(
+  text: &str,
+  fonts_dir: Option<&Path>,
+  max_edge: u32,
+) -> Result<RenderedImage, String> {
+  let svg = design_to_svg(text)?;
+  let resolver = font_resolver(fonts_dir);
+  let options = usvg::Options {
+    font_family: "Microsoft YaHei".to_string(),
+    font_size: 12.0,
+    ..Default::default()
+  };
+  let resolvers = usvg::Resolvers {
+    font: resolver,
+    ..Default::default()
+  };
+  let tree = usvg::Tree::from_str(&svg, &options, &resolvers)
+    .map_err(|e| format!("SVG parse failed: {e}"))?;
+  let size = tree.size();
+  let w = size.width().max(1.0);
+  let h = size.height().max(1.0);
+  let cap = max_edge.max(64) as f32;
+  let scale = (cap / w.max(h)).min(1.0).max(0.001);
+  let pw = (w * scale).ceil().max(1.0) as u32;
+  let ph = (h * scale).ceil().max(1.0) as u32;
+  let mut pixmap = tiny_skia::Pixmap::new(pw, ph)
+    .ok_or_else(|| "could not allocate preview bitmap".to_string())?;
+  vg_render(&tree, scale, &mut pixmap);
+
+  // tiny-skia stores premultiplied RGBA; composite onto white for GDI.
+  let mut rgba = vec![0u8; (pw * ph * 4) as usize];
+  for (src, dst) in pixmap.data().chunks_exact(4).zip(rgba.chunks_exact_mut(4)) {
+    let a = src[3] as u32;
+    let inv = 255 - a;
+    dst[0] = (src[0] as u32 + inv).min(255) as u8;
+    dst[1] = (src[1] as u32 + inv).min(255) as u8;
+    dst[2] = (src[2] as u32 + inv).min(255) as u8;
+    dst[3] = 255;
+  }
+  Ok(RenderedImage {
+    width: pw,
+    height: ph,
+    rgba,
+  })
+}
+
+// Kept as a tiny wrapper so the resvg call signature lives in one place.
+fn vg_render(tree: &usvg::Tree, scale: f32, pixmap: &mut tiny_skia::Pixmap) {
+  resvg::render(
+    tree,
+    tiny_skia::Transform::from_scale(scale, scale),
+    &mut pixmap.as_mut(),
+  );
+}
+
+#[cfg(test)]
+mod tests {
+  use super::*;
+
+  #[test]
+  fn rasterizes_a_simple_label_to_opaque_pixels() {
+    let lw = r#"{
+            "schemaVersion": 7,
+            "label": {"widthMm": 50, "heightMm": 30, "dpmm": 8},
+            "pages": [{"objects": [
+                {"id":"t1","type":"text","x":10,"y":10,"rotation":0,"props":{"content":"HELLO","fontHeight":40,"fontWidth":0,"rotation":"N"}},
+                {"id":"b1","type":"box","x":5,"y":5,"rotation":0,"props":{"width":390,"height":230,"thickness":6,"filled":false,"color":"B"}}
+            ]}]
+        }"#;
+    let img = render_lw_to_rgba(lw, None, 800).expect("render");
+    assert!(img.width > 100 && img.height > 100);
+    assert_eq!(img.rgba.len(), (img.width * img.height * 4) as usize);
+    assert!(img.rgba.chunks_exact(4).all(|p| p[3] == 255));
+    // White background plus black ink somewhere in the image.
+    assert!(img
+      .rgba
+      .chunks_exact(4)
+      .any(|p| p[0] > 240 && p[1] > 240 && p[2] > 240));
+    assert!(img
+      .rgba
+      .chunks_exact(4)
+      .any(|p| p[0] < 40 && p[1] < 40 && p[2] < 40));
+  }
+}
