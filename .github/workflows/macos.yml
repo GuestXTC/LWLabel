@@ -45,7 +45,13 @@ jobs:
       - run: pnpm install --frozen-lockfile
 
       - name: install xcodegen
-        run: brew install xcodegen
+        run: |
+          set -euo pipefail
+          curl -fsSL https://github.com/yonaskolb/XcodeGen/releases/download/2.49.1/xcodegen.zip -o /tmp/xcodegen.zip
+          unzip -q -o /tmp/xcodegen.zip -d /tmp/xcodegen
+          chmod +x /tmp/xcodegen/bin/xcodegen
+          echo "/tmp/xcodegen/bin" >> "$GITHUB_PATH"
+          /tmp/xcodegen/bin/xcodegen --version
 
       - name: read version
         run: |
