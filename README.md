@@ -28,37 +28,37 @@ This project is built on the open-source **ZPLab** project (MIT, by u8array). In
 
 ## Downloads
 
-Current version **0.0.61 (0.61)**:
+Current version **0.0.62 (0.62)**:
 
 **Windows x64**
 
 - GitHub Releases (recommended): <https://github.com/GuestXTC/LWLabel/releases/latest>
-- Installer (NSIS): <https://github.com/GuestXTC/LWLabel/releases/download/v0.0.61/LWLabel_0.0.61_x64-setup.exe>
-- Portable: <https://github.com/GuestXTC/LWLabel/releases/download/v0.0.61/LWLabel_0.0.61-portable.exe>
+- Installer (NSIS): <https://github.com/GuestXTC/LWLabel/releases/download/v0.0.62/LWLabel_0.0.62_x64-setup.exe>
+- Portable: <https://github.com/GuestXTC/LWLabel/releases/download/v0.0.62/LWLabel_0.0.62-portable.exe>
 - Gitee mirror: <https://gitee.com/GuestXTC/LWLabel> (releases page; installers are published on GitHub Releases)
 
-**macOS (latest build: 0.0.61)**
+**macOS (latest build: 0.0.62)**
 
-- Apple Silicon (arm64): <https://github.com/GuestXTC/LWLabel/releases/download/v0.0.61/LWLabel_0.0.61_aarch64.dmg>
-- Intel (x64): <https://github.com/GuestXTC/LWLabel/releases/download/v0.0.61/LWLabel_0.0.61_x64.dmg>
+- Apple Silicon (arm64): <https://github.com/GuestXTC/LWLabel/releases/download/v0.0.62/LWLabel_0.0.62_aarch64.dmg>
+- Intel (x64): <https://github.com/GuestXTC/LWLabel/releases/download/v0.0.62/LWLabel_0.0.62_x64.dmg>
 
 The macOS builds are ad-hoc signed (not notarized). On first launch, right-click the app and choose **Open**, or run `xattr -dr com.apple.quarantine /Applications/LWLabel.app` after dragging it into Applications. The Finder Quick Look extension is embedded in `LWLabel.app/Contents/PlugIns/LWLabelPreview.appex`; open LWLabel once after installation to register it, then select a `.lw` file and press **Space**.
 
-**Linux x86_64 (latest build: 0.0.61)**
+**Linux x86_64 (latest build: 0.0.62)**
 
-- AppImage: <https://github.com/GuestXTC/LWLabel/releases/download/v0.0.61/LWLabel_0.0.61_amd64.AppImage>
-- Debian / Ubuntu (`.deb`): <https://github.com/GuestXTC/LWLabel/releases/download/v0.0.61/LWLabel_0.0.61_amd64.deb>
-- Fedora / openSUSE / RHEL (`.rpm`): <https://github.com/GuestXTC/LWLabel/releases/download/v0.0.61/LWLabel-0.0.61-1.x86_64.rpm>
+- AppImage: <https://github.com/GuestXTC/LWLabel/releases/download/v0.0.62/LWLabel_0.0.62_amd64.AppImage>
+- Debian / Ubuntu (`.deb`): <https://github.com/GuestXTC/LWLabel/releases/download/v0.0.62/LWLabel_0.0.62_amd64.deb>
+- Fedora / openSUSE / RHEL (`.rpm`): <https://github.com/GuestXTC/LWLabel/releases/download/v0.0.62/LWLabel-0.0.62-1.x86_64.rpm>
 
 ```bash
-chmod +x LWLabel_0.0.61_amd64.AppImage && ./LWLabel_0.0.61_amd64.AppImage
-sudo apt install ./LWLabel_0.0.61_amd64.deb
-sudo dnf install ./LWLabel-0.0.61-1.x86_64.rpm
+chmod +x LWLabel_0.0.62_amd64.AppImage && ./LWLabel_0.0.62_amd64.AppImage
+sudo apt install ./LWLabel_0.0.62_amd64.deb
+sudo dnf install ./LWLabel-0.0.62-1.x86_64.rpm
 ```
 
 The `.deb` / `.rpm` packages install `/usr/bin/lwlabel-thumbnailer`, register the `application/x-lwlabel` MIME type, and keep the MIME database refreshed during install/remove. GNOME Files, Dolphin, Thunar and other file managers with freedesktop thumbnailer support then show `.lw` thumbnails; the Quick Look-style full preview pane depends on each file manager. The portable AppImage includes the thumbnailer binary but cannot register a system thumbnailer by itself.
 
-SHA-256 checksums are listed in the release notes for each build ([v0.0.61](https://github.com/GuestXTC/LWLabel/releases/tag/v0.0.61), [v0.0.58](https://github.com/GuestXTC/LWLabel/releases/tag/v0.0.58), [v0.0.57 Windows](https://github.com/GuestXTC/LWLabel/releases/tag/v0.0.57), [v0.0.56 macOS / Linux](https://github.com/GuestXTC/LWLabel/releases/tag/v0.0.56)). The in-app "Check for updates" reads `releases/latest/download/latest.json` when a signed update manifest is published.
+SHA-256 checksums are listed in the release notes for each build ([v0.0.62](https://github.com/GuestXTC/LWLabel/releases/tag/v0.0.62), [v0.0.58](https://github.com/GuestXTC/LWLabel/releases/tag/v0.0.58), [v0.0.57 Windows](https://github.com/GuestXTC/LWLabel/releases/tag/v0.0.57), [v0.0.56 macOS / Linux](https://github.com/GuestXTC/LWLabel/releases/tag/v0.0.56)). The in-app "Check for updates" reads `releases/latest/download/latest.json` when a signed update manifest is published.
 
 See [`VERSIONS.md`](VERSIONS.md) for release notes. The version number increases by 0.01 on every commit (0.01 → 0.02 → 0.03 ...); the UI displays the trailing part.
 
@@ -66,7 +66,7 @@ See [`VERSIONS.md`](VERSIONS.md) for release notes. The version number increases
 
 ```powershell
 # Silent install (in-place upgrade)
-.\LWLabel_0.0.61_x64-setup.exe /S
+.\LWLabel_0.0.62_x64-setup.exe /S
 ```
 
 If SmartScreen blocks the first launch, click "More info → Run anyway". Installers published before SignPath Foundation signing is enabled are not code-signed yet; once enabled, only signed installers will be released.

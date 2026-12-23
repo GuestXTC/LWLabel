@@ -586,16 +586,17 @@ export const LabelCanvas = forwardRef<LabelCanvasHandle, Props>(function LabelCa
       )
     : 1;
 
-  // Init zoom to 300% once container is sized so a freshly opened label starts at
-  // a readable fixed scale instead of fit-to-window. Both axes: a full-height
-  // output panel leaves the canvas measured at zero height at startup, which
-  // must not latch the default zoom.
+  // Init zoom once container is sized. Opening a file presets 300% in
+  // openDocument(); keep that instead of shrinking to fit. Blank/new documents
+  // still start fit-to-window so the whole label is visible. Both axes: a
+  // full-height output panel leaves the canvas measured at zero height at
+  // startup, which must not latch the decision.
   const didInitRef = useRef(false);
   useEffect(() => {
     if (didInitRef.current || usableWidth <= 0 || usableHeight <= 0) return;
     didInitRef.current = true;
-    onZoomChange(DEFAULT_OPEN_ZOOM);
-  }, [usableWidth, usableHeight, onZoomChange]);
+    if (zoom !== DEFAULT_OPEN_ZOOM) onZoomChange(fitZoom);
+  }, [usableWidth, usableHeight, fitZoom, onZoomChange, zoom]);
 
   const panLimit = {
     x: Math.max(0, usableWidth / 2 + (effectiveWidthMm * SCREEN_PX_PER_MM * zoom) / 2 - 48),
