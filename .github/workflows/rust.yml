@@ -82,6 +82,20 @@ jobs:
           workspaces: './src-tauri -> target'
           shared-key: clippy-${{ matrix.platform }}
 
+      # tauri.windows.conf.json / tauri.linux.conf.json bundle these native
+      # preview artifacts, and tauri-build validates that they exist. Release
+      # builds generate them via beforeBuildCommand, so cargo clippy/test must
+      # do the same here (macOS embeds its Quick Look extension elsewhere).
+      - uses: actions/setup-node@v7
+        if: ${{ !startsWith(matrix.platform, 'macos') }}
+        with:
+          node-version: 24
+
+      - name: prepare native preview resources
+        if: ${{ !startsWith(matrix.platform, 'macos') }}
+        working-directory: .
+        run: node scripts/build-preview-handler.mjs
+
       - run: cargo clippy --all-targets --locked -- -D warnings
 
       - run: cargo test --locked
