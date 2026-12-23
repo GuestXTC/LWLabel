@@ -16,6 +16,7 @@ import { isCanvasGestureActive } from "./canvasGesture";
 import { Stage, Layer, Group, Image as KImage, Rect, Transformer } from "react-konva";
 import type Konva from "konva";
 import { useLabelStore, currentObjects, currentPageLabel, getCurrentObjects, breakHistoryRun, selectEditorFrozen, selectPreviewLocksEditor, selectRenderPageLabel, selectRenderObjects, selectRenderColumnMapping, selectRenderDataset } from "../../store/labelStore";
+import { DEFAULT_OPEN_ZOOM } from "../../store/slices/uiSlice";
 import { objectEditorStrings } from "../../locales/objectEditorStrings";
 import { isGroup, getAllLeaves, exportableLeaves, expandSelection, selectionTargetId, findObjectById, canDeleteSelection, canGroupSelection, canUngroupSelection, hasLockedAncestor, isSelectionLocked, visibleLeaves, type LabelObject } from "@lwlabel/core/types/Group";
 import { pxToDots, dotsToPx, mmToDots, SCREEN_PX_PER_MM } from "@lwlabel/core/lib/coordinates";
@@ -585,14 +586,16 @@ export const LabelCanvas = forwardRef<LabelCanvasHandle, Props>(function LabelCa
       )
     : 1;
 
-  // Init zoom to fit once container is sized so label is immediately visible. Both axes: a full-height
-  // output panel leaves the canvas measured at zero height at startup, which must not latch zoom 1.
+  // Init zoom to 300% once container is sized so a freshly opened label starts at
+  // a readable fixed scale instead of fit-to-window. Both axes: a full-height
+  // output panel leaves the canvas measured at zero height at startup, which
+  // must not latch the default zoom.
   const didInitRef = useRef(false);
   useEffect(() => {
     if (didInitRef.current || usableWidth <= 0 || usableHeight <= 0) return;
     didInitRef.current = true;
-    onZoomChange(fitZoom);
-  }, [usableWidth, usableHeight, fitZoom, onZoomChange]);
+    onZoomChange(DEFAULT_OPEN_ZOOM);
+  }, [usableWidth, usableHeight, onZoomChange]);
 
   const panLimit = {
     x: Math.max(0, usableWidth / 2 + (effectiveWidthMm * SCREEN_PX_PER_MM * zoom) / 2 - 48),

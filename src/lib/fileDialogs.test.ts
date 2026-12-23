@@ -4,6 +4,7 @@ import {
   saveTextFileAs,
   dirname,
   pickFileText,
+  pickFilesText,
   acceptAttr,
   ZPL_SAVE_FILTERS,
   ZPL_FILTER,
@@ -104,6 +105,38 @@ describe("pickFileText on the desktop", () => {
       path: "C:\\in\\旧工程.xtc",
       text: '{"width":100,"height":60,"elements":[]}',
     });
+  });
+});
+
+describe("pickFilesText on the desktop", () => {
+  it("enables multi-select and reads every picked file in order", async () => {
+    open.mockResolvedValue(["C:\\in\\一.lw", "C:\\in\\二.ddl", "C:\\in\\三.xtc"]);
+    readTextFile.mockImplementation(async (path: string) => `content:${path}`);
+    const picked = await pickFilesText(DESIGN_OPEN_FILTER);
+    expect(open).toHaveBeenCalledWith({
+      multiple: true,
+      directory: false,
+      filters: [{ name: "LWLabel 设计文件", extensions: ["lw", "prn", "zpl", "json", "ddl", "xtc"] }],
+    });
+    expect(picked).toEqual([
+      { name: "一.lw", path: "C:\\in\\一.lw", text: "content:C:\\in\\一.lw" },
+      { name: "二.ddl", path: "C:\\in\\二.ddl", text: "content:C:\\in\\二.ddl" },
+      { name: "三.xtc", path: "C:\\in\\三.xtc", text: "content:C:\\in\\三.xtc" },
+    ]);
+  });
+
+  it("returns null on cancel and keeps readable files when one fails to read", async () => {
+    open.mockResolvedValue(null);
+    expect(await pickFilesText(DESIGN_OPEN_FILTER)).toBeNull();
+
+    open.mockResolvedValue(["C:\\in\\好.lw", "C:\\in\\坏.lw"]);
+    readTextFile.mockImplementation(async (path: string) => {
+      if (path.endsWith("坏.lw")) throw new Error("EACCES");
+      return '{"pages":[]}';
+    });
+    expect(await pickFilesText(DESIGN_OPEN_FILTER)).toEqual([
+      { name: "好.lw", path: "C:\\in\\好.lw", text: '{"pages":[]}' },
+    ]);
   });
 });
 

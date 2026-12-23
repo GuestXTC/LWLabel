@@ -105,6 +105,16 @@ describe('documentTabs', () => {
     expect(activeTab()?.dirty).toBe(false);
   });
 
+  it('resets the canvas zoom to 300% every time a file is opened', () => {
+    useLabelStore.getState().setCanvasSettings({ zoom: 1.15 });
+    openDocument('第一份.lw', () => useLabelStore.getState().newDesign(), '{}');
+    expect(useLabelStore.getState().canvasSettings.zoom).toBe(3);
+
+    useLabelStore.getState().setCanvasSettings({ zoom: 0.5 });
+    openDocument('第二份.lw', () => useLabelStore.getState().newDesign(), '{}');
+    expect(useLabelStore.getState().canvasSettings.zoom).toBe(3);
+  });
+
   // 启动时没有任何标签，双击/带参数打开文件：只应出现那一个以文件名命名的标签，
   // 不能被导入过程顺带登记的「未命名」空白标签顶掉。
   it('opens the first file from a blank start as exactly one named tab', () => {

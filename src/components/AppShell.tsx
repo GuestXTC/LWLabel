@@ -721,6 +721,7 @@ export function AppShell() {
           <input
             ref={loadInputRef}
             type="file"
+            multiple
             accept={acceptAttr(DESIGN_OPEN_FILTER)}
             className="hidden"
             onChange={handleLoad}

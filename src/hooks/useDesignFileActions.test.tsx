@@ -3,13 +3,25 @@ import { describe, it, expect, afterEach, vi, beforeEach } from "vitest";
 import { renderHook, cleanup, waitFor, fireEvent } from "@testing-library/react";
 import { useDesignFileActions } from "./useDesignFileActions";
 import { activeDocument, ensureActiveDocument, getDocuments, markSaved, newDocument, openDocument, renameActive } from "../lib/documentTabs";
+import { serializeDesign } from "@lwlabel/core/lib/designFile";
 import { useLabelStore } from "../store/labelStore";
 import { DEFAULT_PRINT_TARGET } from "../lib/printTarget";
 
-const { seen, saveTextFileAs, writeTextFileAt } = vi.hoisted(() => {
+function validDesignJson(): string {
+  const s = useLabelStore.getState();
+  return serializeDesign(s.label, s.pages, s.variables, s.columnMapping, s.dataSourceRef, s.printForm);
+}
+
+const { seen, saveTextFileAs, writeTextFileAt, pickFilesText, pickViaMenu } = vi.hoisted(() => {
   const seen: { filename?: string; directory?: string; text?: string; path?: string | null } = {};
   return {
     seen,
+    pickFilesText: vi.fn(),
+    pickViaMenu: vi.fn((_inputRef: unknown, pick: () => Promise<unknown>, onPicked: (value: unknown) => void) => {
+      void pick().then((value) => {
+        if (value) onPicked(value);
+      });
+    }),
     // 默认用户在对话框里取消：返回 null，标签名与路径都不该被改动。
     saveTextFileAs: vi.fn(async (text: string | ((path: string) => string), opts: { filename: string; directory?: string }) => {
       seen.filename = opts.filename;
@@ -28,8 +40,8 @@ vi.mock("../lib/fileDialogs", () => ({
   writeTextFileAt,
   basename: (p: string) => p.split(/[\\/]/).pop() ?? p,
   dirname: (p: string) => p.split(/[\\/]/).slice(0, -1).join(p.includes("\\") ? "\\" : "/") || undefined,
-  pickFileText: vi.fn(),
-  pickViaMenu: vi.fn(),
+  pickFilesText,
+  pickViaMenu,
   saveErrorMessage: "Could not save the file.",
   DESIGN_OPEN_FILTER: { name: "open", extensions: ["zpl"], mimeType: "application/x-lwlabel" },
   DESIGN_SAVE_FILTERS: [{ name: "save", extensions: ["zpl"], mimeType: "application/x-lwlabel" }],
@@ -40,6 +52,8 @@ afterEach(cleanup);
 beforeEach(() => {
   saveTextFileAs.mockClear();
   writeTextFileAt.mockClear();
+  pickFilesText.mockReset();
+  pickViaMenu.mockClear();
   seen.filename = undefined;
   seen.directory = undefined;
   seen.text = undefined;
@@ -104,6 +118,24 @@ describe("useDesignFileActions", () => {
     await waitFor(() => expect(saveTextFileAs).toHaveBeenCalled());
     expect(seen.filename).toBe("旧工程.lw");
     expect(seen.directory).toBe("D:\\来源");
+  });
+
+  const DESIGN_JSON = validDesignJson();
+
+it("opens every file selected in the multi-select dialog as its own tab", async () => {
+    openDocument("已有.lw", () => undefined, DESIGN_JSON);
+    const before = getDocuments().tabs.length;
+    pickFilesText.mockResolvedValue([
+      { name: "甲.lw", path: "C:\\in\\甲.lw", text: DESIGN_JSON },
+      { name: "乙.lw", path: "C:\\in\\乙.lw", text: DESIGN_JSON },
+    ]);
+    const { result } = renderHook(() => useDesignFileActions());
+    result.current.handleOpen();
+    await waitFor(() => expect(pickFilesText).toHaveBeenCalledWith(expect.objectContaining({ name: "open" })));
+    await waitFor(() => expect(getDocuments().tabs.length).toBe(before + 2));
+    const tabs = getDocuments().tabs;
+    expect(tabs.slice(-2).map((t) => t.name)).toEqual(["甲.lw", "乙.lw"]);
+    expect(tabs[tabs.length - 1]?.path).toBe("C:\\in\\乙.lw");
   });
 
   it("binds Ctrl+Shift+S to Save As and Ctrl+S to Save", async () => {

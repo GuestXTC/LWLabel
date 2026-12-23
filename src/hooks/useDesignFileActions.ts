@@ -9,7 +9,7 @@ import { isModalOpen } from "../lib/dom";
 import {
   basename,
   dirname,
-  pickFileText,
+  pickFilesText,
   pickViaMenu,
   saveErrorMessage,
   saveTextFileAs,
@@ -150,33 +150,37 @@ export function useDesignFileActions() {
   const handleOpen = () => {
     pickViaMenu(
       loadInputRef,
-      () => pickFileText(DESIGN_OPEN_FILTER),
-      (picked) =>
-        openDocument(
-          picked.name,
-          openLabelFileText,
-          picked.text,
-          editableOpenedPath(picked.path, picked.text),
-          dirname(picked.path),
-        ),
+      () => pickFilesText(DESIGN_OPEN_FILTER),
+      (picked) => {
+        for (const file of picked) {
+          openDocument(
+            file.name,
+            openLabelFileText,
+            file.text,
+            editableOpenedPath(file.path, file.text),
+            dirname(file.path),
+          );
+        }
+      },
       () => setUserError(designFileErrors.parse_error),
     );
   };
 
   const handleLoad = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
+    const files = Array.from(e.target.files ?? []);
     e.target.value = "";
-    if (!file) return;
+    if (files.length === 0) return;
 
-    let text: string;
-    try {
-      text = await readFileAsText(file);
-    } catch {
-      setUserError(designFileErrors.parse_error);
-      return;
+    // 浏览器里没有原生对话框，走 <input type=file multiple>；每个文件按内容分流，
+    // 某个文件读取失败不拦住其余文件。
+    for (const file of files) {
+      try {
+        const text = await readFileAsText(file);
+        openDocument(file.name, openLabelFileText, text);
+      } catch {
+        setUserError(designFileErrors.parse_error);
+      }
     }
-    // 浏览器里没有原生对话框，走 <input type=file>；内容同样按类型分流。
-    openDocument(file.name, openLabelFileText, text);
   };
 
   return { handleNew, handleSave, handleSaveAs, handleOpen, handleLoad, loadInputRef };

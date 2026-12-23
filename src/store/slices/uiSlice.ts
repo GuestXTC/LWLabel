@@ -299,6 +299,10 @@ export interface UiSlice {
   openContentEditor: (id: string) => boolean;
 }
 
+/** Canvas zoom (3 = 300%) used whenever a design file is opened or the canvas
+ *  first mounts, instead of shrinking the label to fit the window. */
+export const DEFAULT_OPEN_ZOOM = 3;
+
 /** Canvas defaults; shared by initial state and `resetSettings` so the two
  *  never drift. Note `resetSettings` deliberately preserves the live
  *  `zoom`/`viewRotation` from these defaults (see there). */

@@ -113,6 +113,34 @@ export async function pickFileText(
   return picked && { name: picked.name, path: picked.path, text: picked.value };
 }
 
+export interface PickedTextFile {
+  name: string;
+  path: string;
+  text: string;
+}
+
+/** 打开设计文件：允许在系统对话框里多选，按选择顺序逐个读取文本。
+ *  取消返回 null；选中的文件全部读取失败时抛错，部分失败则保留成功的项。 */
+export async function pickFilesText(filter: FileFilter): Promise<PickedTextFile[] | null> {
+  const { open } = await import('@tauri-apps/plugin-dialog');
+  const picked = await open({ multiple: true, directory: false, filters: nativeFilters([filter]) });
+  if (!picked) return null;
+  const paths = Array.isArray(picked) ? picked : [picked];
+  if (paths.length === 0) return null;
+  const { readTextFile } = await import('@tauri-apps/plugin-fs');
+  const results = await Promise.allSettled(
+    paths.map(async (path) => ({ name: basename(path), path, text: await readTextFile(path) })),
+  );
+  const files: PickedTextFile[] = [];
+  let firstError: unknown = null;
+  for (const result of results) {
+    if (result.status === 'fulfilled') files.push(result.value);
+    else if (firstError === null) firstError = result.reason;
+  }
+  if (files.length === 0 && firstError !== null) throw firstError;
+  return files;
+}
+
 /** Pick a file and read raw bytes (callers that decode themselves, e.g. the
  *  CSV import with its persisted encoding). */
 export async function pickFileBytes(filter: FileFilter): Promise<{ name: string; bytes: Uint8Array } | null> {
