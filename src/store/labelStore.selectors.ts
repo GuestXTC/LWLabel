@@ -245,11 +245,13 @@ export const selectBatchPrintCount = (s: LabelState): number => {
   return batch ? batch.dataset.rows.length * (s.label.printQuantity ?? 1) : 0;
 };
 
-export const selectAppUpdateBusy = ({ appUpdate: { phase } }: LabelState) =>  phase === 'checking' || phase === 'installing';
+export const selectAppUpdateBusy = ({ appUpdate: { phase } }: LabelState) =>
+  phase === 'checking' || phase === 'downloading' || phase === 'installing';
 
-/** Nothing left to check: a restart is pending, or self-update is unavailable. */
+/** Nothing left to check: a download awaits install, a restart is pending, or
+ *  self-update is unavailable. */
 export const selectAppUpdateSettled = ({ appUpdate: { phase } }: LabelState) =>
-  phase === 'installed' || phase === 'unsupported';
+  phase === 'ready' || phase === 'installed' || phase === 'unsupported';
 
 // One shared object per kind, so a selector returning it reads as unchanged between renders.
 const PRINTER_IDLE: PrinterState = { phase: 'idle' };

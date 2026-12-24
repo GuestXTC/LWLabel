@@ -23,8 +23,8 @@ targets:
         PRODUCT_NAME: LWLabelPreview
         INFOPLIST_FILE: Info.plist
         GENERATE_INFOPLIST_FILE: NO
-        MARKETING_VERSION: "0.0.65"
-        CURRENT_PROJECT_VERSION: "0.0.65"
+        MARKETING_VERSION: "0.0.66"
+        CURRENT_PROJECT_VERSION: "0.0.66"
         LIBRARY_SEARCH_PATHS: "$(inherited) $(LWLABEL_PREVIEW_LIB_DIR)"
         OTHER_LDFLAGS: "$(inherited) $(LWLABEL_PREVIEW_LIB_DIR)/liblwlabel_preview.a -liconv -framework CoreFoundation -framework CoreGraphics -framework CoreText"
         SWIFT_OBJC_BRIDGING_HEADER: Sources/Bridging-Header.h

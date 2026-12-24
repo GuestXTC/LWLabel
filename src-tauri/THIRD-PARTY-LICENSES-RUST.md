@@ -5972,7 +5972,7 @@ SOFTWARE.
 
 Used by:
 
-- [lwlabel 0.0.65](https://github.com/GuestXTC/LWLabel)
+- [lwlabel 0.0.66](https://github.com/GuestXTC/LWLabel)
 - [tauri-plugin-single-instance 2.5.5](https://github.com/tauri-apps/plugins-workspace)
 - [block2 0.6.2](https://github.com/madsmtm/objc2)
 - [brotli-decompressor 6.0.1](https://github.com/dropbox/rust-brotli-decompressor)

@@ -17,7 +17,6 @@ import { findObjectById, isGroup } from "@lwlabel/core/types/Group";
 import { useLabelStore } from "../store/labelStore";
 import { useChrome } from "../hooks/useChrome";
 import { formatTemplate } from "../lib/formatTemplate";
-import { openExternal, RELEASES_URL } from "../lib/openExternal";
 
 export interface RibbonActions {
   onNew: () => void;
@@ -122,22 +121,34 @@ function QuickProps() {
   );
 }
 
-/** 有更新时只在右上角显示一行文字，点击前往 GitHub Releases 下载；
+/** 发现更新后在后台自动下载：下载中只显示进度，下载完成后提示重启安装；
  *  没更新/检查中/检查失败都不占位，完全静默。 */
 function UpdateHint() {
   const c = useChrome();
   const appUpdate = useLabelStore((s) => s.appUpdate);
-  if (appUpdate.phase !== "available") return null;
-  const hint = formatTemplate(c.hintAvailableFmt, { version: appUpdate.version ?? "" });
+  const installAppUpdate = useLabelStore((s) => s.installAppUpdate);
+  if (appUpdate.phase === "downloading") {
+    const progress = appUpdate.progress !== undefined ? ` ${appUpdate.progress}%` : "";
+    return (
+      <span
+        title={c.updInstalling}
+        className="whitespace-nowrap px-2 py-1 text-[12px] leading-none text-muted"
+      >
+        {c.updInstalling}
+        {progress}
+      </span>
+    );
+  }
+  if (appUpdate.phase !== "ready") return null;
   return (
     <button
       type="button"
-      title={hint}
-      aria-label={hint}
-      onClick={() => openExternal(RELEASES_URL)}
+      title={c.hintInstalled}
+      aria-label={c.hintInstalled}
+      onClick={() => void installAppUpdate()}
       className="whitespace-nowrap rounded px-2 py-1 text-[12px] leading-none text-accent transition-colors hover:bg-accent-dim hover:underline"
     >
-      {c.updAvailable}
+      {c.updRestart}
     </button>
   );
 }

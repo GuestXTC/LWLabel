@@ -1,5 +1,6 @@
 import { useId } from "react";
 import { useT } from "../../hooks/useT";
+import { useChrome } from "../../hooks/useChrome";
 import { useLabelStore, selectAppUpdateBusy } from "../../store/labelStore";
 import { isDesktopShell } from "../../lib/platform";
 import { formatTemplate } from "../../lib/formatTemplate";
@@ -42,6 +43,7 @@ function SettingToggle({ checked, onChange, label, hint }: {
  *  configuration lives on its own tab (PreviewSettingsTab). */
 export function AppSettingsTab() {
   const t = useT();
+  const c = useChrome();
   const loc = t.printerSettings.app;
 
   const showZplCommands = useLabelStore((s) => s.showZplCommands);
@@ -156,7 +158,17 @@ export function AppSettingsTab() {
           <span className="font-mono text-[10px] text-muted">
             {formatTemplate(loc.versionFmt, { version: formatVersionLabel(__APP_VERSION__) })}
           </span>
-          {isDesktopShell && appUpdate.phase === "available" && (
+          {isDesktopShell && appUpdate.phase === "downloading" && (
+            <>
+              <span className="font-mono text-[10px] text-text">
+                {formatTemplate(t.app.updateAvailableFmt, { version: appUpdate.version })}
+              </span>
+              <span className="font-mono text-[10px] text-muted">
+                {c.updInstalling}{appUpdate.progress !== undefined ? ` ${appUpdate.progress}%` : ""}
+              </span>
+            </>
+          )}
+          {isDesktopShell && appUpdate.phase === "ready" && (
             <>
               <span className="font-mono text-[10px] text-text">
                 {formatTemplate(t.app.updateAvailableFmt, { version: appUpdate.version })}
@@ -178,7 +190,9 @@ export function AppSettingsTab() {
             </button>
           )}
           {isDesktopShell &&
-            appUpdate.phase !== "available" &&
+            appUpdate.phase !== "downloading" &&
+            appUpdate.phase !== "ready" &&
+            appUpdate.phase !== "installing" &&
             appUpdate.phase !== "installed" &&
             appUpdate.phase !== "unsupported" && (
               <button

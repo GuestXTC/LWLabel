@@ -1,10 +1,13 @@
 // @vitest-environment jsdom
 import { describe, it, expect, afterEach } from "vitest";
-import { render, cleanup } from "@testing-library/react";
+import { render, cleanup, within } from "@testing-library/react";
 import { AppShell } from "./AppShell";
 import { useLabelStore } from "../store/labelStore";
 
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  useLabelStore.setState({ appUpdate: { phase: "idle" } });
+});
 
 describe("AppShell 冒烟", () => {
   it("能渲染出菜单、工具条、组件库、状态栏", () => {
@@ -23,5 +26,18 @@ describe("AppShell 冒烟", () => {
     expect(container.textContent).toContain("Menu");
     expect(container.textContent).toContain("Components");
     expect(container.textContent).toContain("Label size");
+  });
+
+  it("后台下载完成后弹出安装确认", () => {
+    useLabelStore.setState({
+      locale: "zh-hans",
+      appUpdate: { phase: "ready", version: "0.0.66", update: {} as never },
+    });
+    const { getByRole } = render(<AppShell />);
+    const dialog = getByRole("alertdialog");
+    expect(dialog.textContent).toContain("新版本 0.0.66");
+    expect(dialog.textContent).toContain("更新已下载");
+    const installLabel = useLabelStore.getState().translations.app.updateInstall;
+    expect(within(dialog).getByRole("button", { name: installLabel })).toBeTruthy();
   });
 });

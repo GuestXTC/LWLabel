@@ -1,10 +1,12 @@
 // @vitest-environment jsdom
-import { describe, it, expect, afterEach, beforeEach } from "vitest";
+import { describe, it, expect, afterEach, beforeEach, vi } from "vitest";
 import { render, cleanup, act, fireEvent } from "@testing-library/react";
 import { AppSettingsTab } from "./AppSettingsTab";
 import { useLabelStore } from "../../store/labelStore";
 import { fallbackTranslations as en } from "../../locales";
 import { openZoomStrings } from "../../locales/openZoomStrings";
+
+vi.mock("../../lib/platform", () => ({ isDesktopShell: true }));
 
 afterEach(() => {
   cleanup();
@@ -78,5 +80,27 @@ describe("AppSettingsTab updates", () => {
   it("says nothing about the Store when the app updates itself", () => {
     const { queryByText } = render(<AppSettingsTab />);
     expect(queryByText(loc.updatesViaStore)).toBeNull();
+  });
+
+  it("shows background download progress instead of a manual check button", () => {
+    act(() => {
+      useLabelStore.setState({
+        appUpdate: { phase: "downloading", version: "9.9.9", update: {} as never, progress: 42 },
+      });
+    });
+    const { getByText, queryByText } = render(<AppSettingsTab />);
+    expect(getByText(/42%/)).toBeTruthy();
+    expect(queryByText(loc.checkUpdates)).toBeNull();
+  });
+
+  it("offers Install and restart once the update is ready", () => {
+    act(() => {
+      useLabelStore.setState({
+        appUpdate: { phase: "ready", version: "9.9.9", update: {} as never },
+      });
+    });
+    const { getByRole, queryByText } = render(<AppSettingsTab />);
+    expect(getByRole("button", { name: en.app.updateInstall })).toBeTruthy();
+    expect(queryByText(loc.checkUpdates)).toBeNull();
   });
 });

@@ -159,10 +159,14 @@ export function AppShell() {
   const renderer = useLabelStore(selectEffectivePreviewProvider);
   const pageCount = useLabelStore((s) => s.pages.length);
   const checkForAppUpdate = useLabelStore((s) => s.checkForAppUpdate);
+  const appUpdate = useLabelStore((s) => s.appUpdate);
+  const installAppUpdate = useLabelStore((s) => s.installAppUpdate);
+  const dismissAppUpdate = useLabelStore((s) => s.dismissAppUpdate);
+  const [dismissedUpdateVersion, setDismissedUpdateVersion] = useState<string | null>(null);
   const quitApp = useLabelStore((s) => s.quitApp);
 
-  // 启动后静默查一次更新：顶部只在有新版本时显示一行「有更新」文字，
-  // 点击去 GitHub Releases 下载；无更新/检查失败都不在界面上打扰。
+  // 启动后静默查一次更新：有新版本时在后台自动下载，下载完成后给出安装提示；
+  // 无更新/检查失败都不在界面上打扰。
   useEffect(() => {
     void checkForAppUpdate();
   }, [checkForAppUpdate]);
@@ -428,6 +432,26 @@ export function AppShell() {
           </button>
         </div>
       )}
+      {appUpdate.phase === 'ready' && (
+        <div className="shrink-0 flex items-center gap-3 px-4 py-2 bg-accent-dim border-b border-border font-mono text-[10px] text-text">
+          <span className="flex-1">
+            {formatTemplate(c.updNewFmt, { version: appUpdate.version })} — {c.hintInstalled}
+          </span>
+          <button
+            onClick={() => void installAppUpdate()}
+            className="shrink-0 px-2 py-0.5 rounded bg-accent text-bg hover:opacity-90 transition-opacity"
+          >
+            {t.app.updateInstall}
+          </button>
+          <button
+            onClick={dismissAppUpdate}
+            className="shrink-0 text-muted hover:text-text transition-colors"
+            aria-label={t.app.dismiss}
+          >
+            <XMarkIcon className="w-3.5 h-3.5" />
+          </button>
+        </div>
+      )}
       {userError && (
         <div className="shrink-0 flex items-center gap-3 px-4 py-2 bg-red-950/40 border-b border-red-800/50 font-mono text-[10px] text-red-300">
           <span className="flex-1">{userError.message}</span>
@@ -455,6 +479,18 @@ export function AppShell() {
   // 对话框层：桌面与手机共用；手机端挂在 MobileLayout 之外。
   const overlays = (
     <>
+      {appUpdate.phase === 'ready' && dismissedUpdateVersion !== appUpdate.version && (
+        <ConfirmDialog
+          message={`${formatTemplate(c.updNewFmt, { version: appUpdate.version })} — ${c.hintInstalled}`}
+          confirmLabel={t.app.updateInstall}
+          cancelLabel={t.app.dismiss}
+          onConfirm={() => {
+            setDismissedUpdateVersion(appUpdate.version);
+            void installAppUpdate();
+          }}
+          onCancel={() => setDismissedUpdateVersion(appUpdate.version)}
+        />
+      )}
       {showZplImport && <ZplImportModal onClose={closeZplImport} />}
       {mappingModalOpen && !connectWizardOpen && (
         <VariableMappingModal
