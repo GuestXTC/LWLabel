@@ -6,11 +6,6 @@ import { useLabelStore } from "../store/labelStore";
 import { printLabel } from "../lib/printSheet";
 import type { Page } from "@lwlabel/core/types/Group";
 
-const { saveTextFile } = vi.hoisted(() => ({ saveTextFile: vi.fn(async () => true) }));
-vi.mock("../lib/fileDialogs", async (importOriginal) => ({
-  ...(await importOriginal<Record<string, unknown>>()),
-  saveTextFile,
-}));
 vi.mock("../lib/labelImage", async (importOriginal) => ({
   ...(await importOriginal<Record<string, unknown>>()),
   renderLabelImageUrl: vi.fn(async () => "blob:capture"),
@@ -32,7 +27,6 @@ const pages: Page[] = [
 ];
 
 beforeEach(() => {
-  saveTextFile.mockClear();
   useLabelStore.setState({
     label: { widthMm: 70, heightMm: 40, dpmm: 8 },
     pages,
@@ -61,15 +55,6 @@ describe("direct-print ZPL and the sidecar setting", () => {
     useLabelStore.setState({ keepExportMetadata: true });
     const { result } = renderHook(() => useZplImportExport({ current: null }));
     expect(result.current.currentZpl()).toContain("^FXLWLabel:");
-  });
-
-  it("saves exported ZPL under .prn only, never .zpl", async () => {
-    const { result } = renderHook(() => useZplImportExport({ current: null }));
-    act(() => result.current.handleDownload());
-    expect(saveTextFile).toHaveBeenCalledWith(expect.stringContaining("^XA"), {
-      filename: "label.prn",
-      filters: [{ name: "PRN", extensions: ["prn"], mimeType: "text/plain" }],
-    });
   });
 
   it("hands the shared print quantity to system printing", async () => {

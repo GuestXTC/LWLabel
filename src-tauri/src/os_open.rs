@@ -6,9 +6,9 @@ use std::path::Path;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Mutex;
 
-/// 可被命令行/双击带入的文件扩展名：本程序的 .lw 设计文件、旧 .prn / .json，
+/// 可被命令行/双击带入的文件扩展名：本程序的 .lw 设计文件、旧 .prn / .zpl / .json，
 /// 以及 `.ddl` / `.xtc` 标签文件（内容由前端按内容分流导入）。
-const DESIGN_EXTS: [&str; 5] = ["lw", "prn", "json", "ddl", "xtc"];
+const DESIGN_EXTS: [&str; 6] = ["lw", "prn", "zpl", "json", "ddl", "xtc"];
 
 /// 前端监听器是否已就绪；未就绪时单实例转发的路径先暂存，避免启动瞬间
 /// 双击第二个文件时事件被丢掉。前端注册监听后调用 `open_design_ready` 取走。
@@ -74,7 +74,7 @@ mod tests {
   #[test]
   fn picks_a_design_extension_and_ignores_the_exe_and_flags() {
     let dir = std::env::temp_dir();
-    let file = dir.join("lwlabel_os_open_probe.lw");
+    let file = dir.join("lwlabel_os_open_probe.zpl");
     std::fs::write(&file, "{}").unwrap();
     let path = file.to_string_lossy().to_string();
     let args = vec![

@@ -31,7 +31,6 @@ describe("editableOpenedPath", () => {
   it("does not remember read-only source formats or mismatched content", () => {
     expect(editableOpenedPath("C:\\in\\label.ddl", "<DLabel/>")).toBeUndefined();
     expect(editableOpenedPath("C:\\in\\label.zpl", "^XA^XZ")).toBeUndefined();
-    expect(editableOpenedPath("C:\\in\\label.zpl", DESIGN_JSON)).toBeUndefined();
     expect(editableOpenedPath("C:\\in\\label.json", DESIGN_JSON)).toBeUndefined();
     expect(editableOpenedPath("C:\\in\\label.lw", XTC_JSON)).toBeUndefined();
     expect(editableOpenedPath("C:\\in\\label.xtc", DESIGN_JSON)).toBeUndefined();

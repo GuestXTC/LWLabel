@@ -48,7 +48,7 @@ export function useZplImportExport(canvasRef: RefObject<LabelCanvasHandle | null
     const s = useLabelStore.getState();
     const { variables, pages } = printDocumentOf(s);
     const zpl = finishZplExport(generateMultiPageZPL(s.label, pages, variables));
-    void saveTextFile(zpl, { filename: "label.prn", filters: ZPL_SAVE_FILTERS })
+    void saveTextFile(zpl, { filename: "label.zpl", filters: ZPL_SAVE_FILTERS })
       .then((wrote) => wrote && clearUserError())
       .catch(() => setUserError(saveErrorMessage));
   };
@@ -56,7 +56,7 @@ export function useZplImportExport(canvasRef: RefObject<LabelCanvasHandle | null
   const handleExportBatch = () => {
     const s = useLabelStore.getState();
     if (!selectCanBatchExport(s)) return;
-    void saveTextFile(sendZpl(s), { filename: "label-batch.prn", filters: ZPL_SAVE_FILTERS })
+    void saveTextFile(sendZpl(s), { filename: "label-batch.zpl", filters: ZPL_SAVE_FILTERS })
       .then((wrote) => wrote && clearUserError())
       .catch(() => setUserError(saveErrorMessage));
   };

@@ -14,8 +14,7 @@ export interface FileFilter {
 
 // .lw 是本应用的默认设计文件扩展名（装包时注册关联，双击即打开）：内容是设计 JSON。
 // .prn 保留为可选的另存格式，写出的字节与 .lw 完全一致，方便继续喂给旧流程。
-// .json 留作可选格式；打开时也接受旧的 .prn / .json 设计文件（按内容判断，不靠扩展名）。
-// 不再提供 .zpl 的打开/保存类型：导出 ZPL 指令统一存成 .prn。
+// .json 留作可选格式；打开时也接受旧的 .prn / .zpl 设计文件（按内容判断，不靠扩展名）。
 export const DESIGN_FILTER: FileFilter = { name: 'LWLabel 设计文件 (.lw)', extensions: ['lw'], mimeType: 'application/x-lwlabel' };
 export const DESIGN_JSON_FILTER: FileFilter = { name: 'JSON', extensions: ['json'], mimeType: 'application/json' };
 // 旧版 LabelGuestXTC 的工程 JSON。只存 .xtc：.ddl 仍可打开，但不再从本应用写回
@@ -24,20 +23,18 @@ export const XTC_FILTER: FileFilter = { name: '旧版 XTC 标签 (.xtc)', extens
 // Zebra tools and print spoolers expect the same bytes under a .prn name.
 export const PRN_FILTER: FileFilter = { name: 'PRN', extensions: ['prn'], mimeType: 'text/plain' };
 export const DESIGN_SAVE_FILTERS: [FileFilter, ...FileFilter[]] = [DESIGN_FILTER, PRN_FILTER, XTC_FILTER];
-/** 打开设计文件：本应用的 .lw、旧 .prn/.json，以及 .ddl / .xtc 标签文件。 */
+/** 打开设计文件：本应用的 .lw、旧 .prn/.zpl/.json，以及 .ddl / .xtc 标签文件。 */
 export const DESIGN_OPEN_FILTER: FileFilter = {
   name: 'LWLabel 设计文件',
-  extensions: ['lw', 'prn', 'json', 'ddl', 'xtc'],
+  extensions: ['lw', 'prn', 'zpl', 'json', 'ddl', 'xtc'],
   mimeType: 'application/x-lwlabel',
 };
 export const CSV_FILTER: FileFilter = { name: 'CSV', extensions: ['csv'], mimeType: 'text/csv' };
-/** 仅用于「导入 ZPL」时挑选现成的指令文本文件，不出现在保存对话框里。 */
 export const ZPL_FILTER: FileFilter = { name: 'ZPL', extensions: ['zpl'], mimeType: 'text/plain' };
 export const PNG_FILTER: FileFilter = { name: 'PNG', extensions: ['png'], mimeType: 'image/png' };
 export const SVG_FILTER: FileFilter = { name: 'SVG', extensions: ['svg'], mimeType: 'image/svg+xml' };
 export const PDF_FILTER: FileFilter = { name: 'PDF', extensions: ['pdf'], mimeType: 'application/pdf' };
-export const ZPL_IMPORT_FILTERS: [FileFilter, ...FileFilter[]] = [ZPL_FILTER, PRN_FILTER];
-export const ZPL_SAVE_FILTERS: [FileFilter, ...FileFilter[]] = [PRN_FILTER];
+export const ZPL_SAVE_FILTERS: [FileFilter, ...FileFilter[]] = [ZPL_FILTER, PRN_FILTER];
 
 /** The `accept` attribute of a web file input for the same filters. */
 export function acceptAttr(...filters: FileFilter[]): string {

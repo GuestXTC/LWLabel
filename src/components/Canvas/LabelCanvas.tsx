@@ -16,8 +16,8 @@ import { isCanvasGestureActive } from "./canvasGesture";
 import { Stage, Layer, Group, Image as KImage, Rect, Transformer } from "react-konva";
 import type Konva from "konva";
 import { useLabelStore, currentObjects, currentPageLabel, getCurrentObjects, breakHistoryRun, selectEditorFrozen, selectPreviewLocksEditor, selectRenderPageLabel, selectRenderObjects, selectRenderColumnMapping, selectRenderDataset } from "../../store/labelStore";
+import { DEFAULT_OPEN_ZOOM } from "../../store/slices/uiSlice";
 import { objectEditorStrings } from "../../locales/objectEditorStrings";
-import { fitZoomForCanvas } from "../../lib/canvasFit";
 import { isGroup, getAllLeaves, exportableLeaves, expandSelection, selectionTargetId, findObjectById, canDeleteSelection, canGroupSelection, canUngroupSelection, hasLockedAncestor, isSelectionLocked, visibleLeaves, type LabelObject } from "@lwlabel/core/types/Group";
 import { pxToDots, dotsToPx, mmToDots, SCREEN_PX_PER_MM } from "@lwlabel/core/lib/coordinates";
 import { effectiveDpmm } from "@lwlabel/core/types/LabelConfig";
@@ -121,6 +121,7 @@ import { printerPreviewLayout } from "../../lib/printerPreview";
 // Curated quick-add subset for the context menu, not every registry type; the
 // full catalogue lives in the palette.
 
+const PADDING = 40;
 // Horizontal stride between action-bar buttons (render-side row layout).
 const BUTTON_STEP_PX = 32;
 
@@ -303,7 +304,6 @@ export const LabelCanvas = forwardRef<LabelCanvasHandle, Props>(function LabelCa
   const t = useT();
   const showMinimap = useLabelStore((st) => st.canvasSettings.showMinimap);
   const setCanvasSettings = useLabelStore((st) => st.setCanvasSettings);
-  const canvasFitRequest = useLabelStore((st) => st.canvasFitRequest);
   const minimap = minimapStrings(useLabelStore((st) => st.locale));
 
   const {
@@ -579,7 +579,24 @@ export const LabelCanvas = forwardRef<LabelCanvasHandle, Props>(function LabelCa
   // fits it would sit on top of the corner where objects are dragged.
   const minimapContent = { w: fitWidthMm * SCREEN_PX_PER_MM * zoom, h: fitHeightMm * SCREEN_PX_PER_MM * zoom };
   const minimapNeeded = !contentFits(minimapContent, { w: containerSize.width, h: containerSize.height });
-  const fitZoom = fitZoomForCanvas(usableWidth, usableHeight, fitWidthMm, fitHeightMm);
+  const fitZoom = usableWidth > 0 && usableHeight > 0
+    ? Math.min(
+        (usableWidth - PADDING * 2) / (fitWidthMm * SCREEN_PX_PER_MM),
+        (usableHeight - PADDING * 2) / (fitHeightMm * SCREEN_PX_PER_MM),
+      )
+    : 1;
+
+  // Init zoom once container is sized. Opening a file presets 260% in
+  // openDocument(); keep that instead of shrinking to fit. Blank/new documents
+  // still start fit-to-window so the whole label is visible. Both axes: a
+  // full-height output panel leaves the canvas measured at zero height at
+  // startup, which must not latch the decision.
+  const didInitRef = useRef(false);
+  useEffect(() => {
+    if (didInitRef.current || usableWidth <= 0 || usableHeight <= 0) return;
+    didInitRef.current = true;
+    if (zoom !== DEFAULT_OPEN_ZOOM) onZoomChange(fitZoom);
+  }, [usableWidth, usableHeight, fitZoom, onZoomChange, zoom]);
 
   const panLimit = {
     x: Math.max(0, usableWidth / 2 + (effectiveWidthMm * SCREEN_PX_PER_MM * zoom) / 2 - 48),
@@ -599,18 +616,6 @@ export const LabelCanvas = forwardRef<LabelCanvasHandle, Props>(function LabelCa
     onMouseUp: onPanMouseUp,
     cursor,
   } = useCanvasPanZoom({ zoom, onZoomChange, fitZoom, containerRef, panLimit });
-
-  // Fit once the container has real dimensions, and again whenever a file is
-  // opened (openDocument increments canvasFitRequest). A zero-height startup
-  // measurement must not latch the decision. Pan recenters so the whole label
-  // stays visible with one edge at 97% of the usable canvas.
-  const appliedFitRequestRef = useRef<number | null>(null);
-  useEffect(() => {
-    if (usableWidth <= 0 || usableHeight <= 0) return;
-    if (appliedFitRequestRef.current === canvasFitRequest) return;
-    appliedFitRequestRef.current = canvasFitRequest;
-    zoomFit();
-  }, [usableWidth, usableHeight, canvasFitRequest, zoomFit]);
 
   const scale = SCREEN_PX_PER_MM * zoom;
   // Probes variable DEFAULTS, not the previewed row, so a preview toggle cannot move the persisted anchor x.

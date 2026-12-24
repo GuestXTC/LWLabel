@@ -1,6 +1,6 @@
 [package]
 name = "lwlabel-preview"
-version = "0.0.63"
+version = "0.0.64"
 description = "Cross-platform preview rendering for LWLabel .lw designs"
 authors = ["GuestXTC"]
 license = "MIT"
