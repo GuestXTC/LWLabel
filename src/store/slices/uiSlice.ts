@@ -61,6 +61,19 @@ export interface CanvasSettings {
   showMinimap: boolean;
 }
 
+/** Starting zoom applied whenever a design file is opened. Fixed modes use a
+ *  preset scale; 'fit' lets the canvas fit the label to the usable area. */
+export type OpenZoomMode = '260' | '300' | '100' | 'fit';
+
+export const OPEN_ZOOM_MODES: readonly OpenZoomMode[] = ['260', '300', '100', 'fit'];
+
+export const DEFAULT_OPEN_ZOOM_MODE: OpenZoomMode = '260';
+
+/** Canvas zoom (2.6 = 260%) for a fixed open-zoom mode. */
+export function openZoomForMode(mode: Exclude<OpenZoomMode, 'fit'>): number {
+  return mode === '300' ? 3 : mode === '100' ? 1 : 2.6;
+}
+
 /** The appearance the user picked. Green and blue are the light scheme with a
  *  tinted neutral ladder and their own accent; only `dark` is a dark scheme. */
 export type ThemePreference = 'light' | 'dark' | 'green' | 'blue';
@@ -141,6 +154,8 @@ export interface UiSlice {
   serverUrl: string;
   previewProvider: PreviewProvider;
   canvasSettings: CanvasSettings;
+  /** Default zoom option applied each time a design file is opened. Persisted. */
+  openZoomMode: OpenZoomMode;
   /** Curated object-palette rows ({type, variant} instances, duplicates
    *  allowed) and the palette view mode. Persisted UI preferences, not
    *  undoable; default = one row per type at its default variant. */
@@ -227,6 +242,9 @@ export interface UiSlice {
   /** One-shot focus request scoped to a single object. The nonce distinguishes
    *  repeated requests while one is pending. Transient. */
   editorFocusRequest: { id: string; nonce: number } | null;
+  /** One-shot request to apply an open-file zoom strategy once the canvas has
+   *  real dimensions (or immediately if already mounted). Transient. */
+  openZoomRequest: { nonce: number; mode: OpenZoomMode } | null;
 
   setLocale: (locale: LocaleCode) => void;
   /** Single orchestration point for locale loading: fetch (cached) chunk,
@@ -242,6 +260,9 @@ export interface UiSlice {
    *  Keeps the current design and the chosen language. */
   resetSettings: () => void;
   setCanvasSettings: (settings: Partial<CanvasSettings>) => void;
+  setOpenZoomMode: (mode: OpenZoomMode) => void;
+  requestOpenZoomView: (mode: OpenZoomMode) => void;
+  consumeOpenZoomRequest: (nonce: number) => void;
   /** Pin/unpin a favorites row by entry id (the search star toggle): adds a row
    *  when absent, removes the matching row(s) when present. */
   togglePaletteRow: (entryId: string) => void;
@@ -299,10 +320,6 @@ export interface UiSlice {
   openContentEditor: (id: string) => boolean;
 }
 
-/** Canvas zoom (2.6 = 260%) used whenever a design file is opened, instead of
- *  shrinking the label to fit the window. */
-export const DEFAULT_OPEN_ZOOM = 2.6;
-
 /** Canvas defaults; shared by initial state and `resetSettings` so the two
  *  never drift. Note `resetSettings` deliberately preserves the live
  *  `zoom`/`viewRotation` from these defaults (see there). */
@@ -327,6 +344,7 @@ type UiPrefs = Pick<
   | 'theme'
   | 'previewProvider'
   | 'canvasSettings'
+  | 'openZoomMode'
   | 'paletteRows'
   | 'paletteView'
   | 'paletteEditing'
@@ -352,6 +370,7 @@ function defaultUiPrefs(): UiPrefs {
     theme: detectInitialTheme(),
     previewProvider: 'none',
     canvasSettings: { ...DEFAULT_CANVAS_SETTINGS },
+    openZoomMode: DEFAULT_OPEN_ZOOM_MODE,
     paletteRows: defaultPaletteRows(),
     paletteView: 'flat',
     paletteEditing: false,
@@ -420,6 +439,7 @@ export const createUiSlice: StateCreator<LabelState, [], [], UiSlice> = (set, ge
   contentBuilderObjectId: null,
   variableBuilderObjectId: null,
   editorFocusRequest: null,
+  openZoomRequest: null,
 
   setLocale: (locale) => {
     // Async swap: the previous language stays visible for the chunk's load
@@ -476,6 +496,15 @@ export const createUiSlice: StateCreator<LabelState, [], [], UiSlice> = (set, ge
   },
   setCanvasSettings: (settings) =>
     set((state) => ({ canvasSettings: { ...state.canvasSettings, ...settings } })),
+  setOpenZoomMode: (openZoomMode) => set({ openZoomMode }),
+  requestOpenZoomView: (mode) =>
+    set((state) => ({
+      openZoomRequest: { nonce: (state.openZoomRequest?.nonce ?? 0) + 1, mode },
+    })),
+  consumeOpenZoomRequest: (nonce) =>
+    set((state) =>
+      state.openZoomRequest?.nonce === nonce ? { openZoomRequest: null } : {},
+    ),
   togglePaletteRow: (entryId) =>
     set((state) => {
       if (state.paletteRows.some((r) => r.entryId === entryId)) {

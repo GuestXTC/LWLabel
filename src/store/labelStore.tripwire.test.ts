@@ -16,6 +16,7 @@ const EXPECTED_PERSIST_KEYS = [
   'mcpServerEnabled',
   'mcpServerPort',
   'namedStyles',
+  'openZoomMode',
   // mcpServerToken deliberately absent: keychain-held (see hydrateMcpToken).
   'pages',
   'paletteRows',

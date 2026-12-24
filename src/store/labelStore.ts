@@ -505,6 +505,7 @@ export const persistPartialize = (state: LabelState) => ({
   serverUrl: state.serverUrl,
   previewProvider: state.previewProvider,
   canvasSettings: state.canvasSettings,
+  openZoomMode: state.openZoomMode,
   rulerGuides: state.rulerGuides,
   paletteRows: state.paletteRows,
   paletteView: state.paletteView,

@@ -115,6 +115,32 @@ describe('documentTabs', () => {
     expect(useLabelStore.getState().canvasSettings.zoom).toBe(2.6);
   });
 
+  it('applies the selected open zoom mode on every open', () => {
+    const store = useLabelStore.getState;
+
+    store().setOpenZoomMode('300');
+    openDocument('300.lw', () => store().newDesign(), '{}');
+    expect(store().canvasSettings.zoom).toBe(3);
+
+    store().setOpenZoomMode('100');
+    openDocument('100.lw', () => store().newDesign(), '{}');
+    expect(store().canvasSettings.zoom).toBe(1);
+
+    store().setOpenZoomMode('260');
+    store().setCanvasSettings({ zoom: 0.5 });
+    openDocument('260.lw', () => store().newDesign(), '{}');
+    expect(store().canvasSettings.zoom).toBe(2.6);
+
+    store().setOpenZoomMode('fit');
+    store().setCanvasSettings({ zoom: 1.15 });
+    const nonceBefore = store().openZoomRequest?.nonce ?? 0;
+    openDocument('fit.lw', () => store().newDesign(), '{}');
+    // 自适应画布不在打开时写死缩放，由画布按当前容器尺寸计算。
+    expect(store().canvasSettings.zoom).toBe(1.15);
+    expect(store().openZoomRequest?.mode).toBe('fit');
+    expect(store().openZoomRequest?.nonce).toBe(nonceBefore + 1);
+  });
+
   // 启动时没有任何标签，双击/带参数打开文件：只应出现那一个以文件名命名的标签，
   // 不能被导入过程顺带登记的「未命名」空白标签顶掉。
   it('opens the first file from a blank start as exactly one named tab', () => {

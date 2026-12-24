@@ -2,7 +2,7 @@ import { serializeDesign, designFileErrors } from '@lwlabel/core/lib/designFile'
 import type { LabelConfig } from '@lwlabel/core/types/LabelConfig';
 import { printerBindingForSave } from './printerBinding';
 import { useLabelStore } from '../store/labelStore';
-import { DEFAULT_OPEN_ZOOM } from '../store/slices/uiSlice';
+import { openZoomForMode } from '../store/slices/uiSlice';
 import { docTabsStrings } from '../locales/docTabsStrings';
 
 /**
@@ -183,8 +183,12 @@ export function openDocument(name: string, open: (text: string) => void, text: s
   const id = newId();
   tabs = [...tabs, { id, name, path, openedDir, design, dirty: false }];
   activeId = id;
-  // 每次打开文件都回到默认 260%，不沿用上一个文件的缩放。
-  useLabelStore.getState().setCanvasSettings({ zoom: DEFAULT_OPEN_ZOOM });
+  // 每次打开文件都按设置里的默认缩放方案回到起始视图；不沿用上一个文件的缩放。
+  // 固定比例直接写入缩放；自适应画布交给 LabelCanvas 按当前可用区域计算。
+  const store = useLabelStore.getState();
+  const mode = store.openZoomMode;
+  if (mode !== 'fit') store.setCanvasSettings({ zoom: openZoomForMode(mode) });
+  store.requestOpenZoomView(mode);
   clearCloudLink();
   emit();
 }

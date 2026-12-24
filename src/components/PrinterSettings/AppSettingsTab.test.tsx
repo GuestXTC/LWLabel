@@ -4,6 +4,7 @@ import { render, cleanup, act, fireEvent } from "@testing-library/react";
 import { AppSettingsTab } from "./AppSettingsTab";
 import { useLabelStore } from "../../store/labelStore";
 import { fallbackTranslations as en } from "../../locales";
+import { openZoomStrings } from "../../locales/openZoomStrings";
 
 afterEach(() => {
   cleanup();
@@ -35,6 +36,32 @@ describe("AppSettingsTab themes", () => {
     fireEvent.click(getByText(en.app.themeGreen));
 
     expect(useLabelStore.getState().theme).toBe("green");
+  });
+});
+
+describe("AppSettingsTab open zoom", () => {
+  it("offers 260, 300, 100 and fit-to-canvas and stores the pick", () => {
+    act(() => {
+      useLabelStore.setState({ openZoomMode: "260" });
+    });
+    const oz = openZoomStrings("en");
+    const { getByRole, getAllByRole, getByText } = render(<AppSettingsTab />);
+    fireEvent.click(getByRole("button", { name: oz.label }));
+
+    expect(getAllByRole("option").map((o) => o.textContent)).toEqual([
+      oz.mode260,
+      oz.mode300,
+      oz.mode100,
+      oz.modeFit,
+    ]);
+
+    fireEvent.click(getByText(oz.modeFit));
+    expect(useLabelStore.getState().openZoomMode).toBe("fit");
+
+    act(() => {
+      useLabelStore.getState().resetSettings();
+    });
+    expect(useLabelStore.getState().openZoomMode).toBe("260");
   });
 });
 

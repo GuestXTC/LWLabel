@@ -7,7 +7,8 @@ import { formatVersionLabel } from "../../lib/appVersion";
 import { labelCls, sectionHeadingCls } from "../ui/formStyles";
 import { DangerConfirmButton } from "../ui/DangerConfirmButton";
 import { Select } from "../ui/Select";
-import type { ThemePreference } from "../../store/slices/uiSlice";
+import type { OpenZoomMode, ThemePreference } from "../../store/slices/uiSlice";
+import { openZoomStrings } from "../../locales/openZoomStrings";
 import { GitHubIcon } from "../ui/GitHubIcon";
 import type { LocaleCode } from "../../locales";
 import { chromeLocaleOptions, isChromeLocale } from "../../locales/chrome";
@@ -60,6 +61,10 @@ export function AppSettingsTab() {
   const setLocale = useLabelStore((s) => s.setLocale);
   const theme = useLabelStore((s) => s.theme);
   const setTheme = useLabelStore((s) => s.setTheme);
+  const openZoomMode = useLabelStore((s) => s.openZoomMode);
+  const setOpenZoomMode = useLabelStore((s) => s.setOpenZoomMode);
+  const openZoom = openZoomStrings(locale);
+  const openZoomHintId = useId();
 
   return (
     <div className="flex flex-col gap-5">
@@ -100,6 +105,23 @@ export function AppSettingsTab() {
 
       <section className="flex flex-col gap-2">
         <h3 className={sectionHeadingCls}>{loc.editorHeading}</h3>
+        <div className="flex flex-col gap-1 max-w-xs">
+          <span className={labelCls}>{openZoom.label}</span>
+          <Select<OpenZoomMode>
+            value={openZoomMode}
+            onChange={setOpenZoomMode}
+            aria-label={openZoom.label}
+            groups={[{
+              options: [
+                { value: '260', label: openZoom.mode260 },
+                { value: '300', label: openZoom.mode300 },
+                { value: '100', label: openZoom.mode100 },
+                { value: 'fit', label: openZoom.modeFit },
+              ],
+            }]}
+          />
+          <span id={openZoomHintId} className="text-[10px] text-muted">{openZoom.hint}</span>
+        </div>
         <SettingToggle
           checked={showZplCommands}
           onChange={setShowZplCommands}

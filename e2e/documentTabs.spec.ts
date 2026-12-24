@@ -58,6 +58,47 @@ test('Enter while an IME is composing does not open a template', async ({ page }
   await expect(page.getByRole('dialog')).toBeHidden();
 });
 
+test('the open zoom setting applies 260, 300, 100 and fit to opened files', async ({ page }) => {
+  const pctBtn = page.getByRole('button', { name: /^\d+%$/ });
+  const setOpenZoom = async (optionName: string) => {
+    await openFileMenu(page);
+    await page.getByRole('menuitem', { name: 'Settings…' }).click();
+    const dialog = page.getByRole('dialog');
+    await dialog.getByRole('button', { name: 'Default zoom when opening a file' }).click();
+    await page.getByRole('option', { name: optionName, exact: true }).click();
+    await dialog.getByRole('button', { name: 'Close', exact: true }).first().click();
+    await expect(dialog).toBeHidden();
+  };
+  const openFirstTemplate = async () => {
+    await openStarterLibrary(page);
+    await page.getByRole('dialog').locator('button.group').first().click();
+    await expect(page.getByRole('dialog')).toBeHidden();
+    await expect(pctBtn).toBeVisible();
+  };
+
+  // Default is 260% on the very first opened file (canvas mounts after the open).
+  await openFirstTemplate();
+  await expect(pctBtn).toHaveText('260%');
+
+  // Clicking the percentage readout runs fit-to-canvas; same template later
+  // should land on this same fitted scale when the setting is "fit".
+  await pctBtn.click();
+  const fitText = await pctBtn.textContent();
+  expect(fitText).toMatch(/^\d+%$/);
+
+  await setOpenZoom('300%');
+  await openFirstTemplate();
+  await expect(pctBtn).toHaveText('300%');
+
+  await setOpenZoom('100%');
+  await openFirstTemplate();
+  await expect(pctBtn).toHaveText('100%');
+
+  await setOpenZoom('Fit to canvas (90% of usable area)');
+  await openFirstTemplate();
+  await expect(pctBtn).toHaveText(fitText!);
+});
+
 test('closing a dirty tab asks before discarding it', async ({ page }) => {
   await openFileMenu(page);
   await page.getByRole('menuitem', { name: 'New design' }).click();

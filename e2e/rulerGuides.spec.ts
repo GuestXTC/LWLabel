@@ -180,7 +180,8 @@ test('a moved and a resized object snap to a guide', async ({ page }) => {
   await page.mouse.down();
   await page.mouse.move(grab.x + (left + 3 - start.x), grab.y + 150, { steps: 8 });
   await page.mouse.up();
-  await expect.poll(async () => Math.abs(((await canvas(page)).frame?.x ?? 0) - left)).toBeLessThanOrEqual(1);
+  // 90% fit lands on a fractional zoom; canvas pixel quantization can add ~1px.
+  await expect.poll(async () => Math.abs(((await canvas(page)).frame?.x ?? 0) - left)).toBeLessThanOrEqual(1.5);
   const moved = (await canvas(page)).frame;
   if (!moved) throw new Error('no frame');
 
@@ -189,13 +190,14 @@ test('a moved and a resized object snap to a guide', async ({ page }) => {
   await page.mouse.down();
   await page.mouse.move(origin.x + right - 3, handle.y, { steps: 8 });
   await page.mouse.up();
+  // 90% fit lands on a fractional zoom; canvas pixel quantization can add ~1px.
   await expect
     .poll(async () => {
       const frame = (await canvas(page)).frame;
       return frame ? Math.abs(frame.x + frame.width - right) : 99;
     })
-    .toBeLessThanOrEqual(1);
-  expect(Math.abs(((await canvas(page)).frame?.x ?? 0) - left)).toBeLessThanOrEqual(1);
+    .toBeLessThanOrEqual(1.5);
+  expect(Math.abs(((await canvas(page)).frame?.x ?? 0) - left)).toBeLessThanOrEqual(1.5);
   expect(pageErrors, pageErrors.map((e) => e.message).join('\n')).toHaveLength(0);
 });
 
