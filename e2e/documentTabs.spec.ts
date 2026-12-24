@@ -83,7 +83,7 @@ test('the open zoom setting applies 260, 300, 100 and fit to opened files', asyn
   // Clicking the percentage readout runs fit-to-canvas; same template later
   // should land on this same fitted scale when the setting is "fit".
   await pctBtn.click();
-  const fitText = await pctBtn.textContent();
+  const fitText = (await pctBtn.textContent()) ?? '';
   expect(fitText).toMatch(/^\d+%$/);
 
   await setOpenZoom('300%');
@@ -96,7 +96,7 @@ test('the open zoom setting applies 260, 300, 100 and fit to opened files', asyn
 
   await setOpenZoom('Fit to canvas (90% of usable area)');
   await openFirstTemplate();
-  await expect(pctBtn).toHaveText(fitText!);
+  await expect(pctBtn).toHaveText(fitText);
 });
 
 test('closing a dirty tab asks before discarding it', async ({ page }) => {
