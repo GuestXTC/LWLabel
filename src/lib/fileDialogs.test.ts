@@ -7,7 +7,7 @@ import {
   pickFilesText,
   acceptAttr,
   ZPL_SAVE_FILTERS,
-  ZPL_FILTER,
+  ZPL_IMPORT_FILTERS,
   DESIGN_OPEN_FILTER,
   DESIGN_SAVE_FILTERS,
 } from "./fileDialogs";
@@ -33,17 +33,17 @@ describe("saveTextFile on the desktop", () => {
   it("hands every filter to the native dialog and writes the picked path unchanged", async () => {
     // The fs scope only allows the picked path itself, so no extension may be added.
     save.mockResolvedValue("C:\\out\\job");
-    expect(await saveTextFile("^XA^XZ", { filename: "label.zpl", filters: ZPL_SAVE_FILTERS })).toBe(true);
+    expect(await saveTextFile("^XA^XZ", { filename: "label.prn", filters: ZPL_SAVE_FILTERS })).toBe(true);
     expect(save).toHaveBeenCalledWith({
-      defaultPath: "label.zpl",
-      filters: [{ name: "ZPL", extensions: ["zpl"] }, { name: "PRN", extensions: ["prn"] }],
+      defaultPath: "label.prn",
+      filters: [{ name: "PRN", extensions: ["prn"] }],
     });
     expect(writeFile).toHaveBeenCalledWith("C:\\out\\job", new TextEncoder().encode("^XA^XZ"));
   });
 
   it("reports a cancelled dialog as nothing written", async () => {
     save.mockResolvedValue(null);
-    expect(await saveTextFile("x", { filename: "label.zpl", filters: [ZPL_FILTER] })).toBe(false);
+    expect(await saveTextFile("x", { filename: "label.prn", filters: ZPL_SAVE_FILTERS })).toBe(false);
     expect(writeFile).not.toHaveBeenCalled();
   });
 
@@ -116,7 +116,7 @@ describe("pickFilesText on the desktop", () => {
     expect(open).toHaveBeenCalledWith({
       multiple: true,
       directory: false,
-      filters: [{ name: "LWLabel 设计文件", extensions: ["lw", "prn", "zpl", "json", "ddl", "xtc"] }],
+      filters: [{ name: "LWLabel 设计文件", extensions: ["lw", "prn", "json", "ddl", "xtc"] }],
     });
     expect(picked).toEqual([
       { name: "一.lw", path: "C:\\in\\一.lw", text: "content:C:\\in\\一.lw" },
@@ -142,8 +142,9 @@ describe("pickFilesText on the desktop", () => {
 
 describe("acceptAttr", () => {
   it("lists the extensions and each mime type once", () => {
-    expect(acceptAttr(DESIGN_OPEN_FILTER)).toBe(".lw,.prn,.zpl,.json,.ddl,.xtc,application/x-lwlabel");
-    expect(acceptAttr(...ZPL_SAVE_FILTERS)).toBe(".zpl,.prn,text/plain");
+    expect(acceptAttr(DESIGN_OPEN_FILTER)).toBe(".lw,.prn,.json,.ddl,.xtc,application/x-lwlabel");
+    expect(acceptAttr(...ZPL_SAVE_FILTERS)).toBe(".prn,text/plain");
+    expect(acceptAttr(...ZPL_IMPORT_FILTERS)).toBe(".zpl,.prn,text/plain");
   });
 });
 

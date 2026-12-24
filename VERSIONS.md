@@ -7,7 +7,7 @@
 | 渠道 | 地址 |
 | --- | --- |
 | GitHub Releases | <https://github.com/GuestXTC/LWLabel/releases/latest> |
-| 当前版本直链 | <https://github.com/GuestXTC/LWLabel/releases/download/v0.0.62/LWLabel_0.0.62_x64-setup.exe>（同一 Release 包含便携版、`latest.json`、macOS DMG 与 Linux AppImage/DEB/RPM） |
+| 当前版本直链 | <https://github.com/GuestXTC/LWLabel/releases/download/v0.0.63/LWLabel_0.0.63_x64-setup.exe>（同一 Release 包含便携版、`latest.json`、macOS DMG 与 Linux AppImage/DEB/RPM） |
 | 更新清单 | <https://github.com/GuestXTC/LWLabel/releases/latest/download/latest.json> |
 | Gitee 仓库 | <https://gitee.com/GuestXTC/LWLabel> |
 
@@ -15,6 +15,7 @@
 
 | 版本 | 安装包 | 主要变更 |
 | --- | --- | --- |
+| 0.0.63（0.63） | `LWLabel_0.0.63_x64-setup.exe` | 打开与保存不再提供 `.zpl` 格式（导出 ZPL 指令统一保存为 `.prn`，导入 ZPL 仍支持 `.zpl`/`.prn`）；打开文件不再固定 300%，按当前画布自动适应，受限边占可用画布 97% 并居中 |
 | 0.0.62（0.62） | `LWLabel_0.0.62_x64-setup.exe` | 打开文件支持一次多选同时打开多个标签页（桌面原生对话框与浏览器文件输入均支持），每次打开文件默认缩放 300%（新建空白标签仍自动适应窗口） |
 | 0.0.60（0.60） | `LWLabel_0.0.60_x64-setup.exe` | 修复 `.xtc`/`.ddl` 导入：表格对象放到最底层（不再压住文字），保留文本与表格单元格的字体族/字重并映射到本机系统字体（微软雅黑、宋体等），修正导入文字垂直位置偏上；同时包含 0.0.59 的白色/反白图形预览修复 |
 | 0.0.59（0.59） | `LWLabel_0.0.59_x64-setup.exe` | 修复跨平台 `.lw` 预览中白色与反白图形不可见：`color:"W"` 图形按画布浅灰 `#cccccc` 显示，`reverse:true` 图形以白色叠加 `mix-blend-mode:difference` 还原反白/镂空效果，覆盖矩形、椭圆、形状、矢量图标与线条；Windows 资源管理器、macOS Quick Look、Linux 缩略图同步生效 |

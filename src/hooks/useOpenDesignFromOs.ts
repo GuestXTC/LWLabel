@@ -47,8 +47,8 @@ export function useOpenDesignFromOs(): void {
     const openPath = async (path: string) => {
       try {
         const text = await readDesign(path);
-        // 只有「本应用自己存的 .lw/.prn/.zpl 设计」和可回写的旧工程 .xtc 才记路径，
-        // 保存时才能原位覆盖；裸 ZPL / .ddl / .json 打开后保存走另存为。
+        // 只有「本应用自己存的 .lw/.prn 设计」和可回写的旧工程 .xtc 才记路径，
+        // 保存时才能原位覆盖；裸 ZPL / .ddl / .json / 旧 .zpl 打开后保存走另存为。
         const remember = editableOpenedPath(path, text);
         openDocument(basename(path), openLabelFileText, text, remember, dirname(path));
       } catch {

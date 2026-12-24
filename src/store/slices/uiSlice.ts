@@ -227,6 +227,9 @@ export interface UiSlice {
   /** One-shot focus request scoped to a single object. The nonce distinguishes
    *  repeated requests while one is pending. Transient. */
   editorFocusRequest: { id: string; nonce: number } | null;
+  /** One-shot fit-to-canvas request; incremented whenever a file is opened so
+   *  an already-mounted canvas re-fits to the loaded label. Transient. */
+  canvasFitRequest: number;
 
   setLocale: (locale: LocaleCode) => void;
   /** Single orchestration point for locale loading: fetch (cached) chunk,
@@ -242,6 +245,7 @@ export interface UiSlice {
    *  Keeps the current design and the chosen language. */
   resetSettings: () => void;
   setCanvasSettings: (settings: Partial<CanvasSettings>) => void;
+  requestCanvasFit: () => void;
   /** Pin/unpin a favorites row by entry id (the search star toggle): adds a row
    *  when absent, removes the matching row(s) when present. */
   togglePaletteRow: (entryId: string) => void;
@@ -298,10 +302,6 @@ export interface UiSlice {
   /** Selects `id`, shows Properties and requests focus for its content field. False when nothing can open. */
   openContentEditor: (id: string) => boolean;
 }
-
-/** Canvas zoom (3 = 300%) used whenever a design file is opened or the canvas
- *  first mounts, instead of shrinking the label to fit the window. */
-export const DEFAULT_OPEN_ZOOM = 3;
 
 /** Canvas defaults; shared by initial state and `resetSettings` so the two
  *  never drift. Note `resetSettings` deliberately preserves the live
@@ -420,6 +420,7 @@ export const createUiSlice: StateCreator<LabelState, [], [], UiSlice> = (set, ge
   contentBuilderObjectId: null,
   variableBuilderObjectId: null,
   editorFocusRequest: null,
+  canvasFitRequest: 0,
 
   setLocale: (locale) => {
     // Async swap: the previous language stays visible for the chunk's load
@@ -476,6 +477,7 @@ export const createUiSlice: StateCreator<LabelState, [], [], UiSlice> = (set, ge
   },
   setCanvasSettings: (settings) =>
     set((state) => ({ canvasSettings: { ...state.canvasSettings, ...settings } })),
+  requestCanvasFit: () => set((state) => ({ canvasFitRequest: state.canvasFitRequest + 1 })),
   togglePaletteRow: (entryId) =>
     set((state) => {
       if (state.paletteRows.some((r) => r.entryId === entryId)) {

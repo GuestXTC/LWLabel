@@ -105,14 +105,16 @@ describe('documentTabs', () => {
     expect(activeTab()?.dirty).toBe(false);
   });
 
-  it('resets the canvas zoom to 300% every time a file is opened', () => {
+  it('requests a canvas fit every time a file is opened instead of forcing 300%', () => {
     useLabelStore.getState().setCanvasSettings({ zoom: 1.15 });
+    const before = useLabelStore.getState().canvasFitRequest;
     openDocument('第一份.lw', () => useLabelStore.getState().newDesign(), '{}');
-    expect(useLabelStore.getState().canvasSettings.zoom).toBe(3);
+    expect(useLabelStore.getState().canvasFitRequest).toBe(before + 1);
+    expect(useLabelStore.getState().canvasSettings.zoom).toBe(1.15);
 
-    useLabelStore.getState().setCanvasSettings({ zoom: 0.5 });
     openDocument('第二份.lw', () => useLabelStore.getState().newDesign(), '{}');
-    expect(useLabelStore.getState().canvasSettings.zoom).toBe(3);
+    expect(useLabelStore.getState().canvasFitRequest).toBe(before + 2);
+    expect(useLabelStore.getState().canvasSettings.zoom).toBe(1.15);
   });
 
   // 启动时没有任何标签，双击/带参数打开文件：只应出现那一个以文件名命名的标签，

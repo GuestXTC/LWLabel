@@ -107,7 +107,7 @@ pub fn run(_: PgEnvCleared) {
   #[cfg(desktop)]
   let builder = builder
     // 必须在其它插件之前：它要在启动早期接管第二实例的参数。
-    // 程序已在运行时双击 .zpl，会把路径转给已有窗口（前端监听 open-design-file）。
+    // 程序已在运行时双击标签文件，会把路径转给已有窗口（前端监听 open-design-file）。
     .plugin(tauri_plugin_single_instance::init(|app, argv, _cwd| {
       if let Some(path) = os_open::design_path_from_args(&argv) {
         use tauri::Emitter;

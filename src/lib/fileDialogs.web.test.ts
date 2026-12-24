@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { describe, it, expect, vi, afterEach, beforeEach } from "vitest";
-import { saveFile, saveTextFile, ZPL_SAVE_FILTERS, ZPL_FILTER, PNG_FILTER } from "./fileDialogs";
+import { saveFile, saveTextFile, ZPL_SAVE_FILTERS, PNG_FILTER } from "./fileDialogs";
 
 vi.mock("./platform", () => ({ isDesktopShell: false }));
 const { triggerDownload } = vi.hoisted(() => ({ triggerDownload: vi.fn() }));
@@ -18,12 +18,11 @@ describe("saveTextFile in the browser", () => {
     const close = vi.fn();
     const picker = vi.fn().mockResolvedValue({ createWritable: async () => ({ write, close }) });
     win.showSaveFilePicker = picker;
-    expect(await saveTextFile("^XA^XZ", { filename: "label.zpl", filters: ZPL_SAVE_FILTERS })).toBe(true);
+    expect(await saveTextFile("^XA^XZ", { filename: "label.prn", filters: ZPL_SAVE_FILTERS })).toBe(true);
     expect(triggerDownload).not.toHaveBeenCalled();
     expect(picker).toHaveBeenCalledWith({
-      suggestedName: "label.zpl",
+      suggestedName: "label.prn",
       types: [
-        { description: "ZPL", accept: { "text/plain": [".zpl"] } },
         { description: "PRN", accept: { "text/plain": [".prn"] } },
       ],
     });
@@ -35,7 +34,7 @@ describe("saveTextFile in the browser", () => {
 
   it("reports a cancelled picker as nothing written", async () => {
     win.showSaveFilePicker = vi.fn().mockRejectedValue(new DOMException("cancelled", "AbortError"));
-    expect(await saveTextFile("x", { filename: "label.zpl", filters: [ZPL_FILTER] })).toBe(false);
+    expect(await saveTextFile("x", { filename: "label.prn", filters: ZPL_SAVE_FILTERS })).toBe(false);
     expect(triggerDownload).not.toHaveBeenCalled();
   });
 
@@ -47,7 +46,7 @@ describe("saveTextFile in the browser", () => {
 
   it("downloads when the picker refuses", async () => {
     win.showSaveFilePicker = vi.fn().mockRejectedValue(new DOMException("no gesture", "SecurityError"));
-    expect(await saveTextFile("x", { filename: "label.zpl", filters: ZPL_SAVE_FILTERS })).toBe(true);
-    expect(triggerDownload).toHaveBeenCalledWith(expect.any(Blob), "label.zpl");
+    expect(await saveTextFile("x", { filename: "label.prn", filters: ZPL_SAVE_FILTERS })).toBe(true);
+    expect(triggerDownload).toHaveBeenCalledWith(expect.any(Blob), "label.prn");
   });
 });

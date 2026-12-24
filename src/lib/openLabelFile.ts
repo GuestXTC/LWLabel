@@ -37,15 +37,15 @@ export function classifyLabelFile(text: string): LabelFileKind {
 
 /**
  * 双击/对话框打开后，哪些路径可以作为「原文件」记住，供 Ctrl+S 原位覆盖：
- * 内容是本应用设计 JSON 的 .lw/.prn/.zpl，以及内容确实是旧工程的 .xtc。
- * .ddl/.json 与裸 ZPL 不记路径，保存时走另存为，避免写坏别人的源文件或写错格式。
+ * 内容是本应用设计 JSON 的 .lw/.prn，以及内容确实是旧工程的 .xtc。
+ * .ddl/.json、裸 ZPL 以及旧 .zpl 设计文件不记路径，保存时走另存为，避免写坏别人的源文件或写错格式。
  */
 export function editableOpenedPath(path: string | undefined, text: string): string | undefined {
   if (!path) return undefined;
   const ext = /\.([a-z0-9]+)$/i.exec(path)?.[1]?.toLowerCase();
   const kind = classifyLabelFile(text);
   if (kind === 'xtc' && ext === 'xtc') return path;
-  if (kind === 'design' && (ext === 'lw' || ext === 'prn' || ext === 'zpl')) return path;
+  if (kind === 'design' && (ext === 'lw' || ext === 'prn')) return path;
   return undefined;
 }
 
