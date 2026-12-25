@@ -141,10 +141,16 @@ mod tests {
     std::fs::write(&file, "old").unwrap();
 
     write_design_file(path.clone(), "{\"schemaVersion\":7}".into()).unwrap();
-    assert_eq!(std::fs::read_to_string(&file).unwrap(), "{\"schemaVersion\":7}");
+    assert_eq!(
+      std::fs::read_to_string(&file).unwrap(),
+      "{\"schemaVersion\":7}"
+    );
 
     write_design_file(path, "{\"schemaVersion\":8}".into()).unwrap();
-    assert_eq!(std::fs::read_to_string(&file).unwrap(), "{\"schemaVersion\":8}");
+    assert_eq!(
+      std::fs::read_to_string(&file).unwrap(),
+      "{\"schemaVersion\":8}"
+    );
     std::fs::remove_file(&file).ok();
   }
 
