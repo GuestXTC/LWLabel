@@ -10,6 +10,17 @@ use std::sync::Mutex;
 /// 以及 `.ddl` / `.xtc` 标签文件（内容由前端按内容分流导入）。
 const DESIGN_EXTS: [&str; 6] = ["lw", "prn", "zpl", "json", "ddl", "xtc"];
 
+/// 「保存」可直接原位回写的扩展名：本应用设计文件 .lw/.prn，旧 .zpl（内容为设计 JSON）
+/// 和旧工程 .xtc。与前端 editableOpenedPath 的允许列表一致。
+const SAVE_EXTS: [&str; 4] = ["lw", "prn", "zpl", "xtc"];
+
+fn extension(path: &Path) -> String {
+  path
+    .extension()
+    .map(|e| e.to_string_lossy().to_lowercase())
+    .unwrap_or_default()
+}
+
 /// 前端监听器是否已就绪；未就绪时单实例转发的路径先暂存，避免启动瞬间
 /// 双击第二个文件时事件被丢掉。前端注册监听后调用 `open_design_ready` 取走。
 static FRONTEND_READY: AtomicBool = AtomicBool::new(false);
@@ -45,11 +56,7 @@ pub fn design_path_from_args<S: AsRef<str>>(args: &[S]) -> Option<String> {
     .filter(|a| !a.starts_with('-'))
     .find(|a| {
       let path = Path::new(a);
-      let ext = path
-        .extension()
-        .map(|e| e.to_string_lossy().to_lowercase())
-        .unwrap_or_default();
-      DESIGN_EXTS.contains(&ext.as_str()) && path.is_file()
+      DESIGN_EXTS.contains(&extension(path).as_str()) && path.is_file()
     })
     .map(|a| a.to_string())
 }
@@ -65,6 +72,19 @@ pub fn open_design_arg() -> Option<String> {
 #[tauri::command]
 pub fn read_design_file(path: String) -> Result<String, String> {
   std::fs::read_to_string(&path).map_err(|e| e.to_string())
+}
+
+/// 原位保存设计文件。与读取一样走 Rust 直接写盘：双击/文件关联打开的文件不在
+/// fs 插件作用域内，若走 plugin-fs 的 writeFile 会被拒绝，导致「保存」退化成
+/// 「另存为」，Windows 随即弹出覆盖确认。只允许回写设计文件扩展名。
+#[tauri::command]
+pub fn write_design_file(path: String, content: String) -> Result<(), String> {
+  let p = Path::new(&path);
+  let ext = extension(p);
+  if !SAVE_EXTS.contains(&ext.as_str()) {
+    return Err(format!("unsupported design file extension: {ext}"));
+  }
+  std::fs::write(p, content).map_err(|e| e.to_string())
 }
 
 #[cfg(test)]
@@ -112,5 +132,28 @@ mod tests {
     let args = vec!["LWLabel.exe".to_string(), path.clone()];
     assert_eq!(design_path_from_args(&args), Some(path));
     std::fs::remove_file(&file).ok();
+  }
+
+  #[test]
+  fn writes_design_file_in_place_and_overwrites() {
+    let file = std::env::temp_dir().join("lwlabel_write_probe.lw");
+    let path = file.to_string_lossy().to_string();
+    std::fs::write(&file, "old").unwrap();
+
+    write_design_file(path.clone(), "{\"schemaVersion\":7}".into()).unwrap();
+    assert_eq!(std::fs::read_to_string(&file).unwrap(), "{\"schemaVersion\":7}");
+
+    write_design_file(path, "{\"schemaVersion\":8}".into()).unwrap();
+    assert_eq!(std::fs::read_to_string(&file).unwrap(), "{\"schemaVersion\":8}");
+    std::fs::remove_file(&file).ok();
+  }
+
+  #[test]
+  fn refuses_to_write_non_design_files() {
+    let file = std::env::temp_dir().join("lwlabel_write_probe.txt");
+    std::fs::remove_file(&file).ok();
+    let err = write_design_file(file.to_string_lossy().to_string(), "nope".into()).unwrap_err();
+    assert!(err.contains("unsupported"), "{err}");
+    assert!(!file.exists());
   }
 }

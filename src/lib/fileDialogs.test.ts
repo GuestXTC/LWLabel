@@ -2,6 +2,7 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 import {
   saveTextFile,
   saveTextFileAs,
+  writeTextFileAt,
   dirname,
   pickFileText,
   pickFilesText,
@@ -13,20 +14,23 @@ import {
 } from "./fileDialogs";
 
 vi.mock("./platform", () => ({ isDesktopShell: true }));
-const { save, open, writeFile, readTextFile } = vi.hoisted(() => ({
+const { save, open, writeFile, readTextFile, invoke } = vi.hoisted(() => ({
   save: vi.fn(),
   open: vi.fn(),
   writeFile: vi.fn(),
   readTextFile: vi.fn(),
+  invoke: vi.fn(),
 }));
 vi.mock("@tauri-apps/plugin-dialog", () => ({ save, open }));
 vi.mock("@tauri-apps/plugin-fs", () => ({ writeFile, readTextFile }));
+vi.mock("@tauri-apps/api/core", () => ({ invoke }));
 
 beforeEach(() => {
   save.mockReset();
   open.mockReset();
   writeFile.mockReset();
   readTextFile.mockReset();
+  invoke.mockReset();
 });
 
 describe("saveTextFile on the desktop", () => {
@@ -58,6 +62,16 @@ describe("saveTextFile on the desktop", () => {
         { name: "旧版 XTC 标签 (.xtc)", extensions: ["xtc"] },
       ],
     });
+  });
+});
+
+describe("writeTextFileAt on the desktop", () => {
+  it("overwrites a remembered design path through the Rust command without opening a dialog", async () => {
+    invoke.mockResolvedValue(undefined);
+    await writeTextFileAt("D:\\工作\\标签.lw", "{}");
+    expect(invoke).toHaveBeenCalledWith("write_design_file", { path: "D:\\工作\\标签.lw", content: "{}" });
+    expect(save).not.toHaveBeenCalled();
+    expect(writeFile).not.toHaveBeenCalled();
   });
 });
 

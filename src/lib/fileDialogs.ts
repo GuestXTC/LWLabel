@@ -207,9 +207,13 @@ function resolveText(text: string | ((path: string) => string), path: string): s
   return typeof text === 'function' ? text(path) : text;
 }
 
-/** 已知路径直接覆写，不再弹框：第二次按保存应当是瞬间完成。 */
+/** 已知路径直接覆写，不再弹框：第二次按保存应当是瞬间完成。
+ *  桌面端走 Rust 直接写盘：双击 / 文件关联打开的文件不在 fs 插件作用域内，
+ *  plugin-fs 的 writeFile 会拒绝，保存就退化成另存为（Windows 还会询问是否覆盖）。 */
 export async function writeTextFileAt(path: string, text: string): Promise<void> {
-  await writeBlobToPath(new Blob([text], { type: DESIGN_FILTER.mimeType }), path);
+  if (!isDesktopShell) throw new Error('in-place save requires the desktop shell');
+  const { invoke } = await import('@tauri-apps/api/core');
+  await invoke('write_design_file', { path, content: text });
 }
 
 async function writeBlobToPath(blob: Blob, path: string): Promise<void> {
