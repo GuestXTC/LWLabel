@@ -100,7 +100,8 @@ pub fn run(_: PgEnvCleared) {
       updates::app_update_supported,
       os_open::open_design_arg,
       os_open::open_design_ready,
-      os_open::read_design_file
+      os_open::read_design_file,
+      os_open::write_design_file
     ]);
   // On the builder, not in setup(): config windows exist before the setup
   // closure runs, and window-state only restores/tracks via on_window_ready.

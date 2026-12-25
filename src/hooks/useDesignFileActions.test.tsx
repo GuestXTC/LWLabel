@@ -120,6 +120,15 @@ describe("useDesignFileActions", () => {
     expect(seen.directory).toBe("D:\\来源");
   });
 
+  it("overwrites an opened .lw in place without opening the save dialog", async () => {
+    const design = validDesignJson();
+    openDocument("已有.lw", () => undefined, design, "C:\\in\\已有.lw", "C:\\in");
+    const { result } = renderHook(() => useDesignFileActions());
+    result.current.handleSave();
+    await waitFor(() => expect(writeTextFileAt).toHaveBeenCalledWith("C:\\in\\已有.lw", expect.any(String)));
+    expect(saveTextFileAs).not.toHaveBeenCalled();
+  });
+
   const DESIGN_JSON = validDesignJson();
 
 it("opens every file selected in the multi-select dialog as its own tab", async () => {
