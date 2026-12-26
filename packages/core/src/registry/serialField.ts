@@ -12,11 +12,26 @@ export function serialSeed(raw: string, spec?: ContentSpec): string {
   return filterContent(filterContent(raw, serialSpec), spec);
 }
 
+/** Optional software serial scheduler attached to a serial field. When
+ *  enabled, label export expands the job in software so rollover, skipped
+ *  suffixes and resume state work regardless of printer firmware. */
+export interface SerialScheduleConfig {
+  enabled: boolean;
+  copiesMode: "perSerial" | "perCopy";
+  /** Inclusive upper bound; omit for an open-ended sequence. */
+  max?: number;
+  /** Last digits that must never be printed (0-9). */
+  skipSuffixes?: number[];
+  /** Continue from the last serial stored on this template. */
+  resume?: boolean;
+}
+
 /** Per-field firmware counter. Present on a field's props = serial mode:
  *  `content` is the seed, emitted via ^SN/^SF instead of a plain ^FD. */
 export interface SerialMode {
   increment: number;
   zplMode: "SN" | "SF";
+  schedule?: SerialScheduleConfig;
 }
 
 /** Seed for a freshly enabled serial field. */

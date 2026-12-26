@@ -14,6 +14,8 @@ import {
   type SerialMode,
 } from "@lwlabel/core/registry/serialField";
 import type { LabelObjectBase } from "@lwlabel/core/types/LabelObject";
+import { serialScheduleStrings } from "../../locales/serialScheduleStrings";
+import { nextSerialPreviews, parseSerialSeed } from "../../lib/serialPrint";
 
 type SerialLeaf = LabelObjectBase & {
   props: { content?: string; serial?: SerialMode; preSerialContent?: string };
@@ -59,6 +61,9 @@ export function SerialModeCheckbox({ obj, onChange }: Props) {
  *  seed is charset-locked, so free typing would drift from the print. */
 export function SerialParts({ obj, onChange }: Props) {
   const t = useT();
+  const locale = useLabelStore((s) => s.locale);
+  const serialCounters = useLabelStore((s) => s.label.serialCounters);
+  const sd = serialScheduleStrings(locale);
   const seedRef = useRef<HTMLInputElement>(null);
   const editorFocusRequest = useLabelStore((s) => s.editorFocusRequest);
   // The seed input is this field's content editor, so it receives the focus request.
@@ -73,6 +78,25 @@ export function SerialParts({ obj, onChange }: Props) {
   const serial = obj.props.serial;
   if (!serial) return null;
   const spec = specForObject(obj);
+  const schedule = serial.schedule;
+  const seed = obj.props.content ?? "";
+  const seedParts = parseSerialSeed(seed);
+  const scheduleEnabled = schedule?.enabled === true;
+  const nextPreview = scheduleEnabled
+    ? nextSerialPreviews([{ id: obj.id, seed, serial }], serialCounters)[0]?.next
+    : undefined;
+  const patchSchedule = (patch: Partial<NonNullable<SerialMode["schedule"]>>) =>
+    onChange({
+      serial: {
+        ...serial,
+        schedule: {
+          enabled: scheduleEnabled,
+          copiesMode: schedule?.copiesMode ?? "perSerial",
+          ...schedule,
+          ...patch,
+        },
+      },
+    });
   return (
     <div className="flex flex-col gap-2">
       <div className="flex flex-col gap-1">
@@ -104,6 +128,83 @@ export function SerialParts({ obj, onChange }: Props) {
           ]}
           aria-label={t.registry.serial.zplMode}
         />
+      </div>
+      <div className="border-t border-border/70 pt-2 flex flex-col gap-2">
+        <CheckboxRow
+          checked={scheduleEnabled}
+          onChange={(c) => patchSchedule({ enabled: c })}
+          label={sd.scheduleMode}
+          cmd="SW"
+        />
+        <p className="text-[10px] leading-snug text-muted">{sd.scheduleHint}</p>
+        {scheduleEnabled && (
+          <>
+            {!seedParts && <p className="text-[10px] text-amber-400">{sd.seedRequired}</p>}
+            <div className="flex flex-col gap-1">
+              <span className={labelCls}>{sd.copiesMode}</span>
+              <SegmentedControl
+                value={schedule?.copiesMode ?? "perSerial"}
+                onChange={(copiesMode) => copiesMode && patchSchedule({ copiesMode })}
+                options={[
+                  { value: "perSerial", label: sd.perSerial },
+                  { value: "perCopy", label: sd.perCopy },
+                ]}
+                aria-label={sd.copiesMode}
+              />
+            </div>
+            <div className="grid grid-cols-2 gap-2">
+              <label className="flex flex-col gap-1">
+                <span className={labelCls}>{sd.max}</span>
+                <input
+                  type="number"
+                  className={inputCls}
+                  placeholder={sd.maxPlaceholder}
+                  value={schedule?.max ?? ""}
+                  onChange={(e) => {
+                    const raw = e.target.value;
+                    const n = Number(raw);
+                    patchSchedule({
+                      max: raw === "" || !Number.isFinite(n) ? undefined : Math.trunc(n),
+                    });
+                  }}
+                />
+              </label>
+              <label className="flex flex-col gap-1">
+                <span className={labelCls}>{sd.skipSuffixes}</span>
+                <input
+                  className={inputCls}
+                  placeholder={sd.skipPlaceholder}
+                  value={(schedule?.skipSuffixes ?? []).join(",")}
+                  onChange={(e) => {
+                    const digits = Array.from(new Set(
+                      e.target.value.split(/[,，\s]+/)
+                        .filter((part) => /^[0-9]$/.test(part))
+                        .map(Number),
+                    ));
+                    patchSchedule({ skipSuffixes: digits.length ? digits : undefined });
+                  }}
+                />
+              </label>
+            </div>
+            <label className="flex items-start gap-1.5">
+              <input
+                type="checkbox"
+                checked={schedule?.resume === true}
+                onChange={(e) => patchSchedule({ resume: e.target.checked })}
+                className="mt-0.5 h-3.5 w-3.5 accent-indigo-500"
+              />
+              <span className="flex flex-col gap-0.5">
+                <span className="text-xs text-text">{sd.resume}</span>
+                <span className="text-[10px] leading-snug text-muted">{sd.resumeHint}</span>
+              </span>
+            </label>
+            {nextPreview && (
+              <p className="font-mono text-[10px] text-indigo">
+                {sd.nextPreview}: {nextPreview}
+              </p>
+            )}
+          </>
+        )}
       </div>
     </div>
   );

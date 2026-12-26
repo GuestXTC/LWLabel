@@ -21,6 +21,7 @@ import type { LocalChannel } from "../../lib/printChannel";
 import { applyZplOffset, getPrinterOverride, localPrinterOverrideKey, mmToDotsAtDpi, networkPrinterOverrideKey } from "../../lib/printerOverrides";
 import { printerCommandSet } from "../../lib/tspl";
 import { sendZplServer } from "../../lib/serverPrint";
+import { notePrintSuccess } from "../../lib/printSuccess";
 import { requestWebDirectPrinter, sendZplUsb, setupUsbAccess } from "../../lib/usbPrint";
 import { pickerOptions } from "../../hooks/usePrintDevices";
 import type { PrintDeviceLists } from "../../hooks/usePrintWays";
@@ -121,11 +122,13 @@ export function ZebraWayPanel({ zpl, way, devices, query, onBeforeSend, onPrintI
     const result = await sendViaNetwork(target.host, target.port, payload, currentPrintOrigin());
     switch (result.kind) {
       case "sent":
+        notePrintSuccess({ payload, printer: `${target.host}:${target.port}`, channel: "network", host: target.host, port: target.port });
         setNetStatus({ type: "success", message: t.zebraPrint.success });
         return;
       case "responded":
         // A print server or proxy answers with a status, and 4xx or 5xx must not read as success.
         if (result.status >= 200 && result.status < 300) {
+          notePrintSuccess({ payload, printer: `${target.host}:${target.port}`, channel: "network", host: target.host, port: target.port });
           setNetStatus({ type: "success", message: t.zebraPrint.success });
         } else {
           setNetStatus({ type: "error", message: t.zebraPrint.errorGeneric });
@@ -134,6 +137,7 @@ export function ZebraWayPanel({ zpl, way, devices, query, onBeforeSend, onPrintI
       case "no_response":
         // Web raw-socket printers never reply over HTTP, so a timeout is the
         // typical success yet indistinguishable from an unreachable host.
+        notePrintSuccess({ payload, printer: `${target.host}:${target.port}`, channel: "network", host: target.host, port: target.port });
         setNetStatus({ type: "success", message: t.zebraPrint.sentNoResponse });
         return;
       case "unreachable":
@@ -177,6 +181,9 @@ export function ZebraWayPanel({ zpl, way, devices, query, onBeforeSend, onPrintI
       setLocalStatus({ type: "sending" });
       try {
         const outcome = await onPrintChannel(local.selectedId, printTarget.localChannel, printTarget.profileId);
+        if (outcome === "sent") {
+          notePrintSuccess({ payload: zpl(), printer: local.selectedId, channel: "local" });
+        }
         setLocalStatus({
           type: "success",
           message: outcome === "queued" ? printQueueStrings(useLabelStore.getState().locale).queuedFmt : t.zebraPrint.success,
@@ -237,9 +244,11 @@ export function ZebraWayPanel({ zpl, way, devices, query, onBeforeSend, onPrintI
     if (!usb.selectedId) return;
     if (onBeforeSend && !(await onBeforeSend())) return;
     setUsbStatus({ type: "sending" });
-    const result = await sendZplUsb(usb.selectedId, zpl());
+    const usbPayload = zpl();
+    const result = await sendZplUsb(usb.selectedId, usbPayload);
     switch (result.kind) {
       case "sent":
+        notePrintSuccess({ payload: usbPayload, printer: usb.selectedId, channel: "usb" });
         setUsbNeedsSetup(false);
         setUsbStatus({ type: "success", message: t.zebraPrint.success });
         return;
@@ -266,7 +275,11 @@ export function ZebraWayPanel({ zpl, way, devices, query, onBeforeSend, onPrintI
     if (!server.selectedId) return;
     if (onBeforeSend && !(await onBeforeSend())) return;
     setServerStatus({ type: "sending" });
-    const result = await sendZplServer(server.selectedId, zpl());
+    const serverPayload = zpl();
+    const result = await sendZplServer(server.selectedId, serverPayload);
+    if (result.kind === "sent") {
+      notePrintSuccess({ payload: serverPayload, printer: server.selectedId, channel: "server" });
+    }
     setServerStatus(result.kind === "sent" ? { type: "success", message: t.zebraPrint.success } : { type: "error", message: failureText(t.printerSettings.printerStatus, result) });
   }
 

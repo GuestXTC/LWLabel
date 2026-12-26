@@ -280,6 +280,9 @@ export const labelConfigSchema = z.object({
    *  needs V50.14/V60.14+, older firmware would misplace x, hence opt-in. */
   emit1dZJustify: z.boolean().optional(),
   printQuantity: z.number().optional(),
+  /** Last printed numeric serial per serial-field id, persisted with the
+   *  template so software serial schedules resume where they stopped. */
+  serialCounters: z.record(z.string(), z.number()).optional(),
   /** ^PQ p2: pause every N labels (0 = none). */
   pauseCount: z.number().int().min(0).max(99999999).optional(),
   /** ^PQ p3: replicates of each serialised label. */
@@ -519,6 +522,8 @@ export const LABEL_CONFIG_FIELDS = {
   rfidReadPower: { scope: 'perLabel', emits: true, scales: 'never' },
   rfidWritePower: { scope: 'perLabel', emits: true, scales: 'never' },
   rfidWrite: { scope: 'perLabel', emits: true, scales: 'never', perFormat: true },
+  // Persisted serial resume state (per serial field id); never emitted to ZPL.
+  serialCounters: { scope: 'design', emits: false, scales: 'never' },
 } as const satisfies { [K in keyof LabelConfig]-?: SpecFor<K> };
 
 const FIELD_ENTRIES = Object.entries(LABEL_CONFIG_FIELDS) as [

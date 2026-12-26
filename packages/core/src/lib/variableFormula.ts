@@ -1,12 +1,14 @@
 import { markedForLabel, unmarked } from "../types/LabelMark";
 import {
   baseVariableOf,
+  isCompositeVariable,
   isExpressionVariable,
   labelIndexOf,
   markerOf,
   type PrintedVariable,
 } from "../types/Variable";
 import { evaluateFormula } from "./formula";
+import { renderComposite } from "./compositeTemplate";
 import { applyTransforms } from "./transforms";
 
 /** `preview` = actual print value, `schema` = `«name»` placeholder. */
@@ -73,19 +75,26 @@ export function makeVariableValueOf(
       }
       const cached = varCache.get(varKey);
       if (cached !== undefined) return cached;
-      if (!isExpressionVariable(variable)) {
+      if (!isExpressionVariable(variable) && !isCompositeVariable(variable)) {
         const value = applyTransforms(plain(), variable.transforms);
         varCache.set(varKey, value);
         return value;
       }
       stack.add(stackKey);
       const hitsBefore = guardHits;
-      const result = evaluateFormula(variable.formula ?? "", {
-        lookup: (other) => valueOf(other, depth + 1, ctxLabel),
-        now,
-      });
+      const computed = isCompositeVariable(variable)
+        ? {
+            ok: true as const,
+            value: renderComposite(variable.compositeSegments ?? [], {
+              valueOf: (name) => valueOf(name, depth + 1, ctxLabel) ?? "",
+            }),
+          }
+        : evaluateFormula(variable.formula ?? "", {
+            lookup: (other) => valueOf(other, depth + 1, ctxLabel),
+            now,
+          });
       stack.delete(stackKey);
-      const value = applyTransforms(result.ok ? result.value : plain(), variable.transforms);
+      const value = applyTransforms(computed.ok ? computed.value : plain(), variable.transforms);
       if (guardHits === hitsBefore) varCache.set(varKey, value);
       return value;
     }

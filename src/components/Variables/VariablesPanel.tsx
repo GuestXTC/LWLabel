@@ -52,6 +52,9 @@ import { datasetBrowserStrings } from '../../locales/datasetBrowserStrings';
 import { DateFnPalette } from './DateFnPalette';
 import { printFormStrings } from '../../locales/printFormStrings';
 import { ClipboardDocumentListIcon } from '@heroicons/react/16/solid';
+import { inputModeOf, type FieldInputMode } from '@lwlabel/core/lib/inputMode';
+import { variableDetailStrings } from '../../locales/variableDetailStrings';
+import { CompositeTemplateDialog } from './CompositeTemplateDialog';
 
 export function VariablesPanel({ mobile = false }: { mobile?: boolean } = {}) {
   const t = useT();
@@ -65,6 +68,7 @@ export function VariablesPanel({ mobile = false }: { mobile?: boolean } = {}) {
   const pageIndex = useLabelStore((s) => s.currentPageIndex);
   const addVariable = useLabelStore((s) => s.addVariable);
   const updateVariable = useLabelStore((s) => s.updateVariable);
+  const setVariableInputMode = useLabelStore((s) => s.setVariableInputMode);
   const removeVariable = useLabelStore((s) => s.removeVariable);
   const dataset = useLabelStore((s) => s.dataset);
   const datasetRowSelection = useLabelStore((s) => s.datasetRowSelection);
@@ -110,7 +114,13 @@ export function VariablesPanel({ mobile = false }: { mobile?: boolean } = {}) {
   const [pendingDelete, setPendingDelete] = useState<Variable | null>(null);
   const [formDesignerOpen, setFormDesignerOpen] = useState(false);
   const [browserOpen, setBrowserOpen] = useState(false);
+  const [editingCompositeId, setEditingCompositeId] = useState<string | null>(null);
   const pf = printFormStrings(locale);
+  const vd = variableDetailStrings(locale);
+  const dataColumns = dataset?.headers ?? columnMapping?.headerSnapshot ?? [];
+  const compositePreviewValues = Object.fromEntries(
+    variables.map((v) => [v.name, activeCellValue(v, activeRow) ?? v.defaultValue]),
+  );
   const selectedBatchRows = dataset
     ? datasetRowSelection === null
       ? dataset.rows.length
@@ -461,8 +471,20 @@ export function VariablesPanel({ mobile = false }: { mobile?: boolean } = {}) {
                   tryUpdate(entry.id, { defaultValue }, '')
                 }
                 onChangePrompt={(prompt) => tryUpdate(entry.id, { prompt }, '')}
-                onChangeKind={(kind) => tryUpdate(entry.id, { kind }, '')}
+                onChangeKind={(kind) =>
+                  tryUpdate(
+                    entry.id,
+                    { kind, ...(kind === 'expr' && entry.compositeSegments ? { compositeSegments: undefined } : {}) },
+                    '',
+                  )
+                }
                 onChangeFormula={(formula) => tryUpdate(entry.id, { formula }, '')}
+                inputMode={inputModeOf(entry, columnMapping)}
+                columns={dataColumns}
+                onChangeInputMode={(mode, column) => setVariableInputMode(entry.id, mode, column ? { column } : undefined)}
+                onEditComposite={() => setEditingCompositeId(entry.id)}
+                onClearComposite={() => updateVariable(entry.id, { compositeSegments: undefined })}
+                vd={vd}
                 formulaValue={valueOf(entry.name) ?? ''}
                 fx={fx}
                 onRequestDelete={() => setPendingDelete(entry)}
@@ -553,6 +575,26 @@ export function VariablesPanel({ mobile = false }: { mobile?: boolean } = {}) {
       {browserOpen && dataset && <DatasetBrowserModal onClose={() => setBrowserOpen(false)} />}
 
       {formDesignerOpen && <PrintFormDesignerDialog onClose={() => setFormDesignerOpen(false)} />}
+
+      {editingCompositeId && (() => {
+        const compositeVar = variables.find((v) => v.id === editingCompositeId);
+        if (!compositeVar) return null;
+        return (
+          <CompositeTemplateDialog
+            initialSegments={compositeVar.compositeSegments ?? []}
+            variableNames={variables.map((v) => v.name)}
+            previewValues={compositePreviewValues}
+            onClose={() => setEditingCompositeId(null)}
+            onSave={(segments) => {
+              updateVariable(editingCompositeId, {
+                compositeSegments: segments.length > 0 ? segments : undefined,
+                ...(segments.length > 0 ? { kind: 'value', formula: '' } : {}),
+              });
+              setEditingCompositeId(null);
+            }}
+          />
+        );
+      })()}
     </div>
   );
 }
@@ -580,6 +622,12 @@ interface RowProps {
   /** `expr` computes the printed value from `formula` instead of cell/default. */
   onChangeKind: (next: 'value' | 'expr') => void;
   onChangeFormula: (next: string) => void;
+  inputMode: FieldInputMode;
+  columns: readonly string[];
+  onChangeInputMode: (mode: FieldInputMode, column?: string) => void;
+  onEditComposite: () => void;
+  onClearComposite: () => void;
+  vd: ReturnType<typeof variableDetailStrings>;
   /** The formula's value with the active row, for the row's result line. */
   formulaValue: string;
   fx: FormulaStrings;
@@ -607,6 +655,12 @@ function VariableRow({
   onChangePrompt,
   onChangeKind,
   onChangeFormula,
+  inputMode,
+  columns,
+  onChangeInputMode,
+  onEditComposite,
+  onClearComposite,
+  vd,
   formulaValue,
   fx,
   mobile = false,
@@ -623,6 +677,7 @@ function VariableRow({
   const [prompt, setPrompt] = useState(variable.prompt ?? '');
   const [formula, setFormula] = useState(variable.formula ?? '');
   const expr = variable.kind === 'expr';
+  const hasComposite = (variable.compositeSegments?.length ?? 0) > 0;
   const formulaError = expr ? checkFormula(formula) : null;
   const formulaInputRef = useRef<HTMLInputElement>(null);
   const locale = useLabelStore((s) => s.locale);
@@ -732,13 +787,30 @@ function VariableRow({
         )}
         <button
           type="button"
-          onClick={() => onChangeKind(expr ? 'value' : 'expr')}
+          onClick={onEditComposite}
           disabled={disabled}
-          aria-pressed={expr}
+          aria-pressed={hasComposite}
+          title={vd.compositeEdit}
+          className={`shrink-0 px-1.5 py-1 rounded font-mono text-[10px] border transition-colors disabled:opacity-30 ${
+            hasComposite
+              ? 'bg-indigo/15 text-indigo border-indigo/40'
+              : 'text-muted border-border hover:text-text hover:border-border-2'
+          }`}
+        >
+          {vd.composite}
+        </button>
+        <button
+          type="button"
+          onClick={() => {
+            if (hasComposite) onClearComposite();
+            onChangeKind(expr ? 'value' : 'expr');
+          }}
+          disabled={disabled}
+          aria-pressed={expr && !hasComposite}
           aria-label={fx.toggleAria}
           title={fx.toggleAria}
           className={`shrink-0 px-1.5 py-1 rounded font-mono text-[10px] border transition-colors disabled:opacity-30 ${
-            expr
+            expr && !hasComposite
               ? 'bg-indigo/15 text-indigo border-indigo/40'
               : 'text-muted border-border hover:text-text hover:border-border-2'
           }`}
@@ -754,7 +826,21 @@ function VariableRow({
           <TrashIcon className="w-3.5 h-3.5" />
         </button>
       </div>
-      {expr ? (
+      {hasComposite ? (
+        <div className="flex items-center gap-2 rounded border border-indigo/30 bg-indigo/5 px-2 py-1.5">
+          <span className="min-w-0 flex-1 truncate font-mono text-xs text-text" title={formulaValue}>
+            {formulaValue || '—'}
+          </span>
+          <button type="button" onClick={onEditComposite} disabled={disabled}
+            className="shrink-0 rounded border border-border px-1.5 py-0.5 text-[10px] text-muted hover:text-text disabled:opacity-40">
+            {vd.compositeEdit}
+          </button>
+          <button type="button" onClick={onClearComposite} disabled={disabled}
+            className="shrink-0 rounded border border-border px-1.5 py-0.5 text-[10px] text-muted hover:text-amber-500 disabled:opacity-40">
+            {vd.compositeClear}
+          </button>
+        </div>
+      ) : expr ? (
         <div className="flex flex-col gap-1">
           <input
             ref={formulaInputRef}
@@ -789,7 +875,7 @@ function VariableRow({
           onBlur={commitDef}
         />
       )}
-      {!expr && (
+      {!expr && !hasComposite && (
         <input
           className={inputCls}
           aria-label={tv.promptLabel}
@@ -804,6 +890,45 @@ function VariableRow({
           onBlur={commitPrompt}
         />
       )}
+      <div className="flex items-center gap-1.5">
+        <span className="shrink-0 w-12 text-[9px] uppercase tracking-wider text-muted">{vd.inputMode}</span>
+        <div className="inline-flex rounded border border-border overflow-hidden">
+          {([
+            ['constant', vd.modeConstant],
+            ['manual', vd.modeManual],
+            ['database', vd.modeDatabase],
+          ] as const).map(([mode, label]) => {
+            const unavailable = mode === 'database' && columns.length === 0;
+            const active = inputMode === mode;
+            return (
+              <button
+                key={mode}
+                type="button"
+                disabled={disabled || unavailable}
+                aria-pressed={active}
+                title={unavailable ? vd.modeDatabaseUnavailable : label}
+                onClick={() => onChangeInputMode(mode, mode === 'database' ? (boundHeader ?? columns[0]) : undefined)}
+                className={`px-2 py-1 text-[10px] transition-colors disabled:opacity-40 disabled:cursor-not-allowed ${
+                  active ? 'bg-indigo/15 text-indigo' : 'text-muted hover:text-text'
+                }`}
+              >
+                {label}
+              </button>
+            );
+          })}
+        </div>
+        {inputMode === 'database' && columns.length > 0 && (
+          <select
+            aria-label={vd.column}
+            className={`${inputCls} min-w-0 flex-1 text-[10px] py-1`}
+            disabled={disabled}
+            value={boundHeader ?? columns[0]}
+            onChange={(e) => onChangeInputMode('database', e.target.value)}
+          >
+            {columns.map((column) => <option key={column} value={column}>{column}</option>)}
+          </select>
+        )}
+      </div>
       <div className={`${mobile ? 'm-var-foot ' : ''}flex justify-between items-center font-mono text-[9px] uppercase tracking-wider text-muted gap-2`}>
         <span className={bindings === 0 ? 'opacity-60' : undefined}>
           {bindings === 0
