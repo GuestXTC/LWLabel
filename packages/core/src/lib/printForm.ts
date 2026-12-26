@@ -26,13 +26,81 @@ export function initialFormAnswers(form: PrintFormDefinition, variables: readonl
   return answers;
 }
 
+/** Fields in tab order: explicit `order` ascending, ties keep model order. */
+export function orderedFormFields(form: PrintFormDefinition): PrintFormField[] {
+  return form.fields
+    .map((field, index) => ({ field, index }))
+    .sort((a, b) => {
+      const ao = a.field.order ?? Number.MAX_SAFE_INTEGER;
+      const bo = b.field.order ?? Number.MAX_SAFE_INTEGER;
+      return ao - bo || a.index - b.index;
+    })
+    .map(({ field }) => field);
+}
+
+/** Whether a dependent field is currently shown. */
+export function isFormFieldVisible(field: PrintFormField, answers: FormAnswers): boolean {
+  if (field.dependsOn === undefined) return true;
+  const dependency = (answers[field.dependsOn] ?? "").trim();
+  if (field.showWhen !== undefined) return dependency === field.showWhen;
+  return dependency !== "" && dependency !== "0";
+}
+
+/** Visible fields in tab order. */
+export function visibleFormFields(form: PrintFormDefinition, answers: FormAnswers): PrintFormField[] {
+  return orderedFormFields(form).filter((field) => isFormFieldVisible(field, answers));
+}
+
+/** Options currently offered by a select field (linked dropdown aware). */
+export function fieldOptions(field: PrintFormField, answers: FormAnswers): string[] {
+  if (field.dependsOn !== undefined && field.optionsByValue !== undefined) {
+    const key = answers[field.dependsOn] ?? "";
+    const linked = field.optionsByValue[key];
+    if (linked !== undefined) return linked;
+  }
+  return field.options;
+}
+
+/** Answers kept for the next form open: fields without `clearAfterPrint`
+ *  retain their value, fields marked clear drop back to the supplied initial
+ *  value (empty by default). The input answers object is never mutated. */
+export function answersAfterPrint(
+  form: PrintFormDefinition,
+  answers: FormAnswers,
+  initial: FormAnswers = {},
+): FormAnswers {
+  const next: FormAnswers = { ...answers };
+  for (const field of form.fields) {
+    if (!field.clearAfterPrint) continue;
+    next[field.id] = initial[field.id] ?? "";
+  }
+  return next;
+}
+
+/** Merge remembered answers over freshly seeded defaults, only for fields
+ *  that still exist in the form. */
+export function mergeRememberedAnswers(
+  form: PrintFormDefinition,
+  seeded: FormAnswers,
+  remembered: FormAnswers,
+): FormAnswers {
+  const fields = new Set(form.fields.map((f) => f.id));
+  const next: FormAnswers = { ...seeded };
+  for (const [fieldId, value] of Object.entries(remembered)) {
+    if (fields.has(fieldId)) next[fieldId] = value;
+  }
+  return next;
+}
+
 /**
  * Validate answers. Returns a map of field id -> error key (empty map when
  * the form is valid). Error keys are resolved to translated text by the UI.
+ * Hidden dependent fields are not required.
  */
 export function validateFormAnswers(form: PrintFormDefinition, answers: FormAnswers): Record<string, string> {
   const errors: Record<string, string> = {};
-  for (const field of form.fields) {
+  for (const field of orderedFormFields(form)) {
+    if (!isFormFieldVisible(field, answers)) continue;
     const value = answers[field.id] ?? "";
     if (!field.required) continue;
     if (field.type === "checkbox") {
@@ -55,7 +123,7 @@ export function applyFormAnswers(
   answers: FormAnswers,
 ): Variable[] {
   const answerByVariable = new Map<string, string>();
-  for (const field of form.fields) {
+  for (const field of visibleFormFields(form, answers)) {
     if (!Object.prototype.hasOwnProperty.call(answers, field.id)) continue;
     answerByVariable.set(field.variableId, answers[field.id] ?? "");
   }

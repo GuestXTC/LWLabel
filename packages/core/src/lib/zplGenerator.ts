@@ -28,6 +28,7 @@ import { designAsPageLabel, jmDensityOf } from '../types/LabelConfig';
 import type { ClockOffset, CustomFontMapping, JmDensity, LabelConfig, PageLabel } from '../types/LabelConfig';
 import type { ZplEmitContext } from '../types/ZplEmit';
 import { baseVariableOf, isExpressionVariable, labelIndexOf, type DesignVariable, type PrintedVariable, type Variable } from '../types/Variable';
+import { applyTransforms } from './transforms';
 import { expandTextSourcesInObjects, textSourcesOf, type TextSources } from './textSource';
 import { makeExportValueOf, normalizeExportRow, withExpressionDefaults } from './textSourceExport';
 import { exportableLeaves, isGroup, pageLabelConfig, withoutStoredFormat, type LabelObject, type LeafObject, type Page } from '../types/Group';
@@ -927,6 +928,9 @@ interface RecallEntry {
   labelIndex: number;
   colIdx: number;
   transform: (s: string) => string;
+  /** User transform pipeline applied to a raw dataset cell before `transform`.
+   *  Defaults already run through withExpressionDefaults, so they skip this. */
+  valueTransform?: (s: string) => string;
   defaultValue: string;
   /** Supplies the value from a row's records instead of one column: expression
    *  variables compute it from the record's other cells. Undefined records
@@ -1082,6 +1086,9 @@ function planRecalls(
       labelIndex: labelIndexOf(v),
       colIdx,
       transform,
+      ...(v.transforms && v.transforms.length > 0
+        ? { valueTransform: (s: string) => applyTransforms(s, v.transforms) }
+        : {}),
       defaultValue: v.defaultValue,
       ...(compute ? { compute } : {}),
     });
@@ -1131,14 +1138,14 @@ type Records = readonly (readonly string[])[];
 /** A slot takes the value of its label's record, or its default where no column feeds it. */
 function recallFields(recalls: readonly RecallEntry[], records?: Records): string[] {
   // fdField applies ^FH hex-escape for ^/~ so fields don't terminate early.
-  return recalls.map(({ fn, labelIndex, colIdx, transform, defaultValue, compute }) => {
+  return recalls.map(({ fn, labelIndex, colIdx, transform, valueTransform, defaultValue, compute }) => {
     const value =
       compute !== undefined
         ? records !== undefined
           ? compute(records)
           : defaultValue
         : records !== undefined && colIdx !== -1
-          ? records[labelIndex]?.[colIdx] ?? ''
+          ? (valueTransform ? valueTransform(records[labelIndex]?.[colIdx] ?? '') : records[labelIndex]?.[colIdx] ?? '')
           : defaultValue;
     return `^FN${fn}${fdField(transform(value))}`;
   });

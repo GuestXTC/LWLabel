@@ -498,6 +498,7 @@ const bn = {
     maxicodeModeMissingScm: 'অনুপস্থিত ক্যারিয়ার বার্তা',
     aztecEcLevelOutOfRange: 'ত্রুটি সংশোধন পূর্বরূপ নয়',
     unknownType: 'অজানা বস্তুর ধরন',
+    fieldRuleViolation: 'Validation rule failed',
   },
   printerSettings: {
     title: 'সেটিংস',

@@ -501,6 +501,7 @@ const ja = {
     maxicodeModeMissingScm: '運送業者メッセージがありません',
     aztecEcLevelOutOfRange: '誤り訂正はプレビュー非対応',
     unknownType: '不明なオブジェクトタイプ',
+    fieldRuleViolation: 'Validation rule failed',
   },
 
   printerSettings: {

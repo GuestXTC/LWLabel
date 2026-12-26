@@ -501,6 +501,7 @@ const sr = {
     maxicodeModeMissingScm: 'Недостаје порука превозника',
     aztecEcLevelOutOfRange: 'Исправка грешака недоступна у прегледу',
     unknownType: 'Непозната врста објекта',
+    fieldRuleViolation: 'Validation rule failed',
   },
 
   printerSettings: {

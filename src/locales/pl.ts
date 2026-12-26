@@ -501,6 +501,7 @@ const pl = {
     maxicodeModeMissingScm: 'Brak komunikatu przewoźnika',
     aztecEcLevelOutOfRange: 'Korekcja błędów niedostępna w podglądzie',
     unknownType: 'Nieznany typ obiektu',
+    fieldRuleViolation: 'Validation rule failed',
   },
 
   printerSettings: {

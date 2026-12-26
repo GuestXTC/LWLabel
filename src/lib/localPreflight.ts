@@ -1,5 +1,7 @@
 import { validateEanUpc, type EanUpcType } from "@lwlabel/core/lib/eanUpcValidate";
 import { computePreflight, PREFLIGHT_SEVERITY, type PreflightFinding, type PreflightKind } from "@lwlabel/core/lib/preflight";
+import { resolveForRow } from "@lwlabel/core/lib/variableBinding";
+import { validateFieldValue, worstRuleSeverity } from "@lwlabel/core/lib/fieldRules";
 import { exportableLeaves, pageLabelConfig, type Page } from "@lwlabel/core/types/Group";
 import { effectiveDpmm, type LabelConfig } from "@lwlabel/core/types/LabelConfig";
 import type { ColumnMapping, Variable } from "@lwlabel/core/types/Variable";
@@ -60,6 +62,7 @@ const RULE_OF: Partial<Record<PreflightKind, PreflightIssue["rule"]>> = {
   barcodeQuietZone: "barcodeUnscannable",
   checkDigitMismatch: "barcodeUnscannable",
   emptyContent: "emptyField",
+  fieldRuleViolation: "other",
 };
 
 /** The gate is stricter than the canvas: what only warns while editing still
@@ -100,6 +103,7 @@ const MESSAGES: Partial<Record<PreflightKind, string>> = {
   qrRotatedModel2: "旋转的 Model 1 二维码会按 Model 2 输出",
   maxicodeModeMissingScm: "MaxiCode 模式 2/3 缺少结构化承运信息",
   aztecEcLevelOutOfRange: "Aztec 纠错等级超出可编码范围",
+  fieldRuleViolation: "变量校验规则未通过",
 };
 
 const ruleOf = (kind: PreflightKind): PreflightIssue["rule"] => RULE_OF[kind] ?? "other";
@@ -107,10 +111,16 @@ const levelOf = (kind: PreflightKind): PreflightIssue["level"] =>
   STRICT_ERRORS.has(kind) || PREFLIGHT_SEVERITY[kind] === "error" ? "error" : "warn";
 
 function toIssue(finding: PreflightFinding, pageIndex: number | undefined): PreflightIssue {
+  const level =
+    finding.kind === "fieldRuleViolation"
+      ? finding.severity === "error"
+        ? "error"
+        : "warn"
+      : levelOf(finding.kind);
   return {
     rule: ruleOf(finding.kind),
     code: finding.kind,
-    level: levelOf(finding.kind),
+    level,
     message: MESSAGES[finding.kind] ?? finding.kind,
     objectId: finding.objectId,
     ...(pageIndex === undefined ? {} : { pageIndex }),
@@ -183,6 +193,59 @@ function requiredFieldIssues(state: LocalPreflightState, leaves: readonly Placed
       objectId: carrier.leaf.id,
       pageIndex: carrier.pageIndex,
       detail,
+    });
+  }
+  return out;
+}
+
+/** Declarative variable rules checked against every row the job would print
+ *  (or the default when there is no dataset). Mirrors the canvas finding, but
+ *  runs here so an error-level rule blocks the press even when the user never
+ *  looked at the canvas. */
+function fieldRuleIssues(state: LocalPreflightState, leaves: readonly PlacedLeaf[]): PreflightIssue[] {
+  const carriers = variableCarriers(leaves, state.variables);
+  const rowIndexes =
+    state.dataset && state.dataset.rows.length > 0
+      ? state.dataset.rows.map((_, i) => i)
+      : [-1];
+  const now = new Date();
+  const out: PreflightIssue[] = [];
+  for (const variable of state.variables) {
+    const rules = variable.validationRules;
+    if (!rules || rules.length === 0) continue;
+    const carrier = carriers.get(variable.name);
+    if (!carrier) continue;
+    let severity: "error" | "warning" | null = null;
+    const details: string[] = [];
+    for (const rowIdx of rowIndexes) {
+      const value = resolveForRow(
+        `«${variable.name}»`,
+        rowIdx,
+        state.variables,
+        state.dataset,
+        state.columnMapping,
+        now,
+      );
+      const violations = validateFieldValue(value, rules);
+      if (violations.length === 0) continue;
+      const worst = worstRuleSeverity(violations);
+      if (worst === "error") severity = "error";
+      else if (severity === null) severity = "warning";
+      const at = rowIdx < 0 ? "默认值" : `第 ${rowIdx + 1} 行`;
+      for (const violation of violations) {
+        if (details.length >= 4) break;
+        details.push(`${at}：${variable.name} = “${value}” ${violation.message}`);
+      }
+    }
+    if (severity === null) continue;
+    out.push({
+      rule: "other",
+      code: "fieldRuleViolation",
+      level: severity === "error" ? "error" : "warn",
+      message: `变量「${variable.name}」校验规则未通过`,
+      objectId: carrier.leaf.id,
+      pageIndex: carrier.pageIndex,
+      detail: details.join("；") + (details.length >= 4 ? "；…" : ""),
     });
   }
   return out;
@@ -273,6 +336,7 @@ export function runLocalPreflight(
   const seen = new Set(issues.map((i) => `${i.objectId}:${i.code}`));
   issues.push(...checkDigitIssues(placed, seen));
   issues.push(...requiredFieldIssues(state, placed));
+  issues.push(...fieldRuleIssues(state, placed));
   const dpi = dpiIssue(state, printer);
   if (dpi) issues.push(dpi);
   const cutter = cutterIssue(state, printer);

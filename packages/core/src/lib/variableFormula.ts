@@ -7,6 +7,7 @@ import {
   type PrintedVariable,
 } from "../types/Variable";
 import { evaluateFormula } from "./formula";
+import { applyTransforms } from "./transforms";
 
 /** `preview` = actual print value, `schema` = `«name»` placeholder. */
 export type FormulaRenderMode = "preview" | "schema";
@@ -68,12 +69,12 @@ export function makeVariableValueOf(
       const stackKey = `v:${variable.name}`;
       if (depth > 32 || stack.has(stackKey)) {
         guardHits++;
-        return plain();
+        return applyTransforms(plain(), variable.transforms);
       }
       const cached = varCache.get(varKey);
       if (cached !== undefined) return cached;
       if (!isExpressionVariable(variable)) {
-        const value = plain();
+        const value = applyTransforms(plain(), variable.transforms);
         varCache.set(varKey, value);
         return value;
       }
@@ -84,7 +85,7 @@ export function makeVariableValueOf(
         now,
       });
       stack.delete(stackKey);
-      const value = result.ok ? result.value : plain();
+      const value = applyTransforms(result.ok ? result.value : plain(), variable.transforms);
       if (guardHits === hitsBefore) varCache.set(varKey, value);
       return value;
     }

@@ -501,6 +501,7 @@ const lv = {
     maxicodeModeMissingScm: 'Trūkst pārvadātāja ziņojuma',
     aztecEcLevelOutOfRange: 'Kļūdu labošana bez priekšskata',
     unknownType: 'Nezināms objekta tips',
+    fieldRuleViolation: 'Validation rule failed',
   },
 
   printerSettings: {

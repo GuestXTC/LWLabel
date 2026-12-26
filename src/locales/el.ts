@@ -501,6 +501,7 @@ const el = {
     maxicodeModeMissingScm: 'Λείπει το μήνυμα μεταφορέα',
     aztecEcLevelOutOfRange: 'Διόρθωση σφαλμάτων χωρίς προεπισκόπηση',
     unknownType: 'Άγνωστος τύπος αντικειμένου',
+    fieldRuleViolation: 'Validation rule failed',
   },
 
   printerSettings: {

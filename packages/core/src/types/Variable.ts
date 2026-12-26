@@ -3,6 +3,8 @@ import { CLOCK_BODY_RE } from "./clockMarker";
 import { CTRL_BODY_RE } from "./controlKey";
 import { markedForLabel, unmarked } from "./LabelMark";
 import { LABELS_ACROSS_MAX } from "./LabelConfig";
+import { fieldRuleSchema } from "./FieldRule";
+import { transformStepSchema } from "./Transform";
 
 /** Classic ZPL ^FN bounds; newer firmware allows more but stay portable. */
 export const FN_NUMBER_MIN = 1;
@@ -23,6 +25,10 @@ export const variableSchema = z.object({
   kind: z.enum(["value", "expr"]).optional(),
   /** Formula body without the leading `=`, e.g. `concat(料号, "-", 批次)`. */
   formula: z.string().optional(),
+  /** Ordered post-processing applied to the final printed value. */
+  transforms: z.array(transformStepSchema).optional(),
+  /** Declarative checks evaluated before printing; errors block the job. */
+  validationRules: z.array(fieldRuleSchema).optional(),
 });
 
 export type Variable = z.infer<typeof variableSchema>;

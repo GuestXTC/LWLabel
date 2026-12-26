@@ -501,6 +501,7 @@ const ar = {
     maxicodeModeMissingScm: 'رسالة الناقل مفقودة',
     aztecEcLevelOutOfRange: 'تصحيح الأخطاء غير قابل للمعاينة',
     unknownType: 'نوع كائن غير معروف',
+    fieldRuleViolation: 'Validation rule failed',
   },
 
   printerSettings: {

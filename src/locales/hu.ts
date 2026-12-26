@@ -501,6 +501,7 @@ const hu = {
     maxicodeModeMissingScm: 'Hiányzó fuvarozói üzenet',
     aztecEcLevelOutOfRange: 'Hibajavítás előnézet nélkül',
     unknownType: 'Ismeretlen objektumtípus',
+    fieldRuleViolation: 'Validation rule failed',
   },
 
   printerSettings: {

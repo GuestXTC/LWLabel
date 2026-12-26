@@ -501,6 +501,7 @@ const fa = {
     maxicodeModeMissingScm: 'پیام حامل موجود نیست',
     aztecEcLevelOutOfRange: 'تصحیح خطا بدون پیش‌نمایش',
     unknownType: 'نوع شیء ناشناخته',
+    fieldRuleViolation: 'Validation rule failed',
   },
 
   printerSettings: {

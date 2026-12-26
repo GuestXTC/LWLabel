@@ -498,6 +498,7 @@ const vi = {
     maxicodeModeMissingScm: 'Thiếu tin nhắn của nhà mạng',
     aztecEcLevelOutOfRange: 'Sửa lỗi không xem trước được',
     unknownType: 'Loại đối tượng không xác định',
+    fieldRuleViolation: 'Validation rule failed',
   },
   printerSettings: {
     title: 'Cài đặt',

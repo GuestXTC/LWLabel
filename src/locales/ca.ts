@@ -497,6 +497,7 @@ const ca = {
     maxicodeModeMissingScm: 'Falta el missatge del transportista',
     aztecEcLevelOutOfRange: "No es pot previsualitzar la correcció d'errors",
     unknownType: "Tipus d'objecte desconegut",
+    fieldRuleViolation: "Validation rule failed",
   },
   printerSettings: {
     title: 'Configuració',

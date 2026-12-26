@@ -501,6 +501,7 @@ const lt = {
     maxicodeModeMissingScm: 'Trūksta vežėjo pranešimo',
     aztecEcLevelOutOfRange: 'Klaidų taisymas be peržiūros',
     unknownType: 'Nežinomas objekto tipas',
+    fieldRuleViolation: 'Validation rule failed',
   },
 
   printerSettings: {

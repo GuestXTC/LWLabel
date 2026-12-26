@@ -501,6 +501,7 @@ const da = {
     maxicodeModeMissingScm: 'Manglende transportmeddelelse',
     aztecEcLevelOutOfRange: 'Fejlkorrektion uden forhåndsvisning',
     unknownType: 'Ukendt objekttype',
+    fieldRuleViolation: 'Validation rule failed',
   },
 
   printerSettings: {

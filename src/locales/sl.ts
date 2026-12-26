@@ -501,6 +501,7 @@ const sl = {
     maxicodeModeMissingScm: 'Manjka sporočilo prevoznika',
     aztecEcLevelOutOfRange: 'Popravljanje napak brez predogleda',
     unknownType: 'Neznana vrsta predmeta',
+    fieldRuleViolation: 'Validation rule failed',
   },
 
   printerSettings: {

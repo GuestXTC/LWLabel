@@ -32,6 +32,19 @@ export const printFormFieldSchema = z.object({
   options: z.array(z.string()),
   /** Helper text shown inside/under the runtime control. */
   placeholder: z.string().optional(),
+  /** Explicit tab order (lower first); omitted fields follow in array order. */
+  order: z.number().int().min(0).optional(),
+  /** Clear this field after a successful print while other fields keep their
+   *  remembered values. */
+  clearAfterPrint: z.boolean().optional(),
+  /** Field id whose answer drives this field's visibility/options. */
+  dependsOn: z.string().optional(),
+  /** Show only when the dependency's answer equals this value. When omitted,
+   *  a non-empty dependency answer shows the field. */
+  showWhen: z.string().optional(),
+  /** For `select` + `dependsOn`: options keyed by the dependency's answer.
+   *  Missing keys fall back to `options`. */
+  optionsByValue: z.record(z.string(), z.array(z.string())).optional(),
 });
 
 export type PrintFormField = z.infer<typeof printFormFieldSchema>;

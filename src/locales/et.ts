@@ -501,6 +501,7 @@ const et = {
     maxicodeModeMissingScm: 'Vedaja sõnum puudub',
     aztecEcLevelOutOfRange: 'Veaparandus ilma eelvaateta',
     unknownType: 'Tundmatu objekti tüüp',
+    fieldRuleViolation: 'Validation rule failed',
   },
 
   printerSettings: {

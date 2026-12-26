@@ -501,6 +501,7 @@ const cs = {
     maxicodeModeMissingScm: 'Chybí zpráva přepravce',
     aztecEcLevelOutOfRange: 'Oprava chyb bez náhledu',
     unknownType: 'Neznámý typ objektu',
+    fieldRuleViolation: 'Validation rule failed',
   },
 
   printerSettings: {

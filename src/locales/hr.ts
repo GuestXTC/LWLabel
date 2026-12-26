@@ -501,6 +501,7 @@ const hr = {
     maxicodeModeMissingScm: 'Nedostaje poruka prijevoznika',
     aztecEcLevelOutOfRange: 'Ispravak pogrešaka bez pregleda',
     unknownType: 'Nepoznata vrsta objekta',
+    fieldRuleViolation: 'Validation rule failed',
   },
 
   printerSettings: {

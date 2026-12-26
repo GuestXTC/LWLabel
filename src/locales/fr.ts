@@ -501,6 +501,7 @@ const fr = {
     maxicodeModeMissingScm: 'Message transporteur manquant',
     aztecEcLevelOutOfRange: "Correction d'erreurs non prévisualisable",
     unknownType: "Type d'objet inconnu",
+    fieldRuleViolation: "Validation rule failed",
   },
 
   printerSettings: {
