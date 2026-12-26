@@ -402,7 +402,7 @@ the same license). Source: https://github.com/gs1/gs1-syntax-dictionary
 162 production packages ship in the bundle, each listed with its
 SPDX license and the verbatim license text from its package.
 
-### @asteasolutions/zod-to-openapi 9.1.0
+### @asteasolutions/zod-to-openapi 9.3.0
 
 - License: MIT
 - Author: Astea Solutions
@@ -432,7 +432,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### @codemirror/commands 6.11.1
+### @codemirror/commands 6.11.2
 
 - License: MIT
 - Author: Marijn Haverbeke
@@ -577,7 +577,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 ```
 
-### @codemirror/view 6.43.15
+### @codemirror/view 6.44.4
 
 - License: MIT
 - Author: Marijn Haverbeke
@@ -871,7 +871,7 @@ IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
 CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 ```
 
-### @fontsource-variable/geist 5.3.0
+### @fontsource-variable/geist 5.3.1
 
 - License: OFL-1.1
 - Author: Google Inc.
@@ -973,7 +973,7 @@ FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
 OTHER DEALINGS IN THE FONT SOFTWARE.
 ```
 
-### @fontsource-variable/geist-mono 5.3.0
+### @fontsource-variable/geist-mono 5.3.1
 
 - License: OFL-1.1
 - Author: Google Inc.
@@ -1075,7 +1075,7 @@ FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
 OTHER DEALINGS IN THE FONT SOFTWARE.
 ```
 
-### @fontsource-variable/inter 5.3.0
+### @fontsource-variable/inter 5.3.2
 
 - License: OFL-1.1
 - Author: Google Inc.
@@ -1177,7 +1177,7 @@ FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
 OTHER DEALINGS IN THE FONT SOFTWARE.
 ```
 
-### @fontsource/ibm-plex-mono 5.3.0
+### @fontsource/ibm-plex-mono 5.3.2
 
 - License: OFL-1.1
 - Author: Google Inc.
@@ -1279,7 +1279,7 @@ FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
 OTHER DEALINGS IN THE FONT SOFTWARE.
 ```
 
-### @fontsource/ibm-plex-sans 5.3.0
+### @fontsource/ibm-plex-sans 5.3.1
 
 - License: OFL-1.1
 - Author: Google Inc.
@@ -1439,7 +1439,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### @hono/node-server 2.1.6, 2.1.11
+### @hono/node-server 2.1.13
 
 - License: MIT
 - Author: Yusuke Wada
@@ -1469,22 +1469,62 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### @hono/zod-openapi 1.6.3
+### @hono/zod-openapi 1.6.5
 
 - License: MIT
 - Homepage: https://github.com/honojs/middleware
 
 ```
-(no license file found in package)
+MIT License
+
+Copyright (c) 2022 - present, Yusuke Wada and Hono contributors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
 ```
 
-### @hono/zod-validator 0.9.1
+### @hono/zod-validator 0.9.2
 
 - License: MIT
 - Homepage: https://github.com/honojs/middleware
 
 ```
-(no license file found in package)
+MIT License
+
+Copyright (c) 2022 - present, Yusuke Wada and Hono contributors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
 ```
 
 ### @internationalized/date 3.12.4
@@ -2114,7 +2154,7 @@ SOFTWARE.
    limitations under the License.
 ```
 
-### @lezer/common 1.5.6
+### @lezer/common 1.5.7
 
 - License: MIT
 - Author: Marijn Haverbeke
@@ -2231,7 +2271,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 ```
 
-### @modelcontextprotocol/sdk 1.32.2
+### @modelcontextprotocol/sdk 1.32.3
 
 - License: MIT
 - Author: Anthropic, PBC
@@ -3158,7 +3198,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### @tauri-apps/api 2.12.5
+### @tauri-apps/api 2.13.0
 
 - License: Apache-2.0 OR MIT
 - Homepage: https://github.com/tauri-apps/tauri#readme
@@ -3343,7 +3383,7 @@ SOFTWARE.
    END OF TERMS AND CONDITIONS
 ```
 
-### @tauri-apps/plugin-dialog 2.8.4
+### @tauri-apps/plugin-dialog 2.9.0
 
 - License: MIT OR Apache-2.0
 - Homepage: https://github.com/tauri-apps/plugins-workspace#readme
@@ -3371,7 +3411,7 @@ PackageDownloadLocation: git+ssh://github.com/tauri-apps/tauri.git
 Creator: Person: Daniel Thompson-Yvetot
 ```
 
-### @tauri-apps/plugin-fs 2.7.1
+### @tauri-apps/plugin-fs 2.8.0
 
 - License: MIT OR Apache-2.0
 - Homepage: https://github.com/tauri-apps/plugins-workspace#readme
@@ -3483,7 +3523,7 @@ PackageDownloadLocation: git+ssh://github.com/tauri-apps/tauri.git
 Creator: Person: Daniel Thompson-Yvetot
 ```
 
-### @types/react 19.3.0
+### @types/react 19.3.4
 
 - License: MIT
 - Homepage: https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/react
@@ -4049,7 +4089,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 ```
 
-### csstype 3.2.3
+### csstype 3.2.4
 
 - License: MIT
 - Author: Fredrik Nicol
@@ -4197,7 +4237,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 ```
 
-### encodeurl 2.0.1
+### encodeurl 2.0.3
 
 - License: MIT
 - Homepage: https://github.com/pillarjs/encodeurl#readme
@@ -4473,7 +4513,7 @@ TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE
 SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 ```
 
-### express-rate-limit 8.7.3
+### express-rate-limit 8.7.6
 
 - License: MIT
 - Author: Nathan Friedly
@@ -4572,7 +4612,7 @@ The complete list of contributors can be found at:
 - https://github.com/garycourt/uri-js/graphs/contributors
 ```
 
-### fflate 0.8.3
+### fflate 0.8.4
 
 - License: MIT
 - Author: Arjun Barrett
@@ -4873,7 +4913,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### hono 4.13.16, 4.13.19
+### hono 4.13.19, 4.13.28
 
 - License: MIT
 - Author: Yusuke Wada
@@ -4987,7 +5027,7 @@ OTHER TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR
 PERFORMANCE OF THIS SOFTWARE.
 ```
 
-### ip-address 10.7.5
+### ip-address 10.7.8
 
 - License: MIT
 - Author: Beau Gunderson
@@ -5125,7 +5165,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### jose 6.2.15
+### jose 6.3.1
 
 - License: MIT
 - Author: Filip Skokan
@@ -5251,7 +5291,7 @@ ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 ```
 
-### konva 10.10.0
+### konva 10.14.0
 
 - License: MIT
 - Author: Anton Lavrenov
@@ -5515,7 +5555,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 ```
 
-### object-inspect 1.13.4
+### object-inspect 1.14.0
 
 - License: MIT
 - Author: James Halliday
@@ -5600,7 +5640,7 @@ ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF OR
 IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
 ```
 
-### openapi3-ts 4.6.2
+### openapi3-ts 4.6.3
 
 - License: MIT
 - Author: Pedro J. Molina / Metadev
@@ -5629,7 +5669,7 @@ IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
 CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 ```
 
-### papaparse 5.7.1
+### papaparse 5.7.2
 
 - License: MIT
 - Author: Matthew Holt
@@ -5737,7 +5777,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 ```
 
-### pkce-challenge 5.0.1
+### pkce-challenge 5.0.2
 
 - License: MIT
 - Author: crouchcd
@@ -5798,7 +5838,7 @@ TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE
 SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 ```
 
-### qs 6.17.1
+### qs 6.17.2
 
 - License: BSD-3-Clause
 - Homepage: https://github.com/ljharb/qs
@@ -6462,7 +6502,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 ```
 
-### router 2.2.0
+### router 2.3.0
 
 - License: MIT
 - Author: Douglas Christopher Wilson
@@ -6828,7 +6868,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 ```
 
-### style-mod 4.1.4
+### style-mod 4.1.4, 4.1.5
 
 - License: MIT
 - Author: Marijn Haverbeke
@@ -7241,7 +7281,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### zustand 5.1.0
+### zustand 5.1.1
 
 - License: MIT
 - Author: Paul Henschel
