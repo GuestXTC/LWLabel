@@ -8,7 +8,7 @@ drifts from the locked dependencies.
 
 ## Overview
 
-- MIT License (451)
+- MIT License (437)
 - Unicode License v3 (19)
 - Apache License 2.0 (8)
 - BSD 3-Clause "New" or "Revised" License (6)
@@ -24,7 +24,7 @@ drifts from the locked dependencies.
 
 Used by:
 
-- [target-lexicon 0.12.16](https://github.com/bytecodealliance/target-lexicon)
+- [target-lexicon 0.13.5](https://github.com/bytecodealliance/target-lexicon)
 ````
 
                                  Apache License
@@ -674,7 +674,7 @@ limitations under the License.
 Used by:
 
 - [dpi 0.1.2](https://github.com/rust-windowing/winit)
-- [tao 0.37.1](https://github.com/tauri-apps/tao)
+- [tao 0.38.0](https://github.com/tauri-apps/tao)
 ````
 Apache License
                            Version 2.0, January 2004
@@ -1405,8 +1405,8 @@ Used by:
 - [core-foundation 0.9.4](https://github.com/servo/core-foundation-rs)
 - [core-graphics-types 0.2.0](https://github.com/servo/core-foundation-rs)
 - [core-graphics 0.25.0](https://github.com/servo/core-foundation-rs)
-- [string_cache 0.9.0](https://github.com/servo/string-cache)
-- [string_cache_codegen 0.6.1](https://github.com/servo/string-cache)
+- [string_cache 0.11.0](https://github.com/servo/string-cache)
+- [string_cache_codegen 0.11.2](https://github.com/servo/string-cache)
 ````
 Copyright (c) 2012-2013 Mozilla Foundation
 
@@ -1547,9 +1547,8 @@ Used by:
 - [futures-timer 3.0.4](https://github.com/async-rs/futures-timer)
 - [jobserver 0.1.36](https://github.com/rust-lang/jobserver-rs)
 - [openssl-probe 0.2.1](https://github.com/rustls/openssl-probe)
-- [pkg-config 0.3.33](https://github.com/rust-lang/pkg-config-rs)
+- [pkg-config 0.3.34](https://github.com/rust-lang/pkg-config-rs)
 - [socket2 0.6.4](https://github.com/rust-lang/socket2)
-- [toml_datetime 0.6.3](https://github.com/toml-rs/toml)
 ````
 Copyright (c) 2014 Alex Crichton
 
@@ -1583,7 +1582,7 @@ DEALINGS IN THE SOFTWARE.
 
 Used by:
 
-- [mio 1.2.1](https://github.com/tokio-rs/mio)
+- [mio 1.2.6](https://github.com/tokio-rs/mio)
 ````
 Copyright (c) 2014 Carl Lerche and other MIO contributors
 
@@ -1674,7 +1673,6 @@ THE SOFTWARE.
 
 Used by:
 
-- [bitflags 1.3.2](https://github.com/bitflags/bitflags)
 - [bitflags 2.13.0](https://github.com/bitflags/bitflags)
 - [glob 0.3.3](https://github.com/rust-lang/glob)
 - [log 0.4.33](https://github.com/rust-lang/log)
@@ -1750,9 +1748,9 @@ DEALINGS IN THE SOFTWARE.
 
 Used by:
 
-- [html5ever 0.39.0](https://github.com/servo/html5ever)
-- [markup5ever 0.39.0](https://github.com/servo/html5ever)
-- [web_atoms 0.2.5](https://github.com/servo/html5ever)
+- [html5ever 0.40.1](https://github.com/servo/html5ever)
+- [markup5ever 0.40.0](https://github.com/servo/html5ever)
+- [web_atoms 0.3.0](https://github.com/servo/html5ever)
 ````
 Copyright (c) 2014 The html5ever Project Developers
 
@@ -2098,7 +2096,6 @@ DEALINGS IN THE SOFTWARE.
 
 Used by:
 
-- [heck 0.4.1](https://github.com/withoutboats/heck)
 - [heck 0.5.0](https://github.com/withoutboats/heck)
 - [unicode-bidi 0.3.18](https://github.com/servo/unicode-bidi)
 - [unicode-normalization 0.1.25](https://github.com/unicode-rs/unicode-normalization)
@@ -2280,13 +2277,13 @@ THE SOFTWARE.
 Used by:
 
 - [futures-channel 0.3.32](https://github.com/rust-lang/futures-rs)
-- [futures-core 0.3.32](https://github.com/rust-lang/futures-rs)
+- [futures-core 0.3.34](https://github.com/rust-lang/futures-rs)
 - [futures-executor 0.3.32](https://github.com/rust-lang/futures-rs)
-- [futures-io 0.3.32](https://github.com/rust-lang/futures-rs)
-- [futures-macro 0.3.32](https://github.com/rust-lang/futures-rs)
-- [futures-sink 0.3.32](https://github.com/rust-lang/futures-rs)
-- [futures-task 0.3.32](https://github.com/rust-lang/futures-rs)
-- [futures-util 0.3.32](https://github.com/rust-lang/futures-rs)
+- [futures-io 0.3.34](https://github.com/rust-lang/futures-rs)
+- [futures-macro 0.3.34](https://github.com/rust-lang/futures-rs)
+- [futures-sink 0.3.34](https://github.com/rust-lang/futures-rs)
+- [futures-task 0.3.34](https://github.com/rust-lang/futures-rs)
+- [futures-util 0.3.34](https://github.com/rust-lang/futures-rs)
 ````
 Copyright (c) 2016 Alex Crichton
 Copyright (c) 2017 The Tokio Authors
@@ -2391,7 +2388,7 @@ DEALINGS IN THE SOFTWARE.
 
 Used by:
 
-- [webkit2gtk-sys 2.0.2](https://github.com/tauri-apps/webkit2gtk-rs)
+- [webkit2gtk-sys 3.1.0](https://github.com/tauri-apps/webkit2gtk-rs)
 ````
 Copyright (c) 2016 Boucher, Antoni <bouanto@zoho.com>
 
@@ -2418,7 +2415,7 @@ CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 Used by:
 
-- [webkit2gtk 2.0.2](https://github.com/tauri-apps/webkit2gtk-rs)
+- [webkit2gtk 3.1.0](https://github.com/tauri-apps/webkit2gtk-rs)
 ````
 Copyright (c) 2016 Boucher, Antoni <bouanto@zoho.com>
 Copyright (c) 2017-2021, The Gtk-rs Project Developers.
@@ -3752,7 +3749,7 @@ DEALINGS IN THE SOFTWARE.
 
 Used by:
 
-- [cfg-expr 0.15.8](https://github.com/EmbarkStudios/cfg-expr)
+- [cfg-expr 0.20.11](https://github.com/EmbarkStudios/cfg-expr)
 ````
 Copyright (c) 2019 Embark Studios
 
@@ -4364,8 +4361,8 @@ SOFTWARE.
 
 Used by:
 
-- [bit-set 0.8.0](https://github.com/contain-rs/bit-set)
-- [bit-vec 0.8.0](https://github.com/contain-rs/bit-vec)
+- [bit-set 0.11.1](https://github.com/contain-rs/bit-vec)
+- [bit-vec 0.10.2](https://github.com/contain-rs/bit-vec)
 ````
 Copyright (c) 2023 The Rust Project Developers
 
@@ -4658,13 +4655,9 @@ DEALINGS IN THE SOFTWARE.
 
 Used by:
 
-- [serde_spanned 0.6.9](https://github.com/toml-rs/toml)
 - [serde_spanned 1.1.1](https://github.com/toml-rs/toml)
-- [toml 0.8.2](https://github.com/toml-rs/toml)
 - [toml 1.1.2+spec-1.1.0](https://github.com/toml-rs/toml)
 - [toml_datetime 1.1.1+spec-1.1.0](https://github.com/toml-rs/toml)
-- [toml_edit 0.19.15](https://github.com/toml-rs/toml)
-- [toml_edit 0.20.2](https://github.com/toml-rs/toml)
 - [toml_edit 0.25.12+spec-1.1.0](https://github.com/toml-rs/toml)
 - [toml_parser 1.1.2+spec-1.1.0](https://github.com/toml-rs/toml)
 - [toml_writer 1.1.1+spec-1.1.0](https://github.com/toml-rs/toml)
@@ -4753,7 +4746,7 @@ SOFTWARE.
 
 Used by:
 
-- [libc 0.2.191](https://github.com/rust-lang/libc)
+- [libc 0.2.192](https://github.com/rust-lang/libc)
 ````
 Copyright (c) The Rust Project Developers
 
@@ -4922,35 +4915,6 @@ DEALINGS IN THE SOFTWARE.
 
 Used by:
 
-- [softbuffer 0.4.8](https://github.com/rust-windowing/softbuffer)
-````
-Copyright 2022 Kirill Chibisov
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights to
-use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies
-of the Software, and to permit persons to whom the Software is furnished to do
-so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL
-THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
-
-
-````
-
-### MIT License
-
-Used by:
-
 - [codepage 0.1.2](https://github.com/hsivonen/codepage)
 - [encoding_rs 0.8.35](https://github.com/hsivonen/encoding_rs)
 - [utf8_iter 1.0.4](https://github.com/hsivonen/utf8_iter)
@@ -5047,13 +5011,13 @@ SOFTWARE.
 
 Used by:
 
-- [tauri-build 2.7.6](https://github.com/tauri-apps/tauri)
-- [tauri-codegen 2.7.6](https://github.com/tauri-apps/tauri)
-- [tauri-macros 2.7.6](https://github.com/tauri-apps/tauri)
-- [tauri-runtime-wry 2.12.5](https://github.com/tauri-apps/tauri)
-- [tauri-runtime 2.12.4](https://github.com/tauri-apps/tauri)
-- [tauri-utils 2.10.4](https://github.com/tauri-apps/tauri)
-- [tauri 2.12.7](https://github.com/tauri-apps/tauri)
+- [tauri-build 2.8.1](https://github.com/tauri-apps/tauri)
+- [tauri-codegen 2.8.1](https://github.com/tauri-apps/tauri)
+- [tauri-macros 2.8.1](https://github.com/tauri-apps/tauri)
+- [tauri-runtime-wry 2.14.0](https://github.com/tauri-apps/tauri)
+- [tauri-runtime 2.13.1](https://github.com/tauri-apps/tauri)
+- [tauri-utils 2.11.1](https://github.com/tauri-apps/tauri)
+- [tauri 2.13.1](https://github.com/tauri-apps/tauri)
 ````
 MIT License
 
@@ -5113,7 +5077,7 @@ SOFTWARE.
 
 Used by:
 
-- [json-patch 4.2.0](https://github.com/idubrov/json-patch)
+- [json-patch 5.0.0](https://github.com/idubrov/json-patch)
 ````
 MIT License
 
@@ -5478,37 +5442,6 @@ SOFTWARE.
 
 Used by:
 
-- [proc-macro-error-attr 1.0.4](https://gitlab.com/CreepySkeleton/proc-macro-error)
-- [proc-macro-error 1.0.4](https://gitlab.com/CreepySkeleton/proc-macro-error)
-````
-MIT License
-
-Copyright (c) 2019-2020 CreepySkeleton
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
-
-````
-
-### MIT License
-
-Used by:
-
 - [secrecy 0.10.3](https://github.com/iqlusioninc/crates/tree/main/secrecy)
 ````
 MIT License
@@ -5647,7 +5580,7 @@ SOFTWARE.
 
 Used by:
 
-- [wry 0.57.0](https://github.com/tauri-apps/wry)
+- [wry 0.58.2](https://github.com/tauri-apps/wry)
 ````
 MIT License
 
@@ -5786,7 +5719,7 @@ SOFTWARE.
 
 Used by:
 
-- [rfd 0.17.2](https://github.com/PolyMeilex/rfd)
+- [rfd 0.18.0](https://github.com/PolyMeilex/rfd)
 ````
 MIT License
 
@@ -5816,7 +5749,7 @@ SOFTWARE.
 
 Used by:
 
-- [jsonptr 0.7.1](https://github.com/chanced/jsonptr)
+- [jsonptr 0.8.2](https://github.com/chanced/jsonptr)
 ````
 MIT License
 
@@ -5846,7 +5779,7 @@ SOFTWARE.
 
 Used by:
 
-- [muda 0.20.0](https://github.com/tauri-apps/muda)
+- [muda 0.22.3](https://github.com/tauri-apps/muda)
 ````
 MIT License
 
@@ -5876,7 +5809,7 @@ SOFTWARE.
 
 Used by:
 
-- [dom_query 0.28.0](https://github.com/niklak/dom_query)
+- [dom_query 0.30.1](https://github.com/niklak/dom_query)
 ````
 MIT License
 
@@ -5984,23 +5917,23 @@ Used by:
 - [minisign-verify 0.3.0](https://github.com/jedisct1/rust-minisign-verify)
 - [objc2-app-kit 0.3.2](https://github.com/madsmtm/objc2)
 - [objc2-core-foundation 0.3.2](https://github.com/madsmtm/objc2)
-- [objc2-core-graphics 0.3.2](https://github.com/madsmtm/objc2)
 - [objc2-encode 4.1.0](https://github.com/madsmtm/objc2)
 - [objc2-exception-helper 0.1.1](https://github.com/madsmtm/objc2)
 - [objc2-foundation 0.3.2](https://github.com/madsmtm/objc2)
 - [objc2-osa-kit 0.3.2](https://github.com/madsmtm/objc2)
 - [objc2-quartz-core 0.3.2](https://github.com/madsmtm/objc2)
 - [objc2-system-configuration 0.3.2](https://github.com/madsmtm/objc2)
+- [objc2-uniform-type-identifiers 0.3.2](https://github.com/madsmtm/objc2)
 - [objc2-web-kit 0.3.2](https://github.com/madsmtm/objc2)
 - [objc2 0.6.4](https://github.com/madsmtm/objc2)
 - [siphasher 1.0.3](https://github.com/jedisct1/rust-siphash)
-- [tauri-plugin-dialog 2.8.4](https://github.com/tauri-apps/plugins-workspace)
-- [tauri-plugin-fs 2.7.1](https://github.com/tauri-apps/plugins-workspace)
+- [tauri-plugin-dialog 2.9.0](https://github.com/tauri-apps/plugins-workspace)
+- [tauri-plugin-fs 2.8.0](https://github.com/tauri-apps/plugins-workspace)
 - [tauri-plugin-opener 2.7.3](https://github.com/tauri-apps/plugins-workspace)
 - [tauri-plugin-process 2.4.0](https://github.com/tauri-apps/plugins-workspace)
 - [tauri-plugin-updater 2.14.1](https://github.com/tauri-apps/plugins-workspace)
 - [tauri-plugin-window-state 2.5.0](https://github.com/tauri-apps/plugins-workspace)
-- [tauri-plugin 2.7.2](https://github.com/tauri-apps/tauri)
+- [tauri-plugin 2.8.1](https://github.com/tauri-apps/tauri)
 - [tiberius-macros 0.1.0](https://github.com/tiberius-rs/tiberius)
 - [webview2-com-macros 0.8.1](https://github.com/wravery/webview2-rs)
 - [webview2-com-sys 0.39.1](https://github.com/wravery/webview2-rs)
@@ -6011,6 +5944,7 @@ Used by:
 - [windows-future 0.3.2](https://github.com/microsoft/windows-rs)
 - [windows-implement 0.60.2](https://github.com/microsoft/windows-rs)
 - [windows-interface 0.59.3](https://github.com/microsoft/windows-rs)
+- [windows-link 0.101.0](https://github.com/microsoft/windows-rs)
 - [windows-link 0.2.1](https://github.com/microsoft/windows-rs)
 - [windows-numerics 0.3.1](https://github.com/microsoft/windows-rs)
 - [windows-registry 0.6.1](https://github.com/microsoft/windows-rs)
@@ -6055,8 +5989,8 @@ USE OR OTHER DEALINGS IN THE SOFTWARE.
 Used by:
 
 - [tokio-stream 0.1.19](https://github.com/tokio-rs/tokio)
-- [tokio-util 0.7.18](https://github.com/tokio-rs/tokio)
-- [tokio 1.54.1](https://github.com/tokio-rs/tokio)
+- [tokio-util 0.7.20](https://github.com/tokio-rs/tokio)
+- [tokio 1.55.0](https://github.com/tokio-rs/tokio)
 ````
 MIT License
 
@@ -6257,8 +6191,8 @@ Used by:
 - [atomic-waker 1.1.2](https://github.com/smol-rs/atomic-waker)
 - [blocking 1.6.2](https://github.com/smol-rs/blocking)
 - [camino 1.2.4](https://github.com/camino-rs/camino)
-- [cargo-platform 0.1.9](https://github.com/rust-lang/cargo)
-- [cargo_metadata 0.19.2](https://github.com/oli-obk/cargo_metadata)
+- [cargo-platform 0.3.5](https://github.com/rust-lang/cargo)
+- [cargo_metadata 0.23.1](https://github.com/oli-obk/cargo_metadata)
 - [concurrent-queue 2.5.0](https://github.com/smol-rs/concurrent-queue)
 - [displaydoc 0.2.6](https://github.com/yaahc/displaydoc)
 - [dtoa 1.0.11](https://github.com/dtolnay/dtoa)
@@ -6273,15 +6207,13 @@ Used by:
 - [futures-lite 2.6.1](https://github.com/smol-rs/futures-lite)
 - [itoa 1.0.18](https://github.com/dtolnay/itoa)
 - [linux-raw-sys 0.12.1](https://github.com/sunfishcode/linux-raw-sys)
-- [nusb 0.2.9](https://github.com/kevinmehall/nusb)
+- [nusb 0.2.10](https://github.com/kevinmehall/nusb)
 - [once_cell 1.21.4](https://github.com/matklad/once_cell)
 - [ordered-stream 0.2.0](https://github.com/danieldg/ordered-stream)
 - [parking 2.2.1](https://github.com/smol-rs/parking)
 - [pin-project-lite 0.2.19](https://github.com/taiki-e/pin-project-lite)
 - [piper 0.2.5](https://github.com/smol-rs/piper)
 - [polling 3.11.0](https://github.com/smol-rs/polling)
-- [proc-macro-crate 1.3.1](https://github.com/bkchr/proc-macro-crate)
-- [proc-macro-crate 2.0.2](https://github.com/bkchr/proc-macro-crate)
 - [proc-macro-crate 3.5.0](https://github.com/bkchr/proc-macro-crate)
 - [proc-macro2 1.0.106](https://github.com/dtolnay/proc-macro2)
 - [quote 1.0.46](https://github.com/dtolnay/quote)
@@ -6295,15 +6227,13 @@ Used by:
 - [serde_derive_internals 0.29.1](https://github.com/serde-rs/serde)
 - [serde_json 1.0.157](https://github.com/serde-rs/json)
 - [serde_repr 0.1.20](https://github.com/dtolnay/serde-repr)
-- [servo_arc 0.4.3](https://github.com/servo/stylo)
-- [syn 1.0.109](https://github.com/dtolnay/syn)
+- [servo_arc 0.5.0](https://github.com/servo/stylo)
 - [syn 2.0.118](https://github.com/dtolnay/syn)
 - [syn 3.0.3](https://github.com/dtolnay/syn)
-- [system-deps 6.2.2](https://github.com/gdesmott/system-deps)
-- [thiserror-impl 1.0.69](https://github.com/dtolnay/thiserror)
-- [thiserror-impl 2.0.21](https://github.com/dtolnay/thiserror)
-- [thiserror 1.0.69](https://github.com/dtolnay/thiserror)
-- [thiserror 2.0.21](https://github.com/dtolnay/thiserror)
+- [system-deps 7.0.8](https://github.com/gdesmott/system-deps)
+- [system-deps 9.0.1](https://github.com/gdesmott/system-deps)
+- [thiserror-impl 2.0.24](https://github.com/dtolnay/thiserror)
+- [thiserror 2.0.24](https://github.com/dtolnay/thiserror)
 - [typed-path 0.13.0](https://github.com/chipsenkbeil/typed-path)
 - [typeid 1.0.3](https://github.com/dtolnay/typeid)
 - [unicode-ident 1.0.24](https://github.com/dtolnay/unicode-ident)
@@ -6374,7 +6304,6 @@ DEALINGS IN THE SOFTWARE.
 
 Used by:
 
-- [winnow 0.5.40](https://github.com/winnow-rs/winnow)
 - [winnow 1.0.3](https://github.com/winnow-rs/winnow)
 ````
 Permission is hereby granted, free of charge, to any person obtaining
@@ -6402,28 +6331,28 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 Used by:
 
-- [atk-sys 0.18.2](https://github.com/gtk-rs/gtk3-rs)
-- [atk 0.18.2](https://github.com/gtk-rs/gtk3-rs)
-- [cairo-rs 0.18.5](https://github.com/gtk-rs/gtk-rs-core)
-- [cairo-sys-rs 0.18.2](https://github.com/gtk-rs/gtk-rs-core)
-- [gdk-pixbuf-sys 0.18.0](https://github.com/gtk-rs/gtk-rs-core)
-- [gdk-pixbuf 0.18.5](https://github.com/gtk-rs/gtk-rs-core)
-- [gdk-sys 0.18.2](https://github.com/gtk-rs/gtk3-rs)
-- [gdk 0.18.2](https://github.com/gtk-rs/gtk3-rs)
-- [gdkwayland-sys 0.18.2](https://github.com/gtk-rs/gtk3-rs)
-- [gdkx11-sys 0.18.2](https://github.com/gtk-rs/gtk3-rs)
-- [gdkx11 0.18.2](https://github.com/gtk-rs/gtk3-rs)
-- [gio-sys 0.18.1](https://github.com/gtk-rs/gtk-rs-core)
-- [gio 0.18.4](https://github.com/gtk-rs/gtk-rs-core)
-- [glib-macros 0.18.5](https://github.com/gtk-rs/gtk-rs-core)
-- [glib-sys 0.18.1](https://github.com/gtk-rs/gtk-rs-core)
-- [glib 0.18.5](https://github.com/gtk-rs/gtk-rs-core)
-- [gobject-sys 0.18.0](https://github.com/gtk-rs/gtk-rs-core)
-- [gtk-sys 0.18.2](https://github.com/gtk-rs/gtk3-rs)
-- [gtk3-macros 0.18.2](https://github.com/gtk-rs/gtk3-rs)
-- [gtk 0.18.2](https://github.com/gtk-rs/gtk3-rs)
-- [pango-sys 0.18.0](https://github.com/gtk-rs/gtk-rs-core)
-- [pango 0.18.3](https://github.com/gtk-rs/gtk-rs-core)
+- [atk-sys 0.19.0](https://github.com/gtk-rs/gtk3-rs)
+- [atk 0.19.0](https://github.com/gtk-rs/gtk3-rs)
+- [cairo-rs 0.22.11](https://github.com/gtk-rs/gtk-rs-core)
+- [cairo-sys-rs 0.22.9](https://github.com/gtk-rs/gtk-rs-core)
+- [gdk-pixbuf-sys 0.22.9](https://github.com/gtk-rs/gtk-rs-core)
+- [gdk-pixbuf 0.22.11](https://github.com/gtk-rs/gtk-rs-core)
+- [gdk-sys 0.19.0](https://github.com/gtk-rs/gtk3-rs)
+- [gdk 0.19.0](https://github.com/gtk-rs/gtk3-rs)
+- [gdkwayland-sys 0.19.0](https://github.com/gtk-rs/gtk3-rs)
+- [gdkx11-sys 0.19.0](https://github.com/gtk-rs/gtk3-rs)
+- [gdkx11 0.19.0](https://github.com/gtk-rs/gtk3-rs)
+- [gio-sys 0.22.11](https://github.com/gtk-rs/gtk-rs-core)
+- [gio 0.22.11](https://github.com/gtk-rs/gtk-rs-core)
+- [glib-macros 0.22.11](https://github.com/gtk-rs/gtk-rs-core)
+- [glib-sys 0.22.11](https://github.com/gtk-rs/gtk-rs-core)
+- [glib 0.22.11](https://github.com/gtk-rs/gtk-rs-core)
+- [gobject-sys 0.22.9](https://github.com/gtk-rs/gtk-rs-core)
+- [gtk-sys 0.19.0](https://github.com/gtk-rs/gtk3-rs)
+- [gtk3-macros 0.19.0](https://github.com/gtk-rs/gtk3-rs)
+- [gtk 0.19.0](https://github.com/gtk-rs/gtk3-rs)
+- [pango-sys 0.22.11](https://github.com/gtk-rs/gtk-rs-core)
+- [pango 0.22.9](https://github.com/gtk-rs/gtk-rs-core)
 ````
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
@@ -6477,9 +6406,9 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
 
 Used by:
 
-- [javascriptcore-rs-sys 1.1.1](https://github.com/tauri-apps/javascriptcore-rs)
-- [soup3-sys 0.5.0](https://gitlab.gnome.org/World/Rust/soup3-rs)
-- [soup3 0.5.0](https://gitlab.gnome.org/World/Rust/soup3-rs)
+- [javascriptcore-rs-sys 2.1.0](https://github.com/tauri-apps/javascriptcore-rs)
+- [soup3-sys 0.9.0](https://gitlab.gnome.org/World/Rust/soup3-rs)
+- [soup3 0.9.0](https://gitlab.gnome.org/World/Rust/soup3-rs)
 ````
 The MIT License (MIT)
 
@@ -6510,7 +6439,7 @@ SOFTWARE.
 
 Used by:
 
-- [javascriptcore-rs 1.1.2](https://github.com/tauri-apps/javascriptcore-rs)
+- [javascriptcore-rs 2.1.0](https://github.com/tauri-apps/javascriptcore-rs)
 ````
 The MIT License (MIT)
 
@@ -6571,7 +6500,7 @@ SOFTWARE.
 
 Used by:
 
-- [zip 9.8.1](https://github.com/zip-rs/zip2)
+- [zip 9.10.1](https://github.com/zip-rs/zip2)
 ````
 The MIT License (MIT)
 
@@ -6631,11 +6560,11 @@ SOFTWARE.
 
 Used by:
 
-- [phf 0.13.1](https://github.com/rust-phf/rust-phf)
-- [phf_codegen 0.13.1](https://github.com/rust-phf/rust-phf)
-- [phf_generator 0.13.1](https://github.com/rust-phf/rust-phf)
-- [phf_macros 0.13.1](https://github.com/rust-phf/rust-phf)
-- [phf_shared 0.13.1](https://github.com/rust-phf/rust-phf)
+- [phf 0.14.0](https://github.com/rust-phf/rust-phf)
+- [phf_codegen 0.14.0](https://github.com/rust-phf/rust-phf)
+- [phf_generator 0.14.0](https://github.com/rust-phf/rust-phf)
+- [phf_macros 0.14.0](https://github.com/rust-phf/rust-phf)
+- [phf_shared 0.14.0](https://github.com/rust-phf/rust-phf)
 ````
 The MIT License (MIT)
 
@@ -7107,7 +7036,7 @@ SOFTWARE.
 
 Used by:
 
-- [tauri-winres 0.3.6](https://github.com/tauri-apps/winres)
+- [tauri-winres 0.3.7](https://github.com/tauri-apps/winres)
 ````
 The MIT License (MIT)
 
@@ -7762,7 +7691,7 @@ Exhibit B - "Incompatible With Secondary Licenses" Notice
 Used by:
 
 - [cssparser-macros 0.7.1](https://github.com/servo/rust-cssparser)
-- [cssparser 0.37.0](https://github.com/servo/rust-cssparser)
+- [cssparser 0.38.0](https://github.com/servo/rust-cssparser)
 ````
 Mozilla Public License Version 2.0
 ==================================
@@ -8145,7 +8074,7 @@ Exhibit B - "Incompatible With Secondary Licenses" Notice
 Used by:
 
 - [option-ext 0.2.0](https://github.com/soc/option-ext.git)
-- [selectors 0.38.0](https://github.com/servo/stylo)
+- [selectors 0.41.0](https://github.com/servo/stylo)
 ````
 Mozilla Public License Version 2.0
 ==================================
