@@ -1,5 +1,5 @@
 import type { LabelObject } from "../types/Group";
-import { isExpressionVariable, type Variable } from "../types/Variable";
+import { isComputedVariable, type Variable } from "../types/Variable";
 import { EMPTY_TEXT_SOURCES, expandTextSourcesInObjects, textSourcesOf, type TextSources } from "./textSource";
 import { makeVariableValueOf } from "./variableFormula";
 import { textSourceLookup, type ClockResolveCtx, type CtrlParity } from "./markerResolve";
@@ -38,7 +38,7 @@ export function withExpressionDefaults<V extends Variable>(
   now: Date = new Date(),
 ): readonly V[] {
   const needsValue = (v: V): boolean =>
-    isExpressionVariable(v) || (v.transforms !== undefined && v.transforms.length > 0);
+    isComputedVariable(v) || (v.transforms !== undefined && v.transforms.length > 0);
   if (!variables.some(needsValue)) return variables;
   const valueOf = makeExportValueOf(variables, (v) => v.defaultValue, sources, now);
   return variables.map((v) => (needsValue(v) ? { ...v, defaultValue: valueOf(v.name) ?? v.defaultValue } : v));

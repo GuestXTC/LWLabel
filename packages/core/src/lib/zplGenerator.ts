@@ -27,7 +27,7 @@ import { formatLabelMetaComment, labelMetaOf } from './zplLabelMeta';
 import { designAsPageLabel, jmDensityOf } from '../types/LabelConfig';
 import type { ClockOffset, CustomFontMapping, JmDensity, LabelConfig, PageLabel } from '../types/LabelConfig';
 import type { ZplEmitContext } from '../types/ZplEmit';
-import { baseVariableOf, isExpressionVariable, labelIndexOf, type DesignVariable, type PrintedVariable, type Variable } from '../types/Variable';
+import { baseVariableOf, isComputedVariable, labelIndexOf, type DesignVariable, type PrintedVariable, type Variable } from '../types/Variable';
 import { applyTransforms } from './transforms';
 import { expandTextSourcesInObjects, textSourcesOf, type TextSources } from './textSource';
 import { makeExportValueOf, normalizeExportRow, withExpressionDefaults } from './textSourceExport';
@@ -1050,7 +1050,7 @@ function planRecalls(
   const entries: RecallEntry[] = [];
   for (const v of variables) {
     const colIdx = boundColumnIndex(v, dataset, columnMapping);
-    const expr = isExpressionVariable(v);
+    const expr = isComputedVariable(v);
     // An expression variable has no column of its own: every row supplies a
     // computed value instead, so it stays a bare slot in the stored format.
     if (colIdx === -1 && !recallOnly && !expr) continue;

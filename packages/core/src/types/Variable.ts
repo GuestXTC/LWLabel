@@ -12,6 +12,18 @@ export const FN_NUMBER_MAX = 99;
 /** The last slot ^FN takes, spec p.200. */
 const FN_SOURCE_MAX = 9999;
 
+export const compositeSegmentSchema = z.union([
+  z.object({ kind: z.literal("literal"), text: z.string() }),
+  z.object({
+    kind: z.literal("variable"),
+    variableName: z.string(),
+    transforms: z.array(transformStepSchema).optional(),
+  }),
+]);
+
+/** Persisted pieces of a multi-substring template (`value = piece + …`). */
+export type CompositeSegment = z.infer<typeof compositeSegmentSchema>;
+
 export const variableSchema = z.object({
   id: z.string(),
   name: z.string(),
@@ -27,6 +39,9 @@ export const variableSchema = z.object({
   formula: z.string().optional(),
   /** Ordered post-processing applied to the final printed value. */
   transforms: z.array(transformStepSchema).optional(),
+  /** Multi-piece template: literals + variable pieces, each with its own
+   *  optional transforms. Evaluated directly in preview, export and ZPL. */
+  compositeSegments: z.array(compositeSegmentSchema).optional(),
   /** Declarative checks evaluated before printing; errors block the job. */
   validationRules: z.array(fieldRuleSchema).optional(),
 });
@@ -36,6 +51,15 @@ export type Variable = z.infer<typeof variableSchema>;
 /** Whether the variable prints a computed value; absent kind means `value`. */
 export const isExpressionVariable = (v: Pick<Variable, "kind" | "formula">): boolean =>
   v.kind === "expr" && (v.formula ?? "").trim() !== "";
+
+/** Whether the variable is a multi-piece composite template. */
+export const isCompositeVariable = (v: Pick<Variable, "compositeSegments">): boolean =>
+  (v.compositeSegments?.length ?? 0) > 0;
+
+/** Whether the variable's printed value is computed in software (formula or
+ *  composite template) and therefore needs export-side evaluation. */
+export const isComputedVariable = (v: Pick<Variable, "kind" | "formula" | "compositeSegments">): boolean =>
+  isExpressionVariable(v) || isCompositeVariable(v);
 
 /** A variable as a print holds it, with its source on a row of separate labels. */
 export type PrintedVariable = Variable & { source?: { variable: Variable; labelIndex: number } };

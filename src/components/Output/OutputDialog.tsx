@@ -45,6 +45,7 @@ import type { LocalChannel } from "../../lib/printChannel";
 import { PrintFormRuntimeStep } from "./PrintFormRuntimeStep";
 import { planImpositionRun, type ImpositionRequest } from "@lwlabel/core/lib/imposition";
 import { impositionStrings } from "../../locales/impositionStrings";
+import { ReprintDialog } from "./ReprintDialog";
 
 type SheetPreset = "a4p" | "a4l" | "a3p" | "letter" | "custom";
 const SHEET_PRESETS: Record<Exclude<SheetPreset, "custom">, { width: number; height: number }> = {
@@ -103,6 +104,7 @@ export function OutputDialog({ zpl, source, facts, onClose, onPrintImage, onPrin
   const [impose, setImpose] = useState(false);
   /** 手机打印三步：0 选打印方式 → 1 预览 → 2 份数与发送。桌面不读这个状态。 */
   const [mobileStep, setMobileStep] = useState<0 | 1 | 2>(0);
+  const [reprintOpen, setReprintOpen] = useState(false);
   const zhUi = locale.startsWith("zh");
   const flowText = zhUi
     ? { steps: ["打印方式", "预览", "确认并发送"], back: "上一步", next: "下一步" }
@@ -278,6 +280,7 @@ export function OutputDialog({ zpl, source, facts, onClose, onPrintImage, onPrin
 
   return (
     <>
+      {reprintOpen && <ReprintDialog onClose={() => setReprintOpen(false)} />}
       {preflightGate && (
         <PreflightDialog
           report={preflightGate.report}
@@ -305,13 +308,22 @@ export function OutputDialog({ zpl, source, facts, onClose, onPrintImage, onPrin
           <span id="output-title" className="text-[15px] font-semibold text-text">
             {source === "setupScript" ? loc.heading : loc.outputHeading}
           </span>
-          <button
-            onClick={onClose}
-            aria-label={t.app.close}
-            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-muted transition-colors hover:bg-surface-2 hover:text-text"
-          >
-            <XMarkIcon className="w-4 h-4" />
-          </button>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setReprintOpen(true)}
+              className="rounded-lg border border-border px-2.5 py-1 text-xs text-text hover:bg-surface-2"
+            >
+              {zhUi ? "重印" : "Reprint"}
+            </button>
+            <button
+              onClick={onClose}
+              aria-label={t.app.close}
+              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-muted transition-colors hover:bg-surface-2 hover:text-text"
+            >
+              <XMarkIcon className="w-4 h-4" />
+            </button>
+          </div>
         </div>
 
         {choosable && (

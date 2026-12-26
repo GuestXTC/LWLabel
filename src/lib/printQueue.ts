@@ -49,11 +49,14 @@ export const defaultPrintRunner: PrintRunner = (job) =>
 export interface PrintQueueOptions {
   /** Stop draining queued jobs after a failure until the operator resumes. */
   pauseOnFailure?: boolean;
+  /** Invoked after a queued job is confirmed sent (not after enqueue). */
+  onJobSent?: (job: PrintJob) => void;
 }
 
 export class PrintQueue {
   private readonly run: PrintRunner;
   private readonly pauseOnFailure: boolean;
+  private readonly onJobSent?: (job: PrintJob) => void;
   private jobs: readonly PrintJob[] = [];
   private listeners = new Set<() => void>();
   private sequence = 0;
@@ -63,6 +66,7 @@ export class PrintQueue {
   constructor(run: PrintRunner = defaultPrintRunner, options: PrintQueueOptions = {}) {
     this.run = run;
     this.pauseOnFailure = options.pauseOnFailure ?? false;
+    this.onJobSent = options.onJobSent;
   }
 
   /** `useSyncExternalStore` contract: same reference between changes. */
@@ -173,6 +177,11 @@ export class PrintQueue {
         }
         if (result.kind === 'sent') {
           this.patch(next.id, { status: 'done', finishedAt: Date.now() });
+          try {
+            this.onJobSent?.(next);
+          } catch {
+            /* history hook must never stall the queue */
+          }
         } else {
           this.patch(next.id, { status: 'failed', finishedAt: Date.now(), error: result.message });
           if (this.pauseOnFailure) {
@@ -192,4 +201,13 @@ export class PrintQueue {
 }
 
 /** The app's one queue; tests construct their own with a fake runner. */
-export const printQueue = new PrintQueue(defaultPrintRunner, { pauseOnFailure: true });
+export const printQueue = new PrintQueue(defaultPrintRunner, {
+  pauseOnFailure: true,
+  onJobSent: (job) => {
+    if (job.kind !== 'zpl' || typeof job.payload !== 'string') return;
+    // Lazy require avoids a module cycle: printSuccess reads store and serial helpers.
+    void import('./printSuccess').then(({ notePrintSuccess }) =>
+      notePrintSuccess({ payload: job.payload as string, printer: job.printer, channel: 'local', title: job.title }),
+    );
+  },
+});

@@ -27,6 +27,9 @@ export interface LabelConfigSlice {
   /** Patch the per-label config; undefined keys fall back to width/dpmm
    *  defaults at emit time. */
   setLabelConfig: (config: Partial<LabelConfig>) => void;
+  /** Record last printed serial values per serial field (persisted in the
+   *  template's `serialCounters`). Called after a successful print job. */
+  commitSerialCounters: (updates: Record<string, number>) => void;
   /** Clear every PER_LABEL_ZPL_FIELDS override back to unset (printer default). */
   resetPerLabelConfig: () => void;
   /** Empty document on the same media: the label meta trio and the printer profile stay.
@@ -82,6 +85,18 @@ export const createLabelConfigSlice: StateCreator<LabelState, [], [], LabelConfi
 
   setLabelConfig: (config) =>
     set((state) => (selectEditorFrozen(state) ? {} : labelConfigPatch(state, config))),
+
+  commitSerialCounters: (updates) =>
+    set((state) =>
+      Object.keys(updates).length === 0
+        ? {}
+        : {
+            label: {
+              ...state.label,
+              serialCounters: { ...(state.label.serialCounters ?? {}), ...updates },
+            },
+          },
+    ),
 
   resetPerLabelConfig: () =>
     get().setLabelConfig(

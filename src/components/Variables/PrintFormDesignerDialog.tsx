@@ -25,6 +25,24 @@ const TYPE_LABEL_KEYS: Record<PrintFormFieldType, keyof ReturnType<typeof printF
   scanner: 'typeScanner',
 };
 
+function parseLinkedOptions(text: string): Record<string, string[]> | undefined {
+  const out: Record<string, string[]> = {};
+  for (const line of text.split('\n')) {
+    const colon = line.indexOf(':');
+    if (colon <= 0) continue;
+    const key = line.slice(0, colon).trim();
+    if (!key) continue;
+    const values = line.slice(colon + 1).split('|').map((v) => v.trim()).filter(Boolean);
+    if (values.length > 0) out[key] = values;
+  }
+  return Object.keys(out).length > 0 ? out : undefined;
+}
+
+function formatLinkedOptions(map: Record<string, string[]> | undefined): string {
+  if (!map) return '';
+  return Object.entries(map).map(([k, v]) => `${k}: ${v.join(' | ')}`).join('\n');
+}
+
 export function PrintFormDesignerDialog({ onClose }: { onClose: () => void }) {
   const locale = useLabelStore((s) => s.locale);
   const t = printFormStrings(locale);
@@ -86,6 +104,9 @@ export function PrintFormDesignerDialog({ onClose }: { onClose: () => void }) {
             key={field.id}
             field={field}
             variableName={variableName.get(field.variableId) ?? '?'}
+            otherFields={fields
+              .filter((f) => f.id !== field.id)
+              .map((f) => ({ id: f.id, label: variableName.get(f.variableId) ?? '?' }))}
             t={t}
             isFirst={index === 0}
             isLast={index === fields.length - 1}
@@ -136,6 +157,7 @@ export function PrintFormDesignerDialog({ onClose }: { onClose: () => void }) {
 interface CardProps {
   field: PrintFormField;
   variableName: string;
+  otherFields: { id: string; label: string }[];
   t: ReturnType<typeof printFormStrings>;
   isFirst: boolean;
   isLast: boolean;
@@ -144,7 +166,7 @@ interface CardProps {
   onMove: (direction: 'up' | 'down') => void;
 }
 
-function FieldCard({ field, variableName, t, isFirst, isLast, onPatch, onRemove, onMove }: CardProps) {
+function FieldCard({ field, variableName, otherFields, t, isFirst, isLast, onPatch, onRemove, onMove }: CardProps) {
   const optionsText = field.options.join('\n');
   return (
     <div className="rounded-lg border border-border p-3 flex flex-col gap-2">
@@ -216,19 +238,75 @@ function FieldCard({ field, variableName, t, isFirst, isLast, onPatch, onRemove,
       )}
 
       {field.type === 'select' && (
+        <>
+          <label className="flex flex-col gap-1">
+            <span className="text-[10px] uppercase tracking-wider text-muted">{t.options}</span>
+            <textarea
+              className={`${inputCls} min-h-[72px] resize-y font-sans`}
+              value={optionsText}
+              onChange={(e) =>
+                onPatch({
+                  options: e.target.value.split('\n').map((line) => line.trim()).filter((line) => line !== ''),
+                })
+              }
+            />
+          </label>
+          {field.dependsOn && (
+            <label className="flex flex-col gap-1">
+              <span className="text-[10px] uppercase tracking-wider text-muted">{t.optionsByValue}</span>
+              <textarea
+                className={`${inputCls} min-h-[60px] resize-y font-sans`}
+                placeholder={t.optionsByValue}
+                value={formatLinkedOptions(field.optionsByValue)}
+                onChange={(e) => onPatch({ optionsByValue: parseLinkedOptions(e.target.value) })}
+              />
+              <span className="text-[10px] leading-snug text-muted">{t.optionsByValueHint}</span>
+            </label>
+          )}
+        </>
+      )}
+
+      <div className="grid grid-cols-2 gap-2">
         <label className="flex flex-col gap-1">
-          <span className="text-[10px] uppercase tracking-wider text-muted">{t.options}</span>
-          <textarea
-            className={`${inputCls} min-h-[72px] resize-y font-sans`}
-            value={optionsText}
-            onChange={(e) =>
+          <span className="text-[10px] uppercase tracking-wider text-muted">{t.dependsOn}</span>
+          <select
+            className={inputCls}
+            value={field.dependsOn ?? ''}
+            onChange={(e) => {
+              const value = e.target.value;
               onPatch({
-                options: e.target.value.split('\n').map((line) => line.trim()).filter((line) => line !== ''),
-              })
-            }
+                dependsOn: value === '' ? undefined : value,
+                ...(value === '' ? { showWhen: undefined, optionsByValue: undefined } : {}),
+              });
+            }}
+          >
+            <option value="">{t.dependsNone}</option>
+            {otherFields.map((other) => (
+              <option key={other.id} value={other.id}>{other.label}</option>
+            ))}
+          </select>
+        </label>
+        <label className="flex flex-col gap-1">
+          <span className="text-[10px] uppercase tracking-wider text-muted">{t.showWhen}</span>
+          <input
+            className={inputCls}
+            placeholder={t.showWhen}
+            disabled={!field.dependsOn}
+            value={field.showWhen ?? ''}
+            onChange={(e) => onPatch({ showWhen: e.target.value === '' ? undefined : e.target.value })}
           />
         </label>
-      )}
+      </div>
+
+      <label className="flex items-center gap-1.5">
+        <input
+          type="checkbox"
+          checked={field.clearAfterPrint === true}
+          onChange={(e) => onPatch({ clearAfterPrint: e.target.checked ? true : undefined })}
+          className="h-3.5 w-3.5 accent-indigo-500"
+        />
+        <span className="text-xs text-text">{t.clearAfterPrint}</span>
+      </label>
     </div>
   );
 }

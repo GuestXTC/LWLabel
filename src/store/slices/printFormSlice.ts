@@ -80,7 +80,9 @@ export const createPrintFormSlice: StateCreator<LabelState, [], [], PrintFormSli
       if (!moving || !displaced) return {};
       next[target] = moving;
       next[index] = displaced;
-      return { printForm: { fields: next } };
+      // Materialise explicit order so `orderedFormFields` and the designer's
+      // visual order always agree after a move.
+      return { printForm: { fields: next.map((f, i) => ({ ...f, order: i })) } };
     }),
 
   setRuntimeAnswers: (runtimeAnswers) => set({ runtimeAnswers }),

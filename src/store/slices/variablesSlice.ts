@@ -6,6 +6,7 @@ import {
   stripMarkerDelimiters,
   isUsableSlot,
   isRefusedPrompt,
+  isValidVariablePrompt,
   withPrompt,
   type Variable,
   type VariableInput,
@@ -15,6 +16,11 @@ import { dropPageOverlays } from '@lwlabel/core/lib/pageOverlay';
 import { removeVariables } from '@lwlabel/core/lib/variableRemoval';
 import { sanitisePrintForm } from '@lwlabel/core/lib/printForm';
 import { pruneConditionsInTree } from '@lwlabel/core/lib/printCondition';
+import {
+  switchFieldInputMode,
+  type FieldInputMode,
+  type SwitchInputOptions,
+} from '@lwlabel/core/lib/inputMode';
 import { selectEditorFrozen } from '../labelStore.selectors';
 import type { LabelState } from '../labelStore';
 
@@ -33,6 +39,10 @@ export interface VariablesSlice {
    *  through every `«oldName»` content marker; an fnNumber/default change drops
    *  page overlays so headers regenerate. */
   updateVariable: (id: string, changes: Partial<Omit<Variable, 'id'>>) => void;
+  /** Switch one variable between constant / manual / database input while
+   *  preserving id, name, transforms, validation rules and all references.
+   *  Switching to database with no column available is a no-op. */
+  setVariableInputMode: (id: string, mode: FieldInputMode, options?: SwitchInputOptions) => void;
   /** Delete a variable and unbind every field that referenced it
    *  across every page. */
   removeVariable: (id: string) => void;
@@ -133,10 +143,39 @@ export const createVariablesSlice: StateCreator<LabelState, [], [], VariablesSli
       // overlays (which bake the field) are stale just like a default edit.
       const formulaChanged =
         (patched.kind !== undefined && patched.kind !== existing.kind) ||
-        (patched.formula !== undefined && patched.formula !== existing.formula);
+        (patched.formula !== undefined && patched.formula !== existing.formula) ||
+        (patched.compositeSegments !== undefined &&
+          JSON.stringify(patched.compositeSegments) !== JSON.stringify(existing.compositeSegments));
       if (fnChanged || defChanged || formulaChanged) pages = dropPageOverlays(pages);
       if (pages !== state.pages) next.pages = pages;
       return next;
+    }),
+
+  setVariableInputMode: (id, mode, options) =>
+    set((state) => {
+      if (selectEditorFrozen(state)) return {};
+      const variable = state.variables.find((v) => v.id === id);
+      if (!variable) return {};
+      const headers = state.dataset?.headers ?? state.columnMapping?.headerSnapshot ?? [];
+      const column =
+        options?.column ??
+        state.columnMapping?.bindings[id] ??
+        headers.find((h) => h === variable.name) ??
+        headers[0];
+      if (mode === 'database' && (!column || column === '')) return {};
+      const manualPrompt =
+        options?.prompt ??
+        (isValidVariablePrompt(variable.name) ? variable.name : `field ${variable.fnNumber}`);
+      const switched = switchFieldInputMode(variable, state.columnMapping, mode, {
+        ...options,
+        ...(mode === 'database' ? { column } : {}),
+        ...(mode === 'manual' ? { prompt: manualPrompt } : {}),
+      });
+      if (!switched.changed) return {};
+      return {
+        variables: state.variables.map((v) => (v.id === id ? switched.variable : v)),
+        columnMapping: switched.columnMapping,
+      };
     }),
 
   setVariables: (variables) =>
