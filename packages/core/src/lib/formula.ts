@@ -243,6 +243,7 @@ import {
   weekdayNumber,
   type DateUnit,
 } from './dateEngine';
+import { isWorkday, parseHolidayList, rollToWorkday } from './workdayCalendar';
 
 const DATE_UNITS = new Set(['day', 'month', 'year', 'hour', 'minute', 'second']);
 const requireDate = (s: string, pattern?: string): Date => {
@@ -363,6 +364,22 @@ const FUNCS: Record<string, Fn> = {
   dayOfYear: { min: 1, max: 1, run: (a) => String(dayOfYear(requireDate(arg(a, 0)))) },
   weekOfYear: { min: 1, max: 1, run: (a) => String(isoWeek(requireDate(arg(a, 0)))) },
   dayOfWeek: { min: 1, max: 1, run: (a) => String(weekdayNumber(requireDate(arg(a, 0)))) },
+  /** Weekend/holiday rollover: workday("2026-10-01", "2026-10-01,2026-10-02", "forward", "yyyy-MM-dd"). */
+  workday: {
+    min: 1,
+    max: 4,
+    run: (a) => {
+      const d = requireDate(arg(a, 0));
+      const holidays = parseHolidayList(arg(a, 1));
+      const direction = arg(a, 2) === 'back' || arg(a, 2) === 'prev' ? 'back' : 'forward';
+      return formatDateValue(rollToWorkday(d, { holidays, direction }), arg(a, 3) || 'yyyy-MM-dd');
+    },
+  },
+  isWorkday: {
+    min: 1,
+    max: 2,
+    run: (a) => (isWorkday(requireDate(arg(a, 0)), { holidays: parseHolidayList(arg(a, 1)) }) ? '1' : ''),
+  },
 };
 
 function evalNode(node: Node, ctx: FormulaCtx): string {

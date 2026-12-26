@@ -501,6 +501,7 @@ const bg = {
     maxicodeModeMissingScm: 'Липсва съобщение на носителя',
     aztecEcLevelOutOfRange: 'Корекцията на грешки не се визуализира',
     unknownType: 'Неизвестен тип обект',
+    fieldRuleViolation: 'Validation rule failed',
   },
 
   printerSettings: {

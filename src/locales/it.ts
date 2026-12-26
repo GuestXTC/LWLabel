@@ -501,6 +501,7 @@ const it = {
     maxicodeModeMissingScm: 'Messaggio corriere mancante',
     aztecEcLevelOutOfRange: 'Correzione errori non visualizzabile in anteprima',
     unknownType: 'Tipo di oggetto sconosciuto',
+    fieldRuleViolation: 'Validation rule failed',
   },
 
   printerSettings: {

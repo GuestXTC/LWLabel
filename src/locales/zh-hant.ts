@@ -501,6 +501,7 @@ const zhHant = {
     maxicodeModeMissingScm: '缺少承運人訊息',
     aztecEcLevelOutOfRange: '糾錯不支援預覽',
     unknownType: '未知的物件類型',
+    fieldRuleViolation: '欄位校驗規則未通過',
   },
 
   printerSettings: {

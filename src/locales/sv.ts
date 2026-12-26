@@ -501,6 +501,7 @@ const sv = {
     maxicodeModeMissingScm: 'Transportörmeddelande saknas',
     aztecEcLevelOutOfRange: 'Felkorrigering kan inte förhandsgranskas',
     unknownType: 'Okänd objekttyp',
+    fieldRuleViolation: 'Validation rule failed',
   },
 
   printerSettings: {

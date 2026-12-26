@@ -501,6 +501,7 @@ const fi = {
     maxicodeModeMissingScm: 'Rahdinkuljettajan viesti puuttuu',
     aztecEcLevelOutOfRange: 'Virheenkorjaus ilman esikatselua',
     unknownType: 'Tuntematon objektityyppi',
+    fieldRuleViolation: 'Validation rule failed',
   },
 
   printerSettings: {

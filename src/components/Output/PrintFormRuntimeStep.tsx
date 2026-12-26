@@ -1,8 +1,12 @@
 import { useState } from 'react';
 import type { PrintFormDefinition, PrintFormField } from '@lwlabel/core/types/PrintForm';
 import {
+  answersAfterPrint,
+  fieldOptions,
   initialFormAnswers,
+  mergeRememberedAnswers,
   validateFormAnswers,
+  visibleFormFields,
   type FormAnswers,
 } from '@lwlabel/core/lib/printForm';
 import type { Variable } from '@lwlabel/core/types/Variable';
@@ -26,12 +30,22 @@ export function PrintFormRuntimeStep({ printForm, variables, onConfirmed }: Prop
   const locale = useLabelStore((s) => s.locale);
   const setRuntimeAnswers = useLabelStore((s) => s.setRuntimeAnswers);
   const t = printFormStrings(locale);
-  const [answers, setAnswers] = useState<FormAnswers>(() =>
-    initialFormAnswers(printForm, variables),
-  );
+  const memoryKey = `lwlabel.printForm.${printForm.fields.map((f) => `${f.id}:${f.variableId}`).join('|')}`;
+  const seedAnswers = initialFormAnswers(printForm, variables);
+  const [answers, setAnswers] = useState<FormAnswers>(() => {
+    try {
+      const raw = window.sessionStorage.getItem(memoryKey);
+      if (!raw) return seedAnswers;
+      const remembered = JSON.parse(raw) as FormAnswers;
+      return mergeRememberedAnswers(printForm, seedAnswers, remembered);
+    } catch {
+      return seedAnswers;
+    }
+  });
   const [errors, setErrors] = useState<Record<string, string>>({});
 
   const nameById = new Map(variables.map((v) => [v.id, v.name]));
+  const shownFields = visibleFormFields(printForm, answers);
 
   const setAnswer = (fieldId: string, value: string) => {
     setAnswers((prev) => ({ ...prev, [fieldId]: value }));
@@ -50,6 +64,16 @@ export function PrintFormRuntimeStep({ printForm, variables, onConfirmed }: Prop
       return;
     }
     setRuntimeAnswers(answers);
+    try {
+      // Fields marked clearAfterPrint return to their default on the next open;
+      // the rest keep the operator's last value.
+      window.sessionStorage.setItem(
+        memoryKey,
+        JSON.stringify(answersAfterPrint(printForm, answers, seedAnswers)),
+      );
+    } catch {
+      // Session storage is optional: without it the form still prints.
+    }
     onConfirmed();
   };
 
@@ -61,13 +85,14 @@ export function PrintFormRuntimeStep({ printForm, variables, onConfirmed }: Prop
           <p className="mt-1 text-[11px] text-muted">{t.runtimeHint}</p>
         </div>
         <div className="flex-1 min-h-0 overflow-y-auto px-5 py-4 flex flex-col gap-3.5">
-          {printForm.fields.map((field) => (
+          {shownFields.map((field) => (
             <RuntimeField
               key={field.id}
               field={field}
               label={nameById.get(field.variableId) ?? '?'}
               value={answers[field.id] ?? ''}
               error={errors[field.id] ? t.requiredError : undefined}
+              options={fieldOptions(field, answers)}
               t={t}
               onChange={(value) => setAnswer(field.id, value)}
             />
@@ -91,11 +116,13 @@ export interface FieldProps {
   label: string;
   value: string;
   error?: string;
+  /** Overrides `field.options` when a dependent select supplies linked values. */
+  options?: string[];
   t: ReturnType<typeof printFormStrings>;
   onChange: (value: string) => void;
 }
 
-export function RuntimeField({ field, label, value, error, t, onChange }: FieldProps) {
+export function RuntimeField({ field, label, value, error, options, t, onChange }: FieldProps) {
   if (field.type === 'checkbox') {
     return (
       <div className="flex flex-col gap-1">
@@ -119,7 +146,7 @@ export function RuntimeField({ field, label, value, error, t, onChange }: FieldP
         <span className="text-[11px] font-medium text-text">{label}</span>
         <select className={inputCls} value={value} onChange={(e) => onChange(e.target.value)}>
           <option value="">{t.pickVariable}</option>
-          {field.options.map((option) => (
+          {(options ?? field.options).map((option) => (
             <option key={option} value={option}>
               {option}
             </option>

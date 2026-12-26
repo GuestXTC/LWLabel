@@ -75,6 +75,9 @@ export const PREFLIGHT_SEVERITY = {
   // A leaf whose type isn't in the registry: it has no emitter, so it prints
   // nothing. Only reachable via an imported/foreign design file.
   unknownType: 'error',
+  // A variable's declarative validation rule failed for a value the job would
+  // print. Severity comes from the failing rule (error blocks, warning passes).
+  fieldRuleViolation: 'error',
 } satisfies Record<string, PreflightSeverity>;
 
 export type PreflightKind = keyof typeof PREFLIGHT_SEVERITY;

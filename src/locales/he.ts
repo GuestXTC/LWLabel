@@ -501,6 +501,7 @@ const he = {
     maxicodeModeMissingScm: 'חסרה הודעת מוביל',
     aztecEcLevelOutOfRange: 'תיקון שגיאות ללא תצוגה מקדימה',
     unknownType: 'סוג אובייקט לא ידוע',
+    fieldRuleViolation: 'Validation rule failed',
   },
 
   printerSettings: {

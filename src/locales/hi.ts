@@ -498,6 +498,7 @@ const hi = {
     maxicodeModeMissingScm: 'गुम वाहक संदेश',
     aztecEcLevelOutOfRange: 'त्रुटि सुधार पूर्वावलोकन योग्य नहीं है',
     unknownType: 'अज्ञात वस्तु प्रकार',
+    fieldRuleViolation: 'Validation rule failed',
   },
   printerSettings: {
     title: 'सेटिंग्स',

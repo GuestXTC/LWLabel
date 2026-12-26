@@ -501,6 +501,7 @@ const tr = {
     maxicodeModeMissingScm: 'Taşıyıcı mesajı eksik',
     aztecEcLevelOutOfRange: 'Hata düzeltme önizlenemiyor',
     unknownType: 'Bilinmeyen nesne türü',
+    fieldRuleViolation: 'Validation rule failed',
   },
 
   printerSettings: {

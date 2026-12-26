@@ -501,6 +501,7 @@ const zhHans = {
     maxicodeModeMissingScm: '缺少承运人消息',
     aztecEcLevelOutOfRange: '纠错不支持预览',
     unknownType: '未知的对象类型',
+    fieldRuleViolation: '字段校验规则未通过',
   },
 
   printerSettings: {

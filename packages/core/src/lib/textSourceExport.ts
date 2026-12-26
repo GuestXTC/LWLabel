@@ -29,16 +29,19 @@ export function makeExportValueOf<V extends Variable>(
   return makeVariableValueOf(variables, (v) => base(v as V), "preview", now, src);
 }
 
-/** Variables with each `expr` variable's default replaced by its computed value.
- *  Identity-preserving when there is no expression variable. */
+/** Variables with each `expr` variable's default replaced by its computed value
+ *  and each transformed variable's default replaced by its transformed value.
+ *  Identity-preserving when no variable needs export-side evaluation. */
 export function withExpressionDefaults<V extends Variable>(
   variables: readonly V[],
   sources: TextSources = EMPTY_TEXT_SOURCES,
   now: Date = new Date(),
 ): readonly V[] {
-  if (!variables.some(isExpressionVariable)) return variables;
+  const needsValue = (v: V): boolean =>
+    isExpressionVariable(v) || (v.transforms !== undefined && v.transforms.length > 0);
+  if (!variables.some(needsValue)) return variables;
   const valueOf = makeExportValueOf(variables, (v) => v.defaultValue, sources, now);
-  return variables.map((v) => (isExpressionVariable(v) ? { ...v, defaultValue: valueOf(v.name) ?? v.defaultValue } : v));
+  return variables.map((v) => (needsValue(v) ? { ...v, defaultValue: valueOf(v.name) ?? v.defaultValue } : v));
 }
 
 /** The row as ZPL emits it: text-source references inlined and expression

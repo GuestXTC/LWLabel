@@ -23,6 +23,7 @@ import { hasClockMarkers, pickClockChars } from "./fcTemplate";
 import { planCode128Fd, planHasLoss } from "./code128Plan";
 import { resolveControlMarkers } from "../types/controlKey";
 import { classifyField } from "./variableField";
+import { worstRuleSeverity, validateFieldValue } from "./fieldRules";
 import { isLoneMarker, recordsRead } from "../types/Variable";
 import { parseContent, typedContentIncompleteRows, typedContentMarkerFindings } from "./typedContent";
 import { getObjectStringContent, recordsReadBy, resolveForRow, variableSubstitutions } from "./variableBinding";
@@ -366,6 +367,54 @@ export function markerValueFindings(
       if ((embedsDead && armsFe(c)) || (clocksDead && hasClockMarkers(c))) {
         out.push(finding(leaf, "markerArmFailed"));
       }
+    }
+  }
+
+  // Variable validation rules: judge every value the job would print (all
+  // dataset records when bound, else the default) and attach the failure to
+  // the field that carries the marker, so the canvas outlines that field and
+  // the print gate can block on the same finding.
+  for (const leaf of leaves) {
+    const content = contentOf(leaf);
+    if (content === undefined || !hasTemplateMarkers(content)) continue;
+    for (const name of new Set(extractTemplateRefs(content))) {
+      const variable = byName.get(name);
+      if (!variable?.validationRules || variable.validationRules.length === 0) continue;
+      const rows =
+        deps.dataset && deps.columnMapping && deps.dataset.rows.length > 0
+          ? recordsReadBy([content], deps.variables, deps.dataset)
+          : [-1];
+      const details: string[] = [];
+      let severity: "error" | "warning" | null = null;
+      for (const rowIdx of rows) {
+        const value = resolveForRow(
+          `«${name}»`,
+          rowIdx,
+          deps.variables,
+          deps.dataset,
+          deps.columnMapping,
+          now,
+          deps.sources,
+        );
+        const violations = validateFieldValue(value, variable.validationRules);
+        if (violations.length === 0) continue;
+        const worst = worstRuleSeverity(violations);
+        if (worst === "error") severity = "error";
+        else if (severity === null) severity = "warning";
+        const at = rowIdx < 0 ? "默认值" : `第 ${rowIdx + 1} 行`;
+        for (const violation of violations) {
+          details.push(`${at}：${variable.name} = “${value}” ${violation.message}`);
+          if (details.length >= 4) break;
+        }
+        if (details.length >= 4) break;
+      }
+      if (severity === null || details.length === 0) continue;
+      out.push({
+        objectId: leaf.id,
+        kind: "fieldRuleViolation",
+        severity,
+        detail: details.join("；") + (details.length >= 4 ? "；…" : ""),
+      });
     }
   }
   return out;

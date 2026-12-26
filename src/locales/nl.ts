@@ -501,6 +501,7 @@ const nl = {
     maxicodeModeMissingScm: 'Vervoerdersbericht ontbreekt',
     aztecEcLevelOutOfRange: 'Foutcorrectie niet in voorbeeld beschikbaar',
     unknownType: 'Onbekend objecttype',
+    fieldRuleViolation: 'Validation rule failed',
   },
 
   printerSettings: {

@@ -501,6 +501,7 @@ const de = {
     maxicodeModeMissingScm: 'Trägernachricht fehlt',
     aztecEcLevelOutOfRange: 'Fehlerkorrektur nicht in Vorschau darstellbar',
     unknownType: 'Unbekannter Objekttyp',
+    fieldRuleViolation: 'Validation rule failed',
   },
 
   printerSettings: {

@@ -501,6 +501,7 @@ const ko = {
     maxicodeModeMissingScm: '운송업체 메시지 누락',
     aztecEcLevelOutOfRange: '오류 정정 미리보기 불가',
     unknownType: '알 수 없는 개체 유형',
+    fieldRuleViolation: 'Validation rule failed',
   },
 
   printerSettings: {

@@ -501,6 +501,7 @@ const ro = {
     maxicodeModeMissingScm: 'Lipsește mesajul transportatorului',
     aztecEcLevelOutOfRange: 'Corectarea erorilor nu poate fi previzualizată',
     unknownType: 'Tip de obiect necunoscut',
+    fieldRuleViolation: 'Validation rule failed',
   },
 
   printerSettings: {

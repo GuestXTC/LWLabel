@@ -2,6 +2,8 @@ import { z } from "zod";
 import type { MeasuredFootprint, ObjectBoundsCtx } from "@lwlabel/core/lib/objectBounds";
 import { validateEanUpc, type EanUpcType } from "@lwlabel/core/lib/eanUpcValidate";
 import { computePreflight } from "@lwlabel/core/lib/preflight";
+import { validateFieldValue, worstRuleSeverity } from "@lwlabel/core/lib/fieldRules";
+import { makeVariableValueOf } from "@lwlabel/core/lib/variableFormula";
 import type { LeafObject } from "@lwlabel/core/registry/leafObject";
 import type { LabelObject } from "@lwlabel/core/types/Group";
 import { designAsPageLabel, type LabelConfig } from "@lwlabel/core/types/LabelConfig";
@@ -48,7 +50,15 @@ export interface PreflightReport {
 export interface PreflightDesignFile {
   label?: { dpmm?: number; widthMm?: number; heightMm?: number; hostCommands?: readonly string[] };
   pages?: readonly { objects?: readonly unknown[]; hostCommands?: readonly string[] }[];
-  variables?: readonly { name?: string; defaultValue?: string }[];
+  variables?: readonly {
+    id?: string;
+    name?: string;
+    defaultValue?: string;
+    kind?: "value" | "expr";
+    formula?: string;
+    transforms?: Variable["transforms"];
+    validationRules?: Variable["validationRules"];
+  }[];
 }
 
 export interface PreflightPrinter {
@@ -228,6 +238,47 @@ function requiredFieldIssues(
   return out;
 }
 
+/** Declarative variable validation rules judged against the row about to
+ *  print. Formula and transform results are resolved the same way export does,
+ *  so a rule never sees an intermediate value. */
+function fieldRuleIssues(
+  file: PreflightDesignFile,
+  data: Readonly<Record<string, string>>,
+  leaves: readonly { leaf: LeafObject; pageIndex: number }[],
+): PreflightIssue[] {
+  const out: PreflightIssue[] = [];
+  const variables = (file.variables ?? []) as unknown as Variable[];
+  if (!variables.some((v) => v.validationRules && v.validationRules.length > 0)) return out;
+  const now = new Date();
+  const valueOf = makeVariableValueOf(
+    variables,
+    (variable) => data[variable.name] ?? variable.defaultValue ?? "",
+    "preview",
+    now,
+  );
+  for (const variable of variables) {
+    const name = variable.name;
+    const rules = variable.validationRules;
+    if (!name || !rules || rules.length === 0) continue;
+    const carrier = leaves.find(({ leaf }) => referencesVariable(leaf, name));
+    if (!carrier) continue;
+    const value = valueOf(name) ?? "";
+    const violations = validateFieldValue(value, rules);
+    const severity = worstRuleSeverity(violations);
+    if (severity === null) continue;
+    out.push({
+      rule: "other",
+      code: "fieldRuleViolation",
+      level: severity === "error" ? "error" : "warn",
+      message: `变量「${name}」校验规则未通过`,
+      objectId: carrier.leaf.id,
+      pageIndex: carrier.pageIndex,
+      detail: violations.map((v) => `${name} = “${value}” ${v.message}`).join("；"),
+    });
+  }
+  return out;
+}
+
 /** Template DPI vs device DPI. A whole multiple still resamples cleanly (a
  *  203-dpi design on a 406-dpi head prints identical dots), so only a
  *  non-integer ratio warrants the warning. */
@@ -343,6 +394,7 @@ export function runPreflight(request: PreflightRequest): PreflightReport {
   issues.push(...checkDigitIssues(pages, seen));
   if (request.data !== undefined) {
     issues.push(...requiredFieldIssues(file, request.data, pages));
+    issues.push(...fieldRuleIssues(file, request.data, pages));
   }
   const dpi = dpiIssue(file, request.printer);
   if (dpi) issues.push(dpi);

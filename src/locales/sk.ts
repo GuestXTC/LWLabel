@@ -501,6 +501,7 @@ const sk = {
     maxicodeModeMissingScm: 'Chýba správa prepravcu',
     aztecEcLevelOutOfRange: 'Oprava chýb bez náhľadu',
     unknownType: 'Neznámy typ objektu',
+    fieldRuleViolation: 'Validation rule failed',
   },
 
   printerSettings: {

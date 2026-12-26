@@ -498,6 +498,7 @@ const ru = {
     maxicodeModeMissingScm: 'Отсутствует сообщение оператора связи',
     aztecEcLevelOutOfRange: 'Исправление ошибок недоступно для предварительного просмотра',
     unknownType: 'Неизвестный тип объекта',
+    fieldRuleViolation: 'Validation rule failed',
   },
   printerSettings: {
     title: 'Настройки',

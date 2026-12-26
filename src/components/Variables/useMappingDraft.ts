@@ -15,6 +15,7 @@ import {
 import type { DatasetInput } from '@lwlabel/core/types/DataSource';
 import { decodeImportedText, parseCsvText } from '../../lib/csvImport';
 import { newId } from '@lwlabel/core/lib/ids';
+import { remapColumnMapping } from '@lwlabel/core/lib/fieldRemap';
 
 export interface DraftOptions {
   /** Stored as PapaParse delimiter string. '' means auto-detect. */
@@ -237,7 +238,9 @@ export function useMappingDraft(): MappingDraft {
     );
     const freeHeaders = virtualHeaders.filter((header) => !usedHeaders.has(header));
     const unbound = draftVariables.filter((variable) => !(variable.id in draftBindings));
-    const suggested = suggestColumnMapping(unbound, freeHeaders);
+    // One-click remap is allowed to try conservative fuzzy matches
+    // (customer ↔ Customer Name), while automatic first load stays exact-only.
+    const suggested = remapColumnMapping(unbound, freeHeaders).bindings;
     const count = Object.keys(suggested).length;
     if (count === 0) return 0;
     setDraftBindings((prev) => ({ ...prev, ...suggested }));

@@ -501,6 +501,7 @@ const en = {
     maxicodeModeMissingScm: 'Missing carrier message',
     aztecEcLevelOutOfRange: 'Error correction not previewable',
     unknownType: 'Unknown object type',
+    fieldRuleViolation: 'Validation rule failed',
   },
 
   printerSettings: {
