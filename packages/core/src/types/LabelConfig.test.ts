@@ -31,6 +31,8 @@ describe('LABEL_CONFIG_FIELDS derivations', () => {
         'rfidTagType', 'rfidPosition', 'rfidVoidLength', 'rfidRetries',
         'rfidErrorHandling', 'rfidVoidSpeed', 'rfidEpcBits', 'rfidEpcPartitions',
         'rfidReadPower', 'rfidWritePower', 'rfidWrite',
+        'rfidTagData', 'rfidAccessPassword', 'rfidKillPassword', 'rfidLock', 'rfidPrintOrder',
+        'rfidTidReadback', 'rfidBlankCheck', 'rfidKillAfterWrite', 'rfidAntenna',
       ]),
     );
   });
@@ -40,12 +42,13 @@ describe('LABEL_CONFIG_FIELDS derivations', () => {
       sorted([
         'printQuantity', 'pauseCount', 'replicates', 'overridePauseCount', 'cutAfterVoid',
         'slewDotRows', 'slewToHome', 'programmablePause', 'mapClear', 'jmDensity', 'rfidWrite',
+        'rfidTagData', 'rfidAccessPassword', 'rfidKillPassword', 'rfidLock', 'rfidPrintOrder', 'rfidTidReadback', 'rfidBlankCheck',
       ]),
     );
   });
 
   it('derives NON_EMITTING_CONFIG_FIELDS', () => {
-    expect(sorted(NON_EMITTING_CONFIG_FIELDS)).toEqual(['clockHolidays', 'clockRefreshPerLabel', 'clockRollWorkday', 'defaultStyles', 'labelsAcross', 'safeAreaMm', 'scripts', 'serialCounters']);
+    expect(sorted(NON_EMITTING_CONFIG_FIELDS)).toEqual(['clockHolidays', 'clockRefreshPerLabel', 'clockRollWorkday', 'defaultStyles', 'labelsAcross', 'rfidAntenna', 'rfidKillAfterWrite', 'safeAreaMm', 'scripts', 'serialCounters']);
   });
 
   it('derives the scaled field sets', () => {

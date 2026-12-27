@@ -419,6 +419,71 @@ export const labelConfigSchema = z.object({
       data: z.string().max(RFID_WRITE_DATA_MAX),
     })
     .optional(),
+  /** Structured GS1 EPC Tag Data Standard fields (P4-1). When present the
+   *  generator derives ^RB partitions and the 96/64-bit EPC hex itself. */
+  rfidTagData: z
+    .object({
+      scheme: z.enum(["sgtin-96", "sgtin-64", "sscc-96", "sgln-96", "grai-96", "giai-96"]),
+      filter: z.number().int().min(0).max(7).optional(),
+      companyPrefix: z.string().max(16).optional(),
+      companyPrefixIndex: z.number().int().min(0).max(16383).optional(),
+      gtin: z.string().max(20).optional(),
+      itemReference: z.string().max(12).optional(),
+      itemReferenceValue: z.number().int().min(0).max(1048575).optional(),
+      serial: z.string().max(32).optional(),
+      sscc: z.string().max(24).optional(),
+      extensionDigit: z.string().max(2).optional(),
+      serialReference: z.string().max(16).optional(),
+      gln: z.string().max(20).optional(),
+      locationReference: z.string().max(12).optional(),
+      extension: z.string().max(20).optional(),
+      grai: z.string().max(20).optional(),
+      assetType: z.string().max(12).optional(),
+      giai: z.string().max(32).optional(),
+      assetReference: z.string().max(24).optional(),
+    })
+    .optional(),
+  /** 32-bit Gen2 access password (8 hex digits). Written with ^RFW,H,P or
+   *  supplied to lock commands with ^RFS,H,P. */
+  rfidAccessPassword: z.string().regex(/^[0-9A-Fa-f]{8}$/).optional(),
+  /** 32-bit Gen2 kill password (8 hex digits). */
+  rfidKillPassword: z.string().regex(/^[0-9A-Fa-f]{8}$/).optional(),
+  /** ^RLM / ^RLB / ^RLP lock, unlock and permalock controls. */
+  rfidLock: z
+    .object({
+      kill: z.enum(["U", "L", "O", "P"]).optional(),
+      access: z.enum(["U", "L", "O", "P"]).optional(),
+      epc: z.enum(["U", "L", "O", "P"]).optional(),
+      user: z.enum(["U", "L", "O", "P"]).optional(),
+      permalockSections: z
+        .object({ start: z.number().int().min(0).max(255), count: z.number().int().min(1).max(255) })
+        .optional(),
+      permalockAll: z.boolean().optional(),
+    })
+    .optional(),
+  /** When the tag is encoded relative to the printed image: before the label
+   *  data (default), after the label data, or write then read TID to verify
+   *  before printing the remaining label. */
+  rfidPrintOrder: z.enum(["write-print", "print-write", "write-verify-print"]).optional(),
+  /** ^RU TID readback (makes #H/#F/#E/#S/#P/#Q available and returns the TID). */
+  rfidTidReadback: z.boolean().optional(),
+  /** Treat a blank/missing transponder as a hard stop; ^RS retries/error
+   *  handling and preflight cover the printer behaviour. */
+  rfidBlankCheck: z.boolean().optional(),
+  /** Intent to kill the tag after encoding. Link-OS printers can store the
+   *  kill password but cannot issue an air-interface Kill, so preflight
+   *  reports this as hardware-dependent. */
+  rfidKillAfterWrite: z.boolean().optional(),
+  /** Antenna/inlay placement guide for ^RS programming-position coaching. */
+  rfidAntenna: z
+    .object({
+      centerFromTopMm: z.number().min(0).max(1000),
+      widthMm: z.number().min(1).max(1000),
+      heightMm: z.number().min(1).max(1000),
+      toleranceMm: z.number().min(0).max(50).optional(),
+      port: z.number().int().min(1).max(4).optional(),
+    })
+    .optional(),
 });
 
 export type LabelConfig = z.infer<typeof labelConfigSchema>;
@@ -557,6 +622,15 @@ export const LABEL_CONFIG_FIELDS = {
   rfidReadPower: { scope: 'perLabel', emits: true, scales: 'never' },
   rfidWritePower: { scope: 'perLabel', emits: true, scales: 'never' },
   rfidWrite: { scope: 'perLabel', emits: true, scales: 'never', perFormat: true },
+  rfidTagData: { scope: 'perLabel', emits: true, scales: 'never', perFormat: true },
+  rfidAccessPassword: { scope: 'perLabel', emits: true, scales: 'never', perFormat: true },
+  rfidKillPassword: { scope: 'perLabel', emits: true, scales: 'never', perFormat: true },
+  rfidLock: { scope: 'perLabel', emits: true, scales: 'never', perFormat: true },
+  rfidPrintOrder: { scope: 'perLabel', emits: true, scales: 'never', perFormat: true },
+  rfidTidReadback: { scope: 'perLabel', emits: true, scales: 'never', perFormat: true },
+  rfidBlankCheck: { scope: 'perLabel', emits: true, scales: 'never', perFormat: true },
+  rfidKillAfterWrite: { scope: 'perLabel', emits: false, scales: 'never' },
+  rfidAntenna: { scope: 'perLabel', emits: false, scales: 'never' },
   // Persisted serial resume state (per serial field id); never emitted to ZPL.
   serialCounters: { scope: 'design', emits: false, scales: 'never' },
   // Sandboxed document scripts (onRecord/onProcess/onPostPrint): data hooks, never ZPL bytes.

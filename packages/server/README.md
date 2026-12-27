@@ -119,3 +119,7 @@ $env:LWLABEL_DESIGNER_DIR = "$PWD\dist"; $env:LWLABEL_TOKEN = "change-me"; pnpm 
 Behind a reverse proxy, do not buffer the answer of `POST /printers/{id}/query`. The route sets `X-Accel-Buffering: no`, which nginx follows. Other proxies need their own setting.
 
 The server sends the designer with a content security policy. The policy carries `frame-ancestors 'none'`, and the server sets `X-Frame-Options: DENY`. Set `Strict-Transport-Security` on the proxy that ends TLS.
+
+## Cluster, HA, backup and monitoring (P4-2)
+
+`schema_migrations v9` adds a multi-node print queue with lease-based failover, single-writer leases, multi-site template sync with an offline cache, checksummed JSON backup/restore, Prometheus/JSON metrics, alert rules with webhooks and log export. Optional tenant namespaces are selected with `X-LWLabel-Tenant`; set `LWLABEL_BACKUP_DIR` to persist backups. See [docs/cluster-ha.md](../../docs/cluster-ha.md) for the endpoint reference and the two-node failover drill.

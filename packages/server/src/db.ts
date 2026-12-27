@@ -271,6 +271,111 @@ CREATE INDEX auth_sessions_expires ON auth_sessions (expires_at);
 CREATE INDEX auth_sessions_actor ON auth_sessions (actor);
 `,
   },
+  {
+    version: 9,
+    sql: `
+CREATE TABLE cluster_nodes (
+  id             TEXT PRIMARY KEY,
+  name           TEXT,
+  base_url       TEXT,
+  role           TEXT NOT NULL DEFAULT 'worker',
+  status         TEXT NOT NULL DEFAULT 'online',
+  version        TEXT,
+  last_heartbeat TEXT NOT NULL,
+  lease_until    TEXT,
+  metadata       TEXT
+);
+CREATE INDEX cluster_nodes_lease ON cluster_nodes (lease_until);
+
+CREATE TABLE cluster_queue (
+  id            TEXT PRIMARY KEY,
+  tenant_id     TEXT NOT NULL DEFAULT 'default',
+  printer_id    TEXT NOT NULL,
+  channel       TEXT NOT NULL DEFAULT 'raw',
+  payload       TEXT NOT NULL,
+  payload_hash  TEXT NOT NULL,
+  copies        INTEGER NOT NULL DEFAULT 1,
+  template_id   TEXT,
+  template_ver  INTEGER,
+  operator      TEXT,
+  status        TEXT NOT NULL DEFAULT 'pending',
+  attempts      INTEGER NOT NULL DEFAULT 0,
+  max_attempts  INTEGER NOT NULL DEFAULT 3,
+  owner         TEXT,
+  lease_until   TEXT,
+  available_at  TEXT NOT NULL,
+  last_error    TEXT,
+  result        TEXT,
+  created_at    TEXT NOT NULL,
+  updated_at    TEXT NOT NULL,
+  finished_at   TEXT
+);
+CREATE INDEX cluster_queue_ready ON cluster_queue (status, available_at, created_at);
+CREATE INDEX cluster_queue_tenant ON cluster_queue (tenant_id, status, created_at);
+
+CREATE TABLE cluster_leases (
+  name       TEXT PRIMARY KEY,
+  owner      TEXT NOT NULL,
+  expires_at TEXT NOT NULL,
+  updated_at TEXT NOT NULL
+);
+
+CREATE TABLE site_sync_state (
+  tenant_id     TEXT NOT NULL DEFAULT 'default',
+  site_id       TEXT NOT NULL,
+  resource_type TEXT NOT NULL,
+  resource_id   TEXT NOT NULL,
+  version       INTEGER NOT NULL DEFAULT 0,
+  sha256        TEXT NOT NULL,
+  payload       TEXT NOT NULL,
+  deleted       INTEGER NOT NULL DEFAULT 0,
+  updated_at    TEXT NOT NULL,
+  PRIMARY KEY (tenant_id, site_id, resource_type, resource_id)
+);
+CREATE INDEX site_sync_site ON site_sync_state (tenant_id, site_id, updated_at);
+
+CREATE TABLE alert_rules (
+  id            TEXT PRIMARY KEY,
+  tenant_id     TEXT NOT NULL DEFAULT 'default',
+  name          TEXT NOT NULL,
+  metric        TEXT NOT NULL,
+  operator      TEXT NOT NULL,
+  threshold     REAL NOT NULL,
+  window_sec    INTEGER NOT NULL DEFAULT 300,
+  severity      TEXT NOT NULL DEFAULT 'warning',
+  enabled       INTEGER NOT NULL DEFAULT 1,
+  webhook_url   TEXT,
+  last_fired_at TEXT,
+  created_at    TEXT NOT NULL
+);
+CREATE INDEX alert_rules_tenant ON alert_rules (tenant_id, enabled);
+
+CREATE TABLE alert_events (
+  id            INTEGER PRIMARY KEY AUTOINCREMENT,
+  tenant_id     TEXT NOT NULL DEFAULT 'default',
+  rule_id       TEXT NOT NULL,
+  ts            TEXT NOT NULL,
+  severity      TEXT NOT NULL,
+  metric        TEXT NOT NULL,
+  value         REAL NOT NULL,
+  threshold     REAL NOT NULL,
+  message       TEXT NOT NULL,
+  acknowledged  INTEGER NOT NULL DEFAULT 0,
+  ack_by        TEXT,
+  ack_at        TEXT,
+  webhook_status TEXT
+);
+CREATE INDEX alert_events_tenant ON alert_events (tenant_id, id);
+CREATE INDEX alert_events_open ON alert_events (tenant_id, acknowledged, id);
+
+CREATE TABLE tenant_settings (
+  tenant_id  TEXT PRIMARY KEY,
+  name       TEXT,
+  enabled    INTEGER NOT NULL DEFAULT 1,
+  created_at TEXT NOT NULL
+);
+`,
+  },
 ];
 
 /** The open handle; every store module takes one of these. */

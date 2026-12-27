@@ -122,6 +122,8 @@ function main(): void {
     db,
     ...(sso ? { sso } : {}),
     ...(corsOrigins === undefined ? {} : { corsOrigins }),
+    backupDir: envAny("BACKUP_DIR")?.trim() || "backups",
+    requireTenant: envAny("REQUIRE_TENANT") === "1" || envAny("REQUIRE_TENANT") === "true",
   });
   const hotFolders = new HotFolderService(hot.rules, {
     log: (line) => process.stdout.write(`${line}\n`),

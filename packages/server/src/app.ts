@@ -117,6 +117,50 @@ import {
 } from "./apiTokens.js";
 import { isServerRole, ROLE_PERMISSIONS, ALL_PERMISSIONS } from "./permissions.js";
 import {
+  acquireLease,
+  claimNextClusterJob,
+  clusterSnapshot,
+  completeClusterJob,
+  enqueueClusterJob,
+  ensureTenant,
+  failoverNode,
+  getOfflineCache,
+  heartbeatNode,
+  listClusterJobs,
+  listSyncSites,
+  listTenants,
+  pullSiteSync,
+  pushSiteSync,
+  reapExpired,
+  validTenant,
+  type ClusterJobStatus,
+  type ClusterNodeRole,
+  type SiteSyncItem,
+} from "./cluster.js";
+import {
+  createBackupBundle,
+  listBackupFiles,
+  readBackupFile,
+  restoreBackupBundle,
+  writeBackupFile,
+} from "./backup.js";
+import {
+  acknowledgeAlertEvent,
+  collectLogs,
+  createAlertRule,
+  createMetricsRegistry,
+  deleteAlertRule,
+  evaluateAlertRules,
+  jobDashboard,
+  jsonMetrics,
+  listAlertEvents,
+  listAlertRules,
+  logsToCsv,
+  recordHttp,
+  renderPrometheus,
+  updateAlertRule,
+} from "./observability.js";
+import {
   aclAllows,
   addAclRule,
   addGovernanceNotification,
@@ -153,6 +197,10 @@ export interface AppOptions {
    *  same-origin and sends no Origin header, which CORS leaves alone. `*`
    *  lets any origin in — the bearer token stays the gate either way. */
   corsOrigins?: string[] | "*";
+  /** Directory used by the backup routes (default: ./backups). */
+  backupDir?: string;
+  /** When true, cluster/backup routes require an X-LWLabel-Tenant header. */
+  requireTenant?: boolean;
 }
 
 /** The desktop shell's webview origins, on every platform. */
@@ -1238,7 +1286,19 @@ const governanceRoutes = {
 };
 
 /** The app without a listener, so tests drive it through `app.request()`. */
-export function createApp({ token, readonlyToken, roleTokens, signPassword, version, printers, db, corsOrigins = [...DEFAULT_CORS_ORIGINS], sso }: AppOptions) {
+export function createApp({
+  token,
+  readonlyToken,
+  roleTokens,
+  signPassword,
+  version,
+  printers,
+  db,
+  corsOrigins = [...DEFAULT_CORS_ORIGINS],
+  sso,
+  backupDir = "backups",
+  requireTenant = false,
+}: AppOptions) {
   if (token === "") throw new Error("the bearer token must not be empty");
   if (readonlyToken === "") throw new Error("the read-only token must not be empty when set");
   if (readonlyToken && readonlyToken === token) throw new Error("the read-only token must differ from the admin token");
@@ -1252,6 +1312,12 @@ export function createApp({ token, readonlyToken, roleTokens, signPassword, vers
   const app = new OpenAPIHono<ServerEnv>({
     defaultHook: (result, c) => (result.success ? undefined : c.json(schemaToolError(result.error, "body"), 400)),
   }).basePath("/api/v1");
+  const metrics = createMetricsRegistry();
+  app.use("*", async (c, next) => {
+    const started = Date.now();
+    await next();
+    recordHttp(metrics, c.res.status, Date.now() - started, c.req.routePath || c.req.path);
+  });
 
   // Before the token gate, so a preflight (which carries no Authorization)
   // gets its answer instead of a 401.
@@ -2191,6 +2257,369 @@ export function createApp({ token, readonlyToken, roleTokens, signPassword, vers
       const last = await queryPrinter(printer, zpl, deadlineMs, stop.signal, (text) => void line({ kind: "text", text }));
       if (last !== "stopped") await line(last);
     }) as never;
+  });
+
+  // ── P4-2 Cluster, HA, backup, observability, optional tenants ──────────────
+  const clusterTenant = (c: Context<ServerEnv>): string => {
+    const raw = c.req.header("x-lwlabel-tenant") ?? c.req.query("tenant");
+    if (requireTenant && !(raw && raw.trim())) throw new HTTPException(400, { message: "X-LWLabel-Tenant header is required" });
+    try {
+      return validTenant(raw);
+    } catch (error) {
+      throw new HTTPException(400, { message: error instanceof Error ? error.message : "invalid tenant" });
+    }
+  };
+  const badBody = (c: Context<ServerEnv>, error: unknown) =>
+    c.json(toolError(error instanceof Error ? error.message : String(error)), 400);
+  const intParam = (raw: string | undefined, fallback: number, min: number, max: number): number => {
+    if (!raw || !/^-?\d+$/.test(raw)) return fallback;
+    return Math.max(min, Math.min(max, Number.parseInt(raw, 10)));
+  };
+  const boolParam = (raw: unknown): boolean => raw === true || raw === "true" || raw === "1";
+
+  app.post("/cluster/nodes/heartbeat", async (c) => {
+    requirePermission(c, "print:run");
+    const body = await readJsonObject(c);
+    if (body instanceof Response) return body;
+    if (typeof body.id !== "string" || !body.id.trim()) return c.json(toolError("id is required"), 400);
+    try {
+      const node = heartbeatNode(db, {
+        id: body.id,
+        ...(typeof body.name === "string" ? { name: body.name } : {}),
+        ...(typeof body.baseUrl === "string" ? { baseUrl: body.baseUrl } : {}),
+        ...(typeof body.role === "string" ? { role: body.role as ClusterNodeRole } : {}),
+        ...(typeof body.version === "string" ? { version: body.version } : {}),
+        ...(body.metadata && typeof body.metadata === "object" ? { metadata: body.metadata as Record<string, unknown> } : {}),
+        ...(typeof body.ttlMs === "number" ? { ttlMs: body.ttlMs } : {}),
+      });
+      return c.json({ node }, 200);
+    } catch (error) {
+      return badBody(c, error);
+    }
+  });
+  app.get("/cluster/status", (c) => {
+    requirePermission(c, "print:read");
+    return c.json(clusterSnapshot(db, clusterTenant(c)), 200);
+  });
+  app.post("/cluster/reap", (c) => {
+    requirePermission(c, "print:run");
+    const result = reapExpired(db);
+    audit(c.get("role"), "cluster.reap", "cluster", null, JSON.stringify(result), tokenActor(c));
+    return c.json(result, 200);
+  });
+  app.post("/cluster/queue", async (c) => {
+    requirePermission(c, "print:run");
+    const body = await readJsonObject(c);
+    if (body instanceof Response) return body;
+    if (typeof body.printerId !== "string" || typeof body.payload !== "string") {
+      return c.json(toolError("printerId and payload are required"), 400);
+    }
+    try {
+      const job = enqueueClusterJob(db, {
+        tenantId: clusterTenant(c),
+        printerId: body.printerId,
+        payload: body.payload,
+        ...(typeof body.channel === "string" ? { channel: body.channel } : {}),
+        ...(typeof body.copies === "number" ? { copies: body.copies } : {}),
+        ...(typeof body.templateId === "string" ? { templateId: body.templateId } : {}),
+        ...(typeof body.templateVersion === "number" ? { templateVersion: body.templateVersion } : {}),
+        ...(typeof body.operator === "string" ? { operator: body.operator } : {}),
+        ...(typeof body.maxAttempts === "number" ? { maxAttempts: body.maxAttempts } : {}),
+      });
+      audit(c.get("role"), "cluster.queue.enqueue", "cluster_job", job.id, job.printerId, tokenActor(c));
+      return c.json({ job }, 200);
+    } catch (error) {
+      return badBody(c, error);
+    }
+  });
+  app.get("/cluster/queue", (c) => {
+    requirePermission(c, "print:read");
+    const q = c.req.query();
+    const status = q.status && ["pending", "claimed", "sent", "failed", "dead"].includes(q.status) ? (q.status as ClusterJobStatus) : undefined;
+    return c.json(
+      {
+        jobs: listClusterJobs(db, {
+          tenantId: clusterTenant(c),
+          ...(status ? { status } : {}),
+          limit: intParam(q.limit, 100, 1, 500),
+        }),
+      },
+      200,
+    );
+  });
+  app.post("/cluster/queue/claim", async (c) => {
+    requirePermission(c, "print:run");
+    const body = await readJsonObject(c);
+    if (body instanceof Response) return body;
+    if (typeof body.nodeId !== "string" || !body.nodeId.trim()) return c.json(toolError("nodeId is required"), 400);
+    const job = claimNextClusterJob(db, body.nodeId.trim(), {
+      tenantId: clusterTenant(c),
+      ...(typeof body.leaseMs === "number" ? { leaseMs: body.leaseMs } : {}),
+    });
+    return c.json({ job }, 200);
+  });
+  app.post("/cluster/queue/:id/complete", async (c) => {
+    requirePermission(c, "print:run");
+    const body = await readJsonObject(c);
+    if (body instanceof Response) return body;
+    if (typeof body.nodeId !== "string" || !body.nodeId.trim()) return c.json(toolError("nodeId is required"), 400);
+    try {
+      const job = completeClusterJob(db, c.req.param("id"), body.nodeId.trim(), {
+        ok: boolParam(body.ok),
+        ...(typeof body.error === "string" ? { error: body.error } : {}),
+        ...(body.result !== undefined ? { result: body.result } : {}),
+        ...(typeof body.retryBaseMs === "number" ? { retryBaseMs: body.retryBaseMs } : {}),
+      });
+      if (!job) return c.json(toolError("job not found"), 404);
+      audit(c.get("role"), `cluster.queue.${job.status}`, "cluster_job", job.id, job.lastError, tokenActor(c));
+      return c.json({ job }, 200);
+    } catch (error) {
+      return badBody(c, error);
+    }
+  });
+  app.post("/cluster/failover", async (c) => {
+    requirePermission(c, "print:run");
+    const body = await readJsonObject(c);
+    if (body instanceof Response) return body;
+    if (typeof body.nodeId !== "string" || !body.nodeId.trim()) return c.json(toolError("nodeId is required"), 400);
+    const result = failoverNode(db, body.nodeId.trim());
+    audit(c.get("role"), "cluster.failover", "cluster_node", body.nodeId.trim(), JSON.stringify(result), tokenActor(c));
+    return c.json(result, 200);
+  });
+  app.post("/cluster/leases/acquire", async (c) => {
+    requirePermission(c, "print:run");
+    const body = await readJsonObject(c);
+    if (body instanceof Response) return body;
+    if (typeof body.name !== "string" || typeof body.owner !== "string") return c.json(toolError("name and owner are required"), 400);
+    const result = acquireLease(db, body.name.trim(), body.owner.trim(), typeof body.ttlMs === "number" ? body.ttlMs : 30_000);
+    return c.json(result, 200);
+  });
+  app.get("/cluster/sync/pull", (c) => {
+    requirePermission(c, "print:read");
+    const siteId = c.req.query("siteId");
+    if (!siteId) return c.json(toolError("siteId query parameter is required"), 400);
+    try {
+      const since = c.req.query("since") || undefined;
+      return c.json(pullSiteSync(db, { tenantId: clusterTenant(c), siteId, ...(since ? { since } : {}) }), 200);
+    } catch (error) {
+      return badBody(c, error);
+    }
+  });
+  app.post("/cluster/sync/push", async (c) => {
+    requirePermission(c, "governance:manage");
+    const body = await readJsonObject(c);
+    if (body instanceof Response) return body;
+    if (typeof body.siteId !== "string" || !Array.isArray(body.items)) return c.json(toolError("siteId and items[] are required"), 400);
+    try {
+      const result = pushSiteSync(db, {
+        tenantId: clusterTenant(c),
+        siteId: body.siteId,
+        items: body.items as SiteSyncItem[],
+        force: boolParam(body.force),
+      });
+      audit(c.get("role"), "cluster.sync.push", "site", body.siteId, JSON.stringify({ applied: result.applied.length, skipped: result.skipped.length, conflicts: result.conflicts.length }), tokenActor(c));
+      return c.json(result, 200);
+    } catch (error) {
+      return badBody(c, error);
+    }
+  });
+  app.get("/cluster/sync/status", (c) => {
+    requirePermission(c, "print:read");
+    return c.json({ sites: listSyncSites(db, clusterTenant(c)) }, 200);
+  });
+  app.get("/cluster/sync/offline-cache", (c) => {
+    requirePermission(c, "print:read");
+    const siteId = c.req.query("siteId");
+    if (!siteId) return c.json(toolError("siteId query parameter is required"), 400);
+    return c.json(getOfflineCache(db, { tenantId: clusterTenant(c), siteId }), 200);
+  });
+  app.get("/cluster/tenants", (c) => {
+    requirePermission(c, "governance:manage");
+    return c.json({ tenants: listTenants(db) }, 200);
+  });
+  app.post("/cluster/tenants", async (c) => {
+    requirePermission(c, "governance:manage");
+    const body = await readJsonObject(c);
+    if (body instanceof Response) return body;
+    if (typeof body.tenantId !== "string") return c.json(toolError("tenantId is required"), 400);
+    try {
+      const tenant = validTenant(body.tenantId);
+      ensureTenant(db, tenant, typeof body.name === "string" ? body.name : undefined);
+      audit(c.get("role"), "cluster.tenant.create", "tenant", tenant, null, tokenActor(c));
+      return c.json({ tenant }, 200);
+    } catch (error) {
+      return badBody(c, error);
+    }
+  });
+
+  // Backup & restore (JSON bundle, checksummed, pre-restore safety copy).
+  app.post("/backup", (c) => {
+    requirePermission(c, "governance:manage");
+    try {
+      const bundle = createBackupBundle(db);
+      const file = writeBackupFile(bundle, backupDir);
+      audit(c.get("role"), "backup.create", "backup", file.filename, JSON.stringify({ size: file.size, checksum: file.checksum }), tokenActor(c));
+      return c.json({ file }, 200);
+    } catch (error) {
+      return badBody(c, error);
+    }
+  });
+  app.get("/backup/export", (c) => {
+    requirePermission(c, "governance:manage");
+    const bundle = createBackupBundle(db);
+    audit(c.get("role"), "backup.export", "backup", bundle.checksum.slice(0, 12), null, tokenActor(c));
+    c.header("Content-Disposition", `attachment; filename="lwlabel-backup-${bundle.createdAt.replaceAll(":", "-")}.json"`);
+    return c.json(bundle, 200);
+  });
+  app.get("/backup/files", (c) => {
+    requirePermission(c, "governance:manage");
+    return c.json({ files: listBackupFiles(backupDir) }, 200);
+  });
+  app.get("/backup/files/:filename", (c) => {
+    requirePermission(c, "governance:manage");
+    const filename = c.req.param("filename");
+    if (!/^lwlabel-backup-[A-Za-z0-9._-]+\.json$/.test(filename)) return c.json(toolError("invalid backup filename"), 400);
+    try {
+      const bundle = readBackupFile(`${backupDir.replace(/[\\/]$/, "")}/${filename}`);
+      return c.json(bundle, 200);
+    } catch (error) {
+      return c.json(toolError(error instanceof Error ? error.message : "backup not found"), 404);
+    }
+  });
+  app.post("/backup/restore", async (c) => {
+    requirePermission(c, "governance:manage");
+    let raw: unknown;
+    try {
+      raw = await c.req.json();
+    } catch {
+      return c.json(toolError("invalid JSON body"), 400);
+    }
+    // Accept either the bundle directly or { bundle, filename }.
+    const wrapper = raw && typeof raw === "object" && !Array.isArray(raw) ? (raw as Record<string, unknown>) : null;
+    if (wrapper && typeof wrapper.filename === "string" && wrapper.bundle === undefined) {
+      if (!/^lwlabel-backup-[A-Za-z0-9._-]+\.json$/.test(wrapper.filename)) return c.json(toolError("invalid backup filename"), 400);
+      try {
+        raw = readBackupFile(`${backupDir.replace(/[\\/]$/, "")}/${wrapper.filename}`);
+      } catch (error) {
+        return c.json(toolError(error instanceof Error ? error.message : "backup not found"), 404);
+      }
+    } else if (wrapper && wrapper.bundle && typeof wrapper.bundle === "object") {
+      raw = wrapper.bundle;
+    }
+    try {
+      const safety = writeBackupFile(createBackupBundle(db), backupDir);
+      const result = restoreBackupBundle(db, raw);
+      audit(c.get("role"), "backup.restore", "backup", safety.filename, JSON.stringify({ restored: result.restored }), tokenActor(c));
+      return c.json({ ...result, safetyBackup: safety.filename }, 200);
+    } catch (error) {
+      return badBody(c, error);
+    }
+  });
+
+  // Dashboard, metrics and alerting.
+  app.get("/cluster/dashboard", (c) => {
+    requirePermission(c, "print:read");
+    return c.json(jobDashboard(db, clusterTenant(c)), 200);
+  });
+  app.get("/cluster/metrics", (c) => {
+    requirePermission(c, "print:read");
+    return c.json(jsonMetrics(metrics, db, version), 200);
+  });
+  app.get("/cluster/metrics/prometheus", (c) => {
+    requirePermission(c, "print:read");
+    return c.body(renderPrometheus(metrics, db, version), 200, { "Content-Type": "text/plain; version=0.0.4; charset=utf-8" });
+  });
+  app.get("/cluster/alerts/rules", (c) => {
+    requirePermission(c, "print:read");
+    return c.json({ rules: listAlertRules(db, clusterTenant(c)) }, 200);
+  });
+  app.post("/cluster/alerts/rules", async (c) => {
+    requirePermission(c, "governance:manage");
+    const body = await readJsonObject(c);
+    if (body instanceof Response) return body;
+    try {
+      const rule = createAlertRule(db, {
+        tenantId: clusterTenant(c),
+        name: String(body.name ?? ""),
+        metric: String(body.metric ?? ""),
+        operator: String(body.operator ?? ""),
+        threshold: Number(body.threshold),
+        ...(typeof body.windowSec === "number" ? { windowSec: body.windowSec } : {}),
+        ...(typeof body.severity === "string" ? { severity: body.severity } : {}),
+        ...(typeof body.enabled === "boolean" ? { enabled: body.enabled } : {}),
+        ...(typeof body.webhookUrl === "string" ? { webhookUrl: body.webhookUrl } : {}),
+      });
+      audit(c.get("role"), "alert.rule.create", "alert_rule", rule.id, `${rule.metric} ${rule.operator} ${rule.threshold}`, tokenActor(c));
+      return c.json({ rule }, 200);
+    } catch (error) {
+      return badBody(c, error);
+    }
+  });
+  app.patch("/cluster/alerts/rules/:id", async (c) => {
+    requirePermission(c, "governance:manage");
+    const body = await readJsonObject(c);
+    if (body instanceof Response) return body;
+    try {
+      const rule = updateAlertRule(db, c.req.param("id"), body as Parameters<typeof updateAlertRule>[2]);
+      if (!rule) return c.json(toolError("alert rule not found"), 404);
+      audit(c.get("role"), "alert.rule.update", "alert_rule", rule.id, null, tokenActor(c));
+      return c.json({ rule }, 200);
+    } catch (error) {
+      return badBody(c, error);
+    }
+  });
+  app.delete("/cluster/alerts/rules/:id", (c) => {
+    requirePermission(c, "governance:manage");
+    const id = c.req.param("id");
+    const removed = deleteAlertRule(db, id);
+    if (!removed) return c.json(toolError("alert rule not found"), 404);
+    audit(c.get("role"), "alert.rule.delete", "alert_rule", id, null, tokenActor(c));
+    return c.json({ removed: true }, 200);
+  });
+  app.get("/cluster/alerts/events", (c) => {
+    requirePermission(c, "print:read");
+    const q = c.req.query();
+    return c.json(
+      {
+        events: listAlertEvents(db, {
+          tenantId: clusterTenant(c),
+          openOnly: q.open === "1" || q.open === "true",
+          limit: intParam(q.limit, 100, 1, 500),
+        }),
+      },
+      200,
+    );
+  });
+  app.post("/cluster/alerts/ack", async (c) => {
+    requirePermission(c, "print:read");
+    const body = await readJsonObject(c);
+    if (body instanceof Response) return body;
+    const id = typeof body.id === "number" ? body.id : Number(body.id);
+    if (!Number.isInteger(id)) return c.json(toolError("numeric id is required"), 400);
+    const event = acknowledgeAlertEvent(db, id, tokenActor(c));
+    if (!event) return c.json(toolError("alert event not found"), 404);
+    audit(c.get("role"), "alert.ack", "alert_event", String(id), null, tokenActor(c));
+    return c.json({ event }, 200);
+  });
+  app.post("/cluster/alerts/evaluate", async (c) => {
+    requirePermission(c, "print:run");
+    const result = await evaluateAlertRules(db, { tenantId: clusterTenant(c), reg: metrics });
+    return c.json(result, 200);
+  });
+  app.get("/cluster/logs/export", (c) => {
+    requirePermission(c, "audit:read");
+    const q = c.req.query();
+    const tenant = clusterTenant(c);
+    const entries = collectLogs(db, {
+      ...(q.since ? { since: q.since } : {}),
+      limit: intParam(q.limit, 1000, 1, 5000),
+      tenantId: tenant,
+    });
+    if (q.format === "csv") {
+      c.header("Content-Disposition", 'attachment; filename="lwlabel-logs.csv"');
+      return c.body(logsToCsv(entries), 200, { "Content-Type": "text/csv; charset=utf-8" });
+    }
+    return c.json({ entries }, 200);
   });
   return app;
 }

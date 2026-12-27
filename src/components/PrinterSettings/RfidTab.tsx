@@ -56,6 +56,7 @@ import {
   type RfidWriteBank,
 } from "@lwlabel/core/types/LabelConfig";
 import { rfidWriteCommand, sanitizeRfidData, type RfidWriteConfig } from "@lwlabel/core/lib/rfidWrite";
+import { RfidGen2Panel } from "./RfidGen2Panel";
 
 type LocRfid = ReturnType<typeof useT>["printerSettings"]["rfid"];
 
@@ -580,6 +581,8 @@ export function RfidTab() {
           </>
         )}
       </section>
+
+      <RfidGen2Panel />
       </fieldset>
     </div>
   );

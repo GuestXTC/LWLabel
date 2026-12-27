@@ -1,4 +1,5 @@
 import { validateEanUpc, type EanUpcType } from "@lwlabel/core/lib/eanUpcValidate";
+import { rfidPreflightIssues } from "@lwlabel/core/lib/rfidSimulator";
 import { computePreflight, PREFLIGHT_SEVERITY, type PreflightFinding, type PreflightKind } from "@lwlabel/core/lib/preflight";
 import { checkScriptSyntax, runRecordHook } from "@lwlabel/core/lib/scriptEngine";
 import { applyTransforms, applyTransformsResult, validateTransformSteps } from "@lwlabel/core/lib/transforms";
@@ -428,14 +429,28 @@ function capabilityIssues(state: LocalPreflightState, printer: LocalPreflightPri
       detail: "peeler",
     });
   }
-  if (state.label.rfidWrite && !features.has("rfid")) {
+  const rfidUsed =
+    state.label.rfidWrite !== undefined ||
+    state.label.rfidTagData !== undefined ||
+    state.label.rfidLock !== undefined ||
+    state.label.rfidAccessPassword !== undefined ||
+    state.label.rfidKillPassword !== undefined ||
+    state.label.rfidKillAfterWrite === true;
+  if (rfidUsed && !features.has("rfid")) {
     out.push({
       rule: "missingCapability",
       code: "missingPrinterCapability",
       level: "warn",
-      message: "模板启用了 RFID 写入（^RF），目标打印机未声明 RFID 编码能力",
+      message: "模板启用了 RFID / Gen2 编码，目标打印机未声明 RFID 编码能力",
       detail: "rfid",
     });
+  }
+  if (rfidUsed) {
+    // Hardware-dependent / semantic RFID checks stay visible whether or not
+    // the printer profile declares an RFID encoder.
+    for (const issue of rfidPreflightIssues(state.label)) {
+      out.push({ rule: "other", ...issue });
+    }
   }
   return out;
 }

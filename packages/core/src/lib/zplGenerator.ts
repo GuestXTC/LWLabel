@@ -46,7 +46,7 @@ import { backgroundFillZpl } from './backgroundFill';
 import { emittedAnchorDots } from './emittedAnchor';
 import { formatFontDownloadFromPath } from './customFonts';
 import { graphicUploadLine, storedGraphicShips, uploadKey, type ImageProps } from '../registry/image';
-import { rfidWriteCommand } from './rfidWrite';
+import { rfidActionLines, rfidPreambleLines } from './rfidCommands';
 
 function formatDownloadObject(m: CustomFontMapping): string | undefined {
   if (!m.embedInZpl || !m.path) return undefined;
@@ -1207,7 +1207,11 @@ export function generateBatchZpl(
   // The stored format only carries the design defaults, so those jobs don't
   // store one: each print is a complete block with its own payload. The
   // template preamble (uploads, immediate commands) still ships once as lead.
-  const dynamicRfid = label.rfidWrite !== undefined && /«[^»]+»/.test(label.rfidWrite.data);
+  const rfidTagDataHasMarkers =
+    label.rfidTagData !== undefined &&
+    Object.values(label.rfidTagData).some((v) => typeof v === "string" && /«[^»]+»/.test(v));
+  const dynamicRfid =
+    (label.rfidWrite !== undefined && /«[^»]+»/.test(label.rfidWrite.data)) || rfidTagDataHasMarkers;
   const stores = recallOnlyPath(label) === undefined && !dynamicRfid;
   const recalls = stores ? planned : heldRecalls(label, row, design, dataset, columnMapping, now);
   const shippedUploads = new Set(template.uploads);
@@ -1449,7 +1453,7 @@ function generateZplBlock(
     label.rfidVoidSpeed?.toString() ?? '',
   ]);
   if (rsSlots.length > 0) lines.push(`^RS${rsSlots.join(',')}`);
-  if (label.rfidEpcBits !== undefined) {
+  if (label.rfidEpcBits !== undefined && !label.rfidTagData) {
     const parts = label.rfidEpcPartitions ? `,${label.rfidEpcPartitions.join(',')}` : '';
     lines.push(`^RB${label.rfidEpcBits}${parts}`);
   }
@@ -1460,15 +1464,12 @@ function generateZplBlock(
     ]);
     lines.push(`^RW${slots.join(',')}`);
   }
-  if (label.rfidWrite) {
-    const write = label.rfidWrite;
-    lines.push(
-      rfidWriteCommand(write, (name) => {
-        const v = row.variables.find((item) => item.name === name || baseVariableOf(item)?.name === name);
-        return v?.defaultValue;
-      }),
-    );
-  }
+  const resolveRfidVariable = (name: string): string | undefined => {
+    const v = row.variables.find((item) => item.name === name || baseVariableOf(item)?.name === name);
+    return v?.defaultValue;
+  };
+  lines.push(...rfidPreambleLines(label));
+  lines.push(...rfidActionLines(label, resolveRfidVariable, 'before'));
   if (label.maxLabelLength !== undefined) lines.push(`^ML${label.maxLabelLength}`);
   // Positional pair; default the unset slot to "N" (no motion).
   if (label.mediaFeedPowerUp || label.mediaFeedHeadClose) {
@@ -1539,6 +1540,7 @@ function generateZplBlock(
     bodyIdByLine.set(lines.length, b.objectId);
     lines.push(b.text);
   }
+  lines.push(...rfidActionLines(label, resolveRfidVariable, 'after'));
 
   // ^PQ q,p,r,o (defaults q=1 p=0 r=0 o=N); emit if q>1 or any extended set.
   const pq = label.printQuantity ?? 1;

@@ -4552,7 +4552,7 @@ DEALINGS IN THE SOFTWARE.
 
 Used by:
 
-- [zbus 5.18.0](https://github.com/z-galaxy/zbus/)
+- [zbus 5.19.0](https://github.com/z-galaxy/zbus/)
 - [zbus_macros 5.19.0](https://github.com/z-galaxy/zbus/)
 - [zbus_names 4.3.5](https://github.com/z-galaxy/zbus/)
 - [zcheapstr 1.4.0](https://github.com/z-galaxy/zcheapstr/)
@@ -5973,7 +5973,7 @@ SOFTWARE.
 
 Used by:
 
-- [lwlabel 0.0.92](https://github.com/GuestXTC/LWLabel)
+- [lwlabel 0.0.93](https://github.com/GuestXTC/LWLabel)
 - [tauri-plugin-single-instance 2.5.5](https://github.com/tauri-apps/plugins-workspace)
 - [block2 0.6.2](https://github.com/madsmtm/objc2)
 - [brotli-decompressor 6.0.1](https://github.com/dropbox/rust-brotli-decompressor)
