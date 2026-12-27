@@ -485,6 +485,54 @@ const TEMPLATES: Record<string, { name: Tri; description: Tri }> = {
       'zh-hant': '滅菌批號、日期與二維碼。',
     },
   },
+  'eu-fmd-datamatrix': {
+    name: { en: 'EU FMD medicine label', 'zh-hans': '欧盟 FMD 药品标签', 'zh-hant': '歐盟 FMD 藥品標籤' },
+    description: {
+      en: 'GS1 DataMatrix with GTIN, serial, batch and expiry for EU FMD.',
+      'zh-hans': '含 GTIN、序列号、批号与有效期的欧盟 FMD 专用 GS1 DataMatrix 标签。',
+      'zh-hant': '含 GTIN、序號、批號與有效期的歐盟 FMD 專用 GS1 DataMatrix 標籤。',
+    },
+  },
+  'china-drug-trace-label': {
+    name: { en: 'China drug trace code', 'zh-hans': '中国药品追溯码标签', 'zh-hant': '中國藥品追溯碼標籤' },
+    description: {
+      en: '20-digit drug traceability code with Code 128 and plain text.',
+      'zh-hans': '20 位药品追溯码，含 Code 128 条码与明文数字。',
+      'zh-hant': '20 位藥品追溯碼，含 Code 128 條碼與明文數字。',
+    },
+  },
+  'pti-produce-case': {
+    name: { en: 'PTI produce case label', 'zh-hans': 'PTI 农产品周转箱标签', 'zh-hant': 'PTI 農產品週轉箱標籤' },
+    description: {
+      en: 'Produce traceability case label: GTIN, lot, count and GS1 DataMatrix.',
+      'zh-hans': '农产品追溯周转箱标签：GTIN、批号、件数与 GS1 DataMatrix。',
+      'zh-hant': '農產品追溯週轉箱標籤：GTIN、批號、件數與 GS1 DataMatrix。',
+    },
+  },
+  'dpm-datamatrix': {
+    name: { en: 'DPM small DataMatrix', 'zh-hans': 'DPM 小尺寸 DataMatrix', 'zh-hant': 'DPM 小尺寸 DataMatrix' },
+    description: {
+      en: 'Direct part marking with a 0.254 mm GS1 DataMatrix module and serial.',
+      'zh-hans': '直接打标标签：0.254 mm 模块的 GS1 DataMatrix 与序列号。',
+      'zh-hant': '直接打標標籤：0.254 mm 模組的 GS1 DataMatrix 與序號。',
+    },
+  },
+  'hibc-lic-label': {
+    name: { en: 'HIBC LIC label', 'zh-hans': 'HIBC LIC 医疗标签', 'zh-hant': 'HIBC LIC 醫療標籤' },
+    description: {
+      en: 'HIBC LIC primary + secondary data with mod-43 check in Code 128.',
+      'zh-hans': 'HIBC LIC 主数据 + 批号/有效期次数据，Code 128 含 mod-43 校验符。',
+      'zh-hant': 'HIBC LIC 主資料 + 批號/有效期次資料，Code 128 含 mod-43 校驗符。',
+    },
+  },
+  'hibc-pas-label': {
+    name: { en: 'HIBC PAS label', 'zh-hans': 'HIBC PAS 医务应用标签', 'zh-hant': 'HIBC PAS 醫務應用標籤' },
+    description: {
+      en: 'HIBC PAS where/what application data in a compact DataMatrix.',
+      'zh-hans': 'HIBC PAS Where/What 应用数据，DataMatrix 紧凑编码。',
+      'zh-hant': 'HIBC PAS Where/What 應用資料，DataMatrix 緊湊編碼。',
+    },
+  },
   'medication-bin-label': {
     name: { en: 'Medication bin label', 'zh-hans': '药品货架标签', 'zh-hant': '藥品貨架標籤' },
     description: {

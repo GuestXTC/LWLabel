@@ -46,7 +46,7 @@ describe("openDb", () => {
     first.close();
     const second = openDb(file);
     const rows = second.prepare("SELECT version FROM schema_migrations ORDER BY version").all() as { version: number }[];
-    expect(rows.map((row) => row.version)).toEqual([1, 2, 3, 4, 5, 6]);
+    expect(rows.map((row) => row.version)).toEqual([1, 2, 3, 4, 5, 6, 7]);
     second.close();
   });
 

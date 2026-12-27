@@ -14,6 +14,7 @@ import {
   MoonIcon,
   PlusIcon,
   PrinterIcon,
+  QrCodeIcon,
   QueueListIcon,
   RectangleGroupIcon,
   Squares2X2Icon,
@@ -36,9 +37,11 @@ export interface MenuBarProps {
   onSaveAs: () => void;
   onTemplateLibrary: () => void;
   onStarterLibrary: () => void;
+  onIndustryCodes: () => void;
   onPrintJobs: () => void;
   templateLibraryLabel: string;
   starterLibraryLabel: string;
+  industryCodesLabel: string;
   printJobsLabel: string;
   onImportZpl: () => void;
   onExportZpl: () => void;
@@ -105,6 +108,7 @@ export function MenuBar(p: MenuBarProps) {
             <DropdownItem icon={DocumentArrowDownIcon} onClick={p.onSaveAs}>{c.saveDesignAs}</DropdownItem>
             <DropdownItem icon={RectangleGroupIcon} onClick={p.onTemplateLibrary}>{p.templateLibraryLabel}</DropdownItem>
             <DropdownItem icon={SquaresPlusIcon} onClick={p.onStarterLibrary}>{p.starterLibraryLabel}</DropdownItem>
+            <DropdownItem icon={QrCodeIcon} onClick={p.onIndustryCodes}>{p.industryCodesLabel}</DropdownItem>
             <DropdownItem icon={ClipboardDocumentListIcon} onClick={p.onPrintJobs}>{p.printJobsLabel}</DropdownItem>
             <DropdownItem icon={DocumentArrowDownIcon} onClick={p.onImportZpl}>{c.importZpl}</DropdownItem>
             <DropdownItem icon={DocumentArrowUpIcon} onClick={p.onExportZpl}>{c.exportZpl}</DropdownItem>

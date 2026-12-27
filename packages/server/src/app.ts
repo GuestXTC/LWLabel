@@ -51,6 +51,20 @@ import {
   type ComplianceReportType,
 } from "./compliance.js";
 import { requireToken, toolError, type ServerEnv, type ServerRole } from "./auth.js";
+import {
+  aggregationSummary,
+  clearChildren,
+  exportAggregationCsv,
+  getAggregationTree,
+  importAggregationRows,
+  linkChildren,
+  listAggregationLinks,
+  listAggregationRoots,
+  PackagingError,
+  parseAggregationCsv,
+  unlinkChild,
+  type AggregationImportRow,
+} from "./packaging.js";
 import type { Db } from "./db.js";
 import type { Printers } from "./printers.js";
 import { MAX_DEADLINE_MS, queryPrinter, replyLineSchema, sendResultSchema, sendToPrinter, type ReplyLine } from "./printerSocket.js";
@@ -1243,6 +1257,7 @@ export function createApp({ token, readonlyToken, roleTokens, signPassword, vers
     if (err instanceof GovernanceError) return c.json(toolError(err.message), err.code === "not_found" ? 404 : err.code === "invalid" ? 400 : 409);
     if (err instanceof ApiTokenError) return c.json(toolError(err.message), err.code === "not_found" ? 404 : err.code === "invalid" ? 400 : 409);
     if (err instanceof ComplianceError) return c.json(toolError(err.message), err.code === "not_found" ? 404 : err.code === "invalid" ? 400 : 409);
+    if (err instanceof PackagingError) return c.json(toolError(err.message), err.code === "not_found" ? 404 : err.code === "invalid" ? 400 : 409);
     if (err instanceof HTTPException) return c.json(toolError(err.message || "request refused"), err.status);
     process.stderr.write(`${err.stack ?? err.message}\n`);
     return c.json(toolError("internal error"), 500);
@@ -1872,6 +1887,118 @@ export function createApp({ token, readonlyToken, roleTokens, signPassword, vers
     c.header("Content-Disposition", `attachment; filename="lwlabel-${type}-report.pdf"`);
     const buffer = pdf.buffer.slice(pdf.byteOffset, pdf.byteOffset + pdf.byteLength) as ArrayBuffer;
     return c.body(buffer, 200, { "Content-Type": "application/pdf" });
+  });
+  const readJsonObject = async (c: Context<ServerEnv>): Promise<Record<string, unknown> | Response> => {
+    let parsed: unknown;
+    try {
+      parsed = await c.req.json();
+    } catch {
+      return c.json(toolError("invalid JSON body"), 400);
+    }
+    if (typeof parsed !== "object" || parsed === null || Array.isArray(parsed)) return c.json(toolError("body must be an object"), 400);
+    return parsed as Record<string, unknown>;
+  };
+  app.post("/aggregation/link", async (c) => {
+    requirePermission(c, "print:run");
+    const body = await readJsonObject(c);
+    if (body instanceof Response) return body;
+    const result = linkChildren(db, {
+      parentCode: body.parentCode as string,
+      childCodes: body.childCodes as string[],
+      ...(body.parentLevel !== undefined ? { parentLevel: body.parentLevel as string | null } : {}),
+      ...(body.childLevel !== undefined ? { childLevel: body.childLevel as string | null } : {}),
+      ...(body.gtin !== undefined ? { gtin: body.gtin as string | null } : {}),
+      ...(body.lot !== undefined ? { lot: body.lot as string | null } : {}),
+      ...(body.expiry !== undefined ? { expiry: body.expiry as string | null } : {}),
+      actor: tokenActor(c),
+    });
+    audit(
+      c.get("role"),
+      "aggregation.link",
+      "packaging",
+      result.parentCode,
+      JSON.stringify({ linked: result.linked, updated: result.updated, children: result.children.map((x) => x.childCode) }),
+      tokenActor(c),
+    );
+    return c.json(result, 200);
+  });
+  app.post("/aggregation/unlink", async (c) => {
+    requirePermission(c, "print:run");
+    const body = await readJsonObject(c);
+    if (body instanceof Response) return body;
+    const childCode = body.childCode as string;
+    const unlinked = unlinkChild(db, childCode);
+    audit(c.get("role"), "aggregation.unlink", "packaging", childCode, null, tokenActor(c));
+    return c.json({ unlinked, childCode }, 200);
+  });
+  app.post("/aggregation/clear", async (c) => {
+    requirePermission(c, "print:run");
+    const body = await readJsonObject(c);
+    if (body instanceof Response) return body;
+    const parentCode = body.parentCode as string;
+    const removed = clearChildren(db, parentCode);
+    audit(c.get("role"), "aggregation.clear", "packaging", parentCode, JSON.stringify({ removed }), tokenActor(c));
+    return c.json({ removed, parentCode }, 200);
+  });
+  app.get("/aggregation/roots", (c) => {
+    requirePermission(c, "print:read");
+    return c.json({ roots: listAggregationRoots(db) }, 200);
+  });
+  app.get("/aggregation/links", (c) => {
+    requirePermission(c, "print:read");
+    const query = c.req.query();
+    const limit = query.limit && /^\d+$/.test(query.limit) ? Number.parseInt(query.limit, 10) : undefined;
+    return c.json(
+      {
+        links: listAggregationLinks(db, {
+          ...(query.root ? { root: query.root } : {}),
+          ...(query.parentCode ? { parentCode: query.parentCode } : {}),
+          ...(query.childCode ? { childCode: query.childCode } : {}),
+          ...(limit !== undefined ? { limit } : {}),
+        }),
+      },
+      200,
+    );
+  });
+  app.get("/aggregation/tree", (c) => {
+    requirePermission(c, "print:read");
+    const root = c.req.query("root");
+    if (!root) return c.json(toolError("root query parameter is required"), 400);
+    return c.json({ tree: getAggregationTree(db, root) }, 200);
+  });
+  app.get("/aggregation/summary", (c) => {
+    requirePermission(c, "print:read");
+    const root = c.req.query("root");
+    if (!root) return c.json(toolError("root query parameter is required"), 400);
+    return c.json(aggregationSummary(db, root), 200);
+  });
+  app.get("/aggregation/export", (c) => {
+    requirePermission(c, "print:read");
+    const query = c.req.query();
+    if (query.format && query.format !== "csv") return c.json(toolError("format must be csv"), 400);
+    const report = exportAggregationCsv(db, {
+      ...(query.root ? { root: query.root } : {}),
+      ...(query.parentCode ? { parentCode: query.parentCode } : {}),
+      ...(query.childCode ? { childCode: query.childCode } : {}),
+    });
+    c.header("Content-Disposition", 'attachment; filename="lwlabel-aggregation.csv"');
+    return c.body(report.content, 200, { "Content-Type": "text/csv; charset=utf-8", "X-Row-Count": String(report.rows) });
+  });
+  app.post("/aggregation/import", async (c) => {
+    requirePermission(c, "print:run");
+    let json: unknown;
+    try {
+      json = await c.req.json();
+    } catch {
+      return c.json(toolError("invalid JSON body"), 400);
+    }
+    if (typeof json !== "object" || json === null || Array.isArray(json)) return c.json(toolError("body must be an object"), 400);
+    const body = json as { rows?: AggregationImportRow[]; csv?: string };
+    const rows = Array.isArray(body.rows) ? body.rows : typeof body.csv === "string" ? parseAggregationCsv(body.csv) : null;
+    if (!rows) return c.json(toolError("provide rows or csv"), 400);
+    const result = importAggregationRows(db, rows, tokenActor(c));
+    audit(c.get("role"), "aggregation.import", "packaging", "batch", JSON.stringify({ linked: result.linked, updated: result.updated, errors: result.errors.length }), tokenActor(c));
+    return c.json(result, 200);
   });
   app.openapi(routes.queryPrinter, (c) => {
     requirePermission(c, "print:run");

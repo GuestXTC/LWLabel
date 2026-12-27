@@ -231,6 +231,26 @@ ALTER TABLE print_jobs ADD COLUMN payload_hash TEXT;
 CREATE INDEX print_jobs_template ON print_jobs (template_id, created_at);
 `,
   },
+  {
+    version: 7,
+    sql: `
+CREATE TABLE packaging_links (
+  id           INTEGER PRIMARY KEY AUTOINCREMENT,
+  parent_code  TEXT NOT NULL,
+  child_code   TEXT NOT NULL UNIQUE,
+  parent_level TEXT,
+  child_level  TEXT,
+  gtin         TEXT,
+  lot          TEXT,
+  expiry       TEXT,
+  created_at   TEXT NOT NULL,
+  created_by   TEXT NOT NULL,
+  updated_at   TEXT NOT NULL
+);
+CREATE INDEX packaging_links_parent ON packaging_links (parent_code, id);
+CREATE INDEX packaging_links_created ON packaging_links (created_at);
+`,
+  },
 ];
 
 /** The open handle; every store module takes one of these. */

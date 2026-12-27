@@ -68,6 +68,8 @@ import { PrinterSettingsModal } from "./PrinterSettings/PrinterSettingsModal";
 import { AiAssistantModal } from "./Ai/AiAssistantModal";
 import { LegacyRestoreModal } from "./Ai/LegacyRestoreModal";
 import { TemplateLibraryModal } from "./Templates/TemplateLibraryModal";
+import { industryStrings } from "../locales/industryStrings";
+import { IndustryCodesModal } from "./Barcode/IndustryCodesModal";
 import { StarterLibraryModal } from "./Templates/StarterLibraryModal";
 import { WelcomeCard } from "./Welcome/WelcomeCard";
 import { EmptyWorkspace } from "./Welcome/EmptyWorkspace";
@@ -269,6 +271,7 @@ export function AppShell() {
   const [aiOpen, setAiOpen] = useState(false);
   const [legacyRestoreOpen, setLegacyRestoreOpen] = useState(false);
   const [newLabelWizardOpen, setNewLabelWizardOpen] = useState(false);
+  const [industryCodesOpen, setIndustryCodesOpen] = useState(false);
   const setSidebarTab = useLabelStore((s) => s.setSidebarTab);
 
   // One menu model for both surfaces: the DOM dropdown in the web header, and the native OS menu on
@@ -290,6 +293,7 @@ export function AppShell() {
   };
   const printStationLabel = printStationStrings(locale).menuLabel;
   const firstArticleLabel = firstArticleStrings(locale).menuLabel;
+  const industryCodesLabel = industryStrings(locale).menuLabel;
   const menuModel = buildMenuModel(t, menuFlags, printStationLabel, firstArticleLabel);
   const menuHandlers: MenuHandlers = {
     new: handleNew,
@@ -334,6 +338,11 @@ export function AppShell() {
           id: "starterLibrary",
           label: t.app.starterLibrary,
           onSelect: () => setStarterLibraryOpen(true),
+        },
+        {
+          id: "industryCodes",
+          label: industryCodesLabel,
+          onSelect: () => setIndustryCodesOpen(true),
         },
       ],
     },
@@ -550,6 +559,7 @@ export function AppShell() {
       <PrinterSettingsModal />
       <TemplateLibraryModal />
       <StarterLibraryModal />
+      {industryCodesOpen && <IndustryCodesModal onClose={() => setIndustryCodesOpen(false)} />}
       <PrintJobsPanel />
       <Gs1ContentModal />
       <ContentBuilderModal />
@@ -792,6 +802,8 @@ export function AppShell() {
             onTemplateLibrary={() => setTemplateLibraryOpen(true)}
             onStarterLibrary={() => setStarterLibraryOpen(true)}
             starterLibraryLabel={t.app.starterLibrary}
+            onIndustryCodes={() => setIndustryCodesOpen(true)}
+            industryCodesLabel={industryCodesLabel}
             onPrintJobs={() => setPrintJobsOpen(true)}
             templateLibraryLabel={t.app.templateLibrary}
             printJobsLabel={t.app.printJobs}

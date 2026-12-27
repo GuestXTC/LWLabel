@@ -1339,6 +1339,114 @@ const catalog: StarterTemplate[] = [
       ]);
     },
   },
+  // ── GS1 / industry code pack ─────────────────────────────────────────────
+  {
+    id: 'eu-fmd-datamatrix',
+    category: 'healthcare',
+    standard: 'EU FMD · GS1 DataMatrix',
+    widthMm: 60,
+    heightMm: 30,
+    dpmm: 8,
+    build: () => {
+      const d = 8;
+      return design(60, 30, d, [
+        outerFrame(d, 60, 30),
+        textAt(d, 4, 3.5, 'EU FMD 药品标签', 3.8, { bold: true }),
+        textAt(d, 4, 11, '品名：阿莫西林胶囊', 3.0),
+        textAt(d, 4, 17, '批号：LOT9  有效期：2031-12', 2.6),
+        dmAt(d, 40, 7, '010950110153000321SN123456\u001d10LOT9\u001d17271231', 4, { gs1: true }),
+      ]);
+    },
+  },
+  {
+    id: 'china-drug-trace-label',
+    category: 'healthcare',
+    standard: '药品追溯码（20 位）',
+    widthMm: 60,
+    heightMm: 25,
+    dpmm: 8,
+    build: () => {
+      const d = 8;
+      return design(60, 25, d, [
+        outerFrame(d, 60, 25),
+        textAt(d, 3, 3, '药品追溯码', 3.4, { bold: true }),
+        textAt(d, 3, 9.5, '81234567890123456789', 3.4),
+        barAt(d, 3, 16, '81234567890123456789', 5),
+      ]);
+    },
+  },
+  {
+    id: 'pti-produce-case',
+    category: 'food',
+    standard: 'PTI · GS1 DataMatrix',
+    widthMm: 100,
+    heightMm: 60,
+    dpmm: 8,
+    build: () => {
+      const d = 8;
+      return design(100, 60, d, [
+        outerFrame(d, 100, 60),
+        textAt(d, 4, 4, '农产品周转箱标签 PTI', 4.6, { bold: true }),
+        textAt(d, 4, 14, 'GTIN：09501101530003', 3.2),
+        textAt(d, 4, 21, '批号：LOT1', 3.2),
+        textAt(d, 4, 28, '件数：24', 3.2),
+        textAt(d, 4, 35, '采收日期：2026-12-20', 3.0),
+        dmAt(d, 72, 12, '010950110153000310LOT1\u001d3724', 4, { gs1: true }),
+      ]);
+    },
+  },
+  {
+    id: 'dpm-datamatrix',
+    category: 'manufacturing',
+    standard: 'DPM · GS1 DataMatrix',
+    widthMm: 30,
+    heightMm: 20,
+    dpmm: 8,
+    build: () => {
+      const d = 8;
+      return design(30, 20, d, [
+        textAt(d, 2, 2, 'DPM 直接打标', 2.6, { bold: true }),
+        dmAt(d, 2, 7, '(01)09501101530003(21)SN123456', 2, { gs1: true, quality: 200 }),
+        textAt(d, 15, 8, 'SN123456', 2.2),
+        textAt(d, 15, 12.5, '0.254 mm 模块', 2.0),
+      ]);
+    },
+  },
+  {
+    id: 'hibc-lic-label',
+    category: 'healthcare',
+    standard: 'ANSI/HIBC 2.6 · HIBC LIC',
+    widthMm: 60,
+    heightMm: 30,
+    dpmm: 8,
+    build: () => {
+      const d = 8;
+      return design(60, 30, d, [
+        outerFrame(d, 60, 30),
+        textAt(d, 4, 3.5, 'HIBC LIC 医疗标签', 3.8, { bold: true }),
+        textAt(d, 4, 10.5, '批号：10X3  有效期：2020-015', 2.8),
+        barAt(d, 4, 17, '+A99912345/$$52001510X33', 7),
+      ]);
+    },
+  },
+  {
+    id: 'hibc-pas-label',
+    category: 'healthcare',
+    standard: 'ANSI/HIBC 5.0 · HIBC PAS',
+    widthMm: 60,
+    heightMm: 30,
+    dpmm: 8,
+    build: () => {
+      const d = 8;
+      return design(60, 30, d, [
+        outerFrame(d, 60, 30),
+        textAt(d, 4, 3.5, 'HIBC PAS 医务应用码', 3.6, { bold: true }),
+        textAt(d, 4, 11, '位置：E', 2.8),
+        textAt(d, 4, 17, 'U9C 83416F / Z 34H159', 2.8),
+        dmAt(d, 39, 8, '+/EU9C83416F/Z34H159$', 4),
+      ]);
+    },
+  },
 ];
 
 /** All starters, in catalog order. */

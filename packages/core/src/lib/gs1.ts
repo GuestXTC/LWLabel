@@ -68,14 +68,33 @@ export function isVariableKind(kind: Gs1Kind): boolean {
   return kind === "varNum" || kind === "varAlnum";
 }
 
-/** Runtime index over the full catalog. Range AIs (`3100-3105`, `91-99`) expand
- *  to concrete AIs, a decimal family's 4th digit being its implied decimal
- *  position; multi-component AIs are omitted (only their primary field is
- *  modeled, so they must not be builder-entered or matched during raw parsing). */
-const AI_BY_CODE: ReadonlyMap<string, Gs1AiSpec> = (() => {
-  const map = new Map<string, Gs1AiSpec>();
+const AI_BY_CODE = new Map<string, Gs1AiSpec>();
+let AI_CODES_BY_LEN: string[] = [];
+/** All resolved specs (ranges expanded, multiComponent omitted); rebuilt in
+ *  place so existing importers keep a live view after an AI catalog update. */
+export const GS1_AI_SPECS: Gs1AiSpec[] = [];
+
+/** The bundled dictionary's version metadata shown by the update dialog. */
+export const GS1_AI_CATALOG_META = {
+  source: "GS1 Barcode Syntax Dictionary",
+  entries: GS1_AI_FULL_CATALOG.length,
+} as const;
+
+/** Overlay entries registered at runtime by a signed/validated AI update file. */
+const AI_OVERLAY: Gs1AiCatalogEntry[] = [];
+
+/** Rebuild the runtime AI index from the bundled catalog plus the active overlay. */
+export function rebuildGs1AiIndex(overlay: readonly Gs1AiCatalogEntry[] = AI_OVERLAY): void {
+  overlay = overlay ?? [];
+  AI_OVERLAY.splice(0, AI_OVERLAY.length, ...overlay);
+  const replaced = new Set(overlay.map((e) => e.ai));
+  const entries: Gs1AiCatalogEntry[] = [
+    ...GS1_AI_FULL_CATALOG.filter((e) => !replaced.has(e.ai)),
+    ...overlay,
+  ];
+  AI_BY_CODE.clear();
   const add = (e: Gs1AiCatalogEntry, ai: string, decimalPlaces?: number) => {
-    map.set(ai, {
+    AI_BY_CODE.set(ai, {
       ai, kind: e.kind, len: e.len, group: e.group, title: e.title,
       ...(e.checkDigit ? { checkDigit: true } : {}),
       ...(e.linters ? { linters: e.linters } : {}),
@@ -86,7 +105,7 @@ const AI_BY_CODE: ReadonlyMap<string, Gs1AiSpec> = (() => {
       ...(decimalPlaces !== undefined ? { decimalPlaces } : {}),
     });
   };
-  for (const e of GS1_AI_FULL_CATALOG) {
+  for (const e of entries) {
     if (e.multiComponent) continue;
     const range = /^(\d+)-(\d+)$/.exec(e.ai);
     const lo = range?.[1];
@@ -100,15 +119,28 @@ const AI_BY_CODE: ReadonlyMap<string, Gs1AiSpec> = (() => {
       add(e, e.ai);
     }
   }
-  return map;
-})();
+  AI_CODES_BY_LEN = [...AI_BY_CODE.keys()].sort((a, b) => b.length - a.length);
+  GS1_AI_SPECS.splice(0, GS1_AI_SPECS.length, ...AI_BY_CODE.values());
+}
 
-/** AI codes longest-first, so raw parsing matches 4/3-digit AIs before 2-digit. */
-const AI_CODES_BY_LEN: readonly string[] = [...AI_BY_CODE.keys()].sort((a, b) => b.length - a.length);
+/** Register overlay entries (already validated by gs1CatalogUpdate). */
+export function registerGs1AiOverlay(entries: readonly Gs1AiCatalogEntry[]): void {
+  const byAi = new Map(AI_OVERLAY.map((e) => [e.ai, e]));
+  for (const entry of entries) byAi.set(entry.ai, entry);
+  rebuildGs1AiIndex([...byAi.values()]);
+}
 
-/** All resolved specs (ranges expanded, multiComponent omitted); the palette
- *  module builds its group index from this. */
-export const GS1_AI_SPECS: readonly Gs1AiSpec[] = [...AI_BY_CODE.values()];
+/** Drop runtime overlay entries and restore the bundled catalog. */
+export function resetGs1AiOverlay(): void {
+  rebuildGs1AiIndex([]);
+}
+
+/** Current overlay entries (for persistence / display). */
+export function gs1AiOverlayEntries(): readonly Gs1AiCatalogEntry[] {
+  return AI_OVERLAY;
+}
+
+rebuildGs1AiIndex([]);
 
 export function aiSpec(ai: string): Gs1AiSpec | undefined {
   return AI_BY_CODE.get(ai);

@@ -9,6 +9,7 @@ import App from './App.tsx'
 import { useLabelStore } from './store/labelStore'
 import { mcpServerStatus } from './lib/mcpServer'
 import { initMcpLifecycle } from './lib/mcpLifecycle'
+import { applyStoredGs1CatalogOverlay } from './lib/gs1CatalogOverlay'
 
 const rootEl = document.getElementById('root');
 if (!rootEl) throw new Error('Root element not found');
@@ -28,6 +29,8 @@ const LOCALE_BOOT_WAIT_MS = 250;
 // the app renders with en and the dictionary swaps in when it arrives
 // (applyLocale keeps running and never rejects).
 async function bootstrap() {
+  // Activate a persisted GS1 AI dictionary overlay before any palette renders.
+  applyStoredGs1CatalogOverlay();
   const { locale, applyLocale } = useLabelStore.getState();
   // Stamp the build's sidecar capability so the settings rail and MCP tab can
   // read it synchronously; fire-and-forget like initialization above.

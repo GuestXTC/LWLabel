@@ -10,12 +10,20 @@ export const GS1_GROUP_ORDER: readonly Gs1Group[] = [
 ];
 
 /** Palette groups, precomputed so the modal does not re-filter per render.
- *  Every group key is present (empty array when it has no AI). */
-export const AI_BY_GROUP: Record<Gs1Group, Gs1AiSpec[]> = (() => {
+ *  Every group key is present (empty array when it has no AI). Rebuilt by
+ *  {@link rebuildGs1Palette} after a runtime AI catalog overlay is applied. */
+function buildAiByGroup(): Record<Gs1Group, Gs1AiSpec[]> {
   const rec = Object.fromEntries(GS1_GROUP_ORDER.map((g) => [g, [] as Gs1AiSpec[]])) as Record<Gs1Group, Gs1AiSpec[]>;
   for (const s of GS1_AI_SPECS) rec[s.group].push(s);
   return rec;
-})();
+}
+
+export let AI_BY_GROUP: Record<Gs1Group, Gs1AiSpec[]> = buildAiByGroup();
+
+/** Recompute the palette index after GS1 AI catalog overlays change. */
+export function rebuildGs1Palette(): void {
+  AI_BY_GROUP = buildAiByGroup();
+}
 
 /** Curated everyday AIs the palette shows without a search query; the full
  *  catalog stays reachable via search. */

@@ -5,6 +5,7 @@ import {
   validateGs1Segment,
   type Gs1Segment,
 } from "./gs1";
+import { resolveGs1DateValue, type Gs1YearWindow } from "./gs1DateWindow";
 
 export type Gs1ComplianceSeverity = "error" | "warning";
 
@@ -39,6 +40,8 @@ export interface Gs1ComplianceOptions {
   requireUdi?: boolean;
   /** Days before expiry that trigger an expiring-soon warning. */
   expiringDays?: number;
+  /** Sliding two-digit year window; defaults to 49 past / 50 future around today. */
+  twoDigitYearWindow?: Gs1YearWindow;
 }
 
 export const GS1_UDI_AI = ["01", "17", "10", "21"] as const;
@@ -48,14 +51,17 @@ export const GS1_UDI_PRODUCTION_AIS: ReadonlySet<string> = new Set(["10", "17", 
  *  must not be reported as expired. */
 export const GS1_EXPIRY_AIS: ReadonlySet<string> = new Set(["15", "17"]);
 
-/** Days until a GS1 YYMMDD date, where DD=00 means "end of that month". */
-export function gs1DateDaysUntil(value: string, today: Date): number | null {
-  if (!/^\d{6}$/.test(value)) return null;
-  const yy = Number(value.slice(0, 2));
-  const month = Number(value.slice(2, 4));
-  let day = Number(value.slice(4, 6));
-  if (month < 1 || month > 12) return null;
-  const year = yy <= 69 ? 2000 + yy : 1900 + yy;
+/** Days until a GS1 YYMMDD/YYYYMMDD date, where DD=00 means "end of that month".
+ *  Two-digit years are resolved through the configurable GS1 sliding window. */
+export function gs1DateDaysUntil(
+  value: string,
+  today: Date,
+  window?: Gs1YearWindow,
+): number | null {
+  const resolved = resolveGs1DateValue(value, { referenceYear: today.getFullYear(), ...window }, today);
+  if (!resolved) return null;
+  const { year, month } = resolved;
+  let day = resolved.day;
   const lastDay = new Date(Date.UTC(year, month, 0)).getUTCDate();
   if (day === 0) day = lastDay;
   if (day < 1 || day > lastDay) return null;
@@ -115,7 +121,7 @@ export function gs1Compliance(content: string, options: Gs1ComplianceOptions = {
   const expiringDays = options.expiringDays ?? 90;
   for (const segment of segments) {
     if (!GS1_EXPIRY_AIS.has(segment.ai)) continue;
-    const days = gs1DateDaysUntil(segment.value, today);
+    const days = gs1DateDaysUntil(segment.value, today, options.twoDigitYearWindow);
     if (days === null) continue;
     if (days < 0) {
       issues.push({
