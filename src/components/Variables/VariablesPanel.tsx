@@ -47,6 +47,8 @@ import { PROMPT_MAX_LENGTH } from '@lwlabel/core/types/Variable';
 import { formulaStrings, type FormulaStrings } from '../../locales/formulaStrings';
 import { VariableSourceBadge } from './VariableSourceBadge';
 import { PrintFormDesignerDialog } from './PrintFormDesignerDialog';
+import { SerialCounterDialog } from './SerialCounterDialog';
+import { serialCounterStrings } from '../../locales/serialCounterStrings';
 import { DatasetBrowserModal } from './DatasetBrowserModal';
 import { datasetBrowserStrings } from '../../locales/datasetBrowserStrings';
 import { DateFnPalette } from './DateFnPalette';
@@ -116,6 +118,8 @@ export function VariablesPanel({ mobile = false }: { mobile?: boolean } = {}) {
 
   const [pendingDelete, setPendingDelete] = useState<Variable | null>(null);
   const [formDesignerOpen, setFormDesignerOpen] = useState(false);
+  const [serialCountersOpen, setSerialCountersOpen] = useState(false);
+  const sc = serialCounterStrings(locale);
   const [browserOpen, setBrowserOpen] = useState(false);
   const [editingCompositeId, setEditingCompositeId] = useState<string | null>(null);
   const [editingTransformId, setEditingTransformId] = useState<string | null>(null);
@@ -536,6 +540,14 @@ export function VariablesPanel({ mobile = false }: { mobile?: boolean } = {}) {
         </button>
         <button
           type="button"
+          onClick={() => setSerialCountersOpen(true)}
+          className="flex shrink-0 items-center gap-1.5 px-2 py-1.5 rounded text-xs font-mono border border-border text-muted hover:text-text hover:border-border-2 transition-colors"
+        >
+          <ArrowPathIcon className="w-3.5 h-3.5" />
+          {sc.title}
+        </button>
+        <button
+          type="button"
           onClick={() => setScriptsOpen(true)}
           disabled={editorFrozen}
           className={`flex shrink-0 items-center gap-1.5 rounded px-2 py-1.5 text-xs font-mono border transition-colors disabled:opacity-40 disabled:cursor-not-allowed ${
@@ -595,6 +607,7 @@ export function VariablesPanel({ mobile = false }: { mobile?: boolean } = {}) {
       {browserOpen && dataset && <DatasetBrowserModal onClose={() => setBrowserOpen(false)} />}
 
       {formDesignerOpen && <PrintFormDesignerDialog onClose={() => setFormDesignerOpen(false)} />}
+      {serialCountersOpen && <SerialCounterDialog onClose={() => setSerialCountersOpen(false)} />}
 
       {editingTransformId && (() => {
         const transformVar = variables.find((v) => v.id === editingTransformId);

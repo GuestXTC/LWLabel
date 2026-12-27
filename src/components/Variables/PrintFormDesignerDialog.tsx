@@ -23,6 +23,8 @@ const TYPE_LABEL_KEYS: Record<PrintFormFieldType, keyof ReturnType<typeof printF
   select: 'typeSelect',
   checkbox: 'typeCheckbox',
   scanner: 'typeScanner',
+  signature: 'typeSignature',
+  image: 'typeImage',
 };
 
 function parseLinkedOptions(text: string): Record<string, string[]> | undefined {
@@ -236,6 +238,24 @@ function FieldCard({ field, variableName, otherFields, t, isFirst, isLast, onPat
           onChange={(e) => onPatch({ placeholder: e.target.value })}
         />
       )}
+
+      <label className="flex flex-col gap-1">
+        <span className="text-[10px] uppercase tracking-wider text-muted">{t.fieldStep}</span>
+        <input
+          aria-label={t.fieldStep}
+          type="number"
+          min={1}
+          step={1}
+          className={inputCls}
+          placeholder="1"
+          value={field.step ?? ''}
+          onChange={(e) => {
+            const parsed = Number.parseInt(e.target.value, 10);
+            onPatch({ step: Number.isInteger(parsed) && parsed >= 1 ? parsed : undefined });
+          }}
+        />
+        <span className="text-[10px] leading-snug text-muted">{t.fieldStepHint}</span>
+      </label>
 
       {field.type === 'select' && (
         <>

@@ -22,6 +22,7 @@ const printForm: PrintFormDefinition = {
 };
 
 beforeEach(() => {
+  window.sessionStorage.clear();
   useLabelStore.setState({ variables, runtimeAnswers: null, locale: "zh-hans" });
 });
 
@@ -56,5 +57,74 @@ describe("PrintFormRuntimeStep", () => {
     fireEvent.click(getByRole("button", { name: t.continue }));
     expect(useLabelStore.getState().runtimeAnswers).toEqual({ f1: "AAA", f2: "1" });
     expect(onConfirmed).toHaveBeenCalledTimes(1);
+  });
+
+  it("walks a two-step form with per-step validation and back navigation", () => {
+    const onConfirmed = vi.fn();
+    const t = printFormStrings("zh-hans");
+    const stepped: PrintFormDefinition = {
+      fields: [
+        { id: "f1", variableId: "v1", type: "text", required: true, options: [], step: 1 },
+        { id: "f2", variableId: "v2", type: "text", required: true, options: [], step: 2 },
+      ],
+    };
+    const { getByRole, queryByText, getByText } = render(
+      <PrintFormRuntimeStep printForm={stepped} variables={variables} onConfirmed={onConfirmed} />,
+    );
+    expect(getByText(t.stepOf.replace("{current}", "1").replace("{total}", "2"))).toBeTruthy();
+    fireEvent.change(getByRole("textbox"), { target: { value: "" } });
+    fireEvent.click(getByRole("button", { name: t.next }));
+    expect(getByText(t.requiredError)).toBeTruthy();
+    expect(queryByText("agree")).toBeNull();
+    fireEvent.change(getByRole("textbox"), { target: { value: "SKU-1" } });
+    fireEvent.click(getByRole("button", { name: t.next }));
+    expect(getByText(t.stepOf.replace("{current}", "2").replace("{total}", "2"))).toBeTruthy();
+    fireEvent.click(getByRole("button", { name: t.back }));
+    expect(getByText(t.stepOf.replace("{current}", "1").replace("{total}", "2"))).toBeTruthy();
+    fireEvent.click(getByRole("button", { name: t.next }));
+    fireEvent.change(getByRole("textbox"), { target: { value: "AGREE" } });
+    fireEvent.click(getByRole("button", { name: t.continue }));
+    expect(useLabelStore.getState().runtimeAnswers).toEqual({ f1: "SKU-1", f2: "AGREE" });
+    expect(onConfirmed).toHaveBeenCalledTimes(1);
+  });
+
+  it("auto-advances from a scanner field to the next step on Enter", () => {
+    const onConfirmed = vi.fn();
+    const t = printFormStrings("zh-hans");
+    const scanned: PrintFormDefinition = {
+      fields: [
+        { id: "f1", variableId: "v1", type: "scanner", required: true, options: [], step: 1 },
+        { id: "f2", variableId: "v2", type: "text", required: true, options: [], step: 2 },
+      ],
+    };
+    const { getByRole, getByText } = render(
+      <PrintFormRuntimeStep printForm={scanned} variables={variables} onConfirmed={onConfirmed} />,
+    );
+    const input = getByRole("textbox");
+    fireEvent.change(input, { target: { value: "SCAN-001" } });
+    fireEvent.keyDown(input, { key: "Enter" });
+    expect(getByText(t.stepOf.replace("{current}", "2").replace("{total}", "2"))).toBeTruthy();
+    const stepTwoInput = getByRole("textbox") as HTMLInputElement;
+    expect(stepTwoInput.value).toBe("");
+    fireEvent.change(stepTwoInput, { target: { value: "DONE" } });
+    fireEvent.click(getByRole("button", { name: t.continue }));
+    expect(useLabelStore.getState().runtimeAnswers).toEqual({ f1: "SCAN-001", f2: "DONE" });
+    expect(onConfirmed).toHaveBeenCalledTimes(1);
+  });
+
+  it("renders a signature pad and enforces the required rule", () => {
+    const onConfirmed = vi.fn();
+    const t = printFormStrings("zh-hans");
+    const signed: PrintFormDefinition = {
+      fields: [{ id: "sig", variableId: "v2", type: "signature", required: true, options: [] }],
+    };
+    const { getByRole, getByText, getByLabelText } = render(
+      <PrintFormRuntimeStep printForm={signed} variables={variables} onConfirmed={onConfirmed} />,
+    );
+    expect(getByLabelText(t.signatureClear)).toBeTruthy();
+    expect(getByRole("button", { name: t.continue })).toBeTruthy();
+    fireEvent.click(getByRole("button", { name: t.continue }));
+    expect(getByText(t.requiredError)).toBeTruthy();
+    expect(onConfirmed).not.toHaveBeenCalled();
   });
 });

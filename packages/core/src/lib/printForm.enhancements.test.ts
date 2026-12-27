@@ -4,8 +4,10 @@ import {
   answersAfterPrint,
   applyFormAnswers,
   fieldOptions,
+  formSteps,
   mergeRememberedAnswers,
   orderedFormFields,
+  validateFieldAnswers,
   validateFormAnswers,
   visibleFormFields,
 } from "./printForm";
@@ -76,5 +78,54 @@ describe("print form enhancements", () => {
       f2: "OLD",
       f3: "",
     });
+  });
+
+  it("groups visible fields into sorted wizard steps, defaulting to step 1", () => {
+    const stepped: PrintFormDefinition = {
+      fields: [
+        { id: "a", variableId: "v1", type: "text", required: true, options: [], step: 2 },
+        { id: "b", variableId: "v2", type: "text", required: false, options: [] },
+        { id: "c", variableId: "v3", type: "select", required: false, options: ["x"], step: 1, dependsOn: "b", showWhen: "show" },
+        { id: "d", variableId: "v4", type: "text", required: false, options: [], step: 2 },
+      ],
+    };
+    expect(formSteps(stepped, { b: "hide" }).map((s) => [s.step, s.fields.map((f) => f.id)])).toEqual([
+      [1, ["b"]],
+      [2, ["a", "d"]],
+    ]);
+    expect(formSteps(stepped, { b: "show" }).map((s) => [s.step, s.fields.map((f) => f.id)])).toEqual([
+      [1, ["b", "c"]],
+      [2, ["a", "d"]],
+    ]);
+  });
+
+  it("validates one step at a time without requiring later-step fields", () => {
+    const stepped: PrintFormDefinition = {
+      fields: [
+        { id: "a", variableId: "v1", type: "text", required: true, options: [], step: 1 },
+        { id: "b", variableId: "v2", type: "text", required: true, options: [], step: 2 },
+      ],
+    };
+    const firstStep = formSteps(stepped, {}).find((s) => s.step === 1)?.fields ?? [];
+    expect(validateFieldAnswers(firstStep, {})).toEqual({ a: "required" });
+    expect(validateFieldAnswers(firstStep, { a: "ok" })).toEqual({});
+  });
+
+  it("requires image data URLs for signature and image fields", () => {
+    const media: PrintFormDefinition = {
+      fields: [
+        { id: "sig", variableId: "v1", type: "signature", required: true, options: [] },
+        { id: "pic", variableId: "v2", type: "image", required: false, options: [] },
+      ],
+    };
+    expect(validateFormAnswers(media, {})).toEqual({ sig: "required" });
+    expect(validateFormAnswers(media, { sig: "not-an-image" })).toEqual({ sig: "invalid" });
+    expect(validateFormAnswers(media, { sig: "data:image/png;base64,AAAA", pic: "nope" })).toEqual({ pic: "invalid" });
+    expect(
+      validateFormAnswers(media, {
+        sig: "data:image/png;base64,AAAA",
+        pic: "data:image/jpeg;base64,BBBB",
+      }),
+    ).toEqual({});
   });
 });

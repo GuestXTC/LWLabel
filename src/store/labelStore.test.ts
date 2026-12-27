@@ -2551,6 +2551,18 @@ describe('dataset', () => {
     expect(state().label.serialCounters).toBeUndefined();
   });
 
+  it('resetSerialCounters drops several counters in one update', () => {
+    useLabelStore.setState({
+      label: { ...state().label, serialCounters: { a: 12, b: 7, c: 3 } },
+    });
+    state().resetSerialCounters(['missing']);
+    expect(state().label.serialCounters).toEqual({ a: 12, b: 7, c: 3 });
+    state().resetSerialCounters(['a', 'c', 'missing']);
+    expect(state().label.serialCounters).toEqual({ b: 7 });
+    state().resetSerialCounters(['b']);
+    expect(state().label.serialCounters).toBeUndefined();
+  });
+
   it('selectBatchInputs keeps activeRowIndex pointing at the same record inside the subset', () => {
     const varId = defined(state().addVariable({ name: 'sku' }));
     state().loadDataset(sampleResult);

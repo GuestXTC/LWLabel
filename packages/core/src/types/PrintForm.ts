@@ -17,6 +17,8 @@ export const PRINT_FORM_FIELD_TYPES = [
   "select",
   "checkbox",
   "scanner",
+  "signature",
+  "image",
 ] as const;
 
 export type PrintFormFieldType = (typeof PRINT_FORM_FIELD_TYPES)[number];
@@ -34,6 +36,8 @@ export const printFormFieldSchema = z.object({
   placeholder: z.string().optional(),
   /** Explicit tab order (lower first); omitted fields follow in array order. */
   order: z.number().int().min(0).optional(),
+  /** 1-based wizard step for multi-step forms; omitted fields are step 1. */
+  step: z.number().int().min(1).optional(),
   /** Clear this field after a successful print while other fields keep their
    *  remembered values. */
   clearAfterPrint: z.boolean().optional(),

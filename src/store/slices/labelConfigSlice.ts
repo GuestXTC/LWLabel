@@ -32,6 +32,8 @@ export interface LabelConfigSlice {
   commitSerialCounters: (updates: Record<string, number>) => void;
   /** Forget the persisted resume counter for one serial field (counter reset). */
   resetSerialCounter: (fieldId: string) => void;
+  /** Forget the persisted counters for several serial fields in one undo step. */
+  resetSerialCounters: (fieldIds: readonly string[]) => void;
   /** Clear every PER_LABEL_ZPL_FIELDS override back to unset (printer default). */
   resetPerLabelConfig: () => void;
   /** Empty document on the same media: the label meta trio and the printer profile stay.
@@ -109,6 +111,26 @@ export const createLabelConfigSlice: StateCreator<LabelState, [], [], LabelConfi
         label: {
           ...state.label,
           serialCounters: Object.keys(rest).length > 0 ? rest : undefined,
+        },
+      };
+    }),
+
+  resetSerialCounters: (fieldIds) =>
+    set((state) => {
+      const counters = state.label.serialCounters;
+      if (!counters) return {};
+      const drop = new Set(fieldIds);
+      let changed = false;
+      const next: Record<string, number> = {};
+      for (const [id, value] of Object.entries(counters)) {
+        if (drop.has(id)) changed = true;
+        else next[id] = value;
+      }
+      if (!changed) return {};
+      return {
+        label: {
+          ...state.label,
+          serialCounters: Object.keys(next).length > 0 ? next : undefined,
         },
       };
     }),

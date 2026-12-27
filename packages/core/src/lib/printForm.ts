@@ -14,6 +14,27 @@ import type { Variable } from "../types/Variable";
 export type FormAnswers = Record<string, string>;
 
 const TEXTUAL_TYPES = new Set(["text", "number", "date", "select", "scanner"]);
+const IMAGE_TYPES = new Set(["signature", "image"]);
+const IMAGE_DATA_URL = /^data:image\/(?:png|jpe?g|webp|gif|bmp|svg\+xml);base64,/i;
+
+/** Visible fields grouped into ordered wizard steps (1-based `step`, default 1). */
+export interface FormStep {
+  step: number;
+  fields: PrintFormField[];
+}
+
+export function formSteps(form: PrintFormDefinition, answers: FormAnswers): FormStep[] {
+  const buckets = new Map<number, PrintFormField[]>();
+  for (const field of visibleFormFields(form, answers)) {
+    const step = Number.isInteger(field.step) && (field.step ?? 0) >= 1 ? (field.step as number) : 1;
+    const list = buckets.get(step);
+    if (list) list.push(field);
+    else buckets.set(step, [field]);
+  }
+  return [...buckets.entries()]
+    .sort((a, b) => a[0] - b[0])
+    .map(([step, fields]) => ({ step, fields }));
+}
 
 /** Answers seeded with each bound variable's current default. */
 export function initialFormAnswers(form: PrintFormDefinition, variables: readonly Variable[]): FormAnswers {
@@ -93,23 +114,45 @@ export function mergeRememberedAnswers(
 }
 
 /**
+ * Validate a concrete subset of fields (one wizard step). Hidden dependent
+ * fields are skipped. Error keys: `required` for an empty mandatory answer and
+ * `invalid` for a signature/image answer that is not an image data URL.
+ */
+export function validateFieldAnswers(
+  fields: readonly PrintFormField[],
+  answers: FormAnswers,
+): Record<string, string> {
+  const errors: Record<string, string> = {};
+  for (const field of fields) {
+    if (!isFormFieldVisible(field, answers)) continue;
+    const value = answers[field.id] ?? "";
+    if (field.type === "checkbox") {
+      if (field.required && value !== "1") errors[field.id] = "required";
+      continue;
+    }
+    if (IMAGE_TYPES.has(field.type)) {
+      const trimmed = value.trim();
+      if (trimmed === "") {
+        if (field.required) errors[field.id] = "required";
+      } else if (!IMAGE_DATA_URL.test(trimmed)) {
+        errors[field.id] = "invalid";
+      }
+      continue;
+    }
+    if (field.required && TEXTUAL_TYPES.has(field.type) && value.trim() === "") {
+      errors[field.id] = "required";
+    }
+  }
+  return errors;
+}
+
+/**
  * Validate answers. Returns a map of field id -> error key (empty map when
  * the form is valid). Error keys are resolved to translated text by the UI.
  * Hidden dependent fields are not required.
  */
 export function validateFormAnswers(form: PrintFormDefinition, answers: FormAnswers): Record<string, string> {
-  const errors: Record<string, string> = {};
-  for (const field of orderedFormFields(form)) {
-    if (!isFormFieldVisible(field, answers)) continue;
-    const value = answers[field.id] ?? "";
-    if (!field.required) continue;
-    if (field.type === "checkbox") {
-      if (value !== "1") errors[field.id] = "required";
-    } else if (TEXTUAL_TYPES.has(field.type) && value.trim() === "") {
-      errors[field.id] = "required";
-    }
-  }
-  return errors;
+  return validateFieldAnswers(orderedFormFields(form), answers);
 }
 
 /**
