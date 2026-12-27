@@ -1,0 +1,45 @@
+{
+  "id": "tsc-ttp345",
+  "vendor": "TSC",
+  "match": {
+    "driverPattern": "TSC*TTP-345*",
+    "queuePattern": "*TTP-345*"
+  },
+  "pdl": [
+    "tspl"
+  ],
+  "dpi": [
+    300
+  ],
+  "maxWidthMm": 108,
+  "features": {
+    "cutter": true,
+    "peeler": true,
+    "blackMark": true,
+    "rfid": false
+  },
+  "port": {
+    "raw": 9100,
+    "usb": true
+  },
+  "rawPassthrough": true,
+  "notes": "300 dpi 桌面级 TSPL；切刀/剥离为选件",
+  "defaults": {
+    "density": 8,
+    "speed": 4,
+    "gapMm": 2
+  },
+  "calibration": {
+    "native": true,
+    "commands": [
+      "GAPDETECT"
+    ],
+    "newline": "crlf",
+    "fallback": "manual"
+  },
+  "status": {
+    "dialect": "tspl",
+    "query": true
+  },
+  "quirks": []
+}

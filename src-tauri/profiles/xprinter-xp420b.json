@@ -1,0 +1,46 @@
+{
+  "id": "xprinter-xp420b",
+  "vendor": "Xprinter",
+  "match": {
+    "driverPattern": "Xprinter*XP-420B*",
+    "queuePattern": "*XP-420B*"
+  },
+  "pdl": [
+    "tspl"
+  ],
+  "dpi": [
+    203,
+    300
+  ],
+  "maxWidthMm": 108,
+  "features": {
+    "cutter": true,
+    "peeler": true,
+    "blackMark": true,
+    "rfid": false
+  },
+  "port": {
+    "raw": 9100,
+    "usb": true
+  },
+  "rawPassthrough": true,
+  "notes": "国产 4 英寸 TSPL；支持 300 dpi 版与切刀/剥离选件",
+  "defaults": {
+    "density": 8,
+    "speed": 4,
+    "gapMm": 2
+  },
+  "calibration": {
+    "native": true,
+    "commands": [
+      "GAPDETECT"
+    ],
+    "newline": "crlf",
+    "fallback": "manual"
+  },
+  "status": {
+    "dialect": "tspl",
+    "query": true
+  },
+  "quirks": []
+}

@@ -1,0 +1,45 @@
+{
+  "id": "godex-g530",
+  "vendor": "Godex",
+  "match": {
+    "driverPattern": "GoDEX*G530*",
+    "queuePattern": "*G530*"
+  },
+  "pdl": [
+    "tspl"
+  ],
+  "dpi": [
+    203
+  ],
+  "maxWidthMm": 105,
+  "features": {
+    "cutter": true,
+    "peeler": true,
+    "blackMark": true,
+    "rfid": false
+  },
+  "port": {
+    "raw": 9100,
+    "usb": true
+  },
+  "rawPassthrough": true,
+  "notes": "4 英寸桌面 TSPL；切刀/剥离为选件",
+  "defaults": {
+    "density": 8,
+    "speed": 4,
+    "gapMm": 2
+  },
+  "calibration": {
+    "native": true,
+    "commands": [
+      "GAPDETECT"
+    ],
+    "newline": "crlf",
+    "fallback": "manual"
+  },
+  "status": {
+    "dialect": "tspl",
+    "query": true
+  },
+  "quirks": []
+}

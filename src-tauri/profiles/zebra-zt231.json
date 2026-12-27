@@ -1,0 +1,45 @@
+{
+  "id": "zebra-zt231",
+  "vendor": "Zebra",
+  "match": {
+    "driverPattern": "ZDesigner*ZT231*",
+    "queuePattern": "*ZT231*"
+  },
+  "pdl": [
+    "zpl"
+  ],
+  "dpi": [
+    203,
+    300
+  ],
+  "maxWidthMm": 108,
+  "features": {
+    "cutter": true,
+    "peeler": true,
+    "blackMark": true,
+    "rfid": false
+  },
+  "port": {
+    "raw": 9100,
+    "usb": true
+  },
+  "rawPassthrough": true,
+  "notes": "工业级 ZPL；切刀/剥离为选件",
+  "defaults": {
+    "density": 8,
+    "speed": 4
+  },
+  "calibration": {
+    "native": true,
+    "commands": [
+      "~JC"
+    ],
+    "newline": "none",
+    "fallback": "manual"
+  },
+  "status": {
+    "dialect": "zpl",
+    "query": true
+  },
+  "quirks": []
+}

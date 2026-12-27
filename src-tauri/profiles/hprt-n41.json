@@ -1,0 +1,45 @@
+{
+  "id": "hprt-n41",
+  "vendor": "HPRT",
+  "match": {
+    "driverPattern": "HPRT*N41*",
+    "queuePattern": "*N41*"
+  },
+  "pdl": [
+    "tspl"
+  ],
+  "dpi": [
+    203
+  ],
+  "maxWidthMm": 104,
+  "features": {
+    "cutter": false,
+    "peeler": false,
+    "blackMark": true,
+    "rfid": false
+  },
+  "port": {
+    "raw": 9100,
+    "usb": true
+  },
+  "rawPassthrough": true,
+  "notes": "国产 4 英寸 TSPL",
+  "defaults": {
+    "density": 8,
+    "speed": 4,
+    "gapMm": 2
+  },
+  "calibration": {
+    "native": true,
+    "commands": [
+      "GAPDETECT"
+    ],
+    "newline": "crlf",
+    "fallback": "manual"
+  },
+  "status": {
+    "dialect": "tspl",
+    "query": true
+  },
+  "quirks": []
+}

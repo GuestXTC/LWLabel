@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 1,
+  "updatedAt": "2026-12-27",
+  "notes": "只记录真实完成并留有证据的测试；未测项目写 not-tested，不得伪造。每次新增记录后运行 pnpm compat:generate 更新公开兼容表与前端目录。",
+  "records": [
+    {
+      "profileId": "qr588",
+      "model": "QR-588 (50X40 / 100X70)",
+      "testedAt": "2026-12-12",
+      "tester": "LW1 真机台架",
+      "firmware": "未读取",
+      "queue": "100X70 / 50X40",
+      "dpi": 203,
+      "channel": "native",
+      "cases": {
+        "sample-print": {
+          "status": "passed",
+          "note": "TSPL 自检标签 347B / 224B，spool 接受且 6 秒后队列清零",
+          "evidence": "docs/t47-real-device-check.md#2-出纸记录"
+        },
+        "barcode-scan": {
+          "status": "not-tested",
+          "note": "自检标签含 Code128，但未记录扫码枪实扫结果"
+        },
+        "registration": {
+          "status": "not-tested",
+          "note": "未测量打印定位偏差"
+        },
+        "cutter": {
+          "status": "not-applicable",
+          "note": "机型无切刀"
+        },
+        "peeler": {
+          "status": "not-applicable",
+          "note": "机型无剥离器"
+        }
+      },
+      "notes": "本机队列出纸已验证；核心三项未全过，因此不能标记为真机已验证。"
+    }
+  ]
+}

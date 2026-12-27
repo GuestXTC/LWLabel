@@ -1,0 +1,46 @@
+{
+  "id": "zebra-zt421",
+  "vendor": "Zebra",
+  "match": {
+    "driverPattern": "ZDesigner*ZT421*",
+    "queuePattern": "*ZT421*"
+  },
+  "pdl": [
+    "zpl"
+  ],
+  "dpi": [
+    203,
+    300,
+    600
+  ],
+  "maxWidthMm": 168,
+  "features": {
+    "cutter": true,
+    "peeler": true,
+    "blackMark": true,
+    "rfid": false
+  },
+  "port": {
+    "raw": 9100,
+    "usb": true
+  },
+  "rawPassthrough": true,
+  "notes": "工业级 6 英寸 ZPL；支持 600 dpi 配置",
+  "defaults": {
+    "density": 8,
+    "speed": 4
+  },
+  "calibration": {
+    "native": true,
+    "commands": [
+      "~JC"
+    ],
+    "newline": "none",
+    "fallback": "manual"
+  },
+  "status": {
+    "dialect": "zpl",
+    "query": true
+  },
+  "quirks": []
+}

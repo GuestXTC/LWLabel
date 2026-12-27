@@ -1,0 +1,46 @@
+{
+  "id": "hprt-sl42",
+  "vendor": "HPRT",
+  "match": {
+    "driverPattern": "HPRT*SL42*",
+    "queuePattern": "*SL42*"
+  },
+  "pdl": [
+    "tspl"
+  ],
+  "dpi": [
+    203,
+    300
+  ],
+  "maxWidthMm": 108,
+  "features": {
+    "cutter": true,
+    "peeler": false,
+    "blackMark": true,
+    "rfid": false
+  },
+  "port": {
+    "raw": 9100,
+    "usb": true
+  },
+  "rawPassthrough": true,
+  "notes": "国产 4 英寸 TSPL；切刀为选件",
+  "defaults": {
+    "density": 8,
+    "speed": 4,
+    "gapMm": 2
+  },
+  "calibration": {
+    "native": true,
+    "commands": [
+      "GAPDETECT"
+    ],
+    "newline": "crlf",
+    "fallback": "manual"
+  },
+  "status": {
+    "dialect": "tspl",
+    "query": true
+  },
+  "quirks": []
+}

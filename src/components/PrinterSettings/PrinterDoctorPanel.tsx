@@ -7,6 +7,7 @@ import type { DoctorTarget } from "../../lib/printerPrintActions";
 import { buttonCls, disabledCls, labelCls, primaryButtonCls, sectionHeadingCls } from "../ui/formStyles";
 import { Select } from "../ui/Select";
 import { CalibrationTool, DiagnosticsTool, TestPageTool, type DoctorTool } from "./PrinterDoctorTools";
+import { CompatibilityLabPanel } from "./CompatibilityLabPanel";
 
 export type DoctorTargetBase =
   | { kind: "local"; printer: string; profile: PrinterProfile | null; channel: ResolvedChannel }
@@ -89,6 +90,7 @@ export function PrinterDoctorPanel({ base, overrideKey }: Props) {
         <CalibrationTool target={target} loc={loc} onOpen={setTool} overrideKey={overrideKey} onOverrideChange={setOverride} />
       )}
       {tool === "diagnose" && <DiagnosticsTool target={target} loc={loc} onOpen={setTool} />}
+      <CompatibilityLabPanel />
     </section>
   );
 }

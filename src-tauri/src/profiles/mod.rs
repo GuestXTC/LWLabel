@@ -146,16 +146,36 @@ pub enum Channel {
 }
 
 pub const BUILTIN: &[&str] = &[
+  include_str!("../../profiles/brother-ql800.json"),
+  include_str!("../../profiles/deli-dl888d.json"),
+  include_str!("../../profiles/gainscha-gp1324d.json"),
+  include_str!("../../profiles/godex-ez2250i.json"),
+  include_str!("../../profiles/godex-g500.json"),
+  include_str!("../../profiles/godex-g530.json"),
+  include_str!("../../profiles/godex-rt730i.json"),
+  include_str!("../../profiles/honeywell-pc42d.json"),
+  include_str!("../../profiles/honeywell-pc42t.json"),
+  include_str!("../../profiles/honeywell-pm45a.json"),
+  include_str!("../../profiles/hprt-n41.json"),
+  include_str!("../../profiles/hprt-sl42.json"),
+  include_str!("../../profiles/qr588.json"),
+  include_str!("../../profiles/tsc-ml241.json"),
+  include_str!("../../profiles/tsc-ta210.json"),
+  include_str!("../../profiles/tsc-te244.json"),
+  include_str!("../../profiles/tsc-te310.json"),
+  include_str!("../../profiles/tsc-ttp244pro.json"),
+  include_str!("../../profiles/tsc-ttp345.json"),
+  include_str!("../../profiles/xprinter-xp365b.json"),
+  include_str!("../../profiles/xprinter-xp420b.json"),
+  include_str!("../../profiles/xprinter-xp460b.json"),
+  include_str!("../../profiles/xprinter-xp470b.json"),
+  include_str!("../../profiles/zebra-gk420t.json"),
   include_str!("../../profiles/zebra-zd230.json"),
   include_str!("../../profiles/zebra-zd411.json"),
+  include_str!("../../profiles/zebra-zd421.json"),
+  include_str!("../../profiles/zebra-zt231.json"),
   include_str!("../../profiles/zebra-zt411.json"),
-  include_str!("../../profiles/tsc-te244.json"),
-  include_str!("../../profiles/tsc-ttp244pro.json"),
-  include_str!("../../profiles/godex-g500.json"),
-  include_str!("../../profiles/honeywell-pc42t.json"),
-  include_str!("../../profiles/brother-ql800.json"),
-  include_str!("../../profiles/xprinter-xp365b.json"),
-  include_str!("../../profiles/qr588.json"),
+  include_str!("../../profiles/zebra-zt421.json"),
 ];
 
 /// Parses the embedded table. Panics on a malformed builtin: that is a build
@@ -342,13 +362,13 @@ mod tests {
   }
 
   #[test]
-  fn the_builtin_table_parses_and_has_ten_unique_ids() {
+  fn the_builtin_table_parses_and_has_thirty_unique_ids() {
     let profiles = builtin();
-    assert_eq!(profiles.len(), 10);
+    assert_eq!(profiles.len(), 30);
     let mut ids: Vec<&str> = profiles.iter().map(|p| p.id.as_str()).collect();
     ids.sort_unstable();
     ids.dedup();
-    assert_eq!(ids.len(), 10);
+    assert_eq!(ids.len(), 30);
     assert!(profiles
       .iter()
       .all(|p| !p.pdl.is_empty() && !p.dpi.is_empty()));
