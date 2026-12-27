@@ -63,6 +63,7 @@ export function SerialParts({ obj, onChange }: Props) {
   const t = useT();
   const locale = useLabelStore((s) => s.locale);
   const serialCounters = useLabelStore((s) => s.label.serialCounters);
+  const resetSerialCounter = useLabelStore((s) => s.resetSerialCounter);
   const sd = serialScheduleStrings(locale);
   const seedRef = useRef<HTMLInputElement>(null);
   const editorFocusRequest = useLabelStore((s) => s.editorFocusRequest);
@@ -198,6 +199,28 @@ export function SerialParts({ obj, onChange }: Props) {
                 <span className="text-[10px] leading-snug text-muted">{sd.resumeHint}</span>
               </span>
             </label>
+            {schedule?.resume === true && (
+              <div
+                className="flex items-center justify-between gap-2 rounded border border-border/70 px-2 py-1.5"
+                title={sd.resetCounterHint}
+              >
+                <span className="text-[10px] text-muted">
+                  {sd.lastUsed}:{" "}
+                  <span className="font-mono text-text">
+                    {serialCounters?.[obj.id] ?? sd.counterNone}
+                  </span>
+                </span>
+                {serialCounters?.[obj.id] !== undefined && (
+                  <button
+                    type="button"
+                    onClick={() => resetSerialCounter(obj.id)}
+                    className="shrink-0 text-[10px] text-accent hover:underline"
+                  >
+                    {sd.resetCounter}
+                  </button>
+                )}
+              </div>
+            )}
             {nextPreview && (
               <p className="font-mono text-[10px] text-indigo">
                 {sd.nextPreview}: {nextPreview}

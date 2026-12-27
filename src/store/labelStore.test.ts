@@ -2539,6 +2539,18 @@ describe('dataset', () => {
     expect(state().datasetCopiesColumn).toBeNull();
   });
 
+  it('resetSerialCounter drops only the chosen field and clears empty maps', () => {
+    useLabelStore.setState({
+      label: { ...state().label, serialCounters: { a: 12, b: 7 } },
+    });
+    state().resetSerialCounter('missing');
+    expect(state().label.serialCounters).toEqual({ a: 12, b: 7 });
+    state().resetSerialCounter('a');
+    expect(state().label.serialCounters).toEqual({ b: 7 });
+    state().resetSerialCounter('b');
+    expect(state().label.serialCounters).toBeUndefined();
+  });
+
   it('selectBatchInputs keeps activeRowIndex pointing at the same record inside the subset', () => {
     const varId = defined(state().addVariable({ name: 'sku' }));
     state().loadDataset(sampleResult);

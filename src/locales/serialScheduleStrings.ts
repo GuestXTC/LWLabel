@@ -30,6 +30,14 @@ const S = {
     'zh-hant': '種子內容必須包含數字才能啟用軟體序號排程。',
   },
   nextPreview: { en: 'Next job starts at', 'zh-hans': '下次起始序号', 'zh-hant': '下次起始序號' },
+  lastUsed: { en: 'Last printed serial', 'zh-hans': '上次打印序号', 'zh-hant': '上次列印序號' },
+  counterNone: { en: 'not printed yet', 'zh-hans': '尚未打印', 'zh-hant': '尚未列印' },
+  resetCounter: { en: 'Reset counter', 'zh-hans': '重置计数器', 'zh-hant': '重設計數器' },
+  resetCounterHint: {
+    en: 'Clears the saved counter so the next job restarts from the seed.',
+    'zh-hans': '清除已保存的计数，下次打印从种子序号重新开始。',
+    'zh-hant': '清除已儲存的計數，下次列印從種子序號重新開始。',
+  },
 } satisfies Record<string, Tri>;
 
 export type SerialScheduleStrings = Record<keyof typeof S, string>;
