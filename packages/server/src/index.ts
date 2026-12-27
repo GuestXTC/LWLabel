@@ -10,6 +10,7 @@ import { finishJob, startJob } from "./printJobs.js";
 import { parsePrinters } from "./printers.js";
 import { sendToPrinter } from "./printerSocket.js";
 import { shutdown } from "./shutdown.js";
+import { parseSsoConfigFromEnv } from "./sso.js";
 
 import { isServerRole, type ServerRole } from "./permissions.js";
 
@@ -102,6 +103,13 @@ function main(): void {
   const corsEnv = envAny("CORS_ORIGINS")?.trim();
   const corsOrigins = !corsEnv ? undefined : corsEnv === "*" ? ("*" as const) : corsEnv.split(",").map((o) => o.trim()).filter(Boolean);
 
+  let sso: ReturnType<typeof parseSsoConfigFromEnv>;
+  try {
+    sso = parseSsoConfigFromEnv(process.env);
+  } catch (error) {
+    fail(`LWLABEL SSO configuration is invalid: ${error instanceof Error ? error.message : String(error)}`);
+  }
+
   // The template library and the print log live in one file; a container mounts it.
   const db = openDb(resolveDbPath(envAny("DB")));
   const api = createApp({
@@ -112,6 +120,7 @@ function main(): void {
     version: process.env.LWLABEL_VERSION || process.env.ZPLAB_VERSION || "dev",
     printers: listed.printers,
     db,
+    ...(sso ? { sso } : {}),
     ...(corsOrigins === undefined ? {} : { corsOrigins }),
   });
   const hotFolders = new HotFolderService(hot.rules, {

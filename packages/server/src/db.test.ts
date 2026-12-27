@@ -29,6 +29,7 @@ describe("openDb", () => {
     expect(tables(db)).toEqual(
       expect.arrayContaining([
         "audit_log",
+        "auth_sessions",
         "print_jobs",
         "printers_cfg",
         "template_comments",
@@ -46,7 +47,7 @@ describe("openDb", () => {
     first.close();
     const second = openDb(file);
     const rows = second.prepare("SELECT version FROM schema_migrations ORDER BY version").all() as { version: number }[];
-    expect(rows.map((row) => row.version)).toEqual([1, 2, 3, 4, 5, 6, 7]);
+    expect(rows.map((row) => row.version)).toEqual([1, 2, 3, 4, 5, 6, 7, 8]);
     second.close();
   });
 

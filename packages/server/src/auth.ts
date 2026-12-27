@@ -5,6 +5,7 @@ import type { ToolError } from "@lwlabel/headless";
 import type { Db } from "./db.js";
 import { verifyApiToken } from "./apiTokens.js";
 import { hasPermission, isServerRole, permissionsForRole, type Permission, type ServerRole } from "./permissions.js";
+import { SESSION_COOKIE, verifySession, type SsoConfig } from "./sso.js";
 
 export type { ServerRole } from "./permissions.js";
 export type { Permission } from "./permissions.js";
@@ -17,6 +18,8 @@ export interface ServerEnv {
     permissions: string[];
     actor: string;
     tokenId: string | null;
+    sessionId: string | null;
+    authProvider: string | null;
   };
 }
 
@@ -36,6 +39,8 @@ export interface AuthOptions {
   /** Failed bearer attempts allowed per caller IP/window before 429. */
   maxFailures?: number;
   failureWindowMs?: number;
+  /** Enterprise SSO configuration; `disableLocalAuth` turns off static tokens. */
+  sso?: SsoConfig;
 }
 
 export interface AuthFailureLimiter {
@@ -89,11 +94,14 @@ export function requireToken(expected: string, readonlyToken?: string, options: 
     role: ServerRole;
     digest: Buffer;
   }
-  const staticTokens: StaticToken[] = [{ role: "admin", digest: digest(expected) }];
-  if (readonlyToken) staticTokens.push({ role: "viewer", digest: digest(readonlyToken) });
-  for (const [role, value] of Object.entries(options.roleTokens ?? {})) {
-    if (!value || !isServerRole(role)) continue;
-    staticTokens.push({ role, digest: digest(value) });
+  const staticTokens: StaticToken[] = [];
+  if (!options.sso?.disableLocalAuth) {
+    staticTokens.push({ role: "admin", digest: digest(expected) });
+    if (readonlyToken) staticTokens.push({ role: "viewer", digest: digest(readonlyToken) });
+    for (const [role, value] of Object.entries(options.roleTokens ?? {})) {
+      if (!value || !isServerRole(role)) continue;
+      staticTokens.push({ role, digest: digest(value) });
+    }
   }
   const limiter = createFailureLimiter(options.maxFailures ?? 100, options.failureWindowMs ?? 60_000);
   const callerKey = (c: Context<ServerEnv>) =>
@@ -107,31 +115,51 @@ export function requireToken(expected: string, readonlyToken?: string, options: 
       return c.json(toolError("too many failed authentication attempts; try again later"), 429);
     }
     const match = /^Bearer\s+(.+)$/i.exec(c.req.header("authorization") ?? "");
-    if (!match) {
+    const cookieMatch = new RegExp(`(?:^|;\\s*)${SESSION_COOKIE}=([^;]+)`).exec(c.req.header("cookie") ?? "");
+    let cookieToken = cookieMatch?.[1] ?? "";
+    try {
+      cookieToken = decodeURIComponent(cookieToken);
+    } catch {
+      // keep raw cookie value
+    }
+    const raw = ((match?.[1] ?? cookieToken) || "").trim();
+    if (!raw) {
       c.header("WWW-Authenticate", "Bearer");
       limiter.fail(caller);
       return c.json(toolError("missing or invalid bearer token"), 401);
     }
-    const raw = (match[1] ?? "").trim();
     const provided = digest(raw);
     let role: ServerRole | null = null;
     let permissions: string[] | undefined;
     let actor = "";
     let tokenId: string | null = null;
+    let sessionId: string | null = null;
+    let authProvider: string | null = null;
     for (const candidate of staticTokens) {
       if (timingSafeEqual(provided, candidate.digest)) {
         role = candidate.role;
         actor = candidate.role;
+        authProvider = "local";
         break;
       }
     }
-    if (!role && raw && options.db) {
+    if (!role && options.db) {
       const verified = verifyApiToken(options.db, raw);
       if (verified) {
         role = verified.role;
         permissions = verified.permissions;
         actor = verified.name;
         tokenId = verified.id;
+        authProvider = "api-token";
+      }
+    }
+    if (!role && options.db) {
+      const verifiedSession = verifySession(options.db, raw);
+      if (verifiedSession) {
+        role = verifiedSession.session.role;
+        actor = verifiedSession.session.actor;
+        sessionId = verifiedSession.session.id;
+        authProvider = verifiedSession.session.provider;
       }
     }
     if (!role) {
@@ -147,6 +175,8 @@ export function requireToken(expected: string, readonlyToken?: string, options: 
     c.set("permissions", permissions ?? permissionsForRole(role));
     c.set("actor", actor);
     c.set("tokenId", tokenId);
+    c.set("sessionId", sessionId);
+    c.set("authProvider", authProvider);
     await next();
   };
 }

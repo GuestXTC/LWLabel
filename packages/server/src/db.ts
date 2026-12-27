@@ -251,6 +251,26 @@ CREATE INDEX packaging_links_parent ON packaging_links (parent_code, id);
 CREATE INDEX packaging_links_created ON packaging_links (created_at);
 `,
   },
+  {
+    version: 8,
+    sql: `
+CREATE TABLE auth_sessions (
+  id           TEXT PRIMARY KEY,
+  token_hash   TEXT NOT NULL UNIQUE,
+  actor        TEXT NOT NULL,
+  role         TEXT NOT NULL,
+  provider     TEXT NOT NULL,
+  subject      TEXT,
+  groups_json  TEXT NOT NULL DEFAULT '[]',
+  created_at   TEXT NOT NULL,
+  expires_at   TEXT NOT NULL,
+  revoked_at   TEXT,
+  last_seen_at TEXT
+);
+CREATE INDEX auth_sessions_expires ON auth_sessions (expires_at);
+CREATE INDEX auth_sessions_actor ON auth_sessions (actor);
+`,
+  },
 ];
 
 /** The open handle; every store module takes one of these. */

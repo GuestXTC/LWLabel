@@ -50,7 +50,19 @@ import {
   verifySignatureConfirmation,
   type ComplianceReportType,
 } from "./compliance.js";
-import { requireToken, toolError, type ServerEnv, type ServerRole } from "./auth.js";
+import { createFailureLimiter, requireToken, toolError, type ServerEnv, type ServerRole } from "./auth.js";
+import {
+  OidcStateStore,
+  SESSION_COOKIE,
+  authenticateLdap,
+  buildOidcAuthorizeUrl,
+  completeOidcLogin,
+  createSession,
+  listSessions,
+  revokeSession,
+  revokeSessionByToken,
+  type SsoConfig,
+} from "./sso.js";
 import {
   aggregationSummary,
   clearChildren,
@@ -134,6 +146,8 @@ export interface AppOptions {
   version: string;
   printers: Printers;
   db: Db;
+  /** Enterprise SSO (OIDC / LDAP), sessions and local-token shutoff. */
+  sso?: SsoConfig;
   /** Origins allowed to call the API from a browser. The desktop shell's
    *  webview origin is `http://tauri.localhost`; a server-served designer is
    *  same-origin and sends no Origin header, which CORS leaves alone. `*`
@@ -1224,7 +1238,7 @@ const governanceRoutes = {
 };
 
 /** The app without a listener, so tests drive it through `app.request()`. */
-export function createApp({ token, readonlyToken, roleTokens, signPassword, version, printers, db, corsOrigins = [...DEFAULT_CORS_ORIGINS] }: AppOptions) {
+export function createApp({ token, readonlyToken, roleTokens, signPassword, version, printers, db, corsOrigins = [...DEFAULT_CORS_ORIGINS], sso }: AppOptions) {
   if (token === "") throw new Error("the bearer token must not be empty");
   if (readonlyToken === "") throw new Error("the read-only token must not be empty when set");
   if (readonlyToken && readonlyToken === token) throw new Error("the read-only token must differ from the admin token");
@@ -1247,6 +1261,7 @@ export function createApp({ token, readonlyToken, roleTokens, signPassword, vers
       origin: (origin) => (corsOrigins === "*" ? origin : corsOrigins.includes(origin) ? origin : undefined),
       allowMethods: ["GET", "POST", "PATCH", "DELETE", "OPTIONS"],
       allowHeaders: ["Authorization", "Content-Type"],
+      credentials: true,
       maxAge: 600,
     }),
   );
@@ -1268,8 +1283,129 @@ export function createApp({ token, readonlyToken, roleTokens, signPassword, vers
   app.doc31("/openapi.json", { openapi: "3.1.0", info: { title: "LWLabel server", version } });
   app.openapi(routes.health, (c) => c.json({ ok: true as const, version }, 200));
 
-  // Registered after the two public routes, so they alone answer without a token.
-  app.use("*", requireToken(token, readonlyToken, { db, ...(roleTokens ? { roleTokens } : {}) }));
+  // ── Enterprise SSO (public routes, registered before the token gate) ──────
+  const oidcStates = new OidcStateStore();
+  const loginLimiter = createFailureLimiter(10, 5 * 60_000);
+  const sessionTtl = sso?.sessionTtlMinutes ?? 480;
+  const clientKey = (c: Context) => {
+    const forwarded = c.req.header("x-forwarded-for")?.split(",")[0]?.trim();
+    return `login:${forwarded || c.req.header("x-real-ip") || "unknown"}`;
+  };
+  const cookieHeader = (c: Context, value: string, maxAgeSec: number) => {
+    const secure = c.req.url.startsWith("https://") || c.req.header("x-forwarded-proto") === "https";
+    return `${SESSION_COOKIE}=${encodeURIComponent(value)}; HttpOnly; SameSite=Lax; Path=/; Max-Age=${maxAgeSec}${secure ? "; Secure" : ""}`;
+  };
+  const sessionResponse = (c: Context, created: ReturnType<typeof createSession>) => {
+    const maxAge = Math.max(1, Math.floor((Date.parse(created.session.expiresAt) - Date.now()) / 1000));
+    c.header("Set-Cookie", cookieHeader(c, created.token, maxAge));
+    return c.json(
+      {
+        ok: true as const,
+        token: created.token,
+        actor: created.session.actor,
+        role: created.session.role,
+        groups: created.session.groups,
+        provider: created.session.provider,
+        sessionId: created.session.id,
+        expiresAt: created.session.expiresAt,
+      },
+      200,
+    );
+  };
+  const publicConfig = sso ?? {};
+
+  app.get("/auth/providers", (c) =>
+    c.json({
+      providers: {
+        ldap: Boolean(publicConfig.ldap),
+        oidc: Boolean(publicConfig.oidc),
+        localTokens: !publicConfig.disableLocalAuth,
+        sessions: true,
+      },
+      sessionTtlMinutes: sessionTtl,
+    }),
+  );
+
+  app.post("/auth/login/ldap", async (c) => {
+    const ldap = publicConfig.ldap;
+    if (!ldap) return c.json(toolError("LDAP login is not configured"), 404);
+    const key = clientKey(c);
+    const retryAfter = loginLimiter.retryAfter(key);
+    if (retryAfter > 0) {
+      c.header("Retry-After", String(retryAfter));
+      return c.json(toolError("too many failed login attempts; try again later"), 429);
+    }
+    const body = (await c.req.json().catch(() => null)) as { username?: unknown; password?: unknown } | null;
+    const username = typeof body?.username === "string" ? body.username : "";
+    const password = typeof body?.password === "string" ? body.password : "";
+    if (username.trim() === "" || password === "") return c.json(toolError("username and password are required"), 400);
+    const result = await authenticateLdap(ldap, username, password);
+    if (!result.ok || !result.role) {
+      loginLimiter.fail(key);
+      audit("viewer", "auth.login.failure", "user", username.trim(), JSON.stringify({ provider: "ldap", reason: result.error ?? "invalid credentials" }), username.trim());
+      return c.json(toolError("invalid credentials"), 401);
+    }
+    loginLimiter.reset(key);
+    const created = createSession(db, {
+      actor: result.actor ?? username.trim(),
+      role: result.role,
+      provider: "ldap",
+      subject: result.dn ?? null,
+      groups: result.groups ?? [],
+      ttlMinutes: sessionTtl,
+    });
+    audit(created.session.role, "auth.login.success", "session", created.session.id, JSON.stringify({ provider: "ldap", groups: created.session.groups }), created.session.actor);
+    return sessionResponse(c, created);
+  });
+
+  app.get("/auth/oidc/login", async (c) => {
+    const oidc = publicConfig.oidc;
+    if (!oidc) return c.json(toolError("OIDC login is not configured"), 404);
+    const format = c.req.query("format") === "json" ? "json" : "redirect";
+    const requested = c.req.query("returnTo") ?? "";
+    const returnTo = requested.startsWith("/") && !requested.startsWith("//") ? requested : (oidc.postLoginRedirect ?? "/");
+    try {
+      const { authorizeUrl, state } = await buildOidcAuthorizeUrl(oidc, oidcStates, { format, returnTo });
+      if (format === "json") return c.json({ authorizeUrl, state });
+      return c.redirect(authorizeUrl, 302);
+    } catch (error) {
+      const message = error instanceof Error ? error.message : "OIDC discovery failed";
+      audit("viewer", "auth.login.failure", "user", "oidc", JSON.stringify({ provider: "oidc", reason: message }), "oidc-user");
+      return c.json(toolError(message), 502);
+    }
+  });
+
+  app.get("/auth/oidc/callback", async (c) => {
+    const oidc = publicConfig.oidc;
+    if (!oidc) return c.json(toolError("OIDC login is not configured"), 404);
+    const code = c.req.query("code") ?? "";
+    const state = c.req.query("state") ?? "";
+    const providerError = c.req.query("error");
+    const fail = (message: string) => {
+      audit("viewer", "auth.login.failure", "user", "oidc", JSON.stringify({ provider: "oidc", reason: message }), "oidc-user");
+      return c.json(toolError(message), 401);
+    };
+    if (providerError) return fail(`provider error: ${providerError}`);
+    if (!code || !state) return fail("missing code or state");
+    const result = await completeOidcLogin(oidc, oidcStates, { code, state });
+    if (!result.ok || !result.role) return fail(result.error ?? "OIDC login failed");
+    const created = createSession(db, {
+      actor: result.actor ?? "oidc-user",
+      role: result.role,
+      provider: "oidc",
+      subject: result.subject ?? null,
+      groups: result.groups ?? [],
+      ttlMinutes: sessionTtl,
+    });
+    audit(created.session.role, "auth.login.success", "session", created.session.id, JSON.stringify({ provider: "oidc", groups: created.session.groups }), created.session.actor);
+    if (result.format === "json") return sessionResponse(c, created);
+    const maxAge = Math.max(1, Math.floor((Date.parse(created.session.expiresAt) - Date.now()) / 1000));
+    c.header("Set-Cookie", cookieHeader(c, created.token, maxAge));
+    return c.redirect(result.returnTo && result.returnTo.startsWith("/") && !result.returnTo.startsWith("//") ? result.returnTo : "/", 302);
+  });
+
+  // Registered after the public routes, so they alone answer without a token.
+  app.use("*", requireToken(token, readonlyToken, { db, sso, ...(roleTokens ? { roleTokens } : {}) }));
   app.post("*", bodyLimit({ maxSize: MAX_BODY_BYTES, onError: (c) => c.json(toolError("body exceeds 16 MiB"), 413) }));
 
   app.openapi(routes.draft, (c) => {
@@ -1315,6 +1451,45 @@ export function createApp({ token, readonlyToken, roleTokens, signPassword, vers
       }),
       200,
     );
+  });
+
+  // ── Authenticated session routes ──────────────────────────────────────────
+  app.get("/auth/me", (c) =>
+    c.json({
+      actor: c.get("actor"),
+      role: c.get("role"),
+      permissions: c.get("permissions"),
+      provider: c.get("authProvider"),
+      sessionId: c.get("sessionId"),
+      tokenId: c.get("tokenId"),
+    }),
+  );
+  app.post("/auth/logout", (c) => {
+    const sessionId = c.get("sessionId");
+    const actor = c.get("actor");
+    let revoked = false;
+    if (sessionId) revoked = revokeSession(db, sessionId);
+    else {
+      const bearer = /^Bearer\s+(.+)$/i.exec(c.req.header("authorization") ?? "")?.[1]?.trim();
+      if (bearer) revoked = revokeSessionByToken(db, bearer);
+    }
+    audit(c.get("role"), "auth.logout", "session", sessionId ?? "local", JSON.stringify({ revoked, provider: c.get("authProvider") }), actor);
+    c.header("Set-Cookie", `${SESSION_COOKIE}=; HttpOnly; SameSite=Lax; Path=/; Max-Age=0`);
+    return c.json({ ok: true as const, revoked });
+  });
+  app.get("/auth/sessions", (c) => {
+    requirePermission(c, "governance:manage");
+    const includeInactive = c.req.query("all") === "1";
+    const sessions = listSessions(db, { includeInactive });
+    return c.json({ sessions });
+  });
+  app.delete("/auth/sessions/:id", (c) => {
+    requirePermission(c, "governance:manage");
+    const id = c.req.param("id");
+    const revoked = revokeSession(db, id);
+    if (!revoked) return c.json(toolError("session not found or already revoked"), 404);
+    audit(c.get("role"), "auth.session.revoke", "session", id, null, c.get("actor"));
+    return c.json({ ok: true as const, revoked: true });
   });
 
   const tokenActor = (c: Context<ServerEnv>) => c.get("actor");

@@ -29,6 +29,32 @@ the new `lwlabel.db` does not exist yet.
 
 The token travels in plain text. Serve the network only behind a reverse proxy with TLS.
 
+## Enterprise SSO (OIDC / LDAP)
+
+Single sign-on is configured entirely through environment variables and is off when none are set. Sessions are opaque tokens stored hashed in the `auth_sessions` table (schema v8); callers pass them as `Authorization: Bearer <session>` or the HttpOnly `lwlabel_session` cookie.
+
+| Variable | Meaning |
+|---|---|
+| `LWLABEL_AUTH_DISABLE_LOCAL=1` | Turn off `LWLABEL_TOKEN`, `LWLABEL_READONLY_TOKEN` and `LWLABEL_ROLE_TOKENS`; API tokens and SSO sessions keep working |
+| `LWLABEL_SESSION_TTL_MINUTES` | Session lifetime in minutes (default 480) |
+| `LWLABEL_LDAP_URL` | `ldap://host:389` or `ldaps://host:636` |
+| `LWLABEL_LDAP_BASE_DN` | Search base, e.g. `dc=corp,dc=example` |
+| `LWLABEL_LDAP_BIND_DN` / `LWLABEL_LDAP_BIND_PASSWORD` | Service account for the user search |
+| `LWLABEL_LDAP_USER_FILTER` | Default `(sAMAccountName={{username}})`; `{{username}}` is RFC 4515 escaped |
+| `LWLABEL_LDAP_USER_DN_TEMPLATE` | Direct-bind alternative, e.g. `uid={{username}},ou=people,dc=example,dc=com` |
+| `LWLABEL_LDAP_GROUP_ATTRIBUTE` | Default `memberOf` |
+| `LWLABEL_LDAP_GROUP_ROLE_MAP` | JSON object mapping group (name or full DN) → role: `{"CN=Label Admins,OU=Groups,DC=corp,DC=example":"admin"}` |
+| `LWLABEL_LDAP_DEFAULT_ROLE` | Role when no group matches (default `viewer`) |
+| `LWLABEL_OIDC_ISSUER` | OIDC issuer; discovery is read from `/.well-known/openid-configuration` |
+| `LWLABEL_OIDC_CLIENT_ID` / `LWLABEL_OIDC_CLIENT_SECRET` | Client credentials (authorization code + PKCE, RS256/HS256 id_token) |
+| `LWLABEL_OIDC_REDIRECT_URI` | Callback URL, usually `https://<host>/api/v1/auth/oidc/callback` |
+| `LWLABEL_OIDC_SCOPES` | Default `openid profile email` |
+| `LWLABEL_OIDC_GROUP_CLAIM` | Claim carrying groups (default `groups`, also read from the access token) |
+| `LWLABEL_OIDC_GROUP_ROLE_MAP` / `LWLABEL_OIDC_DEFAULT_ROLE` | Same mapping semantics as LDAP |
+| `LWLABEL_OIDC_POST_LOGIN_REDIRECT` | Where browser login lands after the callback (default `/`) |
+
+Public routes (no token): `GET /auth/providers`, `POST /auth/login/ldap` (`{username,password}`), `GET /auth/oidc/login` (`?format=json` returns the authorize URL instead of redirecting), `GET /auth/oidc/callback`. Authenticated: `GET /auth/me`, `POST /auth/logout`, and admin-only `GET /auth/sessions` / `DELETE /auth/sessions/{id}`. Failed logins are limited to 10 per IP per 5 minutes (429 with `Retry-After`), and `auth.login.success` / `auth.login.failure` / `auth.logout` events are written to the audit chain without passwords or tokens.
+
 ## Routes
 
 All under `/api/v1`. `GET /health` and `GET /openapi.json` need no token.
