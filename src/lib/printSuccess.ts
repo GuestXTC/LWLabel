@@ -5,7 +5,8 @@ import { useLabelStore, selectBatchInputs } from '../store/labelStore';
 import { printCopiesOf } from './printCopies';
 import { serialFieldsForSend } from './sendZpl';
 import { plannedSerialCounters } from './serialPrint';
-import { recordPrintJob, type PrintHistoryEntry } from './reprintHistory';
+import { recordPrintJob, type PrintHistoryBitmap, type PrintHistoryEntry, type PrintHistoryFormat } from './reprintHistory';
+import { bytesToBase64 } from './localBitmap';
 
 /** Called only after a send actually succeeded. Persists serial resume state
  *  into the template and appends the job to the recent-reprint history. */
@@ -16,6 +17,8 @@ export function notePrintSuccess(input: {
   host?: string;
   port?: number;
   title?: string;
+  reprintOf?: string;
+  reprintReason?: string;
 }): void {
   const state = useLabelStore.getState();
   const fields = serialFieldsForSend(state);
@@ -30,7 +33,9 @@ export function notePrintSuccess(input: {
     if (Object.keys(updates).length > 0) state.commitSerialCounters(updates);
   }
   runPostPrintHook(state, input);
-  if (input.payload && input.channel !== 'browser' && input.channel !== 'server') {
+  // Server jobs are kept locally too so the reprint dialog can replay them
+  // through the same server channel; the server keeps its own job log as well.
+  if (input.payload && input.channel !== 'browser') {
     recordPrintJob({
       title: input.title ?? `${state.label.widthMm}×${state.label.heightMm} mm`,
       printer: input.printer,
@@ -39,8 +44,37 @@ export function notePrintSuccess(input: {
       ...(input.channel ? { channel: input.channel } : {}),
       ...(input.host ? { host: input.host } : {}),
       ...(input.port !== undefined ? { port: input.port } : {}),
+      ...(input.reprintOf ? { reprintOf: input.reprintOf } : {}),
+      ...(input.reprintReason ? { reprintReason: input.reprintReason } : {}),
     });
   }
+}
+
+/** Local history hook for a raw job (TSPL bitmap, ESC/POS, ...) that the print
+ *  queue confirmed sent. The exact bytes are kept so the job can be reprinted. */
+export function noteRawPrintSuccess(job: {
+  title: string;
+  printer: string;
+  payload: string | Uint8Array;
+  format?: PrintHistoryFormat;
+  bitmap?: PrintHistoryBitmap;
+  reprintOf?: string;
+  reprintReason?: string;
+}): void {
+  if (!(job.payload instanceof Uint8Array)) return;
+  const binaryBase64 = bytesToBase64(job.payload);
+  recordPrintJob({
+    title: job.title,
+    printer: job.printer,
+    kind: 'raw',
+    payload: '',
+    format: job.format ?? 'raw',
+    binaryBase64,
+    channel: 'local',
+    ...(job.bitmap ? { bitmap: job.bitmap } : {}),
+    ...(job.reprintOf ? { reprintOf: job.reprintOf } : {}),
+    ...(job.reprintReason ? { reprintReason: job.reprintReason } : {}),
+  });
 }
 
 /** Observational hook after a successful send. Never throws: an error here

@@ -1,5 +1,6 @@
 import { sendRawLocal, sendZplLocal, type LocalPrintResult, type PrintOrigin } from './localPrint';
 import { reorderQueued, type ReorderDirection } from '@lwlabel/core/lib/printJobPlanning';
+import type { PrintHistoryBitmap, PrintHistoryFormat } from './reprintHistory';
 
 /**
  * Client-side print queue.
@@ -29,6 +30,13 @@ export interface PrintJob {
   error?: string;
   /** Design identity + copy count, snapshotted with the payload for the audit log. */
   source?: PrintOrigin;
+  /** Wire format of a raw job (TSPL bitmap, ESC/POS, ...). */
+  format?: PrintHistoryFormat;
+  /** Grid metadata for a GDI bitmap job. */
+  bitmap?: PrintHistoryBitmap;
+  /** Reprint metadata, carried into the local history/audit trail. */
+  reprintOf?: string;
+  reprintReason?: string;
 }
 
 export interface PrintJobInput {
@@ -37,6 +45,10 @@ export interface PrintJobInput {
   kind: PrintJobKind;
   payload: string | Uint8Array;
   source?: PrintOrigin;
+  format?: PrintHistoryFormat;
+  bitmap?: PrintHistoryBitmap;
+  reprintOf?: string;
+  reprintReason?: string;
 }
 
 export type PrintRunner = (job: PrintJob) => Promise<LocalPrintResult>;
@@ -114,6 +126,10 @@ export class PrintQueue {
       createdAt: Date.now(),
       attempts: 0,
       ...(input.source ? { source: input.source } : {}),
+      ...(input.format ? { format: input.format } : {}),
+      ...(input.bitmap ? { bitmap: input.bitmap } : {}),
+      ...(input.reprintOf ? { reprintOf: input.reprintOf } : {}),
+      ...(input.reprintReason ? { reprintReason: input.reprintReason } : {}),
     };
     this.jobs = [...this.jobs, job];
     this.emit();
@@ -209,10 +225,22 @@ export class PrintQueue {
 export const printQueue = new PrintQueue(defaultPrintRunner, {
   pauseOnFailure: true,
   onJobSent: (job) => {
-    if (job.kind !== 'zpl' || typeof job.payload !== 'string') return;
-    // Lazy require avoids a module cycle: printSuccess reads store and serial helpers.
-    void import('./printSuccess').then(({ notePrintSuccess }) =>
-      notePrintSuccess({ payload: job.payload as string, printer: job.printer, channel: 'local', title: job.title }),
-    );
+    if (job.kind === 'zpl' && typeof job.payload === 'string') {
+      // Lazy require avoids a module cycle: printSuccess reads store and serial helpers.
+      void import('./printSuccess').then(({ notePrintSuccess }) =>
+        notePrintSuccess({
+          payload: job.payload as string,
+          printer: job.printer,
+          channel: 'local',
+          title: job.title,
+          ...(job.reprintOf ? { reprintOf: job.reprintOf } : {}),
+          ...(job.reprintReason ? { reprintReason: job.reprintReason } : {}),
+        }),
+      );
+      return;
+    }
+    if (job.kind === 'raw' && job.payload instanceof Uint8Array) {
+      void import('./printSuccess').then(({ noteRawPrintSuccess }) => noteRawPrintSuccess(job));
+    }
   },
 });

@@ -20,10 +20,11 @@ import { pageLabelConfig, type Page } from "@lwlabel/core/types/Group";
 import { useT } from "./useT";
 import { renderLabelImageUrl, renderLabelMono } from "../lib/labelImage";
 import { tsplFromMono } from "../lib/tspl";
-import { dotsAt, packDibRows, scaleMono } from "../lib/localBitmap";
+import { dotsAt, packDibRows, scaleMono, bytesToBase64 } from "../lib/localBitmap";
 import { sendGdiLocal } from "../lib/localPrint";
 import { currentPrintOrigin } from "../lib/printOrigin";
 import { printQueue } from "../lib/printQueue";
+import { recordPrintJob } from "../lib/reprintHistory";
 import { pickChannel, resolvePrinterProfile, type LocalChannel } from "../lib/printChannel";
 import { dpmmForDpi } from "../lib/printDpi";
 import { applyZplOffset, getPrinterOverride, localPrinterOverrideKey, mmToDotsAtDpi, shiftMono } from "../lib/printerOverrides";
@@ -156,6 +157,7 @@ export function useZplImportExport(canvasRef: RefObject<LabelCanvasHandle | null
       kind: "raw",
       payload: script,
       source: currentPrintOrigin(),
+      format: "tspl",
     });
   };
 
@@ -181,6 +183,17 @@ export function useZplImportExport(canvasRef: RefObject<LabelCanvasHandle | null
     const packed = packDibRows(scaleMono(shifted, dots.width, dots.height));
     const result = await sendGdiLocal(printerSystemName, packed, dots.width, dots.height, dpi, currentPrintOrigin());
     if (result.kind === "error") throw new Error(result.message);
+    // Keep the exact DIB bits so the job can be reprinted through the GDI channel.
+    recordPrintJob({
+      title: `GDI ${page.widthMm}×${page.heightMm} mm @ ${dpi} dpi`,
+      printer: printerSystemName,
+      kind: "raw",
+      payload: "",
+      format: "gdi",
+      binaryBase64: bytesToBase64(packed),
+      bitmap: { width: dots.width, height: dots.height, dpi },
+      channel: "local",
+    });
   };
 
   // T4.6 通道分派：手动选择优先，auto 由设备能力表决定。
@@ -212,6 +225,7 @@ export function useZplImportExport(canvasRef: RefObject<LabelCanvasHandle | null
         kind: "raw",
         payload: new TextEncoder().encode(applyOffset(currentZpl())),
         source: currentPrintOrigin(),
+        format: "raw",
       });
       return "queued";
     }

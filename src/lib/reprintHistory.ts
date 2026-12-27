@@ -7,6 +7,14 @@ const PRINT_HISTORY_EVENT = 'lwlabel:print-history-changed';
 /** Soft storage budget so 20 large batches cannot exhaust localStorage. */
 const PRINT_HISTORY_BYTE_BUDGET = 2_500_000;
 
+export type PrintHistoryFormat = 'zpl' | 'tspl' | 'gdi' | 'raw';
+
+export interface PrintHistoryBitmap {
+  width: number;
+  height: number;
+  dpi: number;
+}
+
 export interface PrintHistoryEntry extends PrintJobSnapshot {
   title: string;
   printer: string;
@@ -16,18 +24,29 @@ export interface PrintHistoryEntry extends PrintJobSnapshot {
   channel?: 'network' | 'local' | 'usb' | 'browser' | 'server';
   host?: string;
   port?: number;
+  /** Wire format of a native job; legacy entries without it are ZPL. */
+  format?: PrintHistoryFormat;
+  /** Exact raw bytes (TSPL/GDI/ESC-POS) encoded as standard base64. */
+  binaryBase64?: string;
+  /** Grid used by a GDI bitmap job. */
+  bitmap?: PrintHistoryBitmap;
+  /** Set on a job created by reprinting an earlier one. */
+  reprintOf?: string;
+  reprintReason?: string;
 }
 
 function canUseStorage(): boolean {
-  return typeof window !== 'undefined' && typeof window.localStorage !== 'undefined';
+  return typeof localStorage !== 'undefined';
 }
 
 function emitChange(): void {
-  if (typeof window !== 'undefined') window.dispatchEvent(new Event(PRINT_HISTORY_EVENT));
+  if (typeof window !== 'undefined' && typeof window.dispatchEvent === 'function') {
+    window.dispatchEvent(new Event(PRINT_HISTORY_EVENT));
+  }
 }
 
 export function subscribePrintHistory(listener: () => void): () => void {
-  if (typeof window === 'undefined') return () => undefined;
+  if (typeof window === 'undefined' || typeof window.addEventListener !== 'function') return () => undefined;
   window.addEventListener(PRINT_HISTORY_EVENT, listener);
   return () => window.removeEventListener(PRINT_HISTORY_EVENT, listener);
 }
@@ -35,7 +54,7 @@ export function subscribePrintHistory(listener: () => void): () => void {
 export function loadPrintHistory(): PrintHistoryEntry[] {
   if (!canUseStorage()) return [];
   try {
-    const raw = window.localStorage.getItem(PRINT_HISTORY_KEY);
+    const raw = localStorage.getItem(PRINT_HISTORY_KEY);
     if (!raw) return [];
     const parsed: unknown = JSON.parse(raw);
     if (!Array.isArray(parsed)) return [];
@@ -54,12 +73,12 @@ export function loadPrintHistory(): PrintHistoryEntry[] {
 function savePrintHistory(entries: readonly PrintHistoryEntry[]): void {
   if (!canUseStorage()) return;
   try {
-    window.localStorage.setItem(PRINT_HISTORY_KEY, JSON.stringify(entries));
+    localStorage.setItem(PRINT_HISTORY_KEY, JSON.stringify(entries));
   } catch {
     // Quota errors: drop older jobs and retry once with only the newest.
     try {
       const newest = entries.slice(-1);
-      window.localStorage.setItem(PRINT_HISTORY_KEY, JSON.stringify(newest));
+      localStorage.setItem(PRINT_HISTORY_KEY, JSON.stringify(newest));
     } catch {
       /* storage unavailable: history is best-effort */
     }
@@ -82,11 +101,29 @@ export function recordPrintJob(input: {
   channel?: PrintHistoryEntry['channel'];
   host?: string;
   port?: number;
+  format?: PrintHistoryFormat;
+  binaryBase64?: string;
+  bitmap?: PrintHistoryBitmap;
+  reprintOf?: string;
+  reprintReason?: string;
 }): PrintHistoryEntry | null {
   const payload = input.payload;
-  if (!payload) return null;
-  const pages = framePages(payload);
-  const totalBytes = payload.length;
+  const binaryBase64 = input.binaryBase64 ?? '';
+  const format = input.format ?? 'zpl';
+  if (!payload && !binaryBase64) return null;
+  const binaryBytes = binaryBase64
+    ? Math.max(0, Math.floor((binaryBase64.length * 3) / 4) - (binaryBase64.endsWith('==') ? 2 : binaryBase64.endsWith('=') ? 1 : 0))
+    : 0;
+  const pages: PrintJobPage[] =
+    format === 'zpl'
+      ? framePages(payload)
+      : [
+          {
+            pageNumber: 1,
+            payload: `[${format.toUpperCase()}] ${input.bitmap ? `${input.bitmap.width}x${input.bitmap.height}@${input.bitmap.dpi}dpi` : `${binaryBytes} bytes`}`,
+          },
+        ];
+  const totalBytes = payload ? payload.length : binaryBytes;
   const jobId = `job-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`;
   const entry: PrintHistoryEntry = {
     jobId,
@@ -98,6 +135,11 @@ export function recordPrintJob(input: {
     ...(input.channel ? { channel: input.channel } : {}),
     ...(input.host ? { host: input.host } : {}),
     ...(input.port !== undefined ? { port: input.port } : {}),
+    ...(format !== 'zpl' ? { format } : {}),
+    ...(binaryBase64 ? { binaryBase64 } : {}),
+    ...(input.bitmap ? { bitmap: input.bitmap } : {}),
+    ...(input.reprintOf ? { reprintOf: input.reprintOf } : {}),
+    ...(input.reprintReason ? { reprintReason: input.reprintReason } : {}),
     pages,
   };
   let next = [...loadPrintHistory(), entry];
@@ -117,7 +159,7 @@ export function recordPrintJob(input: {
 export function clearPrintHistory(): void {
   if (!canUseStorage()) return;
   try {
-    window.localStorage.removeItem(PRINT_HISTORY_KEY);
+    localStorage.removeItem(PRINT_HISTORY_KEY);
   } catch {
     /* ignore */
   }
@@ -141,6 +183,24 @@ export function formatHistoryTime(iso: string): string {
   if (Number.isNaN(date.getTime())) return iso;
   const pad = (n: number) => String(n).padStart(2, '0');
   return `${date.getMonth() + 1}-${pad(date.getDate())} ${pad(date.getHours())}:${pad(date.getMinutes())}:${pad(date.getSeconds())}`;
+}
+
+/** Decodes the exact raw bytes kept for TSPL/GDI/raw history entries. */
+export function decodeHistoryBytes(entry: Pick<PrintHistoryEntry, 'binaryBase64'>): Uint8Array | null {
+  if (!entry.binaryBase64) return null;
+  try {
+    const binary = atob(entry.binaryBase64);
+    const bytes = new Uint8Array(binary.length);
+    for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+    return bytes;
+  } catch {
+    return null;
+  }
+}
+
+/** What kind of bytes a history entry carries; legacy records are ZPL. */
+export function historyFormatOf(entry: Pick<PrintHistoryEntry, 'format'>): PrintHistoryFormat {
+  return entry.format ?? 'zpl';
 }
 
 export function historySnapshot(entry: PrintHistoryEntry): PrintJobSnapshot {
