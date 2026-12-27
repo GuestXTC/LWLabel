@@ -482,6 +482,7 @@ const en = {
     renderFailed: 'Cannot encode',
     blockTooNarrow: 'Block too narrow',
     barcodeTooSmall: 'Module too small',
+    barcodeReverseContrast: 'Barcode contrast is too low on a dark/reverse background; keep a white background behind the symbol',
     checkDigitMismatch: 'Wrong check digit',
     barcodeQuietZone: 'Quiet zone too narrow',
     textOverset: 'Text clipped',

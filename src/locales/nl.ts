@@ -482,6 +482,7 @@ const nl = {
     renderFailed: 'Niet codeerbaar',
     blockTooNarrow: 'Blok te smal',
     barcodeTooSmall: 'Module te klein',
+    barcodeReverseContrast: 'Barcode contrast is too low on a dark/reverse background; keep a white background behind the symbol',
     checkDigitMismatch: 'Onjuist controlecijfer',
     barcodeQuietZone: 'Rustzone te smal',
     textOverset: 'Tekst afgesneden',

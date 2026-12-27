@@ -2,6 +2,7 @@ import type { ObjectTypeUi } from "./panelTypes";
 import { useT } from "../hooks/useT";
 import { RotationSelect } from "../components/Properties/RotationSelect";
 import { NumberInput } from "../components/Properties/NumberInput";
+import { BarcodeContrastWarning, BarcodeXDimensionInput } from "../components/Properties/BarcodeXDimensionInput";
 import { SectionCard } from "../components/Properties/SectionCard";
 import { TypedContentSection } from "./typedContentSection";
 import { AZTEC_PROP_SPECS, type AztecProps } from '@lwlabel/core/registry/aztec';
@@ -16,12 +17,13 @@ export const aztecPanel: ObjectTypeUi<AztecProps> = {
         <TypedContentSection obj={obj} />
 
         <SectionCard id={`${obj.type}-settings`} title={t.properties.settingsSection}>
-          <NumberInput
+          <BarcodeContrastWarning />
+          <BarcodeXDimensionInput
             label={loc.magnification}
-            value={p.magnification}
-            min={AZTEC_PROP_SPECS.magnification.min}
-            max={AZTEC_PROP_SPECS.magnification.max}
-            onChange={(magnification) => onChange({ magnification })}
+            valueDots={p.magnification}
+            minDots={AZTEC_PROP_SPECS.magnification.min}
+            maxDots={AZTEC_PROP_SPECS.magnification.max}
+            onChangeDots={(magnification) => onChange({ magnification })}
             zplCmd="^B0"
           />
 

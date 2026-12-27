@@ -482,6 +482,7 @@ const zhHans = {
     renderFailed: '无法编码',
     blockTooNarrow: '块太窄',
     barcodeTooSmall: '模块太小',
+    barcodeReverseContrast: '深色/反白背景上的条码对比度不足，请保留白底条码',
     checkDigitMismatch: '校验位错误',
     barcodeQuietZone: '静区太窄',
     textOverset: '文本截断',

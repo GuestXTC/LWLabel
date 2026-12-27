@@ -9,6 +9,10 @@ import { storedFormatSlotVariables } from "@lwlabel/core/lib/zplGenerator";
 import { baseVariableOf } from "@lwlabel/core/types/Variable";
 import { formatDelivery, recallWayIssue } from "@lwlabel/core/lib/storedFormat";
 import { datasetDisplayName } from "@lwlabel/core/types/DataSource";
+import { useRef } from "react";
+import { designJsonToBtxml, btxmlToDesignJson } from "@lwlabel/core/lib/btxml";
+import { serializeDesign } from "@lwlabel/core/lib/designFile";
+import { btxmlStrings } from "../../locales/btxmlStrings";
 
 /** Everything that makes the page a template in one place: the stored name, how jobs deliver it, its slots and the rows they take. */
 export function TemplateSection({ locked }: { locked: boolean }) {
@@ -28,6 +32,31 @@ export function TemplateSection({ locked }: { locked: boolean }) {
   const dataset = useLabelStore((s) => s.dataset);
   const slots = path === undefined ? [] : storedFormatSlotVariables(pageLabel, objects, variables);
   const blocked = issue === undefined ? undefined : issue === "longName" ? t.delivery.formatNeedsShortName : t.delivery.formatNameContested;
+  const locale = useLabelStore((s) => s.locale);
+  const setUserError = useLabelStore((s) => s.setUserError);
+  const clearUserError = useLabelStore((s) => s.clearUserError);
+  const btFileRef = useRef<HTMLInputElement>(null);
+  const bt = btxmlStrings(locale);
+  const exportBtxml = () => {
+    const s = useLabelStore.getState();
+    const json = serializeDesign(s.label, s.pages, s.variables, s.columnMapping, s.dataSourceRef, s.printForm);
+    const xml = designJsonToBtxml(json);
+    const url = URL.createObjectURL(new Blob([xml], { type: "application/xml" }));
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "label.btxml";
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+  const importBtxml = async (file: File) => {
+    const text = await file.text();
+    const result = btxmlToDesignJson(text);
+    if (!result.ok) {
+      setUserError(result.error === "missing_payload" ? bt.noPayload : bt.badFile);
+      return;
+    }
+    if (useLabelStore.getState().loadDesignText(result.json)) clearUserError();
+  };
   return (
     <SectionCard id="page-template" title={t.template.section}>
       <StoredFormatField key={pageIndex} path={path} locked={locked} onChange={setPath} />
@@ -65,6 +94,23 @@ export function TemplateSection({ locked }: { locked: boolean }) {
           </div>
         </>
       )}
+
+      <div className="flex flex-col gap-1.5 rounded border border-border/70 p-2">
+        <span className="text-[10px] uppercase tracking-wider text-muted">{bt.title}</span>
+        <div className="flex gap-1.5">
+          <button type="button" onClick={exportBtxml}
+            className="flex-1 rounded border border-border px-2 py-1 text-[11px] text-muted hover:bg-hover hover:text-text">
+            {bt.exportBtn}
+          </button>
+          <button type="button" onClick={() => btFileRef.current?.click()}
+            className="flex-1 rounded border border-border px-2 py-1 text-[11px] text-muted hover:bg-hover hover:text-text">
+            {bt.importBtn}
+          </button>
+          <input ref={btFileRef} type="file" accept=".btxml,.xml,application/xml,text/xml" className="hidden"
+            onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ""; if (f) void importBtxml(f); }} />
+        </div>
+        <span className="text-[10px] leading-snug text-muted">{bt.hint}</span>
+      </div>
     </SectionCard>
   );
 }

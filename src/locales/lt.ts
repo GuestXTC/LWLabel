@@ -482,6 +482,7 @@ const lt = {
     renderFailed: 'Negalima koduoti',
     blockTooNarrow: 'Blokas per siauras',
     barcodeTooSmall: 'Modulis per mažas',
+    barcodeReverseContrast: 'Barcode contrast is too low on a dark/reverse background; keep a white background behind the symbol',
     checkDigitMismatch: 'Neteisingas kontrolinis skaitmuo',
     barcodeQuietZone: 'Tylioji zona per siaura',
     textOverset: 'Tekstas apkarpytas',

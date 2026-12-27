@@ -7,7 +7,10 @@ import { hasValidLength } from '@lwlabel/core/registry/contentSpec';
 import { specForObject } from '@lwlabel/core/registry';
 import { RotationSelect } from '../components/Properties/RotationSelect';
 import { NumberInput } from '../components/Properties/NumberInput';
+import { BarcodeXDimensionInput } from '../components/Properties/BarcodeXDimensionInput';
 import { UnitNumberInput } from '../components/Properties/UnitNumberInput';
+import { isDarkColor } from '@lwlabel/core/lib/backgroundFill';
+import { barcodeStrings } from '../locales/barcodeStrings';
 import { ContentEditorButton } from '../components/Properties/ContentEditorButton';
 import { fieldMode, boundDefaultOrContent, fieldVariableRefs, fieldHasVariable, asLabelObject } from '@lwlabel/core/lib/variableField';
 import { CheckboxRow } from '../components/Properties/CheckboxRow';
@@ -73,6 +76,13 @@ export function createBarcode1DPanel<P extends Barcode1DProps = Barcode1DProps>(
       // A base-prop patch fits every P, which the generic cannot express.
       const set = onChange as (props: Partial<Barcode1DProps>) => void;
       const variables = useLabelStore((s) => s.variables);
+      const locale = useLabelStore((s) => s.locale);
+      const label = useLabelStore((s) => s.label);
+      const bs = barcodeStrings(locale);
+      const contrastWarning =
+        label.backgroundPrint !== false && label.backgroundColor && isDarkColor(label.backgroundColor)
+          ? barcodeStrings(locale).contrastWarning
+          : undefined;
       // Validate the literal value AND the single-bind default. Skip only for a
       // REAL template (resolvable variable or clock markers), whose content has
       // no fixed printable length. An orphan marker like «ghost» classifies as
@@ -123,13 +133,14 @@ export function createBarcode1DPanel<P extends Barcode1DProps = Barcode1DProps>(
               zplCmd={config.zplCommand}
             />
 
-            <NumberInput
+            <BarcodeXDimensionInput
               label={loc.moduleWidth}
-              value={p.moduleWidth}
-              min={BARCODE_1D_PROP_SPECS.moduleWidth.min}
-              max={BARCODE_1D_PROP_SPECS.moduleWidth.max}
-              onChange={(moduleWidth) => set({ moduleWidth })}
+              valueDots={p.moduleWidth}
+              minDots={BARCODE_1D_PROP_SPECS.moduleWidth.min}
+              maxDots={BARCODE_1D_PROP_SPECS.moduleWidth.max}
+              onChangeDots={(moduleWidth) => set({ moduleWidth })}
               zplCmd="^BY"
+              warning={contrastWarning}
             />
 
             {!config.interpretationLocked && (
@@ -147,6 +158,41 @@ export function createBarcode1DPanel<P extends Barcode1DProps = Barcode1DProps>(
                 onChange={(printInterpretationAbove) => set({ printInterpretationAbove })}
                 cmd={config.zplCommand}
               />
+            )}
+
+            {!config.interpretationLocked && p.printInterpretation && (
+              <>
+                <CheckboxRow
+                  checked={p.hriStandalone === true}
+                  onChange={(hriStandalone) => set({ hriStandalone })}
+                  label={bs.hriStandalone}
+                  cmd="^A0"
+                />
+                {p.hriStandalone && (
+                  <>
+                    <CheckboxRow
+                      checked={p.hriValueMode === 'raw'}
+                      onChange={(raw) => set({ hriValueMode: raw ? 'raw' : 'encoded' })}
+                      label={bs.hriRaw}
+                      cmd="^FD"
+                    />
+                    <CheckboxRow
+                      checked={p.hriShowCheckDigit !== false}
+                      onChange={(hriShowCheckDigit) => set({ hriShowCheckDigit })}
+                      label={bs.hriShowCheck}
+                      cmd="^FD"
+                    />
+                    <NumberInput
+                      label={bs.hriFontHeight}
+                      value={p.hriFontHeight ?? 20}
+                      min={6}
+                      max={200}
+                      onChange={(hriFontHeight) => set({ hriFontHeight })}
+                      zplCmd="^A0N"
+                    />
+                  </>
+                )}
+              </>
             )}
 
             {config.hasCheckDigit && (

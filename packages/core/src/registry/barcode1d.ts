@@ -17,6 +17,9 @@ import { GS1_CONTENT_SPEC } from './gs1FieldSpec';
 import type { ContentSpec } from '../types/contentSpec';
 import { ROTATION_SPEC, type ZplRotation } from './rotation';
 import { isGs1Active } from './gs1Active';
+import type { HriFormatProps } from '../types/ZplEmit';
+import { applyHriOptions } from '../lib/barcodeHriText';
+import { clockCtxFromLabel, resolveContentPreview } from '../lib/markerResolve';
 
 export interface Barcode1DProps {
   content: string;
@@ -31,6 +34,16 @@ export interface Barcode1DProps {
   /** Template snapshot from before serial mode replaced `content` with the
    *  seed; consumed by the serial-off restore. Never emitted. */
   preSerialContent?: string;
+  /** Emit HRI as a separate ^A0 text field instead of firmware HRI, so its
+   *  font, check-digit visibility and raw/encoded value can be controlled. */
+  hriStandalone?: boolean;
+  /** Include trailing check digit(s) in the HRI line (default true). */
+  hriShowCheckDigit?: boolean;
+  /** `encoded` shows the symbol's encoded value (with formatter/check digit),
+   *  `raw` prints the operator's typed content verbatim. */
+  hriValueMode?: 'encoded' | 'raw';
+  /** Standalone HRI scalable font height in dots (^A0N,h,w). */
+  hriFontHeight?: number;
 }
 
 export interface Barcode1DCoreConfig<P extends Barcode1DProps = Barcode1DProps> {
@@ -97,6 +110,10 @@ export const BARCODE_1D_PROP_SPECS: PropSpecs<Barcode1DProps> = {
   rotation: ROTATION_SPEC,
   serial: { type: 'object' },
   preSerialContent: { type: 'string' },
+  hriStandalone: { type: 'boolean' },
+  hriShowCheckDigit: { type: 'boolean' },
+  hriValueMode: { type: 'string', values: ['encoded', 'raw'] },
+  hriFontHeight: { type: 'number', integer: true, min: 6, max: 200, scale: 'dots' },
 };
 
 export function createBarcode1DCore<P extends Barcode1DProps = Barcode1DProps>(
@@ -202,11 +219,15 @@ export function createBarcode1DCore<P extends Barcode1DProps = Barcode1DProps>(
       // Normalize both so a stale/legacy prop never emits an out-of-spec flag.
       const printInterpretation =
         !config.interpretationLocked && obj.props.printInterpretation;
+      // Standalone HRI: suppress the firmware line and append our own ^A0 text
+      // below/above the bars so font, check-digit visibility and raw/encoded
+      // value are all under template control.
+      const standaloneHri = printInterpretation && obj.props.hriStandalone === true;
+      const hriAbove = printInterpretation && obj.props.printInterpretationAbove;
       const p = {
         ...obj.props,
-        printInterpretation,
-        printInterpretationAbove:
-          printInterpretation && obj.props.printInterpretationAbove,
+        printInterpretation: standaloneHri ? false : printInterpretation,
+        printInterpretationAbove: printInterpretation && !standaloneHri && obj.props.printInterpretationAbove,
       };
       const gs1 = gs1On(p);
       const byCmd = config.byRatio !== undefined
@@ -258,12 +279,37 @@ export function createBarcode1DCore<P extends Barcode1DProps = Barcode1DProps>(
             // Chips resolve only outside GS1 mode (a raw byte would corrupt
             // the element-string payload).
             config.controlChars === true && !gs1);
+      const standaloneHriZpl = (() => {
+        if (!standaloneHri) return '';
+        const raw = obj.props.content;
+        const resolved = ctx
+          ? resolveContentPreview(
+              raw,
+              ctx.variables ?? [],
+              clockCtxFromLabel(ctx.label, ctx.now),
+              { sources: ctx.sources },
+            )
+          : raw;
+        const formatted = config.hri?.formatHri?.(resolved, p as HriFormatProps)
+          ?? config.firmwareData?.(resolved)
+          ?? resolved;
+        const text = applyHriOptions(obj.type, formatted, resolved, p as HriFormatProps);
+        const fh = Math.max(6, Math.round(p.hriFontHeight ?? 20));
+        const fw = Math.max(1, Math.round(fh * 0.6));
+        const y = hriAbove ? Math.max(0, Math.round(obj.y) - fh - 2) : Math.round(obj.y) + Math.round(p.height) + 2;
+        const esc = text
+          .replace(/_/g, '_5F')
+          .replace(/\^/g, '_5E')
+          .replace(/~/g, '_7E');
+        return `^FO${Math.round(obj.x)},${y}^A0N,${fh},${fw}^FH^FD${esc}^FS`;
+      })();
       return [
         fieldPos1d(obj, ctx),
         // In-span after the field opener, see qrcode.
         byCmd,
         config.zplCommand(p),
         fieldData,
+        standaloneHriZpl,
       ].filter(Boolean).join('');
     },
   };

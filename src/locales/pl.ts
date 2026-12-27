@@ -482,6 +482,7 @@ const pl = {
     renderFailed: 'Błąd kodowania',
     blockTooNarrow: 'Blok zbyt wąski',
     barcodeTooSmall: 'Moduł zbyt mały',
+    barcodeReverseContrast: 'Barcode contrast is too low on a dark/reverse background; keep a white background behind the symbol',
     checkDigitMismatch: 'Błędna cyfra kontrolna',
     barcodeQuietZone: 'Strefa ciszy zbyt wąska',
     textOverset: 'Tekst przycięty',

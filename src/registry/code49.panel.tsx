@@ -2,7 +2,7 @@ import type { ObjectTypeUi } from './panelTypes';
 import { useT } from '../hooks/useT';
 import { ContentEditorButton } from "../components/Properties/ContentEditorButton";
 import { RotationSelect } from '../components/Properties/RotationSelect';
-import { NumberInput } from '../components/Properties/NumberInput';
+import { BarcodeContrastWarning, BarcodeXDimensionInput } from '../components/Properties/BarcodeXDimensionInput';
 import { UnitNumberInput } from '../components/Properties/UnitNumberInput';
 import { SectionCard, StaticSectionCard } from '../components/Properties/SectionCard';
 import { CheckboxRow } from '../components/Properties/CheckboxRow';
@@ -24,6 +24,7 @@ export const code49Panel: ObjectTypeUi<Code49Props> = {
         </StaticSectionCard>
 
         <SectionCard id={`${obj.type}-settings`} title={t.properties.settingsSection}>
+          <BarcodeContrastWarning />
           <div className={`grid grid-cols-2 ${fieldGridCols}`}>
             <UnitNumberInput
               label={loc.height}
@@ -35,12 +36,12 @@ export const code49Panel: ObjectTypeUi<Code49Props> = {
               zplCmd="^B4"
               className={fieldGridCell}
             />
-            <NumberInput
+            <BarcodeXDimensionInput
               label={loc.moduleWidth}
-              value={p.moduleWidth}
-              min={CODE49_PROP_SPECS.moduleWidth.min}
-              max={CODE49_PROP_SPECS.moduleWidth.max}
-              onChange={(moduleWidth) => onChange({ moduleWidth })}
+              valueDots={p.moduleWidth}
+              minDots={CODE49_PROP_SPECS.moduleWidth.min}
+              maxDots={CODE49_PROP_SPECS.moduleWidth.max}
+              onChangeDots={(moduleWidth) => onChange({ moduleWidth })}
               zplCmd="^BY"
               className={fieldGridCell}
             />

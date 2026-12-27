@@ -482,6 +482,7 @@ const ro = {
     renderFailed: 'Necodificabil',
     blockTooNarrow: 'Bloc prea îngust',
     barcodeTooSmall: 'Modul prea mic',
+    barcodeReverseContrast: 'Barcode contrast is too low on a dark/reverse background; keep a white background behind the symbol',
     checkDigitMismatch: 'Cifră de control greșită',
     barcodeQuietZone: 'Zonă de liniște prea îngustă',
     textOverset: 'Text trunchiat',

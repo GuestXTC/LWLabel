@@ -482,6 +482,7 @@ const tr = {
     renderFailed: 'Kodlanamıyor',
     blockTooNarrow: 'Blok çok dar',
     barcodeTooSmall: 'Modül çok küçük',
+    barcodeReverseContrast: 'Barcode contrast is too low on a dark/reverse background; keep a white background behind the symbol',
     checkDigitMismatch: 'Hatalı kontrol hanesi',
     barcodeQuietZone: 'Sessiz bölge çok dar',
     textOverset: 'Metin kesildi',

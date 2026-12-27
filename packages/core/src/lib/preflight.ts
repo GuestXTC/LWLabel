@@ -9,6 +9,7 @@ import {
   type ObjectBoundsCtx,
 } from "./objectBounds";
 import { quietZoneFindings } from "./quietZone";
+import { isDarkColor } from "./backgroundFill";
 import { objectRotation } from "../registry/rotation";
 import { atEmittedOrigin, emittedAnchorDots } from "./emittedAnchor";
 import { resolveDeviceFontId } from "./customFonts";
@@ -441,6 +442,20 @@ export function computePreflight(
     if (entry === undefined) {
       findings.push({ objectId: leaf.id, kind: "unknownType", severity: PREFLIGHT_SEVERITY.unknownType });
       continue;
+    }
+    // Barcodes print black bars on white paper; a printable dark label backdrop
+    // sits behind every object, so the bars would merge into it.
+    if (
+      entry.zplCmd?.startsWith("^B") &&
+      ctx.label.backgroundPrint !== false &&
+      ctx.label.backgroundColor &&
+      isDarkColor(ctx.label.backgroundColor)
+    ) {
+      findings.push({
+        objectId: leaf.id,
+        kind: "barcodeReverseContrast",
+        severity: PREFLIGHT_SEVERITY.barcodeReverseContrast,
+      });
     }
     const content = getObjectStringContent(leaf);
     // 计数器按起始值发，空白与静区都按打印机真正发出去的那串判。

@@ -3,7 +3,7 @@ import { useT } from '../hooks/useT';
 import { useLabelStore } from '../store/labelStore';
 import { inputCls } from '../components/Properties/styles';
 import { RotationSelect } from '../components/Properties/RotationSelect';
-import { NumberInput } from '../components/Properties/NumberInput';
+import { BarcodeContrastWarning, BarcodeXDimensionInput } from '../components/Properties/BarcodeXDimensionInput';
 import {
   GS1_DATABAR_DEFAULT_SEGMENTS,
   GS1_DATABAR_EXPANDED_SYMBOLOGIES,
@@ -41,12 +41,13 @@ export const gs1databarPanel: ObjectTypeUi<Gs1DatabarProps> = {
         </StaticSectionCard>
 
         <SectionCard id={`${obj.type}-settings`} title={t.properties.settingsSection}>
-          <NumberInput
+          <BarcodeContrastWarning />
+          <BarcodeXDimensionInput
             label={loc.magnification}
-            value={p.magnification}
-            min={GS1DATABAR_PROP_SPECS.magnification.min}
-            max={GS1DATABAR_PROP_SPECS.magnification.max}
-            onChange={(magnification) => onChange({ magnification })}
+            valueDots={p.magnification}
+            minDots={GS1DATABAR_PROP_SPECS.magnification.min}
+            maxDots={GS1DATABAR_PROP_SPECS.magnification.max}
+            onChangeDots={(magnification) => onChange({ magnification })}
             zplCmd="^BR"
           />
 

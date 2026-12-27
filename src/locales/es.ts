@@ -482,6 +482,7 @@ const es = {
     renderFailed: 'No codificable',
     blockTooNarrow: 'Bloque demasiado estrecho',
     barcodeTooSmall: 'Módulo demasiado pequeño',
+    barcodeReverseContrast: 'Barcode contrast is too low on a dark/reverse background; keep a white background behind the symbol',
     checkDigitMismatch: 'Dígito de control incorrecto',
     barcodeQuietZone: 'Zona de silencio demasiado estrecha',
     textOverset: 'Texto recortado',

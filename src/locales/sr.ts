@@ -482,6 +482,7 @@ const sr = {
     renderFailed: 'Nije kodirljivo',
     blockTooNarrow: 'Блок превише узак',
     barcodeTooSmall: 'Модул превише мали',
+    barcodeReverseContrast: 'Barcode contrast is too low on a dark/reverse background; keep a white background behind the symbol',
     checkDigitMismatch: 'Погрешна контролна цифра',
     barcodeQuietZone: 'Тиха зона преуска',
     textOverset: 'Tekst odsečen',

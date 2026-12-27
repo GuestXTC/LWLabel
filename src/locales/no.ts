@@ -482,6 +482,7 @@ const no = {
     renderFailed: 'Kan ikke kodes',
     blockTooNarrow: 'Blokk for smal',
     barcodeTooSmall: 'Modul for liten',
+    barcodeReverseContrast: 'Barcode contrast is too low on a dark/reverse background; keep a white background behind the symbol',
     checkDigitMismatch: 'Feil kontrollsiffer',
     barcodeQuietZone: 'Stillesone for smal',
     textOverset: 'Tekst avkortet',

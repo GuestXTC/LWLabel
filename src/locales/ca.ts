@@ -478,6 +478,7 @@ const ca = {
     renderFailed: 'No es pot codificar',
     blockTooNarrow: 'Bloc massa estret',
     barcodeTooSmall: 'Mòdul massa petit',
+    barcodeReverseContrast: 'Barcode contrast is too low on a dark/reverse background; keep a white background behind the symbol',
     checkDigitMismatch: 'Dígit de control incorrecte',
     barcodeQuietZone: 'Zona de silenci massa estreta',
     textOverset: 'Text retallat',

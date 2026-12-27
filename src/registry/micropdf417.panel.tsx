@@ -3,6 +3,7 @@ import { useT } from "../hooks/useT";
 import { ContentEditorButton } from "../components/Properties/ContentEditorButton";
 import { RotationSelect } from "../components/Properties/RotationSelect";
 import { NumberInput } from "../components/Properties/NumberInput";
+import { BarcodeContrastWarning, BarcodeXDimensionInput } from "../components/Properties/BarcodeXDimensionInput";
 import { UnitNumberInput } from "../components/Properties/UnitNumberInput";
 import { SectionCard, StaticSectionCard } from "../components/Properties/SectionCard";
 import { fieldGridCols, fieldGridCell } from "../components/ui/formStyles";
@@ -20,6 +21,7 @@ export const micropdf417Panel: ObjectTypeUi<MicroPdf417Props> = {
         </StaticSectionCard>
 
         <SectionCard id={`${obj.type}-settings`} title={t.properties.settingsSection}>
+          <BarcodeContrastWarning />
           <div className={`grid grid-cols-2 ${fieldGridCols}`}>
             <UnitNumberInput
               label={loc.rowHeight}
@@ -30,12 +32,12 @@ export const micropdf417Panel: ObjectTypeUi<MicroPdf417Props> = {
               zplCmd="^BF"
               className={fieldGridCell}
             />
-            <NumberInput
+            <BarcodeXDimensionInput
               label={loc.moduleWidth}
-              value={p.moduleWidth}
-              min={MICROPDF417_PROP_SPECS.moduleWidth.min}
-              max={MICROPDF417_PROP_SPECS.moduleWidth.max}
-              onChange={(moduleWidth) => onChange({ moduleWidth })}
+              valueDots={p.moduleWidth}
+              minDots={MICROPDF417_PROP_SPECS.moduleWidth.min}
+              maxDots={MICROPDF417_PROP_SPECS.moduleWidth.max}
+              onChangeDots={(moduleWidth) => onChange({ moduleWidth })}
               zplCmd="^BY"
               className={fieldGridCell}
             />

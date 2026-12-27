@@ -342,6 +342,13 @@ export const labelConfigSchema = z.object({
   secondaryClockOffset: z.preprocess(coerceEmptyOffset, clockOffsetSchema.optional()),
   /** ^SO3: tertiary clock offset (`«clock3:T»` markers resolve through this). */
   tertiaryClockOffset: z.preprocess(coerceEmptyOffset, clockOffsetSchema.optional()),
+  /** Template-level holiday calendar (comma/space separated yyyy-MM-dd) used by
+   *  the clock workday rollover rule and workday() formulas. */
+  clockHolidays: z.string().optional(),
+  /** Roll clock dates that fall on a weekend/holiday to the next workday. */
+  clockRollWorkday: z.boolean().optional(),
+  /** Re-evaluate clock markers for every physical label/copy at print time. */
+  clockRefreshPerLabel: z.boolean().optional(),
   /** ^MC: N retains the bitmap as background of subsequent labels. */
   mapClear: z.enum(YES_NO_VALUES).optional(),
   /** ^PF: slew this many dot rows instead of printing blank bottom area. */
@@ -502,6 +509,9 @@ export const LABEL_CONFIG_FIELDS = {
   jmDensity: { scope: 'design', emits: true, scales: 'never', perFormat: true },
   secondaryClockOffset: { scope: 'design', emits: true, scales: 'never' },
   tertiaryClockOffset: { scope: 'design', emits: true, scales: 'never' },
+  clockHolidays: { scope: 'design', emits: false, scales: 'never' },
+  clockRollWorkday: { scope: 'design', emits: false, scales: 'never' },
+  clockRefreshPerLabel: { scope: 'design', emits: false, scales: 'never' },
   // Persists on the wire; folding it back would bleed the bitmap into earlier
   // pages under ^MCN.
   mapClear: { scope: 'perLabel', emits: true, scales: 'never', perFormat: true },

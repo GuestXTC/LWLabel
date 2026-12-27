@@ -482,6 +482,7 @@ const el = {
     renderFailed: 'Δεν κωδικοποιείται',
     blockTooNarrow: 'Πλαίσιο πολύ στενό',
     barcodeTooSmall: 'Μονάδα πολύ μικρή',
+    barcodeReverseContrast: 'Barcode contrast is too low on a dark/reverse background; keep a white background behind the symbol',
     checkDigitMismatch: 'Λάθος ψηφίο ελέγχου',
     barcodeQuietZone: 'Ζώνη ησυχίας πολύ στενή',
     textOverset: 'Κείμενο αποκόπηκε',

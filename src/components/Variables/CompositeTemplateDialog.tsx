@@ -12,6 +12,7 @@ import { renderComposite } from '@lwlabel/core/lib/compositeTemplate';
 import { useLabelStore } from '../../store/labelStore';
 import { DialogShell } from '../ui/DialogShell';
 import { inputCls, primaryButtonCls } from '../ui/formStyles';
+import { moveTransformStep } from '../../lib/reorderTransformSteps';
 import { variableDetailStrings } from '../../locales/variableDetailStrings';
 
 type Seg = CompositeSegment;
@@ -192,6 +193,8 @@ function TransformList({
   onChange: (steps: TransformStep[]) => void;
 }) {
   const [adding, setAdding] = useState<TransformStep['type']>('trim');
+  const [dragIndex, setDragIndex] = useState<number | null>(null);
+  const [overIndex, setOverIndex] = useState<number | null>(null);
   const patchStep = (index: number, next: TransformStep) =>
     onChange(steps.map((step, i) => (i === index ? next : step)));
   return (
@@ -216,7 +219,41 @@ function TransformList({
         </button>
       </div>
       {steps.map((step, index) => (
-        <div key={index} className="flex flex-wrap items-center gap-1.5">
+        <div
+          key={index}
+          draggable
+          onDragStart={(e) => {
+            setDragIndex(index);
+            e.dataTransfer.effectAllowed = 'move';
+            e.dataTransfer.setData('text/plain', String(index));
+          }}
+          onDragOver={(e) => {
+            if (dragIndex === null) return;
+            e.preventDefault();
+            e.dataTransfer.dropEffect = 'move';
+            setOverIndex(index);
+          }}
+          onDrop={(e) => {
+            e.preventDefault();
+            const from = dragIndex ?? Number(e.dataTransfer.getData('text/plain'));
+            if (Number.isInteger(from)) onChange(moveTransformStep(steps, from, index));
+            setDragIndex(null);
+            setOverIndex(null);
+          }}
+          onDragEnd={() => { setDragIndex(null); setOverIndex(null); }}
+          className={`flex flex-wrap items-center gap-1.5 rounded px-1 py-0.5 ${
+            overIndex === index && dragIndex !== null && dragIndex !== index
+              ? 'border-t-2 border-accent bg-hover/60'
+              : dragIndex === index ? 'opacity-50' : ''
+          }`}
+        >
+          <span
+            title="Drag to reorder"
+            aria-label="Drag to reorder"
+            className="cursor-grab select-none px-0.5 text-muted hover:text-text active:cursor-grabbing"
+          >
+            ⠿
+          </span>
           <span className="w-16 shrink-0 font-mono text-[10px] text-indigo">{step.type}</span>
           {step.type === 'replace' && (
             <>
@@ -258,6 +295,18 @@ function TransformList({
               value={step.text} onChange={(e) => patchStep(index, { ...step, text: e.target.value })} />
           )}
           <span className="flex-1" />
+          <button type="button" disabled={index === 0}
+            onClick={() => onChange(moveTransformStep(steps, index, index - 1))}
+            aria-label="Move transform up" title="Move up"
+            className="rounded p-1 text-muted hover:text-text disabled:opacity-30">
+            <ArrowUpIcon className="w-3 h-3" />
+          </button>
+          <button type="button" disabled={index === steps.length - 1}
+            onClick={() => onChange(moveTransformStep(steps, index, index + 1))}
+            aria-label="Move transform down" title="Move down"
+            className="rounded p-1 text-muted hover:text-text disabled:opacity-30">
+            <ArrowDownIcon className="w-3 h-3" />
+          </button>
           <button type="button" onClick={() => onChange(steps.filter((_, i) => i !== index))} aria-label={t.remove} title={t.remove}
             className="rounded p-1 text-muted hover:text-amber-500">
             <TrashIcon className="w-3 h-3" />

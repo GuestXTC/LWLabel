@@ -55,6 +55,9 @@ export interface HriFormatProps {
   checkDigit?: boolean;
   msiCheckMode?: "C" | "D";
   msiHriCheck?: boolean;
+  /** Standalone HRI options (see Barcode1DProps): raw vs encoded, check digit. */
+  hriValueMode?: 'encoded' | 'raw';
+  hriShowCheckDigit?: boolean;
 }
 
 /** Per-type HRI overrides; defaults render text below bars in raw form. */

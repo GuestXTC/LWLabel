@@ -4,6 +4,7 @@
 import { getEntry, isGs1Active, ObjectRegistry, type LeafObject } from "../registry";
 import type { HriFormatProps } from "../types/ZplEmit";
 import { firmwareData } from "./firmwareData";
+import { applyHriOptions } from "./barcodeHriText";
 import {
   EAN_TEXT_ZONE_DOTS,
   LOGMARS_TEXT_ZONE_DOTS,
@@ -63,9 +64,12 @@ export function hriZoneDots(moduleWidth: number): number {
   return 7 * (Math.max(1, Math.round(moduleWidth)) + 1);
 }
 
-/** The line text: the type's own format, else the data the firmware encodes. */
+/** The line text: the type's own format, else the data the firmware encodes.
+ *  Honors the standalone HRI options: raw (typed content) vs encoded value,
+ *  and hiding trailing check digits from the human-readable line. */
 export function hriText(type: string, content: string, props?: HriFormatProps): string {
-  return getEntry(type)?.hri?.formatHri?.(content, props) ?? firmwareData(type, content);
+  const formatted = getEntry(type)?.hri?.formatHri?.(content, props) ?? firmwareData(type, content);
+  return applyHriOptions(type, formatted, content, props);
 }
 
 /** Firmware-reserved HRI text-zone height in dots. ^BS reserves it only when

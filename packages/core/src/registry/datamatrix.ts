@@ -10,6 +10,7 @@ import { hasTemplateMarkers } from '../lib/fnTemplate';
 import { isLoneMarker } from '../types/Variable';
 import { planGs1Fd } from '../lib/gs1Plan';
 import { moduleTooSmallPreflight } from '../lib/barcodeScannability';
+import { barcodeEciPrefix, barcodeEciSuffix } from '../lib/barcodeEci';
 import { type ZplRotation, ROTATION_SPEC } from './rotation';
 import { GS1_CONTENT_SPEC } from './gs1FieldSpec';
 
@@ -48,6 +49,8 @@ export interface DataMatrixProps {
   /** ^BX c/r params: forced symbol size. Absent = firmware auto-sizing. */
   columns?: number;
   rows?: number;
+  /** Explicit UTF-8 ECI (`^CI28`) around this symbol; see qrcode.ts. */
+  utf8Eci?: boolean;
 }
 
 const CONTROL_CHARS = true;
@@ -62,6 +65,7 @@ export const DATAMATRIX_PROP_SPECS: PropSpecs<DataMatrixProps> = {
   aspectRatio: { type: 'number', values: [1, 2], scale: 'never' },
   columns: { type: 'number', scale: 'never' },
   rows: { type: 'number', scale: 'never' },
+  utf8Eci: { type: 'boolean' },
 };
 
 export const datamatrix: ObjectTypeCore<DataMatrixProps> = {
@@ -118,6 +122,7 @@ export const datamatrix: ObjectTypeCore<DataMatrixProps> = {
     while (params.at(-1) === '') params.pop();
     return [
       fieldPosZ(obj),
+      barcodeEciPrefix(p.utf8Eci),
       `^BX${params.join(',')}`,
       fdFieldFor(
         p.content,
@@ -126,6 +131,7 @@ export const datamatrix: ObjectTypeCore<DataMatrixProps> = {
         undefined,
         CONTROL_CHARS && !p.gs1,
       ),
+      barcodeEciSuffix(p.utf8Eci),
     ].join('');
   },
 };

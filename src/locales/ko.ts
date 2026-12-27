@@ -482,6 +482,7 @@ const ko = {
     renderFailed: '인코딩 불가',
     blockTooNarrow: '블록이 너무 좁음',
     barcodeTooSmall: '모듈이 너무 작음',
+    barcodeReverseContrast: 'Barcode contrast is too low on a dark/reverse background; keep a white background behind the symbol',
     checkDigitMismatch: '잘못된 검사 숫자',
     barcodeQuietZone: '콰이어트 존이 너무 좁음',
     textOverset: '텍스트 잘림',

@@ -479,6 +479,7 @@ const hi = {
     renderFailed: 'एन्कोड नहीं किया जा सकता',
     blockTooNarrow: 'ब्लॉक बहुत संकीर्ण',
     barcodeTooSmall: 'मॉड्यूल बहुत छोटा है',
+    barcodeReverseContrast: 'Barcode contrast is too low on a dark/reverse background; keep a white background behind the symbol',
     checkDigitMismatch: 'गलत जांच अंक',
     barcodeQuietZone: 'क्वाइट ज़ोन बहुत संकीर्ण',
     textOverset: 'पाठ काटा गया',

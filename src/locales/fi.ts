@@ -482,6 +482,7 @@ const fi = {
     renderFailed: 'Ei koodattavissa',
     blockTooNarrow: 'Lohko liian kapea',
     barcodeTooSmall: 'Moduuli liian pieni',
+    barcodeReverseContrast: 'Barcode contrast is too low on a dark/reverse background; keep a white background behind the symbol',
     checkDigitMismatch: 'Väärä tarkistusnumero',
     barcodeQuietZone: 'Hiljainen alue liian kapea',
     textOverset: 'Teksti katkaistu',

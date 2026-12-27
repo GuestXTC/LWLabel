@@ -12,6 +12,7 @@ import {
   ZplSubField,
 } from "./zplFieldPrimitives";
 import { Select } from "../ui/Select";
+import { clockStrings } from "../../locales/clockStrings";
 
 type LocClockTime = ReturnType<typeof useT>["printerSettings"]["clockTime"];
 
@@ -48,6 +49,10 @@ export function ClockAndTimeTab() {
   const t = useT();
   const profile = useLabelStore((s) => s.printerProfile);
   const patchPrinterProfile = useLabelStore((s) => s.patchPrinterProfile);
+  const label = useLabelStore((s) => s.label);
+  const setLabelConfig = useLabelStore((s) => s.setLabelConfig);
+  const locale = useLabelStore((s) => s.locale);
+  const cs = clockStrings(locale);
   const loc = t.printerSettings.clockTime;
   const clockId = useId();
   const modeId = useId();
@@ -175,6 +180,40 @@ export function ClockAndTimeTab() {
           {loc.clockSlPersistenceHint}
         </span>
       </ZplField>
+
+      <div className="flex flex-col gap-2 rounded border border-border p-2">
+        <div className="text-xs font-medium text-text">{cs.title}</div>
+        <label className="flex flex-col gap-1 text-[11px] text-muted">
+          {cs.holidays}
+          <textarea
+            className={`${inputCls} min-h-16 resize-y`}
+            rows={2}
+            placeholder={cs.holidaysPlaceholder}
+            value={label.clockHolidays ?? ""}
+            onChange={(e) => setLabelConfig({ clockHolidays: e.target.value || undefined })}
+          />
+        </label>
+        <label className="flex items-start gap-2 cursor-pointer">
+          <input
+            type="checkbox"
+            className="mt-0.5 accent-accent"
+            checked={label.clockRollWorkday === true}
+            onChange={(e) => setLabelConfig({ clockRollWorkday: e.target.checked || undefined })}
+          />
+          <span className="text-xs text-text">{cs.rollWorkday}</span>
+        </label>
+        <span className={`${labelCls} normal-case tracking-normal text-muted/70`}>{cs.rollHint}</span>
+        <label className="flex items-start gap-2 cursor-pointer">
+          <input
+            type="checkbox"
+            className="mt-0.5 accent-accent"
+            checked={label.clockRefreshPerLabel === true}
+            onChange={(e) => setLabelConfig({ clockRefreshPerLabel: e.target.checked || undefined })}
+          />
+          <span className="text-xs text-text">{cs.refreshPerLabel}</span>
+        </label>
+        <span className={`${labelCls} normal-case tracking-normal text-muted/70`}>{cs.refreshHint}</span>
+      </div>
     </div>
   );
 }

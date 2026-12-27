@@ -482,6 +482,7 @@ const et = {
     renderFailed: 'Ei kodeeritav',
     blockTooNarrow: 'Plokk liiga kitsas',
     barcodeTooSmall: 'Moodul liiga väike',
+    barcodeReverseContrast: 'Barcode contrast is too low on a dark/reverse background; keep a white background behind the symbol',
     checkDigitMismatch: 'Vale kontrollnumber',
     barcodeQuietZone: 'Vaikne tsoon liiga kitsas',
     textOverset: 'Tekst lõigatud',

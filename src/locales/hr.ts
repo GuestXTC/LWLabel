@@ -482,6 +482,7 @@ const hr = {
     renderFailed: 'Nije kodirivo',
     blockTooNarrow: 'Blok preuzak',
     barcodeTooSmall: 'Modul premali',
+    barcodeReverseContrast: 'Barcode contrast is too low on a dark/reverse background; keep a white background behind the symbol',
     checkDigitMismatch: 'Pogrešna kontrolna znamenka',
     barcodeQuietZone: 'Mirna zona preuska',
     textOverset: 'Tekst odrezan',

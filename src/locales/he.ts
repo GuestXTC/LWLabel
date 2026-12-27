@@ -482,6 +482,7 @@ const he = {
     renderFailed: 'לא ניתן לקודד',
     blockTooNarrow: 'בלוק צר מדי',
     barcodeTooSmall: 'מודול קטן מדי',
+    barcodeReverseContrast: 'Barcode contrast is too low on a dark/reverse background; keep a white background behind the symbol',
     checkDigitMismatch: 'ספרת ביקורת שגויה',
     barcodeQuietZone: 'אזור שקט צר מדי',
     textOverset: 'טקסט חתוך',

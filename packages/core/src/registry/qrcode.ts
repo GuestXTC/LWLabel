@@ -9,6 +9,7 @@ import { clockCtxFromLabel, resolveContentPreview } from '../lib/markerResolve';
 import { type ZplRotation, ROTATION_SPEC } from './rotation';
 import { qrByHeight } from '../lib/qrBy';
 import { isQrEcLevel, qrFdWire, QR_EC_DEFAULT, QR_EC_LEVELS, type QrEcLevel } from '../lib/qrFd';
+import { barcodeEciPrefix, barcodeEciSuffix } from '../lib/barcodeEci';
 
 const qrFdTransform =
   (obj: LabelObjectBase & { props: QrCodeProps }) =>
@@ -49,6 +50,9 @@ export interface QrCodeProps {
    *  the session's ^BY height (ZD230: h-1, Labelary: h), so an unpinned field
    *  prints wherever the printer's last ^BY put it; absent = power-up default. */
   byHeight?: number;
+  /** Explicit UTF-8 ECI (`^CI28`) around this symbol. Absent keeps the
+   *  label-wide UTF-8 default; false temporarily uses `^CI0` then restores. */
+  utf8Eci?: boolean;
 }
 
 const CONTROL_CHARS = true;
@@ -60,6 +64,7 @@ export const QRCODE_PROP_SPECS: PropSpecs<QrCodeProps> = {
   model: { type: 'number', integer: true, min: 1, max: 2, scale: 'never' },
   rotation: ROTATION_SPEC,
   byHeight: { type: 'number', integer: true, min: 1, scale: 'dots' },
+  utf8Eci: { type: 'boolean' },
 };
 
 export const qrcode: ObjectTypeCore<QrCodeProps> = {
@@ -126,9 +131,11 @@ export const qrcode: ObjectTypeCore<QrCodeProps> = {
     // check sees it and a regen replays it byte-exactly. ^FT anchors are immune.
     return [
       fieldPosZ(obj),
+      barcodeEciPrefix(p.utf8Eci),
       obj.positionType !== 'FT' ? `^BY,,${qrByHeight(p)}` : '',
       qrBqHeader(p.model, p.magnification),
       fdFieldFor(p.content, ctx, qrFdTransform(obj), undefined, CONTROL_CHARS),
+      barcodeEciSuffix(p.utf8Eci),
     ].join('');
   },
 };

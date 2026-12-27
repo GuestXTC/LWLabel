@@ -482,6 +482,7 @@ const bg = {
     renderFailed: 'Неуспешно кодиране',
     blockTooNarrow: 'Блокът е твърде тесен',
     barcodeTooSmall: 'Модулът е твърде малък',
+    barcodeReverseContrast: 'Barcode contrast is too low on a dark/reverse background; keep a white background behind the symbol',
     checkDigitMismatch: 'Грешна контролна цифра',
     barcodeQuietZone: 'Тихата зона е твърде тясна',
     textOverset: 'Текст отрязан',

@@ -482,6 +482,7 @@ const ar = {
     renderFailed: 'تعذّر الترميز',
     blockTooNarrow: 'الكتلة ضيقة جداً',
     barcodeTooSmall: 'الوحدة صغيرة جداً',
+    barcodeReverseContrast: 'Barcode contrast is too low on a dark/reverse background; keep a white background behind the symbol',
     checkDigitMismatch: 'رقم تحقق خاطئ',
     barcodeQuietZone: 'المنطقة الهادئة ضيقة جداً',
     textOverset: 'نص مقتطع',

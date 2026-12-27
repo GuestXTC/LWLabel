@@ -479,6 +479,7 @@ const bn = {
     renderFailed: 'এনকোড করা যাবে না',
     blockTooNarrow: 'ব্লক খুব সরু',
     barcodeTooSmall: 'মডিউল খুব ছোট',
+    barcodeReverseContrast: 'Barcode contrast is too low on a dark/reverse background; keep a white background behind the symbol',
     checkDigitMismatch: 'ভুল চেক সংখ্যা',
     barcodeQuietZone: 'কোয়ায়েট জোন খুব সরু',
     textOverset: 'টেক্সট ক্লিপ করা হয়েছে',

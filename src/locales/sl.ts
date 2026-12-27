@@ -482,6 +482,7 @@ const sl = {
     renderFailed: 'Ni kodirljivo',
     blockTooNarrow: 'Blok preozek',
     barcodeTooSmall: 'Modul premajhen',
+    barcodeReverseContrast: 'Barcode contrast is too low on a dark/reverse background; keep a white background behind the symbol',
     checkDigitMismatch: 'Napačna kontrolna števka',
     barcodeQuietZone: 'Tiho območje preozko',
     textOverset: 'Besedilo odrezano',

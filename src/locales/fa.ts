@@ -482,6 +482,7 @@ const fa = {
     renderFailed: 'رمزگذاری ناموفق',
     blockTooNarrow: 'بلوک خیلی باریک',
     barcodeTooSmall: 'ماژول خیلی کوچک',
+    barcodeReverseContrast: 'Barcode contrast is too low on a dark/reverse background; keep a white background behind the symbol',
     checkDigitMismatch: 'رقم کنترل نادرست',
     barcodeQuietZone: 'ناحیه سکوت خیلی باریک',
     textOverset: 'متن برش‌خورده',
