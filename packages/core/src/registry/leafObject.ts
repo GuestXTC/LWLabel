@@ -39,6 +39,7 @@ import type { Tlc39Props } from './tlc39';
 import type { SymbolProps } from './symbol';
 import type { ShapeProps } from './shape';
 import type { VectorProps } from './vector';
+import type { RasterBarcodeProps } from './longTail';
 
 /** Single-branch shape for one registry type: the common base plus a
  *  literal `type` discriminator and that type's props. */
@@ -85,7 +86,21 @@ export type LeafObject =
   | Leaf<'tlc39', Tlc39Props>
   | Leaf<'shape', ShapeProps>
   | Leaf<'vector', VectorProps>
-  | Leaf<'symbol', SymbolProps>;
+  | Leaf<'symbol', SymbolProps>
+  | Leaf<'telepen', RasterBarcodeProps>
+  | Leaf<'telepenNumeric', RasterBarcodeProps>
+  | Leaf<'code16k', RasterBarcodeProps>
+  | Leaf<'pharmacode', RasterBarcodeProps>
+  | Leaf<'pharmacode2', RasterBarcodeProps>
+  | Leaf<'identcode', RasterBarcodeProps>
+  | Leaf<'leitcode', RasterBarcodeProps>
+  | Leaf<'imb', RasterBarcodeProps>
+  | Leaf<'rm4scc', RasterBarcodeProps>
+  | Leaf<'auspost', RasterBarcodeProps>
+  | Leaf<'japanpost', RasterBarcodeProps>
+  | Leaf<'microqrcode', RasterBarcodeProps>
+  | Leaf<'hanxin', RasterBarcodeProps>
+  | Leaf<'dotcode', RasterBarcodeProps>;
 
 /** Every registered leaf-type discriminator. */
 export type LeafType = LeafObject['type'];

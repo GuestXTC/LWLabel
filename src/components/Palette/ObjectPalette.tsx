@@ -62,8 +62,10 @@ const BARCODE_1D = new Set([
   'i2of5', 'industrial2of5', 'standard2of5', 'msi', 'plessey', 'logmars',
   'tlc39', 'planet', 'postal', 'ean13', 'ean8', 'upca', 'upce',
   'upcEanExtension', 'gs1databar', 'barcode1d',
+  'telepen', 'telepenNumeric', 'pharmacode', 'pharmacode2', 'identcode',
+  'leitcode', 'imb', 'rm4scc', 'auspost', 'japanpost',
 ]);
-const BARCODE_2D = new Set(['qrcode', 'datamatrix', 'aztec', 'maxicode']);
+const BARCODE_2D = new Set(['qrcode', 'datamatrix', 'aztec', 'maxicode', 'code16k', 'microqrcode', 'hanxin', 'dotcode']);
 const STACKED_2D = new Set(['pdf417', 'micropdf417']);
 
 /** Palette glyphs used to be the registry's literal characters (`T`, `#`,

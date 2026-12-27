@@ -50,6 +50,22 @@ import { tlc39 } from './tlc39';
 import { symbol } from './symbol';
 import { shape } from './shape';
 import { vector } from './vector';
+import {
+  auspost,
+  code16k,
+  dotcode,
+  hanxin,
+  identcode,
+  imb,
+  japanpost,
+  leitcode,
+  microqrcode,
+  pharmacode,
+  pharmacode2,
+  rm4scc,
+  telepen,
+  telepenNumeric,
+} from './longTail';
 
 // Graphic shape primitives (no `props.rotation`): box/ellipse/line. They
 // quarter-turn via geometry (w/h swap, or a line's angle), unlike image which
@@ -99,6 +115,21 @@ const _ObjectRegistry = {
   standard2of5,
   industrial2of5,
   plessey,
+  // long-tail raster symbologies (^GFA via bwip-js matrix)
+  telepen,
+  telepenNumeric,
+  code16k,
+  pharmacode,
+  pharmacode2,
+  identcode,
+  leitcode,
+  imb,
+  rm4scc,
+  auspost,
+  japanpost,
+  microqrcode,
+  hanxin,
+  dotcode,
   // shape
   box,
   ellipse,

@@ -1,5 +1,6 @@
 import { describe, it, expect, beforeAll } from 'vitest';
 import { splitTlc39Content } from '@lwlabel/core/lib/barcodeDims';
+import { isLongTailSymbology } from '@lwlabel/core/lib/longTailBarcodes';
 import { parseZPL, BY_CONSUMING_BARCODE_TYPES } from '@lwlabel/core/lib/zplParser';
 import { generateZPL } from '@lwlabel/core/lib/zplGenerator';
 import { formatLabelMetaComment } from '@lwlabel/core/lib/zplLabelMeta';
@@ -14,6 +15,8 @@ import { parseGfWrapper } from '@lwlabel/core/lib/zplParser/decoders/crc';
 describe('BY_CONSUMING_BARCODE_TYPES drift guard', () => {
   it('includes every code-1d and legacy type', () => {
     for (const [type, entry] of Object.entries(ObjectRegistry)) {
+      // Raster-emitted long-tail types go out as ^GFA and never touch ^BY.
+      if (isLongTailSymbology(type)) continue;
       if (entry.group === 'code-1d' || entry.group === 'legacy') {
         expect(BY_CONSUMING_BARCODE_TYPES.has(type), `${type} (${entry.group})`).toBe(true);
       }

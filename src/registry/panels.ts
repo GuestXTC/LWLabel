@@ -40,6 +40,7 @@ import { vectorPanel } from './vector.panel';
 import { linePanel } from './line.panel';
 import { imagePanel } from './image.panel';
 import { tablePanel } from './table.panel';
+import { rasterBarcodePanel } from './rasterBarcode.panel';
 
 // satisfies = exhaustiveness check; export type stays permissive.
 const _ObjectPanels = {
@@ -82,6 +83,20 @@ const _ObjectPanels = {
   line: linePanel,
   image: imagePanel,
   table: tablePanel,
+  telepen: rasterBarcodePanel,
+  telepenNumeric: rasterBarcodePanel,
+  code16k: rasterBarcodePanel,
+  pharmacode: rasterBarcodePanel,
+  pharmacode2: rasterBarcodePanel,
+  identcode: rasterBarcodePanel,
+  leitcode: rasterBarcodePanel,
+  imb: rasterBarcodePanel,
+  rm4scc: rasterBarcodePanel,
+  auspost: rasterBarcodePanel,
+  japanpost: rasterBarcodePanel,
+  microqrcode: rasterBarcodePanel,
+  hanxin: rasterBarcodePanel,
+  dotcode: rasterBarcodePanel,
 } satisfies ObjectPanelsMap;
 
 /** Per-type PropertiesPanel components. Literal-key access catches typos; use

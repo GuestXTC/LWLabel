@@ -4,7 +4,9 @@ import { useFontCacheVersion } from "../../hooks/useFontCacheVersion";
 import { Ellipse, Group, Rect, Shape, Text } from "react-konva";
 import { getObjectStringContent, shouldShowFallbackTint } from "@lwlabel/core/lib/variableBinding";
 import { lookupBoundVariable } from "@lwlabel/core/lib/variableField";
+import type { LabelObject } from "@lwlabel/core/types/Group";
 import { BarcodeObject } from "./BarcodeObject";
+import { RasterBarcodeObject } from "./RasterBarcodeObject";
 import { RichTextObject } from "./RichTextObject";
 import { PathTextObject } from "./PathTextObject";
 import { LineObject } from "./LineObject";
@@ -473,6 +475,23 @@ const BARCODE_TYPES = new Set([
   "tlc39",
 ]);
 
+const LONG_TAIL_BARCODE_TYPES = new Set([
+  "telepen",
+  "telepenNumeric",
+  "code16k",
+  "pharmacode",
+  "pharmacode2",
+  "identcode",
+  "leitcode",
+  "imb",
+  "rm4scc",
+  "auspost",
+  "japanpost",
+  "microqrcode",
+  "hanxin",
+  "dotcode",
+]);
+
 export function KonvaObject(props_: Props) {
   const preview = useLabelStore((s) => (s.propsPreview?.id === props_.obj.id ? s.propsPreview.props : undefined));
   const previewed = withPreviewProps(props_.obj, preview);
@@ -514,6 +533,7 @@ export function KonvaObject(props_: Props) {
     obj.type === "pathText" ? <PathTextObject {...renderProps} obj={obj} /> :
     obj.type === "line" ? <LineObject {...renderProps} obj={obj} /> :
     obj.type === "image" ? <ImageObject {...renderProps} obj={obj} /> :
+    LONG_TAIL_BARCODE_TYPES.has(obj.type) ? <RasterBarcodeObject {...renderProps} obj={obj as Extract<LabelObject, { type: "telepen" }>} /> :
     BARCODE_TYPES.has(obj.type) ? <BarcodeObject {...renderProps} preBindingContent={getObjectStringContent(props_.obj) ?? ""} /> :
     <KonvaObjectInner {...renderProps} />;
 

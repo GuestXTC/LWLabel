@@ -57,6 +57,7 @@ import { barcodeTextZoneDots, barcodeZoneAbove } from "./barcodeHri";
 import { code49Module, code49RowMultiplier } from "../registry/code49";
 import { isBlankBarcodeContent } from "../registry/contentSpec";
 import { placeholderContentFor, samplePropsFor } from "../registry/placeholderContent";
+import { isLongTailSymbology, longTailEncodeIssue } from "./longTailBarcodes";
 
 /** bwip rowheight in modules. Not shared with code49: there the module is
  *  what the BYTES carry, here it is a render detail (^B7/^BB/^BF h are dots). */
@@ -1098,6 +1099,10 @@ export function barcodeEncodeIssueWith(
   dpmm: number,
 ): string | null {
   if (isBlankBarcodeContent(getObjectStringContent(obj))) return null;
+  if (isLongTailSymbology(obj.type)) {
+    const p = obj.props as { content?: string; width?: number; height?: number };
+    return longTailEncodeIssue(obj.type, p.content ?? "", p.width ?? 0, p.height ?? 0);
+  }
   try {
     if (barcodeDimsPx(bwip, obj, dpmm, dpmm) !== null) return null;
   } catch {
