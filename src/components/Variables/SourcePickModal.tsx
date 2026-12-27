@@ -4,6 +4,12 @@ import { useT } from '../../hooks/useT';
 import { DialogShell } from '../ui/DialogShell';
 import { Select } from '../ui/Select';
 
+interface PickOption {
+  value: string;
+  label: string;
+  group?: string;
+}
+
 interface Props {
   /** Header text (filename / profile name) and its full-value tooltip. */
   titleText: string;
@@ -11,19 +17,37 @@ interface Props {
   /** Field label for the single choice (worksheet / table). */
   label: string;
   options: string[];
+  /** Rich options (labels and section headings) when plain values aren't enough. */
+  optionItems?: PickOption[];
   onLoad: (value: string) => Promise<boolean>;
   onCancel: () => void;
 }
 
-/** Pick one entry from a source (excel worksheet, sqlite table) then Load.
- *  Always shown so a dataset replace takes a deliberate Load click. */
-export function SourcePickModal({ titleText, titleAttr, label, options, onLoad, onCancel }: Props) {
+/** Pick one entry from a source (excel worksheet/named range, sqlite table)
+ *  then Load. Always shown so a dataset replace takes a deliberate Load click. */
+export function SourcePickModal({ titleText, titleAttr, label, options, optionItems, onLoad, onCancel }: Props) {
   const tv = useT().variables;
-  const [value, setValue] = useState(() => options[0] ?? '');
+  const items: PickOption[] = optionItems ?? options.map((o) => ({ value: o, label: o }));
+  const [value, setValue] = useState(() => items[0]?.value ?? '');
   const [loading, setLoading] = useState(false);
+  const groupOrder: string[] = [];
+  const grouped = new Map<string, PickOption[]>();
+  for (const item of items) {
+    const key = item.group ?? '';
+    if (!grouped.has(key)) {
+      grouped.set(key, []);
+      groupOrder.push(key);
+    }
+    grouped.get(key)?.push(item);
+  }
+  const selectGroups = groupOrder.map((key) => ({
+    ...(key ? { label: key } : {}),
+    options: (grouped.get(key) ?? []).map((item) => ({ value: item.value, label: item.label })),
+  }));
+  const activeValue = items.some((item) => item.value === value) ? value : (items[0]?.value ?? '');
 
   const handleLoad = () => {
-    if (value === '') return;
+    if (activeValue === '') return;
     setLoading(true);
     void onLoad(value).then((ok) => {
       if (!ok) setLoading(false);
@@ -56,9 +80,9 @@ export function SourcePickModal({ titleText, titleAttr, label, options, onLoad, 
       <div className="flex flex-col gap-1 px-4 py-4 font-mono text-xs">
         <label className="text-[10px] text-muted uppercase tracking-wider">{label}</label>
         <Select<string>
-          value={value}
+          value={activeValue}
           onChange={setValue}
-          groups={[{ options: options.map((o) => ({ value: o, label: o })) }]}
+          groups={selectGroups}
         />
       </div>
 
@@ -71,7 +95,7 @@ export function SourcePickModal({ titleText, titleAttr, label, options, onLoad, 
         </button>
         <button
           onClick={handleLoad}
-          disabled={value === '' || loading}
+          disabled={activeValue === '' || loading}
           className="flex items-center gap-1.5 px-3 py-1.5 rounded text-xs font-mono bg-accent text-bg hover:opacity-90 disabled:opacity-40 disabled:cursor-not-allowed transition-opacity"
         >
           <ArrowUpTrayIcon className="w-3.5 h-3.5" />

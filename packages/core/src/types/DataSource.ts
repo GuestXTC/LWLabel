@@ -35,6 +35,10 @@ export interface ExcelDatasetSource {
   kind: "excel";
   filename: string;
   sheet: string;
+  /** Normalised A1 range when the dataset came from an Excel named range. */
+  range?: string;
+  /** The defined name the user picked, kept for display and traceability. */
+  regionName?: string;
   importedAt: string;
   rowCount: number;
   truncated: boolean;
@@ -82,7 +86,9 @@ export function datasetDisplayName(source: DatasetSource): string {
     case "db":
       return dbRefDisplayName(source);
     case "excel":
-      return `${source.filename} · ${source.sheet}`;
+      return source.regionName
+        ? `${source.filename} · ${source.regionName}`
+        : `${source.filename} · ${source.sheet}`;
     case "csv":
       return source.filename;
     case "json":

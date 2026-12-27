@@ -5,7 +5,8 @@
 
 use std::time::Duration;
 
-use calamine::{open_workbook_auto, Data, Reader};
+use calamine::{open_workbook_auto, Data, Range, Reader};
+use serde::Serialize;
 
 use crate::dataset::{Rows, ROW_CAP};
 
@@ -40,6 +41,10 @@ enum ExcelError {
   TooLargeUncompressed,
   #[error("empty sheet: {0}")]
   EmptySheet(String),
+  #[error("empty range: {0}")]
+  EmptyRange(String),
+  #[error("invalid named range: {0}")]
+  BadRange(String),
   #[error("file access not granted; re-select the file")]
   PathNotAllowed,
   #[error(transparent)]
@@ -102,52 +107,270 @@ pub async fn excel_list_sheets(app: tauri::AppHandle, path: String) -> Result<Ve
   .map_err(|e| e.to_string())
 }
 
+#[derive(Serialize, Debug, Clone, PartialEq)]
+#[serde(rename_all = "camelCase")]
+pub struct ExcelRegion {
+  pub name: String,
+  /// "sheet" for a worksheet tab, "named" for an Excel defined name.
+  pub kind: String,
+  pub sheet: Option<String>,
+  /// Normalised A1 range such as "A1:D20" (absolute `$` removed).
+  pub range: Option<String>,
+}
+
+fn column_number(letters: &str) -> Option<u32> {
+  if letters.is_empty() || letters.len() > 3 {
+    return None;
+  }
+  let mut n: u32 = 0;
+  for ch in letters.bytes() {
+    if !ch.is_ascii_alphabetic() {
+      return None;
+    }
+    n = n
+      .checked_mul(26)?
+      .checked_add((ch.to_ascii_uppercase() - b'A' + 1) as u32)?;
+  }
+  // Excel's maximum column is XFD (16384).
+  if n == 0 || n > 16_384 {
+    return None;
+  }
+  Some(n - 1)
+}
+
+fn parse_cell_ref(cell: &str) -> Option<(u32, u32)> {
+  let cell = cell.trim();
+  let split = cell.find(|c: char| c.is_ascii_digit())?;
+  let col = column_number(&cell[..split])?;
+  let row_text = &cell[split..];
+  if !row_text.bytes().all(|b| b.is_ascii_digit()) {
+    return None;
+  }
+  let row: u32 = row_text.parse().ok()?;
+  if row == 0 || row > 1_048_576 {
+    return None;
+  }
+  Some((row - 1, col))
+}
+
+fn column_name(mut col: u32) -> String {
+  let mut out = Vec::new();
+  loop {
+    out.push((b'A' + (col % 26) as u8) as char);
+    if col < 26 {
+      break;
+    }
+    col = col / 26 - 1;
+  }
+  out.iter().rev().collect()
+}
+
+fn cell_name((row, col): (u32, u32)) -> String {
+  format!("{}{}", column_name(col), row + 1)
+}
+
+/// Parse an A1 range (`$A$1:$D$10` or a single cell) into zero-based inclusive
+/// bounds. Returns None for anything that is not a plain rectangular range.
+fn parse_a1_bounds(raw: &str) -> Option<((u32, u32), (u32, u32))> {
+  let cleaned = raw.trim().replace('$', "");
+  let (a, b) = cleaned
+    .split_once(':')
+    .unwrap_or((cleaned.as_str(), cleaned.as_str()));
+  let start = parse_cell_ref(a)?;
+  let end = parse_cell_ref(b)?;
+  if end.0 < start.0 || end.1 < start.1 {
+    return None;
+  }
+  Some((start, end))
+}
+
+fn normalize_range(raw: &str) -> Option<String> {
+  let (start, end) = parse_a1_bounds(raw)?;
+  Some(format!("{}:{}", cell_name(start), cell_name(end)))
+}
+
+/// Resolve an Excel defined-name formula (`'Sales 2026'!$A$2:$D$20`) into a
+/// sheet and a normalised range. Formulas, unions and constants are rejected.
+fn parse_named_definition(formula: &str) -> Option<(String, String)> {
+  let mut text = formula.trim();
+  if let Some(rest) = text.strip_prefix('=') {
+    text = rest.trim();
+  }
+  let (sheet, rest) = if let Some(after_quote) = text.strip_prefix('\'') {
+    let mut sheet = String::new();
+    let mut chars = after_quote.char_indices().peekable();
+    let mut parsed = None;
+    while let Some((i, ch)) = chars.next() {
+      if ch == '\'' {
+        if let Some(&(_, '\'')) = chars.peek() {
+          chars.next();
+          sheet.push('\'');
+        } else {
+          parsed = after_quote[i + 1..]
+            .strip_prefix('!')
+            .map(|rest| (sheet.clone(), rest));
+          break;
+        }
+      } else {
+        sheet.push(ch);
+      }
+    }
+    parsed?
+  } else {
+    let (sheet, rest) = text.split_once('!')?;
+    (sheet.to_string(), rest)
+  };
+  if sheet.is_empty() {
+    return None;
+  }
+  let range = normalize_range(rest)?;
+  Some((sheet, range))
+}
+
+fn rows_from_grid(
+  grid: &[Vec<String>],
+  col_offset: u32,
+  label: &str,
+  bounded: bool,
+) -> Result<Rows, ExcelError> {
+  let mut heights = grid.len();
+  let mut widths = grid.first().map_or(0, Vec::len);
+  // Named ranges are often larger than their populated cells; trim trailing
+  // blank rows/columns so an oversized range does not print blank labels.
+  if bounded {
+    while heights > 0 && grid[heights - 1].iter().all(|cell| cell.is_empty()) {
+      heights -= 1;
+    }
+    while widths > 0
+      && (0..heights).all(|r| grid[r].get(widths - 1).map_or(true, |cell| cell.is_empty()))
+    {
+      widths -= 1;
+    }
+  }
+  if heights == 0 || widths == 0 {
+    return Err(ExcelError::EmptyRange(label.to_string()));
+  }
+  let headers: Vec<String> = (0..widths)
+    .map(|i| {
+      let name = grid[0].get(i).cloned().unwrap_or_default();
+      if name.is_empty() {
+        format!("Column {}", col_offset + i as u32 + 1)
+      } else {
+        name
+      }
+    })
+    .collect();
+  let mut truncated = false;
+  let mut rows: Vec<Vec<String>> = Vec::new();
+  for row in grid.iter().skip(1).take(heights.saturating_sub(1)) {
+    if rows.len() >= ROW_CAP {
+      truncated = true;
+      break;
+    }
+    rows.push(
+      (0..widths)
+        .map(|i| row.get(i).cloned().unwrap_or_default())
+        .collect(),
+    );
+  }
+  Ok(Rows {
+    headers,
+    rows,
+    truncated,
+  })
+}
+
+fn fetch_from_range(
+  range: &Range<Data>,
+  bounds: Option<((u32, u32), (u32, u32))>,
+  label: &str,
+) -> Result<Rows, ExcelError> {
+  let ((start_row, start_col), (end_row, end_col)) = match bounds {
+    Some(b) => b,
+    None => match (range.start(), range.end()) {
+      (Some(first), Some(last)) => (first, last),
+      _ => return Err(ExcelError::EmptySheet(label.to_string())),
+    },
+  };
+  let mut grid: Vec<Vec<String>> = Vec::new();
+  for r in start_row..=end_row {
+    let mut row = Vec::new();
+    for c in start_col..=end_col {
+      let value = range.get_value((r, c)).map_or(String::new(), cell_text);
+      row.push(value);
+    }
+    grid.push(row);
+  }
+  rows_from_grid(&grid, start_col, label, bounds.is_some())
+}
+
+/// Resolves the workbook's tab names and user defined names so the picker can
+/// offer worksheets and named ranges side by side.
+#[tauri::command]
+pub async fn excel_list_regions(
+  app: tauri::AppHandle,
+  path: String,
+) -> Result<Vec<ExcelRegion>, String> {
+  check_path_scope(&app, &path).map_err(|e| e.to_string())?;
+  timed_read(tauri::async_runtime::spawn_blocking(
+    move || -> Result<Vec<ExcelRegion>, ExcelError> {
+      check_size(&path)?;
+      let workbook = open_workbook_auto(&path)?;
+      let sheets = workbook.sheet_names().to_vec();
+      let mut out: Vec<ExcelRegion> = sheets
+        .iter()
+        .map(|sheet| ExcelRegion {
+          name: sheet.clone(),
+          kind: "sheet".to_string(),
+          sheet: None,
+          range: None,
+        })
+        .collect();
+      for (name, formula) in workbook.defined_names() {
+        // Built-in print areas are not portable datasets; user names are.
+        if name.starts_with("_xlnm.") {
+          continue;
+        }
+        let Some((sheet, range)) = parse_named_definition(formula) else {
+          continue;
+        };
+        if !sheets.iter().any(|s| s == &sheet) {
+          continue;
+        }
+        out.push(ExcelRegion {
+          name: name.clone(),
+          kind: "named".to_string(),
+          sheet: Some(sheet),
+          range: Some(range),
+        });
+      }
+      Ok(out)
+    },
+  ))
+  .await
+  .map_err(|e| e.to_string())
+}
+
 #[tauri::command]
 pub async fn excel_fetch(
   app: tauri::AppHandle,
   path: String,
   sheet: String,
+  range: Option<String>,
 ) -> Result<Rows, String> {
   check_path_scope(&app, &path).map_err(|e| e.to_string())?;
   timed_read(tauri::async_runtime::spawn_blocking(
     move || -> Result<Rows, ExcelError> {
       check_size(&path)?;
       let mut workbook = open_workbook_auto(&path)?;
-      let range = workbook.worksheet_range(&sheet)?;
-      // The range starts at the first used cell; offset so a synthesized name
-      // matches the sheet's real column number.
-      let col_offset = range.start().map_or(0, |(_, c)| c as usize);
-      let mut rows_iter = range.rows();
-      let Some(header_row) = rows_iter.next() else {
-        return Err(ExcelError::EmptySheet(sheet));
-      };
-      let headers: Vec<String> = header_row
-        .iter()
-        .enumerate()
-        // Blank header cells still need a stable, mappable name.
-        .map(|(i, c)| {
-          let name = cell_text(c);
-          if name.is_empty() {
-            format!("Column {}", col_offset + i + 1)
-          } else {
-            name
-          }
-        })
-        .collect();
-      let mut truncated = false;
-      let mut rows: Vec<Vec<String>> = Vec::new();
-      for row in rows_iter {
-        if rows.len() >= ROW_CAP {
-          truncated = true;
-          break;
+      let worksheet = workbook.worksheet_range(&sheet)?;
+      let bounds = match range {
+        Some(raw) if !raw.trim().is_empty() => {
+          Some(parse_a1_bounds(&raw).ok_or_else(|| ExcelError::BadRange(raw))?)
         }
-        rows.push(row.iter().map(cell_text).collect());
-      }
-      Ok(Rows {
-        headers,
-        rows,
-        truncated,
-      })
+        _ => None,
+      };
+      fetch_from_range(&worksheet, bounds, &sheet)
     },
   ))
   .await
@@ -261,5 +484,50 @@ mod tests {
     assert_eq!(date_cell(-1.1e11), "-110000000000");
     assert_eq!(date_cell(2_958_466.0), "2958466");
     assert_eq!(date_cell(f64::NAN), "NaN");
+  }
+
+  #[test]
+  fn a1_ranges_normalise_and_reject_bad_shapes() {
+    assert_eq!(normalize_range("$a$1:$d$20").as_deref(), Some("A1:D20"));
+    assert_eq!(normalize_range("B3").as_deref(), Some("B3:B3"));
+    assert_eq!(parse_a1_bounds("C2:F4"), Some(((1, 2), (3, 5))));
+    assert_eq!(normalize_range("D3:A1"), None);
+    assert_eq!(normalize_range("A0:B2"), None);
+    assert_eq!(normalize_range("A1:B2,C3:D4"), None);
+    assert_eq!(normalize_range("A1:B1555555"), None);
+  }
+
+  #[test]
+  fn named_definitions_resolve_quoted_sheets_and_reject_formulas() {
+    assert_eq!(
+      parse_named_definition("'Sales 2026'!$A$2:$D$20"),
+      Some(("Sales 2026".to_string(), "A2:D20".to_string()))
+    );
+    assert_eq!(
+      parse_named_definition("Sheet1!C3"),
+      Some(("Sheet1".to_string(), "C3:C3".to_string()))
+    );
+    assert_eq!(
+      parse_named_definition("'O''Brien'!$B$2:$C$9"),
+      Some(("O'Brien".to_string(), "B2:C9".to_string()))
+    );
+    assert_eq!(parse_named_definition("Sheet1!$A$1,Sheet1!$B$2"), None);
+    assert_eq!(parse_named_definition("42"), None);
+    assert_eq!(parse_named_definition("Sheet1!$A:$B"), None);
+  }
+
+  #[test]
+  fn bounded_grid_trims_blank_edges_and_names_columns() {
+    let grid = vec![
+      vec!["SKU".into(), "".into(), "Price".into(), "".into()],
+      vec!["A1".into(), "x".into(), "9.9".into(), "".into()],
+      vec!["B2".into(), "y".into(), "8.5".into(), "".into()],
+      vec!["".into(), "".into(), "".into(), "".into()],
+    ];
+    let rows = rows_from_grid(&grid, 1, "Range", true).unwrap();
+    assert_eq!(rows.headers, vec!["SKU", "Column 3", "Price"]);
+    assert_eq!(rows.rows.len(), 2);
+    assert_eq!(rows.rows[0], vec!["A1", "x", "9.9"]);
+    assert!(rows_from_grid(&[vec!["".into()]], 0, "Empty", true).is_err());
   }
 }

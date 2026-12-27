@@ -71,6 +71,7 @@ pub fn run(_: PgEnvCleared) {
       db::db_fetch,
       db::db_set_password,
       excel::excel_list_sheets,
+      excel::excel_list_regions,
       excel::excel_fetch,
       scope::pick_sqlite_file,
       scope::pick_excel_file,

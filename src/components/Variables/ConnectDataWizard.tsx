@@ -10,7 +10,7 @@ import {
 import { useLabelStore } from '../../store/labelStore';
 import { useT } from '../../hooks/useT';
 import { useCsvImportActions } from '../../hooks/useCsvImportActions';
-import { useExcelImportActions } from '../../hooks/useExcelImportActions';
+import { useExcelImportActions, excelRegionKey } from '../../hooks/useExcelImportActions';
 import { useSqliteConnectActions } from '../../hooks/useSqliteConnectActions';
 import { useDbConnectActions } from '../../hooks/useDbConnectActions';
 import { isCurrentDataContext, settleDatasetReplace } from '../../store/datasetActions';
@@ -41,7 +41,7 @@ export function ConnectDataWizard() {
     confirmPendingImport,
     cancelPendingImport,
   } = useCsvImportActions(markLoaded);
-  const { openExcelPicker, pendingExcel, loadSheet, cancelExcelImport } = useExcelImportActions();
+  const { openExcelPicker, pendingExcel, loadRegion, cancelExcelImport } = useExcelImportActions();
   const { openSqlitePicker, pendingSqlite, loadTable, cancelSqliteImport } = useSqliteConnectActions();
   const { loadFromDb } = useDbConnectActions();
   const [serverDriver, setServerDriver] = useState<NetworkDbDriver | null>(null);
@@ -155,8 +155,16 @@ export function ConnectDataWizard() {
           titleText={pendingExcel.filename}
           titleAttr={pendingExcel.filename}
           label={t.variables.excelSheetLabel}
-          options={pendingExcel.sheets}
-          onLoad={(sheet) => loadArmed(() => loadSheet(sheet))}
+          options={pendingExcel.regions.map((r) => excelRegionKey(r))}
+          optionItems={pendingExcel.regions.map((r) => ({
+            value: excelRegionKey(r),
+            label: r.kind === 'named' ? `${r.name}  (${r.range ?? ''})` : r.name,
+            ...(r.kind === 'named' ? { group: 'Named ranges' } : {}),
+          }))}
+          onLoad={(key) => {
+            const region = pendingExcel.regions.find((r) => excelRegionKey(r) === key);
+            return region ? loadArmed(() => loadRegion(region)) : Promise.resolve(false);
+          }}
           onCancel={cancelExcelImport}
         />
       )}
