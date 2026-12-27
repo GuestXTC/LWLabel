@@ -37,7 +37,19 @@ import {
   type DesignFileJson,
   type PreflightDesignFile,
 } from "@lwlabel/headless";
-import { listAudit, recordAudit } from "./audit.js";
+import { listAudit, recordAudit, verifyAuditChain } from "./audit.js";
+import {
+  applyRetention,
+  buildComplianceCsv,
+  buildCompliancePdf,
+  ComplianceError,
+  listSignatures,
+  previewRetention,
+  recordSignature,
+  setRetentionSettings,
+  verifySignatureConfirmation,
+  type ComplianceReportType,
+} from "./compliance.js";
 import { requireToken, toolError, type ServerEnv, type ServerRole } from "./auth.js";
 import type { Db } from "./db.js";
 import type { Printers } from "./printers.js";
@@ -103,6 +115,8 @@ export interface AppOptions {
   readonlyToken?: string;
   /** Optional static bearer token per governance role (designer/reviewer/...). */
   roleTokens?: Partial<Record<ServerRole, string>>;
+  /** Optional dedicated password accepted as electronic-signature second confirmation. */
+  signPassword?: string;
   version: string;
   printers: Printers;
   db: Db;
@@ -302,6 +316,7 @@ const printJobSchema = z.object({
   printerId: z.string(),
   channel: printChannelSchema,
   payload: z.string(),
+  payloadHash: z.string(),
   dataSnapshot: z.string().nullable(),
   copies: z.number().int(),
   status: printStatusSchema,
@@ -343,6 +358,7 @@ const printJobsQuery = z.object({
   from: z.string().optional(),
   to: z.string().optional(),
   printer: z.string().optional(),
+  templateId: z.string().optional(),
   status: printStatusSchema.optional(),
   operator: z.string().optional(),
   // Query strings only; z.coerce would make the generated document a number.
@@ -756,6 +772,8 @@ const auditEntrySchema = z.object({
   targetType: z.string(),
   targetId: z.string().nullable(),
   detail: z.string().nullable(),
+  prevHash: z.string().nullable(),
+  hash: z.string().nullable(),
 });
 
 const auditRoutes = {
@@ -763,7 +781,7 @@ const auditRoutes = {
     method: "get",
     operationId: "listAuditLog",
     path: "/audit",
-    summary: "Recent write operations, newest first (admin token only)",
+    summary: "Recent write operations, newest first (auditor/admin token only)",
     security: [{ bearerAuth: [] }],
     request: {
       query: z.object({
@@ -771,11 +789,162 @@ const auditRoutes = {
         action: z.string().optional(),
         targetType: z.string().optional(),
         targetId: z.string().optional(),
+        from: z.string().optional(),
+        to: z.string().optional(),
       }),
     },
     responses: {
       200: json(z.object({ entries: z.array(auditEntrySchema), total: z.number().int() }), "One page of audit entries, newest first"),
       403: json(toolErrorSchema, "A read-only token cannot read the audit log"),
+      ...refusals,
+    },
+  }),
+};
+
+const signatureSchema = z.object({
+  id: z.number().int(),
+  ts: z.string(),
+  actor: z.string(),
+  role: z.string(),
+  meaning: z.string(),
+  reason: z.string(),
+  targetType: z.string(),
+  targetId: z.string(),
+  targetHash: z.string(),
+  signatureHash: z.string(),
+});
+
+const retentionSettingsSchema = z.object({
+  auditDays: z.number().int(),
+  printDays: z.number().int(),
+  signatureDays: z.number().int(),
+  updatedAt: z.string(),
+  updatedBy: z.string(),
+});
+
+const retentionPreviewSchema = z.object({
+  settings: retentionSettingsSchema,
+  cutoffs: z.object({ audit: z.string(), print: z.string(), signatures: z.string() }),
+  auditRows: z.number().int(),
+  printJobs: z.number().int(),
+  signatures: z.number().int(),
+});
+
+const complianceRoutes = {
+  verify: createRoute({
+    method: "get",
+    operationId: "verifyAuditChain",
+    path: "/compliance/audit/verify",
+    summary: "Recompute the append-only audit hash chain",
+    security: [{ bearerAuth: [] }],
+    responses: {
+      200: json(
+        z.object({
+          ok: z.boolean(),
+          total: z.number().int(),
+          chained: z.number().int(),
+          legacy: z.number().int(),
+          lastHash: z.string().nullable(),
+          anchor: z.string().nullable(),
+          brokenAt: z.number().int().nullable(),
+          reason: z.string().nullable(),
+        }),
+        "Chain verification result",
+      ),
+      ...refusals,
+    },
+  }),
+  retentionGet: createRoute({
+    method: "get",
+    operationId: "getRetentionPolicy",
+    path: "/compliance/retention",
+    summary: "Retention policy and how many rows are currently eligible for pruning",
+    security: [{ bearerAuth: [] }],
+    responses: { 200: json(retentionPreviewSchema, "Policy and eligible row counts"), ...refusals },
+  }),
+  retentionSet: createRoute({
+    method: "put",
+    operationId: "setRetentionPolicy",
+    path: "/compliance/retention",
+    summary: "Update audit/print/signature retention windows in days",
+    security: [{ bearerAuth: [] }],
+    request: {
+      body: {
+        ...json(
+          strictBody({ auditDays: z.number().int(), printDays: z.number().int(), signatureDays: z.number().int() }, "request"),
+          "request",
+        ),
+        required: true,
+      },
+    },
+    responses: { 200: json(retentionPreviewSchema, "Updated policy and eligible row counts"), ...refusals },
+  }),
+  retentionApply: createRoute({
+    method: "post",
+    operationId: "applyRetentionPolicy",
+    path: "/compliance/retention/apply",
+    summary: "Prune rows older than the retention windows (dryRun previews without deleting)",
+    security: [{ bearerAuth: [] }],
+    request: {
+      body: { ...json(strictBody({ dryRun: z.boolean().optional() }, "request"), "request"), required: true },
+    },
+    responses: {
+      200: json(
+        z.object({
+          dryRun: z.boolean(),
+          deleted: z.object({ auditRows: z.number().int(), printJobs: z.number().int(), signatures: z.number().int() }).nullable(),
+          preview: retentionPreviewSchema,
+        }),
+        "Prune result or dry-run preview",
+      ),
+      ...refusals,
+    },
+  }),
+  signaturesList: createRoute({
+    method: "get",
+    operationId: "listSignatures",
+    path: "/signatures",
+    summary: "Electronic signatures (evidence only; not a legal certification)",
+    security: [{ bearerAuth: [] }],
+    request: {
+      query: z.object({
+        from: z.string().optional(),
+        to: z.string().optional(),
+        targetType: z.string().optional(),
+        targetId: z.string().optional(),
+        limit: z.string().regex(/^\d+$/, "must be a number").optional(),
+      }),
+    },
+    responses: { 200: json(z.object({ signatures: z.array(signatureSchema) }), "Newest first"), ...refusals },
+  }),
+  signatureCreate: createRoute({
+    method: "post",
+    operationId: "recordSignature",
+    path: "/signatures",
+    summary: "Record an electronic signature after re-confirming the token or signing password",
+    security: [{ bearerAuth: [] }],
+    request: {
+      body: {
+        ...json(
+          strictBody(
+            {
+              meaning: z.string().min(1),
+              reason: z.string().min(2),
+              targetType: z.string().min(1),
+              targetId: z.string().min(1),
+              targetHash: z.string().optional(),
+              confirmation: z.string().min(1),
+            },
+            "request",
+          ),
+          "request",
+        ),
+        required: true,
+      },
+    },
+    responses: {
+      200: json(signatureSchema, "The recorded signature"),
+      403: json(toolErrorSchema, "Second confirmation failed or audit:sign permission is missing"),
       ...refusals,
     },
   }),
@@ -1041,7 +1210,7 @@ const governanceRoutes = {
 };
 
 /** The app without a listener, so tests drive it through `app.request()`. */
-export function createApp({ token, readonlyToken, roleTokens, version, printers, db, corsOrigins = [...DEFAULT_CORS_ORIGINS] }: AppOptions) {
+export function createApp({ token, readonlyToken, roleTokens, signPassword, version, printers, db, corsOrigins = [...DEFAULT_CORS_ORIGINS] }: AppOptions) {
   if (token === "") throw new Error("the bearer token must not be empty");
   if (readonlyToken === "") throw new Error("the read-only token must not be empty when set");
   if (readonlyToken && readonlyToken === token) throw new Error("the read-only token must differ from the admin token");
@@ -1073,6 +1242,7 @@ export function createApp({ token, readonlyToken, roleTokens, version, printers,
     if (err instanceof TemplateError) return c.json(toolError(err.message), err.code === "not_found" ? 404 : 409);
     if (err instanceof GovernanceError) return c.json(toolError(err.message), err.code === "not_found" ? 404 : err.code === "invalid" ? 400 : 409);
     if (err instanceof ApiTokenError) return c.json(toolError(err.message), err.code === "not_found" ? 404 : err.code === "invalid" ? 400 : 409);
+    if (err instanceof ComplianceError) return c.json(toolError(err.message), err.code === "not_found" ? 404 : err.code === "invalid" ? 400 : 409);
     if (err instanceof HTTPException) return c.json(toolError(err.message || "request refused"), err.status);
     process.stderr.write(`${err.stack ?? err.message}\n`);
     return c.json(toolError("internal error"), 500);
@@ -1551,12 +1721,13 @@ export function createApp({ token, readonlyToken, roleTokens, version, printers,
   });
   app.openapi(printJobRoutes.list, (c) => {
     requirePermission(c, "print:read");
-    const { from, to, printer, status, operator, limit, offset } = c.req.valid("query");
+    const { from, to, printer, templateId, status, operator, limit, offset } = c.req.valid("query");
     return c.json(
       listJobs(db, {
         ...(from ? { from } : {}),
         ...(to ? { to } : {}),
         ...(printer ? { printer } : {}),
+        ...(templateId ? { templateId } : {}),
         ...(status ? { status: status as PrintStatus } : {}),
         ...(operator ? { operator } : {}),
         ...(limit ? { limit: Number.parseInt(limit, 10) } : {}),
@@ -1607,16 +1778,100 @@ export function createApp({ token, readonlyToken, roleTokens, version, printers,
       throw new HTTPException(403, { message: "only the admin token can read the audit log" });
     }
     requirePermission(c, "audit:read");
-    const { limit, action, targetType, targetId } = c.req.valid("query");
+    const { limit, action, targetType, targetId, from, to } = c.req.valid("query");
     return c.json(
       listAudit(db, {
         ...(limit ? { limit: Number.parseInt(limit, 10) } : {}),
         ...(action ? { action } : {}),
         ...(targetType ? { targetType } : {}),
         ...(targetId ? { targetId } : {}),
+        ...(from ? { from } : {}),
+        ...(to ? { to } : {}),
       }),
       200,
     );
+  });
+
+  app.openapi(complianceRoutes.verify, (c) => {
+    requirePermission(c, "audit:read");
+    return c.json(verifyAuditChain(db), 200);
+  });
+  app.openapi(complianceRoutes.retentionGet, (c) => {
+    requirePermission(c, "audit:read");
+    return c.json(previewRetention(db), 200);
+  });
+  app.openapi(complianceRoutes.retentionSet, (c) => {
+    requirePermission(c, "governance:manage");
+    const input = c.req.valid("json");
+    setRetentionSettings(db, { ...input, actor: tokenActor(c) });
+    return c.json(previewRetention(db), 200);
+  });
+  app.openapi(complianceRoutes.retentionApply, (c) => {
+    requirePermission(c, "governance:manage");
+    const { dryRun } = c.req.valid("json");
+    if (dryRun) return c.json({ dryRun: true, deleted: null, preview: previewRetention(db) }, 200);
+    const deleted = applyRetention(db, tokenActor(c));
+    return c.json({ dryRun: false, deleted, preview: previewRetention(db) }, 200);
+  });
+  app.openapi(complianceRoutes.signaturesList, (c) => {
+    requirePermission(c, "audit:read");
+    const { from, to, targetType, targetId, limit } = c.req.valid("query");
+    return c.json(
+      {
+        signatures: listSignatures(db, {
+          ...(from ? { from } : {}),
+          ...(to ? { to } : {}),
+          ...(targetType ? { targetType } : {}),
+          ...(targetId ? { targetId } : {}),
+          ...(limit ? { limit: Number.parseInt(limit, 10) } : {}),
+        }),
+      },
+      200,
+    );
+  });
+  app.openapi(complianceRoutes.signatureCreate, (c) => {
+    requirePermission(c, "audit:sign");
+    const { meaning, reason, targetType, targetId, targetHash, confirmation } = c.req.valid("json");
+    if (!verifySignatureConfirmation(c.req.header("authorization"), confirmation, signPassword)) {
+      throw new HTTPException(403, { message: "second confirmation failed: re-enter the current token or signing password" });
+    }
+    const signature = recordSignature(db, {
+      actor: tokenActor(c),
+      role: c.get("role"),
+      meaning,
+      reason,
+      targetType,
+      targetId,
+      ...(targetHash ? { targetHash } : {}),
+      tokenId: c.get("tokenId"),
+    });
+    return c.json(signature, 200);
+  });
+  app.get("/compliance/report", (c) => {
+    requirePermission(c, "audit:read");
+    const query = c.req.query();
+    const type = query.type as ComplianceReportType;
+    const format = (query.format ?? "csv") as "csv" | "pdf";
+    if (type !== "audit" && type !== "print" && type !== "signatures") {
+      return c.json(toolError("type must be audit, print or signatures"), 400);
+    }
+    if (format !== "csv" && format !== "pdf") return c.json(toolError("format must be csv or pdf"), 400);
+    const filter = {
+      ...(query.from ? { from: query.from } : {}),
+      ...(query.to ? { to: query.to } : {}),
+      ...(query.templateId ? { templateId: query.templateId } : {}),
+      ...(query.printer ? { printer: query.printer } : {}),
+      ...(query.operator ? { operator: query.operator } : {}),
+    };
+    if (format === "csv") {
+      const report = buildComplianceCsv(db, type, filter);
+      c.header("Content-Disposition", `attachment; filename="${report.filename}"`);
+      return c.body(report.content, 200, { "Content-Type": "text/csv; charset=utf-8" });
+    }
+    const pdf = buildCompliancePdf(db, type, filter);
+    c.header("Content-Disposition", `attachment; filename="lwlabel-${type}-report.pdf"`);
+    const buffer = pdf.buffer.slice(pdf.byteOffset, pdf.byteOffset + pdf.byteLength) as ArrayBuffer;
+    return c.body(buffer, 200, { "Content-Type": "application/pdf" });
   });
   app.openapi(routes.queryPrinter, (c) => {
     requirePermission(c, "print:run");

@@ -184,6 +184,53 @@ CREATE TABLE governance_notifications (
 CREATE INDEX governance_notifications_template ON governance_notifications (template_id, id);
 `,
   },
+  {
+    version: 6,
+    sql: `
+ALTER TABLE audit_log ADD COLUMN prev_hash TEXT;
+ALTER TABLE audit_log ADD COLUMN hash TEXT;
+
+CREATE TRIGGER audit_log_no_update
+BEFORE UPDATE ON audit_log
+BEGIN
+  SELECT RAISE(ABORT, 'audit_log is append-only');
+END;
+
+CREATE TABLE electronic_signatures (
+  id             INTEGER PRIMARY KEY AUTOINCREMENT,
+  ts             TEXT NOT NULL,
+  actor          TEXT NOT NULL,
+  role           TEXT NOT NULL,
+  meaning        TEXT NOT NULL,
+  reason         TEXT NOT NULL,
+  target_type    TEXT NOT NULL,
+  target_id      TEXT NOT NULL,
+  target_hash    TEXT NOT NULL,
+  signature_hash TEXT NOT NULL,
+  token_id       TEXT
+);
+CREATE INDEX electronic_signatures_target ON electronic_signatures (target_type, target_id, id);
+CREATE INDEX electronic_signatures_ts ON electronic_signatures (ts);
+
+CREATE TABLE retention_settings (
+  id             INTEGER PRIMARY KEY CHECK (id = 1),
+  audit_days     INTEGER NOT NULL,
+  print_days     INTEGER NOT NULL,
+  signature_days INTEGER NOT NULL,
+  updated_at     TEXT NOT NULL,
+  updated_by     TEXT NOT NULL
+);
+
+CREATE TABLE retention_state (
+  id                 INTEGER PRIMARY KEY CHECK (id = 1),
+  audit_anchor_hash  TEXT,
+  last_applied_at    TEXT
+);
+
+ALTER TABLE print_jobs ADD COLUMN payload_hash TEXT;
+CREATE INDEX print_jobs_template ON print_jobs (template_id, created_at);
+`,
+  },
 ];
 
 /** The open handle; every store module takes one of these. */

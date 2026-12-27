@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import * as api from "../../lib/templateApi";
+import { recordElectronicSignature } from "../../lib/governanceApi";
 import { failureText, type TemplateComment, type TemplateFailure, type TemplateSummary } from "../../lib/templateApi";
 import { templateCollabStrings } from "../../locales/templateCollabStrings";
 import { templateStringsFor } from "../../locales/templateStrings";
@@ -21,6 +22,10 @@ export function TemplateCollaborationPanel({ template, onChanged }: Props) {
   const [environments, setEnvironments] = useState<api.TemplateEnvironmentRecord[]>([]);
   const [reviews, setReviews] = useState<api.TemplateReviewEvent[]>([]);
   const [note, setNote] = useState("");
+  const [signMeaning, setSignMeaning] = useState("approved");
+  const [signReason, setSignReason] = useState("");
+  const [signConfirm, setSignConfirm] = useState("");
+  const [signNotice, setSignNotice] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
 
@@ -100,6 +105,29 @@ export function TemplateCollaborationPanel({ template, onChanged }: Props) {
   const actionLabel = (action: api.TemplateReviewAction) =>
     action === "submit" ? t.actionSubmit : action === "approve" ? t.actionApprove : t.actionReject;
   const promote = (env: api.DeployEnvironment) => run(() => api.promoteTemplate(template.id, env), true);
+  const sign = async () => {
+    const reason = signReason.trim();
+    const confirmation = signConfirm.trim();
+    if (reason.length < 2 || !confirmation) return;
+    setBusy(true);
+    setError("");
+    setSignNotice("");
+    const result = await recordElectronicSignature({
+      meaning: signMeaning,
+      reason,
+      targetType: "template",
+      targetId: template.id,
+      confirmation,
+    });
+    setBusy(false);
+    if (result.kind !== "ok") {
+      setError(failText(result));
+      return;
+    }
+    setSignReason("");
+    setSignConfirm("");
+    setSignNotice(t.signedNotice);
+  };
 
   return (
     <div className="mt-4 border-t border-border pt-3" data-testid="template-collab">
@@ -147,6 +175,53 @@ export function TemplateCollaborationPanel({ template, onChanged }: Props) {
               </button>
             </div>
           )}
+        </div>
+      )}
+
+      {template.status !== "archived" && (
+        <div className="mb-2 rounded border border-border bg-surface-2/40 p-2 text-[11px]" data-testid="template-signature">
+          <div className="mb-1 font-medium text-text">{t.signTitle}</div>
+          <p className="mb-1.5 text-[10px] leading-snug text-muted">{t.signHint}</p>
+          <div className="flex flex-wrap items-center gap-1.5">
+            <label className="flex items-center gap-1 text-[10px] text-muted">
+              {t.signMeaning}
+              <select
+                value={signMeaning}
+                onChange={(e) => setSignMeaning(e.target.value)}
+                className="rounded border border-border bg-surface px-1.5 py-1 text-[11px] text-text"
+              >
+                <option value="approved">{t.meaningApproved}</option>
+                <option value="reviewed">{t.meaningReviewed}</option>
+                <option value="released">{t.meaningReleased}</option>
+                <option value="acknowledged">{t.meaningAcknowledged}</option>
+              </select>
+            </label>
+            <input
+              value={signReason}
+              onChange={(e) => setSignReason(e.target.value)}
+              placeholder={t.signReasonPlaceholder}
+              className="min-w-[140px] flex-1 rounded border border-border bg-surface px-2 py-1 text-[11px] text-text outline-none focus:border-accent"
+            />
+          </div>
+          <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
+            <input
+              type="password"
+              autoComplete="off"
+              value={signConfirm}
+              onChange={(e) => setSignConfirm(e.target.value)}
+              placeholder={t.signConfirmPlaceholder}
+              className="min-w-[160px] flex-1 rounded border border-border bg-surface px-2 py-1 text-[11px] text-text outline-none focus:border-accent"
+            />
+            <button
+              type="button"
+              disabled={busy || signReason.trim().length < 2 || !signConfirm.trim()}
+              onClick={() => void sign()}
+              className="rounded border border-border px-2.5 py-0.5 text-[11px] text-text hover:bg-surface-2 disabled:opacity-40"
+            >
+              {t.signButton}
+            </button>
+          </div>
+          {signNotice && <p className="mt-1 text-[10px] text-emerald-600 dark:text-emerald-400">{signNotice}</p>}
         </div>
       )}
 

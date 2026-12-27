@@ -1,4 +1,4 @@
-import { jsonInit, serverRequest, type ServerResult } from "./serverClient";
+import { jsonInit, serverDownload, serverRequest, type ServerResult } from "./serverClient";
 
 export interface GovernanceRoleInfo {
   role: string;
@@ -101,4 +101,103 @@ export const listGovernanceNotifications = async (
     `/governance/notifications${suffix}`,
   );
   return result.kind === "ok" ? { kind: "ok", value: result.value.notifications } : result;
+};
+
+export interface AuditChainStatus {
+  ok: boolean;
+  total: number;
+  chained: number;
+  legacy: number;
+  lastHash: string | null;
+  anchor: string | null;
+  brokenAt: number | null;
+  reason: string | null;
+}
+
+export interface RetentionSettings {
+  auditDays: number;
+  printDays: number;
+  signatureDays: number;
+  updatedAt: string;
+  updatedBy: string;
+}
+
+export interface RetentionPreview {
+  settings: RetentionSettings;
+  cutoffs: { audit: string; print: string; signatures: string };
+  auditRows: number;
+  printJobs: number;
+  signatures: number;
+}
+
+export interface RetentionCounts {
+  auditRows: number;
+  printJobs: number;
+  signatures: number;
+}
+
+export interface ElectronicSignature {
+  id: number;
+  ts: string;
+  actor: string;
+  role: string;
+  meaning: string;
+  reason: string;
+  targetType: string;
+  targetId: string;
+  targetHash: string;
+  signatureHash: string;
+}
+
+export type ComplianceReportType = "audit" | "print" | "signatures";
+
+export const verifyAuditChain = (): Promise<ServerResult<AuditChainStatus>> =>
+  serverRequest<AuditChainStatus>("/compliance/audit/verify");
+
+export const getRetentionPolicy = (): Promise<ServerResult<RetentionPreview>> =>
+  serverRequest<RetentionPreview>("/compliance/retention");
+
+export const setRetentionPolicy = (input: {
+  auditDays: number;
+  printDays: number;
+  signatureDays: number;
+}): Promise<ServerResult<RetentionPreview>> =>
+  serverRequest<RetentionPreview>("/compliance/retention", jsonInit("PUT", input));
+
+export const applyRetentionPolicy = (
+  dryRun: boolean,
+): Promise<ServerResult<{ dryRun: boolean; deleted: RetentionCounts | null; preview: RetentionPreview }>> =>
+  serverRequest("/compliance/retention/apply", jsonInit("POST", { dryRun }));
+
+export const listElectronicSignatures = async (
+  filter: { from?: string; to?: string; targetType?: string; targetId?: string; limit?: number } = {},
+): Promise<ServerResult<ElectronicSignature[]>> => {
+  const query = new URLSearchParams();
+  for (const [key, value] of Object.entries(filter)) {
+    if (value !== undefined && value !== "") query.set(key, String(value));
+  }
+  const suffix = query.size > 0 ? `?${query.toString()}` : "";
+  const result = await serverRequest<{ signatures: ElectronicSignature[] }>(`/signatures${suffix}`);
+  return result.kind === "ok" ? { kind: "ok", value: result.value.signatures } : result;
+};
+
+export const recordElectronicSignature = (input: {
+  meaning: string;
+  reason: string;
+  targetType: string;
+  targetId: string;
+  confirmation: string;
+}): Promise<ServerResult<ElectronicSignature>> =>
+  serverRequest<ElectronicSignature>("/signatures", jsonInit("POST", input));
+
+export const downloadComplianceReport = (
+  type: ComplianceReportType,
+  format: "csv" | "pdf",
+  filter: { from?: string; to?: string; templateId?: string; printer?: string; operator?: string } = {},
+): Promise<ServerResult<{ blob: Blob; filename: string | null }>> => {
+  const query = new URLSearchParams({ type, format });
+  for (const [key, value] of Object.entries(filter)) {
+    if (value !== undefined && value !== "") query.set(key, value);
+  }
+  return serverDownload(`/compliance/report?${query.toString()}`);
 };

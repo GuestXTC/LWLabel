@@ -68,6 +68,31 @@ export async function serverRequest<T>(path: string, init: RequestInit = {}): Pr
   }
 }
 
+/** Downloads a non-JSON response (CSV/PDF evidence report) with the same auth and failure mapping. */
+export async function serverDownload(
+  path: string,
+): Promise<ServerResult<{ blob: Blob; filename: string | null }>> {
+  const base = currentServerBase();
+  if (base === undefined) return { kind: "no_server" };
+  let res: Response;
+  try {
+    res = await fetch(`${base}${path}`, {
+      headers: { ...(await authorization()) },
+      signal: AbortSignal.timeout(ANSWER_MS),
+    });
+  } catch {
+    return { kind: "unreachable" };
+  }
+  if (!res.ok) return failureOf(res);
+  try {
+    const disposition = res.headers.get("content-disposition") ?? "";
+    const match = /filename="([^"]+)"/.exec(disposition);
+    return { kind: "ok", value: { blob: await res.blob(), filename: match?.[1] ?? null } };
+  } catch {
+    return UNEXPECTED;
+  }
+}
+
 export const jsonInit = (method: string, body: unknown): RequestInit => ({
   method,
   headers: { "Content-Type": "application/json" },

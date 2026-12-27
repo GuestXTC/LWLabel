@@ -1,4 +1,4 @@
-import { randomUUID } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 import type { Db } from "./db.js";
 
 /**
@@ -19,6 +19,8 @@ export interface PrintJob {
   channel: PrintChannel;
   /** The bytes actually handed to the printer; a bitmap path stores its hash. */
   payload: string;
+  /** SHA-256 of the payload (evidence for compliance exports). */
+  payloadHash: string;
   dataSnapshot: string | null;
   copies: number;
   status: PrintStatus;
@@ -50,6 +52,7 @@ export interface PrintJobFilter {
   from?: string;
   to?: string;
   printer?: string;
+  templateId?: string;
   status?: PrintStatus;
   operator?: string;
   /** Page size, 1..500. Defaults to 50. */
@@ -71,6 +74,7 @@ interface PrintJobRow {
   printer_id: string;
   channel: string;
   payload: string;
+  payload_hash: string | null;
   data_snapshot: string | null;
   copies: number;
   status: string;
@@ -82,10 +86,12 @@ interface PrintJobRow {
 }
 
 const COLUMNS =
-  "id, template_id, template_ver, printer_id, channel, payload, data_snapshot, copies, status, error, operator, reprint_of, created_at, finished_at";
+  "id, template_id, template_ver, printer_id, channel, payload, payload_hash, data_snapshot, copies, status, error, operator, reprint_of, created_at, finished_at";
 
 const MAX_LIMIT = 500;
 const DEFAULT_LIMIT = 50;
+
+export const hashPrintPayload = (payload: string): string => createHash("sha256").update(payload).digest("hex");
 
 const asJob = (row: PrintJobRow): PrintJob => ({
   id: row.id,
@@ -94,6 +100,7 @@ const asJob = (row: PrintJobRow): PrintJob => ({
   printerId: row.printer_id,
   channel: row.channel as PrintChannel,
   payload: row.payload,
+  payloadHash: row.payload_hash ?? hashPrintPayload(row.payload),
   dataSnapshot: row.data_snapshot,
   copies: row.copies,
   status: row.status as PrintStatus,
@@ -111,8 +118,8 @@ export function startJob(db: Db, job: NewPrintJob): PrintJob {
   const id = randomUUID();
   const createdAt = nowIso();
   db.prepare(
-    `INSERT INTO print_jobs (id, template_id, template_ver, printer_id, channel, payload, data_snapshot, copies, status, error, operator, reprint_of, created_at, finished_at)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    `INSERT INTO print_jobs (id, template_id, template_ver, printer_id, channel, payload, payload_hash, data_snapshot, copies, status, error, operator, reprint_of, created_at, finished_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
   ).run(
     id,
     job.templateId ?? null,
@@ -120,6 +127,7 @@ export function startJob(db: Db, job: NewPrintJob): PrintJob {
     job.printerId,
     job.channel ?? "auto",
     job.payload,
+    hashPrintPayload(job.payload),
     job.dataSnapshot ?? null,
     job.copies ?? 1,
     job.status ?? "queued",
@@ -167,6 +175,10 @@ export function listJobs(db: Db, filter: PrintJobFilter = {}): PrintJobPage {
   if (filter.printer) {
     where.push("printer_id = ?");
     params.push(filter.printer);
+  }
+  if (filter.templateId) {
+    where.push("template_id = ?");
+    params.push(filter.templateId);
   }
   if (filter.status) {
     where.push("status = ?");
@@ -312,8 +324,8 @@ export function printJobStats(
  */
 export function importLocalJobs(db: Db, rows: readonly LocalJobRow[]): { imported: number; skipped: number } {
   const insert = db.prepare(
-    `INSERT OR IGNORE INTO print_jobs (id, template_id, template_ver, printer_id, channel, payload, data_snapshot, copies, status, error, operator, reprint_of, created_at, finished_at)
-     VALUES (?, NULL, NULL, ?, ?, ?, NULL, 1, ?, ?, NULL, NULL, ?, ?)`,
+    `INSERT OR IGNORE INTO print_jobs (id, template_id, template_ver, printer_id, channel, payload, payload_hash, data_snapshot, copies, status, error, operator, reprint_of, created_at, finished_at)
+     VALUES (?, NULL, NULL, ?, ?, ?, ?, NULL, 1, ?, ?, NULL, NULL, ?, ?)`,
   );
   let imported = 0;
   let skipped = 0;
@@ -330,6 +342,7 @@ export function importLocalJobs(db: Db, rows: readonly LocalJobRow[]): { importe
         row.target,
         row.channel ?? (row.transport === "tcp" ? "raw" : "local"),
         payload,
+        hashPrintPayload(payload),
         status,
         error,
         createdAt,

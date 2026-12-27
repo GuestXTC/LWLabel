@@ -76,6 +76,7 @@ function main(): void {
   const readonlyToken = envAny("READONLY_TOKEN")?.trim() || undefined;
   if (readonlyToken && readonlyToken === token) fail("LWLABEL_READONLY_TOKEN must differ from LWLABEL_TOKEN");
   const roleTokens = parseRoleTokens(envAny("ROLE_TOKENS"));
+  const signPassword = envAny("SIGN_PASSWORD")?.trim() || undefined;
   // An empty variable from a compose file or .env means the default, not port 0.
   const port = Number(envAny("PORT") || "8787");
   if (!Number.isInteger(port) || port < 1 || port > 65535) fail("LWLABEL_PORT must be a port number from 1 to 65535");
@@ -107,6 +108,7 @@ function main(): void {
     token,
     ...(readonlyToken ? { readonlyToken } : {}),
     ...(roleTokens ? { roleTokens } : {}),
+    ...(signPassword ? { signPassword } : {}),
     version: process.env.LWLABEL_VERSION || process.env.ZPLAB_VERSION || "dev",
     printers: listed.printers,
     db,

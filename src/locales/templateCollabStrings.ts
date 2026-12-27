@@ -55,6 +55,25 @@ const S = {
   actionApprove: { en: "approved", "zh-hans": "通过", "zh-hant": "通過" },
   actionReject: { en: "sent back", "zh-hans": "退回", "zh-hant": "退回" },
   serverRoleFmt: { en: "role: {role}", "zh-hans": "角色：{role}", "zh-hant": "角色：{role}" },
+  signTitle: { en: "Electronic signature", "zh-hans": "电子签名", "zh-hant": "電子簽名" },
+  signHint: {
+    en: "Evidence only: signer identity, meaning, reason and content hash are recorded in the audit chain.",
+    "zh-hans": "仅作合规证据：记录签署人、含义、原因与内容哈希，并写入审计链。",
+    "zh-hant": "僅作合規證據：記錄簽署人、含義、原因與內容雜湊，並寫入審計鏈。",
+  },
+  signMeaning: { en: "Meaning", "zh-hans": "签署含义", "zh-hant": "簽署含義" },
+  meaningApproved: { en: "Approved", "zh-hans": "批准", "zh-hant": "批准" },
+  meaningReviewed: { en: "Reviewed", "zh-hans": "已审核", "zh-hant": "已審核" },
+  meaningReleased: { en: "Released", "zh-hans": "放行", "zh-hant": "放行" },
+  meaningAcknowledged: { en: "Acknowledged", "zh-hans": "知悉确认", "zh-hant": "知悉確認" },
+  signReasonPlaceholder: { en: "Reason for signing (required)", "zh-hans": "签署原因（必填）", "zh-hant": "簽署原因（必填）" },
+  signConfirmPlaceholder: {
+    en: "Re-enter current token or signing password",
+    "zh-hans": "再次输入当前令牌或签名密码",
+    "zh-hant": "再次輸入目前權杖或簽名密碼",
+  },
+  signButton: { en: "Sign", "zh-hans": "签名", "zh-hant": "簽名" },
+  signedNotice: { en: "Signature recorded.", "zh-hans": "电子签名已记录。", "zh-hant": "電子簽名已記錄。" },
 } satisfies Record<string, Tri>;
 
 export type TemplateCollabStrings = Record<keyof typeof S, string>;

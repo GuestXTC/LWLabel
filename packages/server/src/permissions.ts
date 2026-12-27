@@ -36,7 +36,7 @@ export const ROLE_PERMISSIONS: Record<ServerRole, readonly Permission[]> = {
   admin: ALL_PERMISSIONS,
   viewer: ["template:read", "print:read"],
   designer: ["template:read", "template:write", "template:rollback"],
-  reviewer: ["template:read", "template:review", "template:publish", "print:read", "audit:read"],
+  reviewer: ["template:read", "template:review", "template:publish", "print:read", "audit:read", "audit:sign"],
   operator: ["template:read", "print:read", "print:run"],
   auditor: ["template:read", "print:read", "audit:read"],
 };
