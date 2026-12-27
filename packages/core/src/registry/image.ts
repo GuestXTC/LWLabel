@@ -3,7 +3,7 @@ import type { ObjectTypeCore } from '../types/ObjectType';
 import { SETUP_UPLOAD_MAX_CHARS, type SetupGraphic } from '../types/PrinterProfile';
 import { graphicBoxAnchor } from './zplHelpers';
 import { getImage } from '../lib/imageCache';
-import { DITHER_MODES, gfaFromRaster, normalizeCrop, rasterizeMono, scaledHeightDots, type DitherMode, type ImageCrop } from '../lib/imageToZpl';
+import { DITHER_MODES, TRANSPARENT_BACKGROUNDS, gfaFromRaster, normalizeCrop, rasterizeMono, scaledHeightDots, type DitherMode, type ImageCrop, type ImageTone, type TransparentBackground } from '../lib/imageToZpl';
 import { formatStoragePath, parseStoragePath, uploadedGraphicPath, type StoragePath } from '../lib/storagePath';
 import { findSetupEntry } from '../lib/setupEntries';
 import { isAxisSwapped, objectRotation, type ZplRotation, ROTATION_SPEC } from './rotation';
@@ -84,6 +84,14 @@ export interface ImageProps {
   /** Dot-shaping before packing. Absent reads as `none` (a plain threshold),
    *  so designs saved before dithering existed keep their exact output. */
   dither?: DitherMode;
+  /** Tone curve applied to luminance before thresholding/dithering. Absent
+   *  values are neutral (0 / 0 / 1), so older designs re-encode byte-for-byte. */
+  brightness?: number;
+  contrast?: number;
+  gamma?: number;
+  /** How transparent source pixels are flattened: `white` (no ink, default) or
+   *  `black` (ink — for white cut-out logos). Absent reads as white. */
+  transparentAs?: TransparentBackground;
   /** Kept source rectangle (normalised 0..1). Absent = whole image; the
    *  emitted box takes the cropped aspect so the canvas matches the raster. */
   crop?: ImageCrop;
@@ -119,6 +127,16 @@ export interface ImageProps {
   imageKeyMap?: Record<string, string>;
 }
 
+/** Tone curve carried by an image object's props (neutral when unset). */
+export function imageTone(p: Pick<ImageProps, 'brightness' | 'contrast' | 'gamma'>): ImageTone {
+  return { brightness: p.brightness, contrast: p.contrast, gamma: p.gamma };
+}
+
+/** Transparent-pixel flattening for an image object (default white/no ink). */
+export function imageTransparentAs(p: Pick<ImageProps, 'transparentAs'>): TransparentBackground {
+  return p.transparentAs === 'black' ? 'black' : 'white';
+}
+
 /** Synchronously generate ^GFA using a blocking canvas (for toZPL), rotation
  *  baked in. Shares the encoder (rasterizeMono) with the async panel path. */
 function gfaSync(
@@ -128,6 +146,8 @@ function gfaSync(
   rotation: ZplRotation,
   dither: DitherMode,
   crop?: ImageCrop,
+  tone?: ImageTone,
+  transparentAs: TransparentBackground = 'white',
 ): string {
   // Headless (Node/MCP): no Image decode; emits the anchor without bytes.
   if (typeof Image === "undefined") return '';
@@ -135,7 +155,7 @@ function gfaSync(
   // data-URL loads are synchronous on a freshly-created Image.
   img.src = dataUrl;
   if (!img.complete || !img.naturalWidth) return '';
-  const raster = rasterizeMono(img, widthDots, threshold, rotation, dither, crop);
+  const raster = rasterizeMono(img, widthDots, threshold, rotation, dither, crop, tone, transparentAs);
   return raster ? gfaFromRaster(raster) : '';
 }
 
@@ -300,7 +320,7 @@ const SHIP_SOURCE_CACHE = new WeakMap<ImageProps, { value: string | undefined }>
 export function inlineGfaFor(p: ImageProps, rotation: ZplRotation = 'N'): string | undefined {
   const img = getImage(p.imageId);
   if (!img) return undefined;
-  return gfaSync(img.dataUrl, p.widthDots, p.threshold, rotation, p.dither ?? 'none', p.crop) || undefined;
+  return gfaSync(img.dataUrl, p.widthDots, p.threshold, rotation, p.dither ?? 'none', p.crop, imageTone(p), imageTransparentAs(p)) || undefined;
 }
 
 /** The ^GF bytes to ship, cache or fresh encode; undefined means nothing prints. Both stream sites read this. */
@@ -426,6 +446,10 @@ export const IMAGE_PROP_SPECS: PropSpecs<ImageProps> = {
   heightDots: { type: 'number', scale: 'never' },
   threshold: { type: 'number', integer: true, min: 1, max: 255, scale: 'never' },
   dither: { type: 'string', values: DITHER_MODES },
+  brightness: { type: 'number', integer: true, min: -100, max: 100, scale: 'never' },
+  contrast: { type: 'number', integer: true, min: -100, max: 100, scale: 'never' },
+  gamma: { type: 'number', min: 0.1, max: 5, scale: 'never' },
+  transparentAs: { type: 'string', values: TRANSPARENT_BACKGROUNDS },
   crop: { type: 'object' },
   _gfaCache: { type: 'string' },
   rawGf: { type: 'string' },

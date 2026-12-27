@@ -4,14 +4,14 @@ import { useT } from '../hooks/useT';
 import { buttonCls, inputCls, labelCls } from '../components/Properties/styles';
 import { disabledCls } from '../components/ui/formStyles';
 import { loadImageFile, getImage } from '@lwlabel/core/lib/imageCache';
-import { DITHER_MODES, imageToGFA, normalizeCrop, type DitherMode, type ImageCrop } from '@lwlabel/core/lib/imageToZpl';
+import { DITHER_MODES, imageToGFA, normalizeCrop, type DitherMode, type ImageCrop, type TransparentBackground } from '@lwlabel/core/lib/imageToZpl';
 import { formatStoragePath, MAX_STORAGE_NAME_LEN, sanitizeStorageName, STORAGE_DEVICES, uploadedGraphicPath } from '@lwlabel/core/lib/storagePath';
 import { SectionCard, StaticSectionCard } from '../components/Properties/SectionCard';
 import { UnitNumberInput } from '../components/Properties/UnitNumberInput';
 import { RotationSelect } from '../components/Properties/RotationSelect';
 import { FieldLabel } from '../components/Properties/ZplCmd';
 import { Select } from '../components/ui/Select';
-import { IMAGE_PROP_SPECS, isImageRotatable, profileGraphicRecall, recallCommand, recalledSetupEntry, recallStoragePath, retiredSources, setupGraphicState, type ImageProps } from '@lwlabel/core/registry/image';
+import { IMAGE_PROP_SPECS, imageTone, imageTransparentAs, isImageRotatable, profileGraphicRecall, recallCommand, recalledSetupEntry, recallStoragePath, retiredSources, setupGraphicState, type ImageProps } from '@lwlabel/core/registry/image';
 import { applyGraphicDelivery, draftGraphicIdentity, graphicDelivery, graphicWayBlocks, providedGraphic, type GraphicWayBlock, type ResourceDelivery } from '@lwlabel/core/lib/resourceDelivery';
 import { findSetupEntry } from '@lwlabel/core/lib/setupEntries';
 import { listsStoredGraphic, storedGraphicRows } from '@lwlabel/core/lib/storedObjects';
@@ -21,6 +21,21 @@ import { useLabelStore } from '../store/labelStore';
 import { imageStrings } from '../locales/imageStrings';
 import { CropFields } from '../components/Properties/CropFields';
 import { buildImageMap } from '@lwlabel/core/lib/variableImage';
+
+/** Re-encode helper shared by every knob: the panel always passes the complete
+ *  current settings so changing one control cannot silently reset another. */
+function encodeImage(dataUrl: string, s: Pick<ImageProps, 'widthDots' | 'threshold' | 'dither' | 'crop' | 'brightness' | 'contrast' | 'gamma' | 'transparentAs'>) {
+  return imageToGFA(
+    dataUrl,
+    s.widthDots,
+    s.threshold,
+    'N',
+    s.dither ?? 'none',
+    s.crop,
+    imageTone(s),
+    imageTransparentAs(s),
+  ).catch(() => null);
+}
 
 export const imagePanel: ObjectTypeUi<ImageProps> = {
   PropertiesPanel: ({ obj, onChange, locked }) => {
@@ -35,20 +50,29 @@ export const imagePanel: ObjectTypeUi<ImageProps> = {
     const cached = getImage(p.imageId);
     const allImages = useCachedImages();
 
+    /** Re-encode the cached source with `patch` applied; falls back to a plain
+     *  prop update for recall-only objects with no source bytes. */
+    const reencode = useCallback(async (patch: Partial<ImageProps>, dataUrl?: string) => {
+      const src = dataUrl ?? getImage(p.imageId)?.dataUrl;
+      if (!src) { onChange(patch); return; }
+      const result = await encodeImage(src, { ...p, ...patch });
+      onChange(result ? { ...patch, _gfaCache: result.zpl } : patch);
+    }, [onChange, p]);
+
     const handleUpload = useCallback(async (file: File) => {
       setUploading(true);
       setUploadFailed(false);
       try {
         const entry = await loadImageFile(file);
-        const result = await imageToGFA(entry.dataUrl, p.widthDots, p.threshold, 'N', p.dither ?? 'none', p.crop);
-        onChange({ imageId: entry.id, _gfaCache: result.zpl, ...retiredSources(p.storedAs) });
+        const result = await encodeImage(entry.dataUrl, p);
+        onChange({ imageId: entry.id, _gfaCache: result?.zpl, ...retiredSources(p.storedAs) });
       } catch {
         // Surface the failure inline (non-image MIME, oversized, decode error).
         setUploadFailed(true);
       } finally {
         setUploading(false);
       }
-    }, [onChange, p.widthDots, p.threshold, p.dither, p.crop, p.storedAs]);
+    }, [onChange, p]);
 
     const handleImageSelect = useCallback(async (imageId: string) => {
       // An empty pick sets up a recall-only reference, so it must keep storedAs rather than retire it like a real pick.
@@ -60,38 +84,24 @@ export const imagePanel: ObjectTypeUi<ImageProps> = {
       if (!img) return;
       // A width-0 image (dimensionless SVG) rejects; still select it, just with
       // no cache, so the emit stays blank instead of leaving stale bytes.
-      const result = await imageToGFA(img.dataUrl, p.widthDots, p.threshold, 'N', p.dither ?? 'none', p.crop).catch(() => null);
-      onChange({ imageId, _gfaCache: result?.zpl, ...retiredSources(p.storedAs) });
-    }, [onChange, p.widthDots, p.threshold, p.dither, p.crop, p.storedAs]);
+      await reencode({ imageId, ...retiredSources(p.storedAs) }, img.dataUrl);
+    }, [onChange, p.storedAs, reencode]);
 
     const handleWidthChange = useCallback(async (widthDots: number) => {
-      const img = getImage(p.imageId);
-      if (!img) { onChange({ widthDots }); return; }
-      const result = await imageToGFA(img.dataUrl, widthDots, p.threshold, 'N', p.dither ?? 'none', p.crop).catch(() => null);
-      onChange(result ? { widthDots, _gfaCache: result.zpl } : { widthDots });
-    }, [onChange, p.imageId, p.threshold, p.dither, p.crop]);
+      await reencode({ widthDots });
+    }, [reencode]);
 
     const handleThresholdChange = useCallback(async (threshold: number) => {
-      const img = getImage(p.imageId);
-      if (!img) { onChange({ threshold }); return; }
-      const result = await imageToGFA(img.dataUrl, p.widthDots, threshold, 'N', p.dither ?? 'none', p.crop).catch(() => null);
-      onChange(result ? { threshold, _gfaCache: result.zpl } : { threshold });
-    }, [onChange, p.imageId, p.widthDots, p.dither, p.crop]);
+      await reencode({ threshold });
+    }, [reencode]);
 
     const handleDitherChange = useCallback(async (dither: DitherMode) => {
-      const img = getImage(p.imageId);
-      if (!img) { onChange({ dither }); return; }
-      const result = await imageToGFA(img.dataUrl, p.widthDots, p.threshold, 'N', dither, p.crop).catch(() => null);
-      onChange(result ? { dither, _gfaCache: result.zpl } : { dither });
-    }, [onChange, p.imageId, p.widthDots, p.threshold, p.crop]);
+      await reencode({ dither });
+    }, [reencode]);
 
     const handleCropChange = useCallback(async (crop: ImageCrop | undefined) => {
-      const nextCrop = normalizeCrop(crop);
-      const img = getImage(p.imageId);
-      if (!img) { onChange({ crop: nextCrop }); return; }
-      const result = await imageToGFA(img.dataUrl, p.widthDots, p.threshold, 'N', p.dither ?? 'none', nextCrop).catch(() => null);
-      onChange(result ? { crop: nextCrop, _gfaCache: result.zpl } : { crop: nextCrop });
-    }, [onChange, p.imageId, p.widthDots, p.threshold, p.dither]);
+      await reencode({ crop: normalizeCrop(crop) });
+    }, [reencode]);
 
     const storedAs = p.storedAs;
     const variables = useLabelStore((s) => s.variables);
@@ -244,12 +254,58 @@ export const imagePanel: ObjectTypeUi<ImageProps> = {
                 groups={[{
                   options: DITHER_MODES.map((mode) => ({
                     value: mode,
-                    label: mode === 'none' ? is.ditherNone : mode === 'floyd' ? is.ditherFloyd : is.ditherOrdered,
+                    label: mode === 'none' ? is.ditherNone : mode === 'floyd' ? is.ditherFloyd : mode === 'ordered' ? is.ditherOrdered : mode === 'atkinson' ? is.ditherAtkinson : is.ditherJarvis,
                     badge: mode,
                   })),
                 }]}
               />
               <p className="text-[10px] text-muted font-mono leading-snug">{is.ditherHint}</p>
+            </div>
+          )}
+
+          {/* Tone curve + alpha flattening, re-encoded from the cached source. */}
+          {cached && (
+            <div className="flex flex-col gap-2">
+              <FieldLabel cmd={p.storedAs ? "~DY" : "^GF"}>{is.tone}</FieldLabel>
+              {([
+                { key: 'brightness' as const, label: is.brightness, min: -100, max: 100, step: 1, value: p.brightness ?? 0 },
+                { key: 'contrast' as const, label: is.contrast, min: -100, max: 100, step: 1, value: p.contrast ?? 0 },
+                { key: 'gamma' as const, label: is.gamma, min: 0.1, max: 5, step: 0.05, value: p.gamma ?? 1 },
+              ]).map((s) => (
+                <div key={s.key} className="flex flex-col gap-0.5">
+                  <div className="flex items-center justify-between">
+                    <span className="text-[11px] text-muted">{s.label}</span>
+                    <span className="text-[10px] text-muted font-mono">
+                      {s.key === 'gamma' ? (s.value === 1 ? is.gammaNeutral : s.value.toFixed(2)) : s.value > 0 ? `+${s.value}` : String(s.value)}
+                    </span>
+                  </div>
+                  <input
+                    type="range"
+                    min={s.min}
+                    max={s.max}
+                    step={s.step}
+                    value={s.value}
+                    onChange={(e) => void reencode({ [s.key]: Number(e.target.value) })}
+                    className="accent-accent"
+                  />
+                </div>
+              ))}
+              <p className="text-[10px] text-muted font-mono leading-snug">{is.toneHint}</p>
+              <div className="flex flex-col gap-1">
+                <FieldLabel cmd={p.storedAs ? "~DY" : "^GF"}>{is.transparentAs}</FieldLabel>
+                <Select<string>
+                  value={p.transparentAs ?? 'white'}
+                  aria-label={is.transparentAs}
+                  onChange={(value) => void reencode({ transparentAs: value as TransparentBackground })}
+                  groups={[{
+                    options: [
+                      { value: 'white', label: is.transparentWhite, badge: 'white' },
+                      { value: 'black', label: is.transparentBlack, badge: 'black' },
+                    ],
+                  }]}
+                />
+                <p className="text-[10px] text-muted font-mono leading-snug">{is.transparentHint}</p>
+              </div>
             </div>
           )}
 

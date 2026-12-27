@@ -9,7 +9,8 @@ import { FieldLabel, ZplCmd } from '../components/Properties/ZplCmd';
 import { Select } from '../components/ui/Select';
 import { fieldGridCols, fieldGridCell } from '../components/ui/formStyles';
 import { ShapeModeToggle } from '../components/Properties/ShapeModeToggle';
-import { LINE_DOTS_RANGE, LINE_PROP_SPECS, type LineProps, pickAngle, lineThicknessMax, lineZplCmd } from '@lwlabel/core/registry/line';
+import { LINE_DOTS_RANGE, LINE_PROP_SPECS, LINE_STYLES, lineDashPattern, type LineProps, type LineStyle, pickAngle, lineThicknessMax, lineZplCmd } from '@lwlabel/core/registry/line';
+import { lineStrings } from '../locales/lineStrings';
 
 /**
  * Quick-orientation picker.
@@ -40,6 +41,10 @@ export const linePanel: ObjectTypeUi<LineProps> = {
     const p = obj.props;
     const viewRotation = useLabelStore((s) => s.canvasSettings.viewRotation);
     const showZpl = useLabelStore((s) => s.showZplCommands);
+    const locale = useLabelStore((s) => s.locale);
+    const ls = lineStrings(locale);
+    const style = p.lineStyle ?? 'solid';
+    const dashDefaults = lineDashPattern({ ...p, lineStyle: style }) ?? { dash: 6, gap: 4 };
     // Badge reflects what the current angle produces (^GB axis-aligned, ^GD diagonal).
     const cmd = lineZplCmd(p.angle);
     return (
@@ -79,6 +84,48 @@ export const linePanel: ObjectTypeUi<LineProps> = {
           onChangeDots={(thickness) => onChange({ thickness })}
           zplCmd={cmd}
         />
+
+        <div className="flex flex-col gap-1">
+          <FieldLabel cmd={cmd}>{ls.lineStyle}</FieldLabel>
+          <Select<LineStyle>
+            value={style}
+            onChange={(lineStyle) => onChange({ lineStyle })}
+            aria-label={ls.lineStyle}
+            groups={[{
+              options: LINE_STYLES.map((s) => ({
+                value: s,
+                label: s === 'solid' ? ls.solid : s === 'dashed' ? ls.dashed : ls.dotted,
+              })),
+            }]}
+          />
+          {style !== 'solid' && (
+            <>
+              <div className={`grid grid-cols-2 ${fieldGridCols}`}>
+                <UnitNumberInput
+                  label={ls.dashLength}
+                  scope="page"
+                  valueDots={p.dashLength ?? dashDefaults.dash}
+                  minDots={1}
+                  maxDots={LINE_DOTS_RANGE.max}
+                  onChangeDots={(dashLength) => dashLength !== undefined && onChange({ dashLength })}
+                  zplCmd={cmd}
+                  className={fieldGridCell}
+                />
+                <UnitNumberInput
+                  label={ls.gapLength}
+                  scope="page"
+                  valueDots={p.gapLength ?? dashDefaults.gap}
+                  minDots={1}
+                  maxDots={LINE_DOTS_RANGE.max}
+                  onChangeDots={(gapLength) => gapLength !== undefined && onChange({ gapLength })}
+                  zplCmd={cmd}
+                  className={fieldGridCell}
+                />
+              </div>
+              <p className="text-[10px] text-muted font-mono leading-snug">{ls.hint}</p>
+            </>
+          )}
+        </div>
 
         <div className="flex flex-col gap-1">
           <FieldLabel cmd={cmd}>{t.registry.line.color}</FieldLabel>

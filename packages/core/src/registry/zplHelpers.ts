@@ -79,7 +79,7 @@ export function graphicAnchorUnrounded(
 }
 
 /** Anchor command for a graphic of footprint w x h at top-left (x, y). */
-function graphicAnchor(
+export function graphicAnchor(
   x: number,
   y: number,
   w: number,

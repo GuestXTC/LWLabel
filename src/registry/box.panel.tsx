@@ -8,7 +8,8 @@ import { FieldLabel, ZplCmd } from '../components/Properties/ZplCmd';
 import { Select } from '../components/ui/Select';
 import { fieldGridCols, fieldGridCell } from '../components/ui/formStyles';
 import { ShapeModeToggle } from '../components/Properties/ShapeModeToggle';
-import { BOX_PROP_SPECS, type BoxProps } from '@lwlabel/core/registry/box';
+import { BOX_PROP_SPECS, boxEdgeWidths, hasIndependentBoxEdges, type BoxProps } from '@lwlabel/core/registry/box';
+import { boxStrings } from '../locales/boxStrings';
 import { boxCornerRadii } from '@lwlabel/core/lib/shapeGeometry';
 import { editBounds } from '@lwlabel/core/types/propSpec';
 import { effectiveDpmm } from '@lwlabel/core/types/LabelConfig';
@@ -25,6 +26,10 @@ export const boxPanel: ObjectTypeUi<BoxProps> = {
     const t = useT();
     const p = obj.props;
     const showZpl = useLabelStore((s) => s.showZplCommands);
+    const locale = useLabelStore((s) => s.locale);
+    const bs = boxStrings(locale);
+    const independent = hasIndependentBoxEdges(p);
+    const edgeWidths = boxEdgeWidths(p);
     const unit = useLabelStore((s) => s.canvasSettings.unit);
     const dpmm = useLabelStore((s) => effectiveDpmm(currentPageLabel(s)));
     const setPropsPreview = useLabelStore((s) => s.setPropsPreview);
@@ -70,14 +75,76 @@ export const boxPanel: ObjectTypeUi<BoxProps> = {
         </div>
 
         {!p.filled && (
-          <UnitNumberInput
-            label={t.registry.box.thickness}
-            scope="page"
-            valueDots={p.thickness}
-            minDots={1}
-            onChangeDots={(thickness) => onChange({ thickness })}
-            zplCmd="^GB"
-          />
+          <>
+            <UnitNumberInput
+              label={t.registry.box.thickness}
+              scope="page"
+              valueDots={p.thickness}
+              minDots={1}
+              onChangeDots={(thickness) => onChange({ thickness })}
+              zplCmd="^GB"
+            />
+            <div className="flex flex-col gap-1">
+              <label className="flex items-center gap-2 cursor-pointer">
+                <input
+                  type="checkbox"
+                  className="accent-accent"
+                  checked={independent}
+                  onChange={(e) => {
+                    if (e.target.checked) {
+                      onChange({ edgeTop: p.thickness, edgeRight: p.thickness, edgeBottom: p.thickness, edgeLeft: p.thickness });
+                    } else {
+                      onChange({ edgeTop: undefined, edgeRight: undefined, edgeBottom: undefined, edgeLeft: undefined });
+                    }
+                  }}
+                />
+                <span className={labelCls}>{bs.edgeWidths}</span>
+              </label>
+              {independent && (
+                <>
+                  <div className={`grid grid-cols-2 ${fieldGridCols}`}>
+                    <UnitNumberInput
+                      label={bs.edgeTop}
+                      scope="page"
+                      valueDots={edgeWidths.top}
+                      minDots={0}
+                      onChangeDots={(edgeTop) => onChange({ edgeTop })}
+                      zplCmd="^GB"
+                      className={fieldGridCell}
+                    />
+                    <UnitNumberInput
+                      label={bs.edgeRight}
+                      scope="page"
+                      valueDots={edgeWidths.right}
+                      minDots={0}
+                      onChangeDots={(edgeRight) => onChange({ edgeRight })}
+                      zplCmd="^GB"
+                      className={fieldGridCell}
+                    />
+                    <UnitNumberInput
+                      label={bs.edgeBottom}
+                      scope="page"
+                      valueDots={edgeWidths.bottom}
+                      minDots={0}
+                      onChangeDots={(edgeBottom) => onChange({ edgeBottom })}
+                      zplCmd="^GB"
+                      className={fieldGridCell}
+                    />
+                    <UnitNumberInput
+                      label={bs.edgeLeft}
+                      scope="page"
+                      valueDots={edgeWidths.left}
+                      minDots={0}
+                      onChangeDots={(edgeLeft) => onChange({ edgeLeft })}
+                      zplCmd="^GB"
+                      className={fieldGridCell}
+                    />
+                  </div>
+                  <p className="text-[10px] text-muted font-mono leading-snug">{bs.edgeHint}</p>
+                </>
+              )}
+            </div>
+          </>
         )}
 
         <div className={`grid grid-cols-2 ${fieldGridCols}`}>

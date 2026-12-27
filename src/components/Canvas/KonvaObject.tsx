@@ -17,6 +17,7 @@ import { rotatedFootprint } from "@lwlabel/core/lib/objectBounds";
 import { rightAnchorShift } from "./transformPosition";
 import { measureInkWidthPx } from "@lwlabel/core/lib/labelGeometry/measureTextDots";
 import { boxCornerRadii, outlineInset } from "@lwlabel/core/lib/shapeGeometry";
+import { boxEdgeWidths, hasIndependentBoxEdges } from "@lwlabel/core/registry/box";
 import { paintShape, type ShapePaintCtx } from "@lwlabel/core/lib/shapeOutline";
 import { VECTOR_GRID } from "@lwlabel/core/lib/vectorRaster";
 import { rotatedGroupTransform } from "./rotatedGroupTransform";
@@ -913,7 +914,18 @@ function KonvaObjectInner({
       p.color,
       renderFilled,
     );
-    const ring = !renderFilled && p.rounding > 0;
+    const ring = !renderFilled && p.rounding > 0 && !hasIndependentBoxEdges(p);
+    const independentEdges = !renderFilled && hasIndependentBoxEdges(p);
+    const edges = independentEdges ? boxEdgeWidths(p) : null;
+    const edgePx = (dots: number) => (dots > 0 ? Math.max(dotsToPx(dots, scale, dpmm), 0.5) : 0);
+    const edgeBars = edges
+      ? [
+          { x: 0, y: 0, w: w, h: edgePx(edges.top) },
+          { x: 0, y: h - edgePx(edges.bottom), w: w, h: edgePx(edges.bottom) },
+          { x: 0, y: 0, w: edgePx(edges.left), h: h },
+          { x: w - edgePx(edges.right), y: 0, w: edgePx(edges.right), h: h },
+        ].filter((r) => r.w > 0 && r.h > 0)
+      : [];
     return (
       <Group
         id={obj.id}
@@ -924,7 +936,20 @@ function KonvaObjectInner({
         onDragMove={handleDragMove}
         onDragEnd={handleDragEnd}
       >
-        {ring ? (
+        {independentEdges ? (
+          edgeBars.map((r, i) => (
+            <Rect
+              key={i}
+              x={r.x}
+              y={r.y}
+              width={r.w}
+              height={r.h}
+              fill={stroke}
+              globalCompositeOperation={globalCompositeOperation}
+              {...shapeHitProps(true, strokeWidth, isSelected)}
+            />
+          ))
+        ) : ring ? (
           <RoundedBoxRing
             w={w}
             h={h}

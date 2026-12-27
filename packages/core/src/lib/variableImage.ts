@@ -28,6 +28,19 @@ export function buildImageMap(
   return map;
 }
 
+/** Largest inline BLOB/data-URL image accepted from a data cell. Mirrors the
+ *  image cache's 2 MiB source cap (base64 is ~4/3 of the binary). */
+export const MAX_INLINE_IMAGE_CHARS = 2_000_000;
+
+/** A cell carrying a Base64 image data URL (a database BLOB exposed as text). */
+const INLINE_IMAGE_DATA_URL = /^data:image\/(?:png|jpe?g|webp|gif|bmp|svg\+xml);base64,/i;
+
+export function isInlineImageValue(value: string | undefined): boolean {
+  if (!value) return false;
+  const v = value.trim();
+  return v.length <= MAX_INLINE_IMAGE_CHARS && INLINE_IMAGE_DATA_URL.test(v);
+}
+
 /** The imageId a cell value selects, or `fallback` when the value is empty or
  *  no imported picture matches. The fallback is the object's static image. */
 export function resolveVariableImageId(
@@ -59,11 +72,12 @@ export function applyDynamicImage<T extends DynamicImageObject>(
 ): T {
   const field = obj.props.dynamicField;
   if (!field) return obj;
-  const nextId = resolveVariableImageId(
-    valueOf(field),
-    obj.props.imageKeyMap ?? {},
-    obj.props.imageId,
-  );
+  const raw = valueOf(field);
+  // A Base64 image data URL (database BLOB) becomes its own ephemeral image
+  // id; the image cache decodes it on demand without touching the picture list.
+  const nextId = isInlineImageValue(raw)
+    ? raw.trim()
+    : resolveVariableImageId(raw, obj.props.imageKeyMap ?? {}, obj.props.imageId);
   if (nextId === obj.props.imageId) return obj;
   return { ...obj, props: { ...obj.props, imageId: nextId } };
 }

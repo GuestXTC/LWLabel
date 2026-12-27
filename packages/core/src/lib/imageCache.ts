@@ -5,7 +5,8 @@
  */
 
 import { hydrateLocalStoragePrefix, safeLocalStorageRemove, safeLocalStorageSet } from "./localStorageBucket";
-import { decodeImageFile } from "./loadImage";
+import { decodeImageFile, loadImage } from "./loadImage";
+import { isInlineImageValue } from "./variableImage";
 
 import { newId } from "./ids";
 export interface CachedImage {
@@ -36,7 +37,45 @@ hydrateLocalStoragePrefix<CachedImage>(LS_PREFIX, (entry) => {
 /** Keyed by owner so one release cannot drop another owner's rows. */
 const staged = new Map<string, Map<string, CachedImage>>();
 
+/** Row-supplied Base64 images (database BLOB cells) live only in memory: they
+ *  are never written to localStorage nor listed as imported pictures. LRU
+ *  capped so a large batch print cannot pin one entry per data row. */
+const INLINE_IMAGE_LIMIT = 16;
+const inlineImages = new Map<string, CachedImage>();
+const inlineDecoding = new Set<string>();
+
+function inlineImage(dataUrl: string): CachedImage | undefined {
+  if (!isInlineImageValue(dataUrl)) return undefined;
+  const hit = inlineImages.get(dataUrl);
+  if (hit) {
+    // Refresh recency so the row currently being previewed is not evicted.
+    inlineImages.delete(dataUrl);
+    inlineImages.set(dataUrl, hit);
+    return hit;
+  }
+  const entry: CachedImage = { id: dataUrl, name: "BLOB", dataUrl, width: 0, height: 0 };
+  if (inlineImages.size >= INLINE_IMAGE_LIMIT) {
+    const oldest = inlineImages.keys().next().value;
+    if (oldest !== undefined) inlineImages.delete(oldest);
+  }
+  inlineImages.set(dataUrl, entry);
+  // Decode the intrinsic size in the background for aspect-lock and height
+  // math; the print path reads naturalWidth from its own Image either way.
+  if (typeof Image !== "undefined" && !inlineDecoding.has(dataUrl)) {
+    inlineDecoding.add(dataUrl);
+    void loadImage(dataUrl)
+      .then((img) => {
+        entry.width = img.naturalWidth;
+        entry.height = img.naturalHeight;
+      })
+      .catch(() => undefined)
+      .finally(() => inlineDecoding.delete(dataUrl));
+  }
+  return entry;
+}
+
 export function getImage(id: string): CachedImage | undefined {
+  if (id.startsWith("data:image/")) return inlineImage(id);
   const persistent = cache.get(id);
   if (persistent) return persistent;
   for (const rows of staged.values()) {

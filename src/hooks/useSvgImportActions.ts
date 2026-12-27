@@ -1,5 +1,6 @@
 import { useRef, type ChangeEvent } from "react";
 import { svgToVectorPath } from "@lwlabel/core/lib/svgImport";
+import { svgToNativeObjects } from "@lwlabel/core/lib/svgNative";
 import { iconStrokeDots } from "@lwlabel/core/lib/vectorRaster";
 import { useLabelStore, currentPageLabel } from "../store/labelStore";
 import { pickFileText, pickViaMenu, SVG_FILTER } from "../lib/fileDialogs";
@@ -22,15 +23,28 @@ export function useSvgImportActions() {
   const svgInputRef = useRef<HTMLInputElement>(null);
 
   const insertSvg = (text: string): void => {
+    const s = useLabelStore.getState();
+    const label = currentPageLabel(s);
+    const dpmm = label.dpmm || 8;
+    const widthDots = Math.round(10 * dpmm);
+    // Strict SVG subset (rect/line/circle/ellipse/polyline/polygon/linear path)
+    // becomes native ZPL primitives — crisp at any DPI, editable per shape.
+    // Anything with curves, transforms or unsupported tags falls through to
+    // the existing raster vector object so nothing is lost.
+    const native = svgToNativeObjects(text, widthDots);
+    if (native) {
+      const offsetX = Math.round((label.widthMm * dpmm - native.width) / 2);
+      const offsetY = Math.round((label.heightMm * dpmm - native.height) / 2);
+      for (const o of native.objects) {
+        useLabelStore.getState().addObject(o.type, { x: offsetX + o.x, y: offsetY + o.y }, o.props);
+      }
+      return;
+    }
     const d = svgToVectorPath(text);
     if (!d) {
       useLabelStore.getState().setUserError(noPathsMessage());
       return;
     }
-    const s = useLabelStore.getState();
-    const label = currentPageLabel(s);
-    const dpmm = label.dpmm || 8;
-    const widthDots = Math.round(10 * dpmm);
     s.addObject(
       "vector",
       {

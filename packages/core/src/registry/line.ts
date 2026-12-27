@@ -3,6 +3,10 @@ import type { ObjectTypeCore } from '../types/ObjectType';
 import { wrapReverse, graphicBoxAnchor, ZPL_COLORS, type ZplColor } from './zplHelpers';
 import type { LabelObjectBase } from '../types/LabelObject';
 
+export type LineStyle = 'solid' | 'dashed' | 'dotted';
+
+export const LINE_STYLES = ['solid', 'dashed', 'dotted'] as const;
+
 export interface LineProps {
   /** Angle in degrees, 0 = rightward horizontal, clockwise positive (screen coords). */
   angle: number;
@@ -10,6 +14,27 @@ export interface LineProps {
   thickness: number;
   color: ZplColor;
   reverse?: boolean;
+  /** Stroke pattern. Absent reads as solid. Dashed/dotted are emitted as a
+   *  sequence of native ^GB/^GD segments so they print on every ZPL firmware. */
+  lineStyle?: LineStyle;
+  /** Dash/dot length in dots (defaults derive from thickness). */
+  dashLength?: number;
+  /** Gap between dashes/dots in dots (defaults derive from thickness). */
+  gapLength?: number;
+}
+
+/** Dash/gap pattern for a line, or null for a solid line. */
+export function lineDashPattern(
+  p: Pick<LineProps, 'thickness' | 'lineStyle' | 'dashLength' | 'gapLength'>,
+): { dash: number; gap: number } | null {
+  const style = p.lineStyle ?? 'solid';
+  if (style === 'solid') return null;
+  const t = Math.max(1, Math.round(p.thickness));
+  const fallbackDash = style === 'dotted' ? t : Math.max(6, t * 3);
+  const fallbackGap = style === 'dotted' ? Math.max(2, t * 2) : Math.max(4, t * 2);
+  const dash = Math.max(1, Math.round(p.dashLength ?? fallbackDash));
+  const gap = Math.max(1, Math.round(p.gapLength ?? fallbackGap));
+  return { dash, gap };
 }
 
 /** Smallest angular distance between two angles in degrees, accounting
@@ -88,6 +113,9 @@ export const LINE_PROP_SPECS: PropSpecs<LineProps> = {
   thickness: { type: 'number', integer: true, ...LINE_DOTS_RANGE, scale: 'dots' },
   color: { type: 'string', values: ZPL_COLORS },
   reverse: { type: 'boolean' },
+  lineStyle: { type: 'string', values: LINE_STYLES },
+  dashLength: { type: 'number', integer: true, ...LINE_DOTS_RANGE, scale: 'dots' },
+  gapLength: { type: 'number', integer: true, ...LINE_DOTS_RANGE, scale: 'dots' },
 };
 
 export const line: ObjectTypeCore<LineProps> = {
@@ -125,14 +153,40 @@ export const line: ObjectTypeCore<LineProps> = {
 
   toZPL: (obj) => {
     const p = obj.props;
-    const t = p.thickness;
-    const box = lineAnchorBox(obj);
-    const anchor = graphicBoxAnchor(obj, box);
-    if (lineZplCmd(p.angle) === '^GB') {
-      return wrapReverse(p.reverse, `${anchor}^GB${box.width},${box.height},${t},${p.color},0^FS`);
-    }
+    const emitSolid = (seg: LabelObjectBase & { props: LineProps }): string => {
+      const bp = seg.props;
+      const box = lineAnchorBox(seg);
+      const anchor = graphicBoxAnchor(seg, box);
+      if (lineZplCmd(bp.angle) === '^GB') {
+        return wrapReverse(bp.reverse, `${anchor}^GB${box.width},${box.height},${bp.thickness},${bp.color},0^FS`);
+      }
+      const rad = (normalizedAngle(bp.angle) * Math.PI) / 180;
+      const orientation = Math.cos(rad) * Math.sin(rad) >= 0 ? 'L' : 'R';
+      return wrapReverse(bp.reverse, `${anchor}^GD${box.width},${box.height},${bp.thickness},${bp.color},${orientation}^FS`);
+    };
+    const pattern = lineDashPattern(p);
+    if (!pattern) return emitSolid(obj);
+    const step = pattern.dash + pattern.gap;
+    const count = Math.ceil(p.length / step);
+    // A pathological length/pattern pair would flood the ZPL stream; fall back
+    // to a solid stroke rather than emit thousands of fields.
+    if (count > 4000) return emitSolid(obj);
     const rad = (normalizedAngle(p.angle) * Math.PI) / 180;
-    const orientation = Math.cos(rad) * Math.sin(rad) >= 0 ? 'L' : 'R';
-    return wrapReverse(p.reverse, `${anchor}^GD${box.width},${box.height},${t},${p.color},${orientation}^FS`);
+    const cos = Math.cos(rad);
+    const sin = Math.sin(rad);
+    let out = '';
+    for (let i = 0; i < count; i++) {
+      const pos = i * step;
+      const segLen = Math.min(pattern.dash, p.length - pos);
+      if (segLen < 1) break;
+      const seg = {
+        ...obj,
+        x: Math.round(obj.x + pos * cos),
+        y: Math.round(obj.y + pos * sin),
+        props: { ...p, length: segLen },
+      } as LabelObjectBase & { props: LineProps };
+      out += emitSolid(seg);
+    }
+    return out;
   },
 };

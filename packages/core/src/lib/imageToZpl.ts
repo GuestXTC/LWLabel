@@ -37,10 +37,58 @@ export interface MonoRaster {
 
 /** How continuous-tone pixels become dots. `none` is the plain threshold;
  *  `floyd` diffuses the quantisation error (photos, gradients); `ordered` uses
- *  a 4×4 Bayer matrix (stable patterns, thin lines). */
-export type DitherMode = "none" | "floyd" | "ordered";
+ *  a 4×4 Bayer matrix (stable patterns, thin lines); `atkinson` is a lighter
+ *  error diffusion for logos and fax-like line art; `jarvis` spreads error
+ *  further for smoother photo gradients at the cost of more computation. */
+export type DitherMode = "none" | "floyd" | "ordered" | "atkinson" | "jarvis";
 
-export const DITHER_MODES = ["none", "floyd", "ordered"] as const;
+export const DITHER_MODES = ["none", "floyd", "ordered", "atkinson", "jarvis"] as const;
+
+/** How transparent source pixels are flattened before thresholding. `white`
+ *  (default) leaves the label visible (thermal: no ink); `black` turns a
+ *  transparent background into ink, e.g. a white logo cut out of a dark card. */
+export type TransparentBackground = "white" | "black";
+
+export const TRANSPARENT_BACKGROUNDS = ["white", "black"] as const;
+
+/** Tone curve applied to luminance before thresholding/dithering.
+ *  brightness: -100..100; contrast: -100..100; gamma: 0.1..5 (1 = neutral,
+ *  >1 lifts mid-tones, <1 deepens them). */
+export interface ImageTone {
+  brightness?: number;
+  contrast?: number;
+  gamma?: number;
+}
+
+export const NEUTRAL_TONE: Required<ImageTone> = { brightness: 0, contrast: 0, gamma: 1 };
+
+const clamp = (v: number, lo: number, hi: number): number => Math.min(hi, Math.max(lo, v));
+
+/** Luminance 0..255 after brightness, contrast and gamma. Kept exported so
+ *  the panel preview and tests can share the exact curve. */
+export function toneLuminance(lum: number, tone?: ImageTone): number {
+  let v = lum;
+  const brightness = clamp(num(tone?.brightness, 0), -100, 100) * 2.55;
+  if (brightness !== 0) v += brightness;
+  const contrast = clamp(num(tone?.contrast, 0), -100, 100) * 2.55;
+  if (contrast !== 0) {
+    const factor = (259 * (contrast + 255)) / (255 * (259 - contrast));
+    v = factor * (v - 128) + 128;
+  }
+  const gamma = clamp(num(tone?.gamma, 1), 0.1, 5);
+  if (gamma !== 1) {
+    v = 255 * Math.pow(clamp(v, 0, 255) / 255, 1 / gamma);
+  }
+  return clamp(v, 0, 255);
+}
+
+export function isNeutralTone(tone?: ImageTone): boolean {
+  return (
+    clamp(num(tone?.brightness, 0), -100, 100) === 0 &&
+    clamp(num(tone?.contrast, 0), -100, 100) === 0 &&
+    clamp(num(tone?.gamma, 1), 0.1, 5) === 1
+  );
+}
 
 /** Source rectangle kept when rasterizing, normalised 0..1 of the natural
  *  size. `w`/`h` must stay above a sliver so a drag can't collapse the image. */
@@ -80,22 +128,66 @@ const BAYER4 = [
   [15, 7, 13, 5],
 ] as const;
 
-/** BT.601 luminance over the RGBA pixels (paddedWidth stride). */
+/** BT.601 luminance over the RGBA pixels (paddedWidth stride), optionally
+ *  shaped by the tone curve. */
 function luminanceOf(
   pixels: Uint8ClampedArray,
   paddedWidth: number,
   heightDots: number,
-): Float32Array {
-  const out = new Float32Array(paddedWidth * heightDots);
-  for (let i = 0; i < out.length; i++) {
+  tone?: ImageTone,
+): Float64Array {
+  const count = paddedWidth * heightDots;
+  const out = new Float64Array(count);
+  const neutral = isNeutralTone(tone);
+  for (let i = 0; i < count; i++) {
     const idx = i * 4;
-    out[i] =
+    const raw =
       0.299 * (pixels[idx] ?? 255) +
       0.587 * (pixels[idx + 1] ?? 255) +
       0.114 * (pixels[idx + 2] ?? 255);
+    out[i] = neutral ? raw : toneLuminance(raw, tone);
   }
   return out;
 }
+
+/** Error diffusion with an explicit kernel: [dx, dy, weightNumerator] over
+ *  `divisor`. Errors beyond the raster edges are dropped. */
+type DiffusionTap = readonly [number, number, number];
+
+function diffuseError(
+  lum: Float64Array,
+  on: Uint8Array,
+  paddedWidth: number,
+  heightDots: number,
+  threshold: number,
+  taps: readonly DiffusionTap[],
+  divisor: number,
+): void {
+  for (let y = 0; y < heightDots; y++) {
+    for (let x = 0; x < paddedWidth; x++) {
+      const i = y * paddedWidth + x;
+      const old = lum[i] ?? 255;
+      const black = old < threshold;
+      if (black) on[i] = 1;
+      const err = old - (black ? 0 : 255);
+      if (err === 0) continue;
+      for (const [dx, dy, w] of taps) {
+        const nx = x + dx;
+        const ny = y + dy;
+        if (nx < 0 || nx >= paddedWidth || ny >= heightDots) continue;
+        lum[ny * paddedWidth + nx] = (lum[ny * paddedWidth + nx] ?? 0) + (err * w) / divisor;
+      }
+    }
+  }
+}
+
+const FLOYD_TAPS: readonly DiffusionTap[] = [[1, 0, 7], [-1, 1, 3], [0, 1, 5], [1, 1, 1]];
+const ATKINSON_TAPS: readonly DiffusionTap[] = [[1, 0, 1], [2, 0, 1], [-1, 1, 1], [0, 1, 1], [1, 1, 1], [0, 2, 1]];
+const JARVIS_TAPS: readonly DiffusionTap[] = [
+  [1, 0, 7], [2, 0, 5],
+  [-1, 1, 3], [0, 1, 5], [1, 1, 7], [2, 1, 5],
+  [-2, 2, 1], [-1, 2, 3], [0, 2, 5], [1, 2, 3], [2, 2, 1],
+];
 
 /** Packs a 0/1 dot map into rows, MSB-first within each byte. */
 function packBits(
@@ -127,22 +219,18 @@ export function packMonoBits(
   heightDots: number,
   threshold: number,
   dither: DitherMode = "none",
+  tone?: ImageTone,
 ): Uint8Array {
   const count = paddedWidth * heightDots;
   const on = new Uint8Array(count);
+  const lum = luminanceOf(pixels, paddedWidth, heightDots, tone);
   if (dither === "none") {
     for (let i = 0; i < count; i++) {
-      const idx = i * 4;
-      const lum =
-        0.299 * (pixels[idx] ?? 255) +
-        0.587 * (pixels[idx + 1] ?? 255) +
-        0.114 * (pixels[idx + 2] ?? 255);
-      if (lum < threshold) on[i] = 1;
+      if ((lum[i] ?? 255) < threshold) on[i] = 1;
     }
     return packBits(on, paddedWidth, heightDots);
   }
 
-  const lum = luminanceOf(pixels, paddedWidth, heightDots);
   if (dither === "ordered") {
     // Shift each pixel by −48..+48 before the fixed threshold: the classic
     // 4×4 Bayer pattern, at a strength that keeps text-like art legible.
@@ -156,22 +244,12 @@ export function packMonoBits(
     return packBits(on, paddedWidth, heightDots);
   }
 
-  // Floyd–Steinberg, left-to-right. Errors beyond the edges are dropped.
-  for (let y = 0; y < heightDots; y++) {
-    for (let x = 0; x < paddedWidth; x++) {
-      const i = y * paddedWidth + x;
-      const old = lum[i] ?? 255;
-      const black = old < threshold;
-      if (black) on[i] = 1;
-      const err = old - (black ? 0 : 255);
-      if (x + 1 < paddedWidth) lum[i + 1] = (lum[i + 1] ?? 0) + (err * 7) / 16;
-      if (y + 1 < heightDots) {
-        const down = i + paddedWidth;
-        if (x > 0) lum[down - 1] = (lum[down - 1] ?? 0) + (err * 3) / 16;
-        lum[down] = (lum[down] ?? 0) + (err * 5) / 16;
-        if (x + 1 < paddedWidth) lum[down + 1] = (lum[down + 1] ?? 0) + err / 16;
-      }
-    }
+  if (dither === "atkinson") {
+    diffuseError(lum, on, paddedWidth, heightDots, threshold, ATKINSON_TAPS, 8);
+  } else if (dither === "jarvis") {
+    diffuseError(lum, on, paddedWidth, heightDots, threshold, JARVIS_TAPS, 48);
+  } else {
+    diffuseError(lum, on, paddedWidth, heightDots, threshold, FLOYD_TAPS, 16);
   }
   return packBits(on, paddedWidth, heightDots);
 }
@@ -221,6 +299,8 @@ export function rasterizeMono(
   rotation: ZplRotation = 'N',
   dither: DitherMode = 'none',
   crop?: ImageCrop,
+  tone?: ImageTone,
+  transparentAs: TransparentBackground = 'white',
 ): MonoRaster | null {
   // widthDots<=0 (a degenerate ^GF import with bytesPerRow 0) would leave a 0
   // canvas dimension, and getImageData throws IndexSizeError on it; fail safe
@@ -246,9 +326,9 @@ export function rasterizeMono(
   const ctx = canvas.getContext("2d");
   if (!ctx) return null;
 
-  // White background (ZPL: 0 = white); also flattens alpha the way the
-  // printer sees it.
-  ctx.fillStyle = "#ffffff";
+  // Flatten alpha: white leaves no ink (label shows through); black turns a
+  // transparent cut-out into solid ink (white logo on a transparent card).
+  ctx.fillStyle = transparentAs === 'black' ? '#000000' : '#ffffff';
   ctx.fillRect(0, 0, paddedWidth, outH);
   ctx.save();
   switch (rotation) {
@@ -261,7 +341,7 @@ export function rasterizeMono(
 
   const pixels = ctx.getImageData(0, 0, paddedWidth, outH).data;
   return {
-    bytes: packMonoBits(pixels, paddedWidth, outH, threshold, dither),
+    bytes: packMonoBits(pixels, paddedWidth, outH, threshold, dither, tone),
     bytesPerRow,
     paddedWidth,
     widthDots: outW,
@@ -277,8 +357,10 @@ export function monoPreviewCanvas(
   threshold: number,
   dither: DitherMode = 'none',
   crop?: ImageCrop,
+  tone?: ImageTone,
+  transparentAs: TransparentBackground = 'white',
 ): HTMLCanvasElement | null {
-  const raster = rasterizeMono(img, widthDots, threshold, 'N', dither, crop);
+  const raster = rasterizeMono(img, widthDots, threshold, 'N', dither, crop, tone, transparentAs);
   return raster ? rasterPreviewCanvas(raster) : null;
 }
 
@@ -313,6 +395,8 @@ export async function imageToGFA(
   rotation: ZplRotation = 'N',
   dither: DitherMode = 'none',
   crop?: ImageCrop,
+  tone?: ImageTone,
+  transparentAs: TransparentBackground = 'white',
 ): Promise<GfaResult> {
   return gfaFromImage(
     await loadImage(dataUrl, 'Failed to load image for GFA conversion'),
@@ -321,6 +405,8 @@ export async function imageToGFA(
     rotation,
     dither,
     crop,
+    tone,
+    transparentAs,
   );
 }
 
@@ -334,8 +420,10 @@ export function gfaFromImage(
   rotation: ZplRotation = 'N',
   dither: DitherMode = 'none',
   crop?: ImageCrop,
+  tone?: ImageTone,
+  transparentAs: TransparentBackground = 'white',
 ): GfaResult {
-  const raster = rasterizeMono(img, widthDots, threshold, rotation, dither, crop);
+  const raster = rasterizeMono(img, widthDots, threshold, rotation, dither, crop, tone, transparentAs);
   if (!raster) throw new Error("Could not rasterize image");
   return {
     zpl: gfaFromRaster(raster),

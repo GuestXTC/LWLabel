@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { lineThicknessMax } from "@lwlabel/core/registry/line";
+import { lineDashPattern, lineThicknessMax } from "@lwlabel/core/registry/line";
 import { useNodeDraggable } from "./hooks/useNodeDraggable";
 import { Group, Line as KLine, Rect } from "react-konva";
 import type Konva from "konva";
@@ -151,6 +151,14 @@ export function LineObject({
   const halfStrokePx = lineStrokeWidth / 2;
   const visualShiftX = isVertical ? halfStrokePx : 0;
   const visualShiftY = isHorizontal ? halfStrokePx : 0;
+  // Dashed/dotted lines preview the same dash/gap dots the emitter splits into
+  // native segments; a diagonal stroke uses a dashed KLine instead of the
+  // filled ^GD parallelogram, since dash patterns only apply to strokes.
+  const dashPattern = lineDashPattern(p);
+  const dashPx = dashPattern
+    ? [Math.max(1, dotsToPx(dashPattern.dash, scale, dpmm)), Math.max(1, dotsToPx(dashPattern.gap, scale, dpmm))]
+    : undefined;
+  const dashed = dashPx !== undefined;
 
   // Shift = explicit 45-step lock; else Figma-style auto-snap (+-5deg).
   const resolveMode = (shift: boolean): ConstrainMode =>
@@ -369,6 +377,8 @@ export function LineObject({
             strokeWidth={lineStrokeWidth}
             strokeScaleEnabled={false}
             lineCap="butt"
+            dash={dashPx}
+            dashEnabled={dashed}
             listening={false}
             globalCompositeOperation={isReverse ? "difference" : "source-over"}
           />
@@ -385,14 +395,28 @@ export function LineObject({
         </>
       ) : (
         <>
-          {/* ^GD: filled parallelogram (not stroke) matches Labelary geometry. */}
-          <KLine
-            points={diagPoints}
-            closed
-            fill={strokeColor}
-            listening={false}
-            globalCompositeOperation={isReverse ? "difference" : "source-over"}
-          />
+          {/* ^GD: filled parallelogram (not stroke) matches Labelary geometry;
+              a dashed/dotted diagonal is previewed as a dashed stroke. */}
+          {dashed ? (
+            <KLine
+              points={[dispX1, dispY1, dispX2, dispY2]}
+              stroke={strokeColor}
+              strokeWidth={lineStrokeWidth}
+              strokeScaleEnabled={false}
+              lineCap="butt"
+              dash={dashPx}
+              listening={false}
+              globalCompositeOperation={isReverse ? "difference" : "source-over"}
+            />
+          ) : (
+            <KLine
+              points={diagPoints}
+              closed
+              fill={strokeColor}
+              listening={false}
+              globalCompositeOperation={isReverse ? "difference" : "source-over"}
+            />
+          )}
           {isSelected && (
             <KLine
               name={CAPTURE_CHROME}
