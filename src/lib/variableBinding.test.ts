@@ -18,7 +18,7 @@ import type { AcrossLabel } from '@lwlabel/core/lib/labelsAcross';
 
 /** A single-label page unless the test asks for a row of separate labels. */
 const pageLabel = (over: Partial<AcrossLabel['labelsAcross']> = {}, count = 1): AcrossLabel =>
-  ({ widthMm: 100, dpmm: 8, labelsAcross: count > 1 ? { count, gapMm: 2, ...over } : undefined } as unknown as AcrossLabel);
+  ({ widthMm: 100, heightMm: 30, dpmm: 8, labelsAcross: count > 1 ? { count, gapMm: 2, ...over } : undefined } as unknown as AcrossLabel);
 
 const variable = (over: Partial<Variable> = {}): Variable => ({
   id: 'v1',

@@ -1,4 +1,7 @@
 import { generateBatchZpl, generateMultiPageZPL } from "@lwlabel/core/lib/zplGenerator";
+import { pagesForRow } from "@lwlabel/core/lib/pageConditions";
+import { pageLabelConfig, type Page } from "@lwlabel/core/types/Group";
+import type { ActiveRow } from "@lwlabel/core/lib/variableBinding";
 import { zplForExport } from "@lwlabel/core/lib/zplLabelMeta";
 import { recallOnlyPath } from "@lwlabel/core/lib/storedFormat";
 import { printCopiesOf, withPrintCopies } from "./printCopies";
@@ -26,12 +29,16 @@ export function serialFieldsForSend(s: LabelState): ReturnType<typeof serialFiel
   return serialFieldsOfObjects(objects);
 }
 
+/** Whether any page is a conditional template page. */
+const hasConditionalPages = (pages: readonly Page[]): boolean => pages.some((page) => page.printCondition !== undefined);
+
 function applySerialJob(s: LabelState, raw: string, sampleRows?: number): { zpl: string; expanded: boolean } {
   const fields = serialFieldsForSend(s);
   const batch = selectBatchInputs(s);
   // Multi-page documents carry per-page serial fields; software expansion is
   // defined for single-label/batch jobs only and falls back to firmware here.
-  if (!hasSerialSchedule(fields) || (!batch && s.pages.length > 1)) {
+  // A conditional multi-page batch switches pages per record, so firmware owns its serials too.
+  if (!hasSerialSchedule(fields) || (!batch && s.pages.length > 1) || (batch && s.pages.length > 1 && hasConditionalPages(s.pages))) {
     return { zpl: raw, expanded: false };
   }
   const totalRows = batch?.dataset.rows.length ?? 1;
@@ -76,6 +83,26 @@ export function sendZpl(s: LabelState, sampleRows?: number): string {
             batch.mapping,
             variables,
             new Date(),
+          ),
+        );
+      }
+    }
+    raw = frames.join('\n');
+  } else if (hasConditionalPages(s.pages) && s.pages.length > 1) {
+    // Conditional template pages: each record prints the pages whose condition holds for it.
+    const data = sampleRows === undefined ? batch.dataset : { ...batch.dataset, rows: batch.dataset.rows.slice(0, sampleRows) };
+    const frames: string[] = [];
+    for (const row of data.rows) {
+      const active: ActiveRow = { headers: data.headers, records: [row], mapping: batch.mapping };
+      for (const { page } of pagesForRow(s.pages, variables, active)) {
+        frames.push(
+          generateBatchZpl(
+            pageLabelConfig(s.label, page),
+            page.objects,
+            variables,
+            { ...data, rows: [row] },
+            batch.mapping,
+            variables,
           ),
         );
       }

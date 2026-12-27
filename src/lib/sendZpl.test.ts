@@ -67,4 +67,23 @@ describe("sendZpl", () => {
     expect(sendZpl(s, 1).match(/\^XFR:LBL\.ZPL/g)).toHaveLength(1);
     expect(exportPrinterImpact(sendZpl(s, 1))).toEqual(exportPrinterImpact(sendZpl(s)));
   });
+
+  it("switches conditional template pages per dataset record", () => {
+    const conditioned: Page[] = [
+      { objects: [{ id: "t1", type: "text", x: 10, y: 10, rotation: 0, props: { content: "PAGE1 [sku]", fontHeight: 30 } } as never] },
+      {
+        objects: [{ id: "t2", type: "text", x: 10, y: 10, rotation: 0, props: { content: "PAGE2 [sku]", fontHeight: 30 } } as never],
+        printCondition: { match: "all", rules: [{ id: "r1", variableId: "v1", op: "equals", value: "A1" }] },
+      },
+    ];
+    useLabelStore.setState({
+      pages: conditioned,
+      dataset,
+      columnMapping: { bindings: { v1: "sku" }, headerSnapshot: ["sku"] },
+    });
+    const zpl = sendZpl(useLabelStore.getState());
+    expect(zpl.match(/PAGE1/g) ?? []).toHaveLength(3);
+    expect(zpl.match(/PAGE2/g) ?? []).toHaveLength(1);
+    expect(zpl.match(/\^XFR:LBL\.ZPL/g) ?? []).toHaveLength(4);
+  });
 });

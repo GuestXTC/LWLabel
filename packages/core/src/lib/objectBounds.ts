@@ -29,7 +29,7 @@ import { blockBoundsDots, blockLineWidthDots, EMPTY_TEXT_PLACEHOLDER_GLYPHS, isB
 import { effectiveFontHeightDots } from "./labelGeometry/deviceFonts";
 import { resolveDefaultSizeDots } from "./resolveDefaultSize";
 import { mmToDots } from "./coordinates";
-import { acrossLayoutDots } from "./labelsAcross";
+import { sheetLayoutDots } from "./labelsAcross";
 import { QR_FT_MODULE_OFFSET } from "./bwipConstants";
 import { qrByHeight } from "./qrBy";
 import { expandTextSources, type TextSources } from "./textSource";
@@ -526,11 +526,13 @@ export function printableRectDots(label: PageLabel): BoundingBoxDots {
   };
 }
 
-/** The rects objects are laid out in: every label of a row across the liner, else the printable area alone. */
+/** The rects objects are laid out in: every label cell of the sheet, else the printable area alone. */
 export function labelRectsDots(label: PageLabel): BoundingBoxDots[] {
   const liner = printableRectDots(label);
-  const labels = acrossLayoutDots(label)?.labelsDots;
-  return labels ? labels.map((l) => ({ ...liner, x: liner.x + l.x, width: l.width })) : [liner];
+  const cells = sheetLayoutDots(label)?.cellsDots;
+  return cells
+    ? cells.map((c) => ({ x: liner.x + c.x, y: liner.y + c.y, width: c.width, height: c.height }))
+    : [liner];
 }
 
 /** The area two boxes share, null where they share no dot. */
@@ -544,9 +546,18 @@ export function boxIntersection(a: BoundingBoxDots, b: BoundingBoxDots): Boundin
 
 /** The one of them a box belongs to: the label its centre lies on, else the nearest. */
 export function ownLabelRectDots(label: PageLabel, box: BoundingBoxDots): BoundingBoxDots {
-  const centre = box.x + box.width / 2;
-  const off = (r: BoundingBoxDots) => Math.max(r.x - centre, centre - (r.x + r.width), 0);
-  return labelRectsDots(label).reduce((own, r) => (off(r) < off(own) ? r : own));
+  const cx = box.x + box.width / 2;
+  const cy = box.y + box.height / 2;
+  const off = (r: BoundingBoxDots) => {
+    const dx = Math.max(r.x - cx, 0, cx - (r.x + r.width));
+    const dy = Math.max(r.y - cy, 0, cy - (r.y + r.height));
+    return dx * dx + dy * dy;
+  };
+  let best = labelRectsDots(label)[0];
+  for (const r of labelRectsDots(label)) {
+    if (!best || off(r) < off(best)) best = r;
+  }
+  return best as BoundingBoxDots;
 }
 
 /** Half-dot tolerance for the off-label edge checks so an object resting exactly
@@ -555,16 +566,28 @@ const EDGE_EPS = 0.5;
 
 export type OffLabel = "clipped" | "outside";
 
-/** Where a box on the liner misses the labels of a row. Over a label edge it is clipped,
- *  in a gap it is outside. Null inside one label and without a row. */
+/** Where a box on the sheet misses the label cells. Over a label edge it is clipped,
+ *  in a gap or margin it is outside. Null inside one label and without a grid. */
 function offRowLabels(box: BoundingBoxDots, label: PageLabel): OffLabel | null {
   const labels = labelRectsDots(label);
   if (labels.length < 2) return null;
   const right = box.x + box.width;
-  const touched = labels.filter((l) => right > l.x + EDGE_EPS && box.x < l.x + l.width - EDGE_EPS);
+  const bottom = box.y + box.height;
+  const touched = labels.filter(
+    (l) =>
+      right > l.x + EDGE_EPS &&
+      box.x < l.x + l.width - EDGE_EPS &&
+      bottom > l.y + EDGE_EPS &&
+      box.y < l.y + l.height - EDGE_EPS,
+  );
   const [only] = touched;
   if (!only) return "outside";
-  const inside = touched.length === 1 && box.x >= only.x - EDGE_EPS && right <= only.x + only.width + EDGE_EPS;
+  const inside =
+    touched.length === 1 &&
+    box.x >= only.x - EDGE_EPS &&
+    right <= only.x + only.width + EDGE_EPS &&
+    box.y >= only.y - EDGE_EPS &&
+    bottom <= only.y + only.height + EDGE_EPS;
   return inside ? null : "clipped";
 }
 

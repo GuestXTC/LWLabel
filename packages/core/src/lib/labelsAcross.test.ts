@@ -1,5 +1,20 @@
 import { describe, it, expect } from "vitest";
-import { acrossGapForWidthMm, acrossLayoutDots, acrossWidthMm, labelsAcrossWithCount, labelsReached, printSpan, printSpanText, printStarts, printsOf, recordsPerPrint } from "./labelsAcross";
+import {
+  acrossGapForWidthMm,
+  acrossHeightMm,
+  acrossLayoutDots,
+  acrossRowGapForHeightMm,
+  acrossWidthMm,
+  labelsAcrossWithCount,
+  labelsAcrossWithRows,
+  labelsReached,
+  printSpan,
+  printSpanText,
+  printStarts,
+  printsOf,
+  recordsPerPrint,
+  sheetLayoutDots,
+} from "./labelsAcross";
 import { designAsPageLabel, type LabelConfig } from "../types/LabelConfig";
 import { labelRectsDots, offLabelPlacement, ownLabelRectDots } from "./objectBounds";
 
@@ -188,5 +203,104 @@ describe("the records of a print", () => {
     expect(labelsReached(separate, { records: ["c"] })).toBe(1);
     expect(labelsReached(separate, { records: ["a", "b"] })).toBeUndefined();
     expect(labelsReached(separate, null)).toBeUndefined();
+  });
+});
+
+describe("a sheet grid of rows and columns", () => {
+  // 64 x 48 mm sheet, 4 mm margins, 8 mm gaps, two columns and two rows: 24 x 16 mm labels.
+  const grid = (over: Partial<LabelConfig> = {}, acrossOver: Partial<NonNullable<LabelConfig["labelsAcross"]>> = {}) =>
+    liner(
+      {
+        count: 2,
+        gapMm: 8,
+        rows: 2,
+        rowGapMm: 8,
+        marginTopMm: 4,
+        marginBottomMm: 4,
+        marginLeftMm: 4,
+        marginRightMm: 4,
+        ...acrossOver,
+      },
+      { widthMm: 64, heightMm: 48, ...over },
+    );
+
+  it("derives each label's width and height from margins and gaps", () => {
+    const sheet = grid();
+    expect(acrossWidthMm(sheet)).toBe(24);
+    expect(acrossHeightMm(sheet)).toBe(16);
+    expect(acrossGapForWidthMm(sheet, 24)).toBe(8);
+    expect(acrossRowGapForHeightMm(sheet, 16)).toBe(8);
+  });
+
+  it("lays the cells out row-major with margins, column gaps and row gaps", () => {
+    expect(sheetLayoutDots(grid())?.cellsDots).toEqual([
+      { x: 32, y: 32, width: 192, height: 128 },
+      { x: 288, y: 32, width: 192, height: 128 },
+      { x: 32, y: 224, width: 192, height: 128 },
+      { x: 288, y: 224, width: 192, height: 128 },
+    ]);
+  });
+
+  it("orders a column-major grid down each column first", () => {
+    expect(sheetLayoutDots(grid({}, { order: "column" }))?.cellsDots.map((c) => [c.x, c.y])).toEqual([
+      [32, 32],
+      [32, 224],
+      [288, 32],
+      [288, 224],
+    ]);
+  });
+
+  it("derives a single label's height on a rows-only grid and keeps a margin-inset cell", () => {
+    const rowsOnly = liner({ count: 1, gapMm: 2, rows: 3, rowGapMm: 2, marginTopMm: 3, marginBottomMm: 3 }, { widthMm: 50, heightMm: 60 });
+    expect(acrossWidthMm(rowsOnly)).toBe(50);
+    expect(acrossHeightMm(rowsOnly)).toBeCloseTo(50 / 3);
+    expect(sheetLayoutDots(rowsOnly)?.cellsDots.map((c) => c.y)).toEqual([24, 173, 323]);
+  });
+
+  it("is null when the rows do not fit or need more than one dot", () => {
+    expect(acrossHeightMm(grid({}, { rows: 6, rowGapMm: 8 }))).toBeNull();
+    // 40 mm for 20 rows and 19 gaps of 2 mm leaves 0.1 mm a label, under one dot.
+    expect(acrossHeightMm(grid({}, { rows: 20, rowGapMm: 2 }))).toBeNull();
+    expect(sheetLayoutDots(grid({}, { rows: 20, rowGapMm: 2 }))).toBeNull();
+    // 6 x 20 cells would pass the ^FN range of separate labels.
+    const tooMany = liner({ count: 6, gapMm: 2, rows: 20, rowGapMm: 2 }, { widthMm: 180, heightMm: 297 });
+    expect(sheetLayoutDots(tooMany)).toBeNull();
+    expect(acrossHeightMm(liner({ count: 2, gapMm: 2 }))).toBe(30);
+    expect(acrossHeightMm(liner({ count: 2, gapMm: 2 }, { heightMm: 20 }))).toBe(20);
+    expect(sheetLayoutDots(liner())).toBeNull();
+  });
+
+  it("seeds a row gap when rows are turned on and keeps the count", () => {
+    expect(labelsAcrossWithRows({ count: 3, gapMm: 4 }, 2)).toEqual({ count: 3, gapMm: 4, rows: 2, rowGapMm: 4 });
+    expect(labelsAcrossWithRows(undefined, 2)).toEqual({ count: 1, gapMm: 2, rows: 2, rowGapMm: 2 });
+  });
+
+  it("splits label rectangles on both axes and flags objects in gaps or margins", () => {
+    const sheet = grid();
+    expect(labelRectsDots(sheet).map((r) => [r.x, r.y, r.width, r.height])).toEqual([
+      [32, 32, 192, 128],
+      [288, 32, 192, 128],
+      [32, 224, 192, 128],
+      [288, 224, 192, 128],
+    ]);
+    // Inside the second-column first-row label.
+    expect(offLabelPlacement({ x: 300, y: 50 }, { x: 300, y: 50, width: 40, height: 20 }, sheet)).toBeNull();
+    // In the horizontal gap between columns.
+    expect(offLabelPlacement({ x: 230, y: 50 }, { x: 230, y: 50, width: 10, height: 20 }, sheet)).toBe("outside");
+    // In the vertical gap between rows.
+    expect(offLabelPlacement({ x: 60, y: 165 }, { x: 60, y: 165, width: 40, height: 20 }, sheet)).toBe("outside");
+    // In the top margin.
+    expect(offLabelPlacement({ x: 60, y: 4 }, { x: 60, y: 4, width: 40, height: 20 }, sheet)).toBe("outside");
+    // Running across the row gap into the cell below.
+    expect(offLabelPlacement({ x: 60, y: 150 }, { x: 60, y: 150, width: 40, height: 60 }, sheet)).toBe("clipped");
+  });
+
+  it("owns the nearest cell on either axis and reads every cell as its own record", () => {
+    const sheet = grid({}, { separate: true });
+    expect(ownLabelRectDots(sheet, { x: 300, y: 200, width: 10, height: 10 }).y).toBe(224);
+    expect(ownLabelRectDots(sheet, { x: 300, y: 200, width: 10, height: 10 }).x).toBe(288);
+    expect(recordsPerPrint(sheet)).toBe(4);
+    expect(recordsPerPrint(grid())).toBe(1);
+    expect(sheetLayoutDots(sheet)?.cellsDots).toHaveLength(4);
   });
 });

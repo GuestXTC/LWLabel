@@ -33,6 +33,7 @@ import { expandTextSourcesInObjects, textSourcesOf, type TextSources } from './t
 import { makeExportValueOf, normalizeExportRow, withExpressionDefaults } from './textSourceExport';
 import { exportableLeaves, isGroup, pageLabelConfig, withoutStoredFormat, type LabelObject, type LeafObject, type Page } from '../types/Group';
 import { applyPrintConditions } from './printCondition';
+import { pagePrintsFor } from './pageConditions';
 import { printedPage, printedRow, type PrintedRow, type RepeatCtx } from './repeatCopies';
 import { labelsReached, printsOf, recordsPerPrint, variablesOnRow } from './labelsAcross';
 import { repeatCopySource } from './repeatCopyId';
@@ -268,9 +269,11 @@ export function generateMultiPageZplWithMap(
   // Before any walk, so replay, upload ledger and regeneration share one object list.
   // One export instant, so every page's normalization, defaults and clock agree.
   const now = new Date();
-  const printed = designPages.map((p) => {
+  const printed = designPages.flatMap((p, pageIndex) => {
+    // A conditional template page is skipped unless its condition holds for the print's values.
+    if (!pagePrintsFor(p, variables)) return [];
     const { page, row } = printedPage(p, label, variables, now);
-    return { page, row: askedWhereEmitted(pageLabelConfig(label, p), row, now) };
+    return [{ page, row: askedWhereEmitted(pageLabelConfig(label, p), row, now), pageIndex }];
   });
   const pages = printed.map((p) => p.page);
   let out = '';
@@ -284,7 +287,7 @@ export function generateMultiPageZplWithMap(
   let wireUnknown = false;
   const ledger = uploadLedger(pages);
   const shippedFonts = new Set<string>();
-  printed.forEach(({ page: p, row }, pageIndex) => {
+  printed.forEach(({ page: p, row, pageIndex }) => {
     const pageLabel = pageLabelConfig(label, p);
     const carried = new Set((p.overlay?.segments ?? []).flatMap((seg) => (seg.kind === 'upload' ? [seg.key] : [])));
     const policy = ledger.policyFor(carried);

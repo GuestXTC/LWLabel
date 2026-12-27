@@ -12,6 +12,7 @@ const full: Page = {
   storedFormatDelivery: "setup",
   hostCommands: ["~HS"],
   overlay: buildBlockOverlay("^XA^XZ", [], { regenSafe: true }),
+  printCondition: { match: "all", rules: [{ id: "r1", variableId: "v1", op: "notEmpty", value: "" }] },
 };
 
 describe("Page keys", () => {
@@ -38,5 +39,7 @@ describe("Page keys", () => {
     expect(copy.storedFormatPath).toBeUndefined();
     expect(copy.storedFormatDelivery).toBeUndefined();
     expect(copy.overlay).toBeUndefined();
+    expect(copy.printCondition).toEqual(full.printCondition);
+    expect(copy.printCondition).not.toBe(full.printCondition);
   });
 });

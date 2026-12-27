@@ -50,19 +50,53 @@ function lastIndexWhere<T>(items: readonly T[], holds: (item: T) => boolean): nu
   return -1;
 }
 
-/** The index of the label a leaf counts from, the one its emitted origin lies on.
- *  An origin outside the printed box counts as the nearest edge of that box.
- *  On a label's edge or in a gap the label is the one the box lies towards. */
-function homeIndex(leaf: LeafObject, labels: readonly BoundingBoxDots[], ctx: MeasureCtx): number {
-  const box = printedBox(leaf, ctx);
-  const pin = Math.min(Math.max(emittedAnchorDots(leaf, ctx).x, box.x), box.x + box.width);
-  const liesLeft = box.x + box.width / 2 < pin;
-  if (liesLeft) {
-    const reached = lastIndexWhere(labels, (r) => r.x < pin);
+interface AxisRange {
+  start: number;
+  end: number;
+}
+
+/** The axis range a leaf counts from: the one its pin lies on, or the one the box runs over. */
+function axisHomeIndex(ranges: readonly AxisRange[], pin: number, boxStart: number, boxSize: number): number {
+  const liesBefore = boxStart + boxSize / 2 < pin;
+  if (liesBefore) {
+    const reached = lastIndexWhere(ranges, (r) => r.start < pin);
     return reached === -1 ? 0 : reached;
   }
-  const reached = labels.findIndex((r) => pin < r.x + r.width);
-  return reached === -1 ? labels.length - 1 : reached;
+  const reached = ranges.findIndex((r) => pin < r.end);
+  return reached === -1 ? ranges.length - 1 : reached;
+}
+
+/** The index of the label cell a leaf counts from, the one its emitted origin lies on.
+ *  An origin outside the printed box counts as the nearest edge of that box.
+ *  On a cell's edge or in a gap the cell is the one the box lies towards. */
+function homeIndex(leaf: LeafObject, labels: readonly BoundingBoxDots[], ctx: MeasureCtx): number {
+  const box = printedBox(leaf, ctx);
+  const anchor = emittedAnchorDots(leaf, ctx);
+  const pinX = Math.min(Math.max(anchor.x, box.x), box.x + box.width);
+  const pinY = Math.min(Math.max(anchor.y, box.y), box.y + box.height);
+  const uniqueRanges = (segment: (r: BoundingBoxDots) => AxisRange): AxisRange[] => {
+    const seen = new Map<string, AxisRange>();
+    for (const r of labels) {
+      const range = segment(r);
+      seen.set(`${range.start}:${range.end}`, range);
+    }
+    return [...seen.values()].sort((a, b) => a.start - b.start || a.end - b.end);
+  };
+  const xs = uniqueRanges((r) => ({ start: r.x, end: r.x + r.width }));
+  const ys = uniqueRanges((r) => ({ start: r.y, end: r.y + r.height }));
+  const targetX = xs[axisHomeIndex(xs, pinX, box.x, box.width)];
+  const targetY = ys[axisHomeIndex(ys, pinY, box.y, box.height)];
+  if (targetX && targetY) {
+    const found = labels.findIndex(
+      (r) =>
+        r.x === targetX.start &&
+        r.x + r.width === targetX.end &&
+        r.y === targetY.start &&
+        r.y + r.height === targetY.end,
+    );
+    if (found !== -1) return found;
+  }
+  return 0;
 }
 
 /** The index of the label a leaf prints on. */
@@ -107,7 +141,7 @@ function leafOnRow(leaf: LeafObject, ctx: MeasureCtx, forLabel: ForLabel, reache
   const printed = labelsPrinted(labels, reaches);
   const copies = labels.flatMap((r, k) => {
     if (k === home || !reaches(k)) return [];
-    return [withoutRepeat(cloneTree(forLabel(leaf, k, printed, ctx), r.x - own.x, 0, (o) => repeatCopyId(o.id, k)))];
+    return [withoutRepeat(cloneTree(forLabel(leaf, k, printed, ctx), r.x - own.x, r.y - own.y, (o) => repeatCopyId(o.id, k)))];
   });
   return reaches(home) ? [forLabel(leaf, home, printed, ctx), ...copies] : copies;
 }
