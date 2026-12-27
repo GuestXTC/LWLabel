@@ -25,8 +25,10 @@ import {
 } from "../lib/systemFontPick";
 import type { SystemFont } from "../lib/systemFonts";
 import { fieldGridCols, fieldGridCell } from "../components/ui/formStyles";
-import { type TextProps } from "@lwlabel/core/registry/text";
+import type { TextProps } from "@lwlabel/core/registry/text";
 import { objectEditorStrings } from "../locales/objectEditorStrings";
+import { SymbolPalette } from "../components/Properties/SymbolPalette";
+import { invisibleCharCount, stripInvisibleChars } from "@lwlabel/core/lib/invisibleChars";
 
 export const textPanel: ObjectTypeUi<TextProps> = {
   PropertiesPanel: ({ obj, onChange }) => {
@@ -74,7 +76,30 @@ export const textPanel: ObjectTypeUi<TextProps> = {
     return (
       <>
         <StaticSectionCard title={t.registry.text.content} cmd="^FD">
-          {isSerial ? <SerialParts obj={obj} onChange={onChange} /> : <ContentEditorButton obj={obj} />}
+          {isSerial ? (
+            <SerialParts obj={obj} onChange={onChange} />
+          ) : (
+            <div className="flex flex-col gap-1.5">
+              <ContentEditorButton obj={obj} />
+              <SymbolPalette
+                onInsert={(symbol) => onChange({ content: `${p.content ?? ""}${symbol}` })}
+              />
+              {invisibleCharCount(p.content ?? "") > 0 && (
+                <div className="flex flex-wrap items-center gap-1.5 rounded border border-warning/50 bg-warning/10 px-2 py-1 text-[10px] text-warning">
+                  <span>
+                    {objLbl.invisibleFound.replace("{n}", String(invisibleCharCount(p.content ?? "")))}
+                  </span>
+                  <button
+                    type="button"
+                    className="rounded border border-warning/60 px-1.5 py-0.5 hover:bg-warning/15"
+                    onClick={() => onChange({ content: stripInvisibleChars(p.content ?? "") })}
+                  >
+                    {objLbl.removeInvisible}
+                  </button>
+                </div>
+              )}
+            </div>
+          )}
         </StaticSectionCard>
 
         <SectionCard id="text-typography" title={t.properties.typographySection}>

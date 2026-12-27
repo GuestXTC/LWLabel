@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react';
 import { clampMin } from '@lwlabel/core/lib/inputParse';
+import { isPlainNumberText, parseNumericExpression } from '@lwlabel/core/lib/numericExpression';
 import { inputCls } from './styles';
 import { FieldLabel } from './ZplCmd';
 
@@ -35,7 +36,6 @@ export function NumberInput({
   value,
   min,
   max,
-  step,
   onChange,
   disabled,
   readOnly,
@@ -51,6 +51,7 @@ export function NumberInput({
   // blur time means an external update (undo, rescale) raced the draft,
   // which must then be discarded instead of clobbering the newer state.
   const selfValue = useRef<number | null>(null);
+  const cancelRef = useRef(false);
   const clampFull = (n: number): number => {
     if (min !== undefined && n < min) return min;
     if (max !== undefined && n > max) return max;
@@ -60,18 +61,17 @@ export function NumberInput({
     <div className={className ?? 'flex flex-col gap-1'}>
       <FieldLabel cmd={zplCmd} hint={hint}>{label}</FieldLabel>
       <input
-        type="number"
+        type="text"
+        inputMode="decimal"
         className={inputCls}
         value={draft ?? value}
-        min={min}
-        max={max}
-        step={step}
         disabled={disabled}
         readOnly={readOnly}
         onChange={(e) => {
           const raw = e.target.value;
           if (draft === null) selfValue.current = value;
           setDraft(raw);
+          if (!isPlainNumberText(raw)) return;
           const next = Number(raw);
           if (raw.trim() === '' || isNaN(next)) return;
           if (clampFull(next) === next && next !== value) {
@@ -79,11 +79,20 @@ export function NumberInput({
             onChange(next);
           }
         }}
-        onBlur={() => {
-          if (draft !== null && selfValue.current === value) {
-            const next = min !== undefined ? clampMin(draft, min) : Number(draft);
-            if (!isNaN(next) && clampFull(next) !== value) onChange(clampFull(next));
+        onKeyDown={(e) => {
+          if (e.key === 'Enter') e.currentTarget.blur();
+          if (e.key === 'Escape') {
+            cancelRef.current = true;
+            e.currentTarget.blur();
           }
+        }}
+        onBlur={(e) => {
+          if (!cancelRef.current && draft !== null && selfValue.current === value) {
+            const parsed = parseNumericExpression(e.target.value);
+            const next = parsed !== null ? parsed : min !== undefined ? clampMin(e.target.value, min) : Number(e.target.value);
+            if (!isNaN(next) && Number.isFinite(next) && clampFull(next) !== value) onChange(clampFull(next));
+          }
+          cancelRef.current = false;
           setDraft(null);
           selfValue.current = null;
         }}

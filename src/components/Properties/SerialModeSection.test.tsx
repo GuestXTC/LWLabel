@@ -97,7 +97,7 @@ describe("SerialParts increment", () => {
         onChange={onChange}
       />,
     ).container;
-    const input = el.querySelector("input[type=number]");
+    const input = el.querySelector('input[inputmode="decimal"]');
     expect(input).not.toBeNull();
     fireEvent.change(input as Element, { target: { value: "2.5" } });
     expect(onChange).toHaveBeenCalledWith({ serial: { increment: 2, zplMode: "SN" } });

@@ -72,8 +72,8 @@ export const richText: ObjectTypeCore<RichTextProps> = {
     );
     const fr = p.reverse ? "^FR" : "";
     const fields = layout.lines.flatMap((line) =>
-      line.segments.map((seg) => {
-        const anchor = `^FO${wholeDot(obj.x + seg.x)},${wholeDot(obj.y + line.y)}`;
+      line.segments.flatMap((seg) => {
+        const anchor = `^FO${wholeDot(obj.x + seg.x)},${wholeDot(obj.y + line.y + seg.yOffset)}`;
         const fontCmd = resolveFontCmd(
           {
             rotation: p.rotation,
@@ -84,7 +84,12 @@ export const richText: ObjectTypeCore<RichTextProps> = {
           ctx,
         );
         const fd = fdFieldFor(seg.text, ctx);
-        return [anchor, fr, fontCmd, fd].filter(Boolean).join("");
+        const textField = [anchor, fr, fontCmd, fd].filter(Boolean).join("");
+        if (!seg.underline) return [textField];
+        const width = Math.max(1, wholeDot(measure(seg.text, seg)));
+        const underlineY = wholeDot(obj.y + line.y + seg.yOffset + seg.fontHeight + 1);
+        const lineField = `^FO${wholeDot(obj.x + seg.x)},${underlineY}${fr}^GB${width},1,1^FS`;
+        return [textField, lineField];
       }),
     );
     return fields.join("");

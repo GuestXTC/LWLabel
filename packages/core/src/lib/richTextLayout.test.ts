@@ -70,4 +70,23 @@ describe("layoutRichText", () => {
     // they stay separate (style identity). This pins the documented behavior.
     expect(layout.lines[0]?.segments).toHaveLength(2);
   });
+
+  it("carries underline through to the segment", () => {
+    const layout = layoutRichText([run("a", "AB", { underline: true })], base, fixedMeasure);
+    expect(layout.lines[0]?.segments[0]?.underline).toBe(true);
+  });
+
+  it("renders superscript and subscript smaller and vertically shifted", () => {
+    const layout = layoutRichText(
+      [run("base", "X"), run("sup", "2", { script: "super" }), run("sub", "i", { script: "sub" })],
+      base,
+      fixedMeasure,
+    );
+    const [plain, sup, sub] = layout.lines[0]?.segments ?? [];
+    expect(plain?.fontHeight).toBe(30);
+    expect(sup?.fontHeight).toBe(20);
+    expect(sub?.fontHeight).toBe(20);
+    expect(sup?.yOffset).toBeLessThan(0);
+    expect(sub?.yOffset).toBeGreaterThan(0);
+  });
 });
