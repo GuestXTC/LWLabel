@@ -12,6 +12,7 @@ import {
 } from "./zplFieldPrimitives";
 import { fieldGridCols, fieldGridCell, sectionHeadingCls } from "../ui/formStyles";
 import { deviceControlStrings } from "../../locales/deviceControlStrings";
+import { usePrinterCapabilities } from "../../hooks/usePrinterCapabilities";
 
 const BACKFEED_VALUE_STRINGS = [...BACKFEED_SEQUENCE_VALUES, ...BACKFEED_PERCENT_VALUES.map(String)];
 
@@ -68,6 +69,16 @@ export function MediaFeedTab() {
   const loc = t.printerSettings.mediaFeed;
   const locale = useLabelStore((s) => s.locale);
   const dc = deviceControlStrings(locale);
+  const caps = usePrinterCapabilities();
+  const cutterOff = caps.cutter === false;
+  const peelerOff = caps.peeler === false;
+  // Capability gating only stops new unsupported choices; an existing design
+  // keeps its saved values so moving it to a cutter-equipped printer loses nothing.
+  const guardMedia = (patch: Parameters<typeof setLabelConfig>[0]) => {
+    if (cutterOff && 'mediaMode' in patch && patch.mediaMode === 'D') return;
+    if (peelerOff && 'mediaMode' in patch && patch.mediaMode === 'V') return;
+    setLabelConfig(patch);
+  };
 
   return (
     <div className="flex flex-col gap-4">
@@ -77,11 +88,12 @@ export function MediaFeedTab() {
           command="^MM"
           values={MEDIA_MODE_VALUES}
           value={label.mediaMode}
-          onChange={(v) => setLabelConfig({ mediaMode: v })}
+          onChange={(v) => guardMedia({ mediaMode: v })}
           defaultLabel={t.printerSettings.defaultOption}
           optionLabel={(m) => loc[MEDIA_MODE_LABEL_KEYS[m]]}
         />
       </RegionFocus>
+      {cutterOff && <p role="status" className="text-xs text-amber-600 dark:text-amber-400">{dc.capCutterOff}</p>}
 
       {/* Cutter / peel-off behaviour: prepeel is the second ^MM param
           and cut-after-void is the fifth ^PQ param. */}
@@ -92,13 +104,16 @@ export function MediaFeedTab() {
           command="^MM"
           checked={label.mediaModePrepeel === "Y"}
           onChange={(v) => setLabelConfig({ mediaModePrepeel: v ? "Y" : undefined })}
+          disabled={peelerOff}
         />
         <p className="text-xs text-muted">{dc.prepeelHint}</p>
+        {peelerOff && <p role="status" className="text-xs text-amber-600 dark:text-amber-400">{dc.capPeelerOff}</p>}
         <ZplCheckbox
           text={dc.cutAfterVoid}
           command="^PQ"
           checked={label.cutAfterVoid === "Y"}
           onChange={(v) => setLabelConfig({ cutAfterVoid: v ? "Y" : undefined })}
+          disabled={cutterOff}
         />
         <p className="text-xs text-muted">{dc.cutAfterVoidHint}</p>
         <p className="text-xs text-muted">{dc.cutterHint}</p>

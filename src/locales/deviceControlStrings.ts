@@ -52,6 +52,66 @@ const S = {
     'zh-hans': '模式 T=撕纸、V=剥离、D=切刀、K=自助；请先在上方选择打印模式再勾选。',
     'zh-hant': '模式 T=撕紙、V=剝離、D=切刀、K=自助；請先在上方選擇列印模式再勾選。',
   },
+  capCutterOff: {
+    en: 'This printer profile does not declare a cutter. Cut mode and cut-after-void are disabled for safety.',
+    'zh-hans': '当前打印机档案未声明切刀能力，切刀模式与作废切离已停用，避免损坏设备。',
+    'zh-hant': '目前印表機檔案未宣告切刀能力，切刀模式與作廢切離已停用，避免損壞裝置。',
+  },
+  capPeelerOff: {
+    en: 'This printer profile does not declare a peel-off unit. Prepeel is disabled.',
+    'zh-hans': '当前打印机档案未声明剥离器能力，预剥离已停用。',
+    'zh-hant': '目前印表機檔案未宣告剝離器能力，預剝離已停用。',
+  },
+  capRfidOff: {
+    en: 'This printer profile does not declare RFID encoding. Tag settings stay visible for reference but cannot be edited for this device.',
+    'zh-hans': '当前打印机档案未声明 RFID 编码能力；标签写入设置仅作参考，已锁定编辑。',
+    'zh-hant': '目前印表機檔案未宣告 RFID 編碼能力；標籤寫入設定僅供參考，已鎖定編輯。',
+  },
+  fontAliasName: {
+    en: 'Printer font alias (^CW)',
+    'zh-hans': '打印机字体别名（^CW）',
+    'zh-hant': '印表機字型別名（^CW）',
+  },
+  fontAliasNone: {
+    en: 'No alias',
+    'zh-hans': '不设别名',
+    'zh-hant': '不設別名',
+  },
+  fontAliasHint: {
+    en: 'Lets ^A<alias> fields call this downloaded font; use a slot no resident font occupies.',
+    'zh-hans': '让 ^A<别名> 字段直接调用这款已下载字体；请避开打印机原有字体占用的槽位。',
+    'zh-hant': '讓 ^A<別名> 欄位直接呼叫這款已下載字型；請避開印表機原有字型佔用的槽位。',
+  },
+  bitmapCompression: {
+    en: 'Compress bitmaps on the wire (:Z64:)',
+    'zh-hans': '传输时压缩位图（:Z64:）',
+    'zh-hant': '傳輸時壓縮點陣圖（:Z64:）',
+  },
+  bitmapCompressionHint: {
+    en: 'Converts inline ^GFA hex into Zebra zlib+base64 before sending to the local print queue. Saved ZPL and previews stay unchanged; use only with printers that support :Z64:.',
+    'zh-hans': '发送到本机打印队列前，把内联 ^GFA 十六进制转为 Zebra zlib+base64 压缩格式；保存的 ZPL 与预览保持不变，仅用于支持 :Z64: 的打印机。',
+    'zh-hant': '傳送至本機列印佇列前，把內嵌 ^GFA 十六進位轉為 Zebra zlib+base64 壓縮格式；儲存的 ZPL 與預覽保持不變，僅用於支援 :Z64: 的印表機。',
+  },
+  langProbeTitle: {
+    en: 'Language probe',
+    'zh-hans': '语言探测',
+    'zh-hant': '語言探測',
+  },
+  langProbeZpl: {
+    en: 'answered as ZPL (~HI)',
+    'zh-hans': '应答为 ZPL（~HI）',
+    'zh-hant': '應答為 ZPL（~HI）',
+  },
+  langProbeTspl: {
+    en: 'answered as TSPL (~!T)',
+    'zh-hans': '应答为 TSPL（~!T）',
+    'zh-hant': '應答為 TSPL（~!T）',
+  },
+  langProbeUnknown: {
+    en: 'no clear ZPL/TSPL identification reply',
+    'zh-hans': '未获得明确的 ZPL/TSPL 识别应答',
+    'zh-hant': '未獲得明確的 ZPL/TSPL 識別應答',
+  },
 } satisfies Record<string, Tri>;
 
 export type DeviceControlStrings = Record<keyof typeof S, string>;

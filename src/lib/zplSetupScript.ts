@@ -7,6 +7,8 @@ import {
   SERIAL_PORT_FIELDS,
   SENSOR_SLOTS,
   XS_SLOTS,
+  isSetupPath,
+  type FontAlias,
   type PrinterProfile,
 } from '@lwlabel/core/types/PrinterProfile';
 import { formatFontDownloadFromPath } from '@lwlabel/core/lib/customFonts';
@@ -32,6 +34,15 @@ import { formatRealtimeClockForZpl, toLocalIsoString } from '@lwlabel/core/lib/r
 
 const pad = (v: number | undefined, width: number): string => (v === undefined ? '' : String(v).padStart(width, '0'));
 
+/** ^CW alias line for a downloaded font, or null when the alias or path is not
+ *  a plain printer storage path (e.g. `E:ARIAL.TTF`). Kept next to the font
+ *  download so the alias is provisioned in the same pass as its bytes. */
+export function fontAliasCommand(alias: FontAlias | undefined, path: string): string | null {
+  if (!alias || !isSetupPath(path)) return null;
+  if (!/^[A-Za-z]:[A-Za-z0-9_.]{1,30}$/.test(path) || path.includes('..')) return null;
+  return `^CW${alias},${path}`;
+}
+
 type SetupScriptEntry =
   | { kind: 'emit'; channel: 'tilde'; emit: (p: PrinterProfile) => string | null }
   // `scope` is required on block entries so every new command makes the
@@ -48,7 +59,10 @@ const SETUP_SCRIPT_EMITTERS = {
     emit: (p) => {
       const lines = p.setupFonts?.flatMap((f) => {
         const line = f.download ?? formatFontDownloadFromPath(f.path);
-        return line ? [line] : [];
+        const out: string[] = line ? [line] : [];
+        const alias = fontAliasCommand(f.alias, f.path);
+        if (alias) out.push(alias);
+        return out;
       }) ?? [];
       return lines.length > 0 ? lines.join('\n') : null;
     },

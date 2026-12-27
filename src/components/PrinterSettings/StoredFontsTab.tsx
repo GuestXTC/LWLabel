@@ -3,7 +3,9 @@ import { usePrinterListing } from "../../hooks/usePrinterListing";
 import { useT } from "../../hooks/useT";
 import { Tooltip } from "../ui/Tooltip";
 import { cachedFontPath, loadFontBytes } from "@lwlabel/core/lib/fontCache";
-import { withSetupEntry, withoutSetupEntry } from "@lwlabel/core/lib/setupEntries";
+import { FONT_ALIAS_VALUES, isFontAlias, type FontAlias } from "@lwlabel/core/types/PrinterProfile";
+import { findSetupEntry, withSetupEntry, withoutSetupEntry } from "@lwlabel/core/lib/setupEntries";
+import { deviceControlStrings } from "../../locales/deviceControlStrings";
 import { isTrueTypeFileName, printerFontFileName } from "@lwlabel/core/lib/customFonts";
 import { listsStoredFont } from "@lwlabel/core/lib/storedObjects";
 import { storedObjectOrigins } from "@lwlabel/core/lib/storedObjectOrigins";
@@ -38,6 +40,7 @@ export function StoredFontsTab() {
   const shipsToo = (path: string) => customFonts?.some((m) => m.embedInZpl && m.path !== undefined && storageRefMatchesPath(m.path, path)) ?? false;
   const patchPrinterProfileWith = useLabelStore((s) => s.patchPrinterProfileWith);
   const loc = t.printerSettings.fonts;
+  const dc = deviceControlStrings(useLabelStore((s) => s.locale));
   const { setHoveredKey } = useStoredObjectHover();
   const frozen = useLabelStore(selectEditorFrozen);
   const readsPrinter = useLabelStore(selectReadsPrinter);
@@ -62,7 +65,25 @@ export function StoredFontsTab() {
   });
 
   const toggle = (path: string, on: boolean) =>
-    patchPrinterProfileWith((p) => ({ setupFonts: on ? withSetupEntry(p.setupFonts, { path }) : withoutSetupEntry(p.setupFonts, path) }));
+    patchPrinterProfileWith((p) => {
+      const prior = findSetupEntry(p.setupFonts, path);
+      return {
+        setupFonts: on
+          ? withSetupEntry(p.setupFonts, { ...prior, path })
+          : withoutSetupEntry(p.setupFonts, path),
+      };
+    });
+
+  const setAlias = (path: string, alias: FontAlias | undefined) =>
+    patchPrinterProfileWith((p) => ({
+      setupFonts: p.setupFonts?.map((e) => {
+        if (storageKey(e.path) !== storageKey(path)) return e;
+        const next = { ...e };
+        if (alias) next.alias = alias;
+        else delete next.alias;
+        return next;
+      }),
+    }));
 
   // One upload path for the app, so the tab opens the font panel's dialog.
   const [adding, setAdding] = useState<{ repairPath?: string }>();
@@ -102,6 +123,7 @@ export function StoredFontsTab() {
           <ul className="flex flex-col gap-1">
             {rows.map(({ origin, replayed, issue, control }) => {
               const { path, key, inSetup, hostObject } = origin;
+              const entry = inSetup ? findSetupEntry(setupFonts, path) : undefined;
               return (
                 <li
                   key={key}
@@ -122,7 +144,26 @@ export function StoredFontsTab() {
                     )}
                     <PrinterOriginMark origin={origin} />
                   </span>
-                  <span className="flex items-center gap-2 shrink-0">
+                  <span className="flex flex-wrap items-center justify-end gap-2 shrink-0">
+                    {entry && (
+                      <Tooltip content={`${dc.fontAliasName} — ${dc.fontAliasHint}`}>
+                        <label className="flex items-center gap-1 text-[10px] font-mono text-muted">
+                          <span>^CW</span>
+                          <select
+                            aria-label={dc.fontAliasName}
+                            value={entry.alias ?? ""}
+                            disabled={frozen}
+                            onChange={(e) => setAlias(path, isFontAlias(e.target.value) ? e.target.value : undefined)}
+                            className="rounded border border-border bg-surface px-1 py-0.5 font-mono text-[10px] text-text disabled:opacity-40"
+                          >
+                            <option value="">{dc.fontAliasNone}</option>
+                            {FONT_ALIAS_VALUES.map((a) => (
+                              <option key={a} value={a}>{a}</option>
+                            ))}
+                          </select>
+                        </label>
+                      </Tooltip>
+                    )}
                     {hostObject && <PrinterObjectActions origin={{ ...origin, hostObject }} kind="font" />}
                     {issue === "missingBytes" && repairable(path) && (
                       <button type="button" className={`${buttonCls} ${disabledCls}`} disabled={frozen} onClick={() => { setUploadIssue(undefined); setAdding({ repairPath: path }); }}>

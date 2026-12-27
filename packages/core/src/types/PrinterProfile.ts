@@ -6,6 +6,14 @@ export const realtimeClockIsoRegex = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2})?$/;
 
 /** ^KN printer-name length cap per Zebra spec (16 characters). */
 export const PRINTER_NAME_MAX_LEN = 16;
+/** ^CW font identifier slot: one uppercase letter or digit (ZPL spec p.168). */
+export const FONT_ALIAS_VALUES = [
+  ...'ABCDEFGHIJKLMNOPQRSTUVWXYZ',
+  ...'0123456789',
+] as const;
+export type FontAlias = (typeof FONT_ALIAS_VALUES)[number];
+export const isFontAlias = (v: string): v is FontAlias =>
+  (FONT_ALIAS_VALUES as readonly string[]).includes(v);
 
 /** ZPL command introducers, positional delimiter, newlines, control codes. */
 // String-based class so the no-control-regex rule does not fire.
@@ -29,6 +37,9 @@ export type PrinterLocale = (typeof PRINTER_LOCALE_VALUES)[number];
 export const isPrinterLocale = makeEnumGuard(PRINTER_LOCALE_VALUES);
 
 /** ^SZ ZPL mode selector. `2` = ZPL II, `1` = legacy. */
+export const BITMAP_COMPRESSION_VALUES = ['none', 'z64'] as const;
+export type BitmapCompression = (typeof BITMAP_COMPRESSION_VALUES)[number];
+export const isBitmapCompression = makeEnumGuard(BITMAP_COMPRESSION_VALUES);
 export const ZPL_MODE_VALUES = ['1', '2'] as const;
 export type ZplMode = (typeof ZPL_MODE_VALUES)[number];
 export const isZplMode = makeEnumGuard(ZPL_MODE_VALUES);
@@ -218,6 +229,9 @@ export const printerProfileSchema = z.object({
   setRealtimeClock: z.string().regex(realtimeClockIsoRegex).optional(),
   /** ^ST live mode: capture wall-clock at export, ignore setRealtimeClock. */
   useCurrentTimeForClock: z.boolean().optional(),
+  /** Wire encoding for ^GFA bitmaps: `z64` wraps zlib-compressed bytes in
+   *  Zebra's `:Z64:<base64>:<crc>` form; absent/`none` keeps hex. */
+  bitmapCompression: z.enum(BITMAP_COMPRESSION_VALUES).optional(),
   clockFormat: z.enum(CLOCK_FORMAT_VALUES).optional(),
   clockMode: z.enum(CLOCK_MODE_VALUES).optional(),
   /** ^SL numeric tolerance; cross-field-bound to clockMode === 'TOL'. */
@@ -279,6 +293,8 @@ export const printerProfileSchema = z.object({
   setupFonts: z.array(z.object({
     path: z.string().min(1).max(FONT_LINKS_PATH_MAX_LEN).regex(setupScriptSafeStringRegex),
     download: z.string().refine(isSetupDownload, 'must be one font download the parser rebuilt').optional(),
+    /** Optional ^CW alias so ^A<alias> fields can address this downloaded font after provisioning. */
+    alias: z.enum(FONT_ALIAS_VALUES).optional(),
   })).optional(),
   /** Each entry carries its own ^GF bytes: a profile outlives the design whose image store held the raster. */
   setupGraphics: z.array(z.object({

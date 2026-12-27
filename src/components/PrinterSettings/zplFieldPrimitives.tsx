@@ -56,20 +56,23 @@ export function ZplCheckbox({
   checked,
   onChange,
   hint,
+  disabled = false,
 }: {
   text: string;
   command: string;
   checked: boolean;
   onChange: (next: boolean) => void;
   hint?: ReactNode;
+  disabled?: boolean;
 }) {
   const row = (
-    <div className="flex items-center justify-between gap-2">
-      <label className="flex items-center gap-2 cursor-pointer">
+    <div className={`flex items-center justify-between gap-2 ${disabled ? "opacity-50" : ""}`}>
+      <label className={`flex items-center gap-2 ${disabled ? "cursor-not-allowed" : "cursor-pointer"}`}>
         <input
           type="checkbox"
-          className="h-4 w-4 shrink-0 cursor-pointer rounded accent-accent"
+          className={`h-4 w-4 shrink-0 rounded accent-accent ${disabled ? "cursor-not-allowed" : "cursor-pointer"}`}
           checked={checked}
+          disabled={disabled}
           onChange={(e) => onChange(e.target.checked)}
         />
         <span className="text-[13px] text-text">{text}</span>

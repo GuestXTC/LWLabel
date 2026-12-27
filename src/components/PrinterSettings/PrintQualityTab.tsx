@@ -14,6 +14,7 @@ import {
   ZplSubField,
 } from "./zplFieldPrimitives";
 import { fieldGridCols, fieldGridCell } from "../ui/formStyles";
+import { deviceControlStrings } from "../../locales/deviceControlStrings";
 
 const MU_DPI_STRINGS = MU_DPI_VALUES.map(String);
 // ^MU wire tokens name nominal densities (200 = a 203 dpi head); display
@@ -45,6 +46,7 @@ export function PrintQualityTab() {
     });
   };
   const loc = t.printerSettings.printQuality;
+  const dc = deviceControlStrings(useLabelStore((s) => s.locale));
 
   return (
     <div className="flex flex-col gap-4">
@@ -227,6 +229,16 @@ export function PrintQualityTab() {
           optionLabel={(v) => v === 'Y' ? loc.codeValidationOn : loc.codeValidationOff}
         />
       </RegionFocus>
+
+      <section className="flex flex-col gap-2 border-t border-border pt-3">
+        <ZplCheckbox
+          text={dc.bitmapCompression}
+          command="^GFA"
+          checked={profile.bitmapCompression === 'z64'}
+          onChange={(v) => patchPrinterProfile({ bitmapCompression: v ? 'z64' : undefined })}
+          hint={dc.bitmapCompressionHint}
+        />
+      </section>
     </div>
   );
 }

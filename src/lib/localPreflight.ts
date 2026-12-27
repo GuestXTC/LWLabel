@@ -399,18 +399,45 @@ function dpiIssue(state: LocalPreflightState, printer: LocalPreflightPrinter | u
   };
 }
 
-function cutterIssue(state: LocalPreflightState, printer: LocalPreflightPrinter | undefined): PreflightIssue | null {
+/** Capability warnings derived from the printer profile table: cutter,
+ *  peel-off and RFID settings only make sense when the device declares the
+ *  matching feature. Missing profile data warns rather than silently passing,
+ *  so a mislabelled queue is caught before the label is sent. */
+function capabilityIssues(state: LocalPreflightState, printer: LocalPreflightPrinter | undefined): PreflightIssue[] {
+  const features = new Set(printer?.features ?? []);
   const labelCommands = (state.label as { hostCommands?: readonly string[] }).hostCommands ?? [];
   const commands = [...labelCommands, ...state.pages.flatMap((page) => page.hostCommands ?? [])];
-  if (!commands.some((line) => /\^CN/.test(line))) return null;
-  if ((printer?.features ?? []).includes("cutter")) return null;
-  return {
-    rule: "missingCapability",
-    code: "missingPrinterCapability",
-    level: "warn",
-    message: "模板使用了切刀（^CN），目标打印机未声明切刀能力",
-    detail: "cutter",
-  };
+  const out: PreflightIssue[] = [];
+  const cutterUsed = commands.some((line) => /\^CN/.test(line)) || state.label.mediaMode === "D";
+  if (cutterUsed && !features.has("cutter")) {
+    out.push({
+      rule: "missingCapability",
+      code: "missingPrinterCapability",
+      level: "warn",
+      message: "模板使用了切刀（^CN / ^MM D），目标打印机未声明切刀能力",
+      detail: "cutter",
+    });
+  }
+  const peelerUsed = state.label.mediaMode === "V" || state.label.mediaModePrepeel === "Y";
+  if (peelerUsed && !features.has("peeler")) {
+    out.push({
+      rule: "missingCapability",
+      code: "missingPrinterCapability",
+      level: "warn",
+      message: "模板使用了剥离模式/预剥离（^MM V/Y），目标打印机未声明剥离器能力",
+      detail: "peeler",
+    });
+  }
+  if (state.label.rfidWrite && !features.has("rfid")) {
+    out.push({
+      rule: "missingCapability",
+      code: "missingPrinterCapability",
+      level: "warn",
+      message: "模板启用了 RFID 写入（^RF），目标打印机未声明 RFID 编码能力",
+      detail: "rfid",
+    });
+  }
+  return out;
 }
 
 /** Desktop/web fallback for the server's `/preflight`: same rules, no HTTP.
@@ -447,8 +474,7 @@ export function runLocalPreflight(
   issues.push(...fieldRuleIssues(state, placed));
   const dpi = dpiIssue(state, printer);
   if (dpi) issues.push(dpi);
-  const cutter = cutterIssue(state, printer);
-  if (cutter) issues.push(cutter);
+  issues.push(...capabilityIssues(state, printer));
 
   const errors = issues.filter((i) => i.level === "error");
   const warnings = issues.filter((i) => i.level === "warn");

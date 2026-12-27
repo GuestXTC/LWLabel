@@ -46,6 +46,7 @@ import {
 } from "@lwlabel/core/lib/rfidPosition";
 import { RegionFocus } from "./printerIllustration";
 import { deviceControlStrings } from "../../locales/deviceControlStrings";
+import { usePrinterCapabilities } from "../../hooks/usePrinterCapabilities";
 import {
   RFID_WRITE_BANKS,
   RFID_WRITE_BLOCK_RANGE,
@@ -93,6 +94,8 @@ export function RfidTab() {
   const locale = useLabelStore((s) => s.locale);
   const loc = t.printerSettings.rfid;
   const dc = deviceControlStrings(locale);
+  const caps = usePrinterCapabilities();
+  const rfidOff = caps.rfid === false;
   const write = label.rfidWrite;
   const defaultWrite: RfidWriteConfig = {
     operation: "W",
@@ -133,10 +136,16 @@ export function RfidTab() {
   return (
     <div className="flex flex-col gap-4">
       <p className="text-xs text-muted">{loc.specOnlyHint}</p>
+      {rfidOff && (
+        <p role="status" className="text-xs text-amber-600 dark:text-amber-400">
+          {dc.capRfidOff}
+        </p>
+      )}
 
       {/* Grouped by what the printer does: what to encode, and what happens
           when encoding fails. Both groups are ^RS parameters, which is why
           the tag stays on the fields rather than the headings. */}
+      <fieldset disabled={rfidOff} className="m-0 flex min-w-0 flex-col gap-4 border-0 p-0">
       <section className="flex flex-col gap-4 border-t border-border pt-4">
       <h3 className={sectionHeadingCls}>{loc.encodingHeading}</h3>
 
@@ -571,6 +580,7 @@ export function RfidTab() {
           </>
         )}
       </section>
+      </fieldset>
     </div>
   );
 }

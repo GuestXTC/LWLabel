@@ -41,10 +41,15 @@ export interface PrintJobInput {
 
 export type PrintRunner = (job: PrintJob) => Promise<LocalPrintResult>;
 
-export const defaultPrintRunner: PrintRunner = (job) =>
-  job.kind === 'raw'
-    ? sendRawLocal(job.printer, job.payload as Uint8Array, job.source)
-    : sendZplLocal(job.printer, job.payload as string, job.source);
+export const defaultPrintRunner: PrintRunner = async (job) => {
+  if (job.kind === 'raw') return sendRawLocal(job.printer, job.payload as Uint8Array, job.source);
+  // The stored ZPL stays readable hex for export/history; only the wire copy
+  // is compressed when the design's printer profile asks for :Z64: bitmaps.
+  const { applyBitmapCompression } = await import('@lwlabel/core/lib/bitmapCompression');
+  const { useLabelStore } = await import('../store/labelStore');
+  const setting = useLabelStore.getState().printerProfile.bitmapCompression;
+  return sendZplLocal(job.printer, applyBitmapCompression(job.payload as string, setting), job.source);
+};
 
 export interface PrintQueueOptions {
   /** Stop draining queued jobs after a failure until the operator resumes. */

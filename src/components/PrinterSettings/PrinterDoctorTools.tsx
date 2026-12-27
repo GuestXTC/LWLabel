@@ -16,6 +16,8 @@ import { calibrationScript, allowManualCalibration, buildDiagnosticReport, probe
 import { probeLocalPrinter, type LocalChannel } from "../../lib/printChannel";
 import { clearPrinterOverride, computeCalibrationOffset, emptyOverride, savePrinterOverride, type PrinterOverride } from "../../lib/printerOverrides";
 import { readPrinterStatus } from "../../lib/printerStatus";
+import { cleanPrinterReply, probeAnswered, probePrinterLanguage, type LanguageProbeResult } from "../../lib/printerLanguage";
+import { deviceControlStrings } from "../../locales/deviceControlStrings";
 
 export type DoctorTool = "test" | "calibrate" | "diagnose";
 
@@ -261,12 +263,16 @@ function detailText(loc: PrinterDoctorStrings, detail: string | undefined): stri
 
 export function DiagnosticsTool({ target, loc, onOpen }: ToolBaseProps) {
   const askedChannel = useLabelStore((s) => s.printTarget.localChannel);
+  const dc = deviceControlStrings(useLabelStore((s) => s.locale));
   const [busy, setBusy] = useState(false);
   const [report, setReport] = useState<DiagnosticReport | null>(null);
+  const [language, setLanguage] = useState<LanguageProbeResult | null>(null);
 
   const run = async () => {
     setBusy(true);
     setReport(null);
+    setLanguage(null);
+    let languageResult: LanguageProbeResult | null = null;
     const collect = async (): Promise<DiagnosticReport> => {
       if (target.kind === "local") {
         const probe = await probeLocalPrinter(target.printer);
@@ -281,6 +287,11 @@ export function DiagnosticsTool({ target, loc, onOpen }: ToolBaseProps) {
       }
 
       const networkProbe = await probeNetworkPrinter(target.host, target.port);
+      if (networkProbe.kind === "connected") {
+        // Ask the device itself whether it speaks ZPL or TSPL; a profile guess
+        // is useful, but the probe catches mislabelled queues and swapped printers.
+        languageResult = await probePrinterLanguage({ kind: "network", host: target.host, port: target.port });
+      }
       let statusResult: Parameters<typeof buildDiagnosticReport>[0]["statusResult"];
       if (networkProbe.kind === "connected" && target.profile?.status?.query && target.profile.status.dialect === "zpl") {
         const out = await readPrinterStatus({ kind: "network", host: target.host, port: target.port });
@@ -306,6 +317,7 @@ export function DiagnosticsTool({ target, loc, onOpen }: ToolBaseProps) {
     };
     try {
       setReport(await collect());
+      setLanguage(languageResult && probeAnswered(languageResult) ? languageResult : null);
     } catch {
       // Probes report transport failures as values; this only guards honest IPC errors.
     }
@@ -352,6 +364,23 @@ export function DiagnosticsTool({ target, loc, onOpen }: ToolBaseProps) {
       {report && (
         <div className="flex flex-col gap-2" aria-live="polite">
           <p className={`text-xs font-semibold ${overallCls}`}>{overallText}</p>
+          {language && (
+            <p className="text-[10px] text-muted">
+              {dc.langProbeTitle}:{" "}
+              <span className="font-mono text-text">
+                {language.language === "zpl"
+                  ? dc.langProbeZpl
+                  : language.language === "tspl"
+                    ? dc.langProbeTspl
+                    : dc.langProbeUnknown}
+              </span>
+              {(language.zplReply ?? language.tsplReply) && (
+                <span className="ml-1 break-all font-mono text-muted/80">
+                  ({cleanPrinterReply(language.zplReply ?? language.tsplReply ?? "").slice(0, 80)})
+                </span>
+              )}
+            </p>
+          )}
           <ul className="flex flex-col gap-1.5">
             {report.checks.map((check) => {
               const messages = loc.checks[check.id];
