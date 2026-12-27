@@ -1,6 +1,8 @@
 import { validateEanUpc, type EanUpcType } from "@lwlabel/core/lib/eanUpcValidate";
 import { computePreflight, PREFLIGHT_SEVERITY, type PreflightFinding, type PreflightKind } from "@lwlabel/core/lib/preflight";
-import { resolveForRow } from "@lwlabel/core/lib/variableBinding";
+import { checkScriptSyntax, runRecordHook } from "@lwlabel/core/lib/scriptEngine";
+import { applyTransforms, applyTransformsResult, validateTransformSteps } from "@lwlabel/core/lib/transforms";
+import { resolveForRow, scriptedRowCells } from "@lwlabel/core/lib/variableBinding";
 import { validateFieldValue, worstRuleSeverity } from "@lwlabel/core/lib/fieldRules";
 import { exportableLeaves, pageLabelConfig, type Page } from "@lwlabel/core/types/Group";
 import { effectiveDpmm, type LabelConfig } from "@lwlabel/core/types/LabelConfig";
@@ -132,15 +134,21 @@ function toIssue(finding: PreflightFinding, pageIndex: number | undefined): Pref
  *  it: only a saved binding selects a column, so an unbound variable prints
  *  its default even when some column happens to share the variable's name. */
 export function rowValuesFor(
-  state: Pick<LocalPreflightState, "variables" | "columnMapping" | "dataset">,
+  state: Pick<LocalPreflightState, "variables" | "columnMapping" | "dataset"> & { label?: LabelConfig },
   row: readonly string[] | undefined,
+  rowIndex = -1,
 ): Record<string, string> {
   const out: Record<string, string> = {};
   const headers = state.dataset?.headers ?? [];
+  const scripts = state.label?.scripts;
+  const cells = row && scripts && rowIndex >= 0
+    ? scriptedRowCells(headers, row, scripts, rowIndex)
+    : row;
   for (const variable of state.variables) {
     const header = state.columnMapping?.bindings?.[variable.id];
     const column = header === undefined ? -1 : headers.indexOf(header);
-    out[variable.name] = row && column >= 0 ? (row[column] ?? "") : (variable.defaultValue ?? "");
+    const raw = cells && column >= 0 ? (cells[column] ?? "") : (variable.defaultValue ?? "");
+    out[variable.name] = variable.transforms?.length ? applyTransforms(raw, variable.transforms) : raw;
   }
   return out;
 }
@@ -149,7 +157,104 @@ export function rowValuesFor(
 export function dataRowsFor(state: LocalPreflightState): Record<string, string>[] {
   const rows = state.dataset?.rows ?? [];
   if (rows.length === 0) return [rowValuesFor(state, undefined)];
-  return rows.map((row) => rowValuesFor(state, row));
+  return rows.map((row, index) => rowValuesFor(state, row, index));
+}
+
+/** Static and per-row validation of document scripts and transform pipelines.
+ *  Any error blocks the print gate: a script or regex that fails at runtime
+ *  would otherwise silently print the untransformed/previous value. */
+export function scriptAndTransformIssues(state: LocalPreflightState): PreflightIssue[] {
+  const out: PreflightIssue[] = [];
+  const scripts = state.label.scripts;
+  const headers = state.dataset?.headers ?? state.variables.map((v) => v.name);
+  const rows = state.dataset?.rows ?? [];
+  const plainRows: readonly (readonly string[])[] = rows.length > 0
+    ? rows
+    : [state.variables.map((v) => v.defaultValue ?? "")];
+  if (scripts) {
+    for (const hook of ["onRecord", "onProcess", "onPostPrint"] as const) {
+      const source = (scripts[hook] ?? "").trim();
+      if (!source) continue;
+      const syntax = checkScriptSyntax(source);
+      if (syntax) {
+        out.push({
+          rule: "other",
+          code: "scriptSyntax",
+          level: "error",
+          message: `脚本语法错误：${hook}`,
+          detail: `第 ${syntax.line} 行：${syntax.message}`,
+        });
+        continue;
+      }
+      if (hook === "onPostPrint") continue;
+      let failed = 0;
+      for (let i = 0; i < plainRows.length && failed < 3; i++) {
+        const cells = plainRows[i] ?? [];
+        const record: Record<string, string> = {};
+        headers.forEach((h, c) => { record[h] = cells[c] ?? ""; });
+        const result = runRecordHook(source, hook, record, {}, i);
+        if (!result.ok) {
+          failed++;
+          const at = rows.length > 0 ? `第 ${i + 1} 行 · ` : "";
+          out.push({
+            rule: "other",
+            code: "scriptRuntime",
+            level: "error",
+            message: `脚本运行错误：${hook}`,
+            detail: `${at}第 ${result.error?.line ?? 1} 行：${result.error?.message ?? "执行失败"}`,
+          });
+        }
+      }
+    }
+  }
+  for (const variable of state.variables) {
+    const steps = variable.transforms;
+    if (!steps || steps.length === 0) continue;
+    const invalid = validateTransformSteps(steps);
+    if (invalid) {
+      out.push({
+        rule: "other",
+        code: "transformInvalid",
+        level: "error",
+        message: `变量「${variable.name}」变换无效`,
+        detail: invalid,
+      });
+      continue;
+    }
+    const header = state.columnMapping?.bindings?.[variable.id];
+    const column = header === undefined ? -1 : headers.indexOf(header);
+    let failed = 0;
+    for (let i = 0; i < plainRows.length && failed < 3; i++) {
+      const raw = column >= 0 ? (plainRows[i]?.[column] ?? "") : (variable.defaultValue ?? "");
+      const outcome = applyTransformsResult(raw, steps);
+      if (!outcome.error) continue;
+      failed++;
+      const at = rows.length > 0 ? `第 ${i + 1} 行` : "默认值";
+      out.push({
+        rule: "other",
+        code: "transformRuntime",
+        level: "error",
+        message: `变量「${variable.name}」变换运行失败`,
+        detail: `${at}：${outcome.error}`,
+      });
+    }
+    for (let s = 0; s < (variable.compositeSegments?.length ?? 0); s++) {
+      const seg = variable.compositeSegments?.[s];
+      if (seg?.kind !== 'variable' || !seg.transforms?.length) continue;
+      const segSteps = seg.transforms;
+      const segInvalid = validateTransformSteps(segSteps);
+      if (segInvalid) {
+        out.push({
+          rule: "other",
+          code: "transformInvalid",
+          level: "error",
+          message: `变量「${variable.name}」组合段 ${s + 1} 变换无效`,
+          detail: segInvalid,
+        });
+      }
+    }
+  }
+  return out;
 }
 
 const MARKER_RE = /«([^»]+)»/g;
@@ -225,6 +330,8 @@ function fieldRuleIssues(state: LocalPreflightState, leaves: readonly PlacedLeaf
         state.dataset,
         state.columnMapping,
         now,
+        undefined,
+        state.label.scripts,
       );
       const violations = validateFieldValue(value, rules);
       if (violations.length === 0) continue;
@@ -335,6 +442,7 @@ export function runLocalPreflight(
   }
   const seen = new Set(issues.map((i) => `${i.objectId}:${i.code}`));
   issues.push(...checkDigitIssues(placed, seen));
+  issues.push(...scriptAndTransformIssues(state));
   issues.push(...requiredFieldIssues(state, placed));
   issues.push(...fieldRuleIssues(state, placed));
   const dpi = dpiIssue(state, printer);

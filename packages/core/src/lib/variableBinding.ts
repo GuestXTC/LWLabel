@@ -7,6 +7,8 @@ import { channelDatesFrom, hasClockMarkers, resolveClockMarkers } from "./fcTemp
 import { clockDatesThunk, resolveMarkerChain, textSourceLookup, type CtrlParity, type ClockResolveCtx } from "./markerResolve";
 import type { TextSources } from "./textSource";
 import { applyDynamicImage, type DynamicImageObject } from "./variableImage";
+import type { DocumentScripts } from "../types/LabelConfig";
+import { applyHookToRecord } from "./scriptEngine";
 
 // Chain internals live in markerResolve (a leaf module): this module sits in
 // the registry's own init chain (typedContent/preflight/variableField import
@@ -138,6 +140,7 @@ export function resolveForRow(
   columnMapping: ColumnMapping | null,
   now: Date = new Date(),
   sources?: TextSources,
+  scripts?: DocumentScripts,
 ): string {
   let next = raw;
   if (hasClockMarkers(next)) {
@@ -145,10 +148,13 @@ export function resolveForRow(
   }
   const byName = new Map(variables.map((v) => [v.name, v]));
   const src = textSourceLookup(sources, { now }, "literal");
+  const rowCells = rowIdx >= 0 && dataset && scripts
+    ? scriptedRowCells(dataset.headers, dataset.rows[rowIdx] ?? [], scripts, rowIdx)
+    : null;
   const valueOf = makeVariableValueOf(variables, (v) => {
     if (rowIdx >= 0 && dataset) {
       const col = boundColumnIndex(v, dataset, columnMapping);
-      if (col >= 0) return dataset.rows[rowIdx]?.[col] ?? "";
+      if (col >= 0) return rowCells ? rowCells[col] ?? "" : dataset.rows[rowIdx]?.[col] ?? "";
     }
     return v.defaultValue;
   }, "preview", now, src);
@@ -194,18 +200,75 @@ interface ActiveDataset {
   activeRowIndex: number;
 }
 
+/** Apply onRecord then onProcess to one data row. Failures keep the last good
+ *  cells so preview never crashes; the script workbench surfaces the error. */
+export function scriptedRowCells(
+  headers: readonly string[],
+  cells: readonly string[],
+  scripts: DocumentScripts | undefined,
+  index = 0,
+): readonly string[] {
+  if (!scripts) return cells;
+  let current: readonly string[] = cells;
+  const recordSource = (scripts.onRecord ?? "").trim();
+  const processSource = (scripts.onProcess ?? "").trim();
+  if (!recordSource && !processSource) return cells;
+  if (recordSource) {
+    const hooked = applyHookToRecord(recordSource, "onRecord", headers, current, undefined, index);
+    if (hooked?.result.ok) current = hooked.cells;
+  }
+  if (processSource) {
+    const hooked = applyHookToRecord(processSource, "onProcess", headers, current, undefined, index);
+    if (hooked?.result.ok) current = hooked.cells;
+  }
+  return current;
+}
+
+/** Apply document record/process hooks to an entire dataset. Returns the same
+ *  object when nothing is configured or no cell changed. */
+export function scriptedRows<T extends { headers: readonly string[]; rows: readonly (readonly string[])[] }>(
+  dataset: T,
+  scripts: DocumentScripts | undefined,
+  startIndex = 0,
+): T {
+  if (!scripts) return dataset;
+  if (!(scripts.onRecord ?? "").trim() && !(scripts.onProcess ?? "").trim()) return dataset;
+  let changed = false;
+  const rows = dataset.rows.map((row, i) => {
+    const next = scriptedRowCells(dataset.headers, row, scripts, startIndex + i);
+    if (next !== row) changed = true;
+    return next;
+  });
+  return changed ? { ...dataset, rows } : dataset;
+}
+
 /** The records of the print of `label` that reads the active one, null without dataset, mapping or active record. */
 export function buildActiveRow(dataset: ActiveDataset | null, columnMapping: ColumnMapping | null, label: AcrossLabel): ActiveRow | null {
   if (!dataset || !columnMapping || !dataset.rows[dataset.activeRowIndex]) return null;
   const perPrint = recordsPerPrint(label);
-  const records = recordsOfPrint(dataset.rows, printStart(dataset.activeRowIndex, perPrint), perPrint);
+  const start = printStart(dataset.activeRowIndex, perPrint);
+  const rawRecords = recordsOfPrint(dataset.rows, start, perPrint);
+  let records: readonly (readonly string[])[] = rawRecords;
+  const scripts = (label as { scripts?: DocumentScripts }).scripts;
+  if (scripts && ((scripts.onRecord ?? "").trim() || (scripts.onProcess ?? "").trim())) {
+    records = rawRecords.map((row, i) => scriptedRowCells(dataset.headers, row, scripts, start + i));
+  }
   return { headers: dataset.headers, records, mapping: columnMapping };
 }
 
 /** The active record alone, for a reader that shows the dataset and no print. */
-export function buildActiveRecord(dataset: ActiveDataset | null, columnMapping: ColumnMapping | null): ActiveRow | null {
+export function buildActiveRecord(
+  dataset: ActiveDataset | null,
+  columnMapping: ColumnMapping | null,
+  scripts?: DocumentScripts,
+): ActiveRow | null {
   const record = dataset?.rows[dataset.activeRowIndex];
-  return dataset && columnMapping && record ? { headers: dataset.headers, records: [record], mapping: columnMapping } : null;
+  if (!dataset || !columnMapping || !record) return null;
+  return {
+    headers: dataset.headers,
+    records: [scripts ? scriptedRowCells(dataset.headers, record, scripts, dataset.activeRowIndex) : record],
+    mapping: columnMapping,
+  };
 }
 
 /** The bound cell of the active record, undefined where no record is active or the variable reads no present column.

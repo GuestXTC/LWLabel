@@ -1,7 +1,8 @@
 import { getEntry } from "@lwlabel/core/registry";
 import { exportableLeaves, type Page } from "@lwlabel/core/types/Group";
-import { boundColumnIndex, getObjectStringContent, resolveForRow } from "@lwlabel/core/lib/variableBinding";
+import { getObjectStringContent, resolveForRow } from "@lwlabel/core/lib/variableBinding";
 import type { ColumnMapping, Variable } from "@lwlabel/core/types/Variable";
+import type { DocumentScripts } from "@lwlabel/core/types/LabelConfig";
 import { gs1Compliance, type Gs1ComplianceIssue } from "@lwlabel/core/lib/gs1Compliance";
 
 export interface FirstArticleDataset {
@@ -17,6 +18,7 @@ export interface FirstArticleState {
   columnMapping: ColumnMapping | null;
   dataset: FirstArticleDataset | null;
   pageIndex?: number;
+  scripts?: DocumentScripts;
 }
 
 export interface ExpectedCode {
@@ -62,7 +64,7 @@ export function firstArticleExpected(state: FirstArticleState): FirstArticleExpe
   for (const leaf of exportableLeaves(page.objects)) {
     const raw = getObjectStringContent(leaf);
     if (raw === undefined) continue;
-    const value = normalize(resolveForRow(raw, rowIndex, state.variables, rowData, state.columnMapping));
+    const value = normalize(resolveForRow(raw, rowIndex, state.variables, rowData, state.columnMapping, new Date(), undefined, state.scripts));
     if (value === "") continue;
     const entry = getEntry(leaf.type);
     const cmd = entry?.zplCmd ?? "";
@@ -72,14 +74,10 @@ export function firstArticleExpected(state: FirstArticleState): FirstArticleExpe
       texts.push({ objectId: leaf.id, type: leaf.type, value });
     }
   }
-  const fields: ExpectedField[] = state.variables.map((variable) => {
-    let value = variable.defaultValue;
-    if (dataset && rowIndex >= 0) {
-      const col = boundColumnIndex(variable, dataset, state.columnMapping);
-      if (col >= 0) value = dataset.rows[rowIndex]?.[col] ?? "";
-    }
-    return { name: variable.name, value: normalize(value) };
-  });
+  const fields: ExpectedField[] = state.variables.map((variable) => ({
+    name: variable.name,
+    value: normalize(resolveForRow(`«${variable.name}»`, rowIndex, state.variables, rowData, state.columnMapping, new Date(), undefined, state.scripts)),
+  }));
   return {
     codes,
     texts,
@@ -124,7 +122,7 @@ export function findDuplicateCodes(state: FirstArticleState): DuplicateCode[] {
       if (raw === undefined) continue;
       const entry = getEntry(leaf.type);
       if (!entry?.zplCmd?.startsWith("^B")) continue;
-      const value = normalize(resolveForRow(raw, rowIndex, state.variables, dataset, state.columnMapping));
+      const value = normalize(resolveForRow(raw, rowIndex, state.variables, dataset, state.columnMapping, new Date(), undefined, state.scripts));
       if (value === "") continue;
       // Key by barcode object: two fields printing the same value on one label
       // are not a cross-row duplicate-code hazard.

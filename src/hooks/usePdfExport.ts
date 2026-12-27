@@ -3,7 +3,7 @@ import { writePdf, type PdfPage } from "@lwlabel/core/lib/pdfWriter";
 import type { ImpositionRequest } from "@lwlabel/core/lib/imposition";
 import { imposeLabelPages } from "../lib/impositionRaster";
 import { pageLabelConfig, type Page } from "@lwlabel/core/types/Group";
-import { buildActiveRow, type ActiveRow } from "@lwlabel/core/lib/variableBinding";
+import { buildActiveRow, scriptedRows, type ActiveRow } from "@lwlabel/core/lib/variableBinding";
 import { pagePrintsFor, pagesForRow } from "@lwlabel/core/lib/pageConditions";
 import { printStarts, recordsPerPrint } from "@lwlabel/core/lib/labelsAcross";
 import { currentObjects, printDocumentOf, selectBatchInputs, useLabelStore } from "../store/labelStore";
@@ -109,8 +109,11 @@ export function usePdfExport(canvasRef: RefObject<LabelCanvasHandle | null>) {
 
   const exportBatchPdf = (imposition?: ImpositionRequest) => {
     const s = useLabelStore.getState();
-    const batch = selectBatchInputs(s);
-    if (!batch || selectEffectivePreviewProvider(s) === "none") return;
+    const rawBatch = selectBatchInputs(s);
+    if (!rawBatch || selectEffectivePreviewProvider(s) === "none") return;
+    const batch = s.label.scripts
+      ? { ...rawBatch, dataset: scriptedRows(rawBatch.dataset, s.label.scripts) }
+      : rawBatch;
     const { variables } = printDocumentOf(s);
     const conditional = s.pages.some((p) => p.printCondition !== undefined);
     let jobs: RenderJob[];

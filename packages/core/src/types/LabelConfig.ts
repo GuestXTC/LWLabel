@@ -242,6 +242,15 @@ export function applyClockOffset(d: Date, offset: ClockOffset | undefined): Date
 
 export const LABELS_ACROSS_MAX = 20;
 
+/** Document-level sandboxed scripts. Each field holds the script body for its
+ *  event; an empty/missing field disables that hook. */
+export const documentScriptsSchema = z.object({
+  onRecord: z.string().max(20_000).optional(),
+  onProcess: z.string().max(20_000).optional(),
+  onPostPrint: z.string().max(20_000).optional(),
+});
+export type DocumentScripts = z.infer<typeof documentScriptsSchema>;
+
 export const labelConfigSchema = z.object({
   widthMm: z.number(),
   heightMm: z.number(),
@@ -296,6 +305,9 @@ export const labelConfigSchema = z.object({
   /** Last printed numeric serial per serial-field id, persisted with the
    *  template so software serial schedules resume where they stopped. */
   serialCounters: z.record(z.string(), z.number()).optional(),
+  /** Document-level sandbox hooks: onRecord / onProcess mutate record fields
+   *  before rendering; onPostPrint observes a completed print job. */
+  scripts: documentScriptsSchema.optional(),
   /** ^PQ p2: pause every N labels (0 = none). */
   pauseCount: z.number().int().min(0).max(99999999).optional(),
   /** ^PQ p3: replicates of each serialised label. */
@@ -547,6 +559,8 @@ export const LABEL_CONFIG_FIELDS = {
   rfidWrite: { scope: 'perLabel', emits: true, scales: 'never', perFormat: true },
   // Persisted serial resume state (per serial field id); never emitted to ZPL.
   serialCounters: { scope: 'design', emits: false, scales: 'never' },
+  // Sandboxed document scripts (onRecord/onProcess/onPostPrint): data hooks, never ZPL bytes.
+  scripts: { scope: 'design', emits: false, scales: 'never' },
 } as const satisfies { [K in keyof LabelConfig]-?: SpecFor<K> };
 
 const FIELD_ENTRIES = Object.entries(LABEL_CONFIG_FIELDS) as [

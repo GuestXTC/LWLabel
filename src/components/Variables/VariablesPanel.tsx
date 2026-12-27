@@ -55,6 +55,9 @@ import { ClipboardDocumentListIcon } from '@heroicons/react/16/solid';
 import { inputModeOf, type FieldInputMode } from '@lwlabel/core/lib/inputMode';
 import { variableDetailStrings } from '../../locales/variableDetailStrings';
 import { CompositeTemplateDialog } from './CompositeTemplateDialog';
+import { TransformDialog } from './TransformDialog';
+import { ScriptsDialog } from './ScriptsDialog';
+import type { DocumentScripts } from '@lwlabel/core/types/LabelConfig';
 
 export function VariablesPanel({ mobile = false }: { mobile?: boolean } = {}) {
   const t = useT();
@@ -115,6 +118,10 @@ export function VariablesPanel({ mobile = false }: { mobile?: boolean } = {}) {
   const [formDesignerOpen, setFormDesignerOpen] = useState(false);
   const [browserOpen, setBrowserOpen] = useState(false);
   const [editingCompositeId, setEditingCompositeId] = useState<string | null>(null);
+  const [editingTransformId, setEditingTransformId] = useState<string | null>(null);
+  const [scriptsOpen, setScriptsOpen] = useState(false);
+  const labelScripts = useLabelStore((s) => s.label.scripts);
+  const setLabelConfig = useLabelStore((s) => s.setLabelConfig);
   const pf = printFormStrings(locale);
   const vd = variableDetailStrings(locale);
   const dataColumns = dataset?.headers ?? columnMapping?.headerSnapshot ?? [];
@@ -483,6 +490,7 @@ export function VariablesPanel({ mobile = false }: { mobile?: boolean } = {}) {
                 columns={dataColumns}
                 onChangeInputMode={(mode, column) => setVariableInputMode(entry.id, mode, column ? { column } : undefined)}
                 onEditComposite={() => setEditingCompositeId(entry.id)}
+                onEditTransforms={() => setEditingTransformId(entry.id)}
                 onClearComposite={() => updateVariable(entry.id, { compositeSegments: undefined })}
                 vd={vd}
                 formulaValue={valueOf(entry.name) ?? ''}
@@ -503,7 +511,7 @@ export function VariablesPanel({ mobile = false }: { mobile?: boolean } = {}) {
         </ul>
       )}
 
-      <div className="flex items-center gap-1.5">
+      <div className="flex flex-wrap items-center gap-1.5">
         <button
           onClick={handleAdd}
           disabled={allSlotsTaken || editorFrozen}
@@ -525,6 +533,18 @@ export function VariablesPanel({ mobile = false }: { mobile?: boolean } = {}) {
         >
           <ClipboardDocumentListIcon className="w-3.5 h-3.5" />
           {pf.openDesigner}
+        </button>
+        <button
+          type="button"
+          onClick={() => setScriptsOpen(true)}
+          disabled={editorFrozen}
+          className={`flex shrink-0 items-center gap-1.5 rounded px-2 py-1.5 text-xs font-mono border transition-colors disabled:opacity-40 disabled:cursor-not-allowed ${
+            labelScripts && Object.values(labelScripts).some((v) => (v ?? '').trim())
+              ? 'border-indigo/40 bg-indigo/10 text-indigo'
+              : 'border-border text-muted hover:text-text hover:border-border-2'
+          }`}
+        >
+          {'{ } '}{vd.scriptsButton}
         </button>
       </div>
 
@@ -576,6 +596,51 @@ export function VariablesPanel({ mobile = false }: { mobile?: boolean } = {}) {
 
       {formDesignerOpen && <PrintFormDesignerDialog onClose={() => setFormDesignerOpen(false)} />}
 
+      {editingTransformId && (() => {
+        const transformVar = variables.find((v) => v.id === editingTransformId);
+        if (!transformVar) return null;
+        const rawSample = activeCellValue(transformVar, activeRow) ?? transformVar.defaultValue;
+        return (
+          <TransformDialog
+            variableName={transformVar.name}
+            initialSteps={transformVar.transforms ?? []}
+            initialSample={rawSample}
+            onClose={() => setEditingTransformId(null)}
+            onSave={(steps) => {
+              updateVariable(editingTransformId, {
+                transforms: steps.length > 0 ? steps : undefined,
+              });
+              setEditingTransformId(null);
+            }}
+          />
+        );
+      })()}
+
+      {scriptsOpen && (() => {
+        const recordSample: Record<string, string> = {};
+        if (activeRow) {
+          activeRow.headers.forEach((header, i) => {
+            recordSample[header] = activeRow.records[0]?.[i] ?? '';
+          });
+        } else {
+          for (const v of variables) recordSample[v.name] = v.defaultValue;
+        }
+        const variableSample: Record<string, string> = {};
+        for (const v of variables) variableSample[v.name] = valueOf(v.name) ?? '';
+        return (
+          <ScriptsDialog
+            initialScripts={labelScripts}
+            sampleRecord={recordSample}
+            sampleVariables={variableSample}
+            onClose={() => setScriptsOpen(false)}
+            onSave={(scripts: DocumentScripts | undefined) => {
+              setLabelConfig({ scripts });
+              setScriptsOpen(false);
+            }}
+          />
+        );
+      })()}
+
       {editingCompositeId && (() => {
         const compositeVar = variables.find((v) => v.id === editingCompositeId);
         if (!compositeVar) return null;
@@ -626,6 +691,7 @@ interface RowProps {
   columns: readonly string[];
   onChangeInputMode: (mode: FieldInputMode, column?: string) => void;
   onEditComposite: () => void;
+  onEditTransforms: () => void;
   onClearComposite: () => void;
   vd: ReturnType<typeof variableDetailStrings>;
   /** The formula's value with the active row, for the row's result line. */
@@ -659,6 +725,7 @@ function VariableRow({
   columns,
   onChangeInputMode,
   onEditComposite,
+  onEditTransforms,
   onClearComposite,
   vd,
   formulaValue,
@@ -798,6 +865,21 @@ function VariableRow({
           }`}
         >
           {vd.composite}
+        </button>
+        <button
+          type="button"
+          onClick={onEditTransforms}
+          disabled={disabled}
+          aria-pressed={(variable.transforms?.length ?? 0) > 0}
+          title={vd.transformsEdit}
+          className={`shrink-0 px-1.5 py-1 rounded font-mono text-[10px] border transition-colors disabled:opacity-30 ${
+            (variable.transforms?.length ?? 0) > 0
+              ? 'bg-indigo/15 text-indigo border-indigo/40'
+              : 'text-muted border-border hover:text-text hover:border-border-2'
+          }`}
+        >
+          {vd.transforms}
+          {variable.transforms && variable.transforms.length > 0 ? `·${variable.transforms.length}` : ''}
         </button>
         <button
           type="button"

@@ -85,7 +85,7 @@ export function compositeToFormula(
     for (const step of segment.transforms ?? []) {
       const next = transformFormula(expr, step);
       if (next === null) {
-        return { ok: false, error: `第 ${index + 1} 段包含公式不支持的变换步骤` };
+        return { ok: false, error: `第 ${index + 1} 段包含公式不支持的变换步骤（${step.type}），请改用变换流水线或脚本` };
       }
       expr = next;
     }

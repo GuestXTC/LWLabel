@@ -1,3 +1,6 @@
+import { runScript } from '@lwlabel/core/lib/scriptEngine';
+import { applyTransforms } from '@lwlabel/core/lib/transforms';
+import { scriptedRowCells } from '@lwlabel/core/lib/variableBinding';
 import { useLabelStore, selectBatchInputs } from '../store/labelStore';
 import { printCopiesOf } from './printCopies';
 import { serialFieldsForSend } from './sendZpl';
@@ -26,6 +29,7 @@ export function notePrintSuccess(input: {
     });
     if (Object.keys(updates).length > 0) state.commitSerialCounters(updates);
   }
+  runPostPrintHook(state, input);
   if (input.payload && input.channel !== 'browser' && input.channel !== 'server') {
     recordPrintJob({
       title: input.title ?? `${state.label.widthMm}×${state.label.heightMm} mm`,
@@ -36,5 +40,51 @@ export function notePrintSuccess(input: {
       ...(input.host ? { host: input.host } : {}),
       ...(input.port !== undefined ? { port: input.port } : {}),
     });
+  }
+}
+
+/** Observational hook after a successful send. Never throws: an error here
+ *  must not undo the print-success bookkeeping above. */
+function runPostPrintHook(
+  state: ReturnType<typeof useLabelStore.getState>,
+  input: { printer: string; channel?: PrintHistoryEntry['channel']; title?: string },
+): void {
+  const source = (state.label.scripts?.onPostPrint ?? '').trim();
+  if (!source) return;
+  try {
+    const headers = state.dataset?.headers ?? state.variables.map((v) => v.name);
+    const rows = state.dataset?.rows.length
+      ? state.dataset.rows
+      : [state.variables.map((v) => v.defaultValue ?? '')];
+    const copies = printCopiesOf(state.label);
+    const now = new Date().toISOString();
+    const template = input.title ?? `${state.label.widthMm}×${state.label.heightMm} mm`;
+    for (let index = 0; index < rows.length; index++) {
+      const cells = scriptedRowCells(headers, rows[index] ?? [], state.label.scripts, index);
+      const record: Record<string, string> = {};
+      headers.forEach((h, i) => { record[h] = cells[i] ?? ''; });
+      const variables: Record<string, string> = {};
+      for (const v of state.variables) {
+        const header = state.columnMapping?.bindings?.[v.id];
+        const col = header === undefined ? -1 : headers.indexOf(header);
+        const raw = col >= 0 ? (cells[col] ?? '') : (v.defaultValue ?? '');
+        variables[v.name] = v.transforms?.length ? applyTransforms(raw, v.transforms) : raw;
+      }
+      const result = runScript(source, {
+        record,
+        variables,
+        index,
+        copies,
+        printer: input.printer,
+        template,
+        now,
+      }, { event: 'onPostPrint', handler: 'onPostPrint' });
+      if (!result.ok) {
+        console.warn(`[onPostPrint] row ${index + 1}: ${result.error?.message ?? 'script failed'}`);
+        break;
+      }
+    }
+  } catch (err) {
+    console.warn('[onPostPrint] hook failed:', err);
   }
 }

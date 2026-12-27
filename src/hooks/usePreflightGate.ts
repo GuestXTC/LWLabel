@@ -5,7 +5,7 @@ import { runPreflight, type PreflightReport } from "../lib/preflightApi";
 import { currentServerBase } from "../lib/serverEndpoint";
 import { isDesktopShell } from "../lib/platform";
 import { resolvePrinterProfile } from "../lib/printChannel";
-import { runLocalPreflight, rowValuesFor, type LocalPreflightPrinter } from "../lib/localPreflight";
+import { runLocalPreflight, rowValuesFor, scriptAndTransformIssues, type LocalPreflightPrinter } from "../lib/localPreflight";
 import { measuredBoundsMap } from "../lib/measuredBoundsCache";
 
 /** Why the gate let the press go or stopped it. `skipped` is only a local
@@ -70,7 +70,8 @@ export function usePreflightGate(): () => Promise<PreflightOutcome> {
     const measured = measuredBoundsMap();
     const measuredRecord =
       measured.size > 0 ? Object.fromEntries(measured) : undefined;
-    if (currentServerBase() !== undefined) {
+    const localScriptErrors = scriptAndTransformIssues(state);
+      if (currentServerBase() !== undefined) {
       const result = await runPreflight({
         designFile,
         data: rowValues(state),
@@ -78,7 +79,14 @@ export function usePreflightGate(): () => Promise<PreflightOutcome> {
         ...(measuredRecord ? { measured: measuredRecord } : {}),
       });
       if (result.kind === "ok") {
-        return outcomeOf(result.value);
+        if (localScriptErrors.length === 0) return outcomeOf(result.value);
+        const seen = new Set(result.value.errors.map((i) => `${i.code}:${i.message}:${i.detail ?? ""}`));
+        const extra = localScriptErrors.filter((i) => !seen.has(`${i.code}:${i.message}:${i.detail ?? ""}`));
+        return outcomeOf({
+          ...result.value,
+          ok: extra.length === 0 && result.value.ok,
+          errors: [...result.value.errors, ...extra],
+        });
       }
     }
     try {

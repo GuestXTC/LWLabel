@@ -42,12 +42,13 @@ function FirstArticleCheck() {
   const runtimeAnswers = useLabelStore((s) => s.runtimeAnswers);
   const columnMapping = useLabelStore((s) => s.columnMapping);
   const dataset = useLabelStore((s) => s.dataset);
+  const scripts = useLabelStore((s) => s.label.scripts);
 
   const variables = useMemo(
     () => (runtimeAnswers && printForm ? applyFormAnswers(baseVariables, printForm, runtimeAnswers) : baseVariables),
     [baseVariables, printForm, runtimeAnswers],
   );
-  const state = useMemo(() => ({ pages, variables, columnMapping, dataset, pageIndex }), [pages, variables, columnMapping, dataset, pageIndex]);
+  const state = useMemo(() => ({ pages, variables, columnMapping, dataset, pageIndex, scripts }), [pages, variables, columnMapping, dataset, pageIndex, scripts]);
   const expected = useMemo(() => firstArticleExpected(state), [state]);
   const duplicates = useMemo(() => findDuplicateCodes(state), [state]);
   const isVerified = verified !== null && verified.fingerprint === expected.fingerprint;

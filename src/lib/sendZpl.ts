@@ -1,6 +1,7 @@
 import { generateBatchZpl, generateMultiPageZPL } from "@lwlabel/core/lib/zplGenerator";
 import { pagesForRow } from "@lwlabel/core/lib/pageConditions";
 import { pageLabelConfig, type Page } from "@lwlabel/core/types/Group";
+import { scriptedRows } from "@lwlabel/core/lib/variableBinding";
 import type { ActiveRow } from "@lwlabel/core/lib/variableBinding";
 import { zplForExport } from "@lwlabel/core/lib/zplLabelMeta";
 import { recallOnlyPath } from "@lwlabel/core/lib/storedFormat";
@@ -55,7 +56,10 @@ function applySerialJob(s: LabelState, raw: string, sampleRows?: number): { zpl:
  *  The send and the notices above its button read this one derivation, so they cannot name different jobs.
  *  `sampleRows` caps the recall blocks for a caller that reads the commands and not the data. */
 export function sendZpl(s: LabelState, sampleRows?: number): string {
-  const batch = selectBatchInputs(s);
+  const rawBatch = selectBatchInputs(s);
+  const batch = rawBatch && s.label.scripts
+    ? { ...rawBatch, dataset: scriptedRows(rawBatch.dataset, s.label.scripts) }
+    : rawBatch;
   // 打印时输入的值随文档一起生效：它们只在默认值未变时有效。
   const { variables, pages } = printDocumentOf(s);
   let raw: string;

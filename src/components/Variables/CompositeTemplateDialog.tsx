@@ -7,26 +7,15 @@ import {
   XMarkIcon,
 } from '@heroicons/react/16/solid';
 import type { CompositeSegment } from '@lwlabel/core/types/Variable';
-import type { TransformStep } from '@lwlabel/core/types/Transform';
 import { renderComposite } from '@lwlabel/core/lib/compositeTemplate';
+import { previewTransformPipeline } from '@lwlabel/core/lib/transforms';
 import { useLabelStore } from '../../store/labelStore';
 import { DialogShell } from '../ui/DialogShell';
 import { inputCls, primaryButtonCls } from '../ui/formStyles';
-import { moveTransformStep } from '../../lib/reorderTransformSteps';
 import { variableDetailStrings } from '../../locales/variableDetailStrings';
+import { TransformPipelineEditor } from './TransformPipelineEditor';
 
 type Seg = CompositeSegment;
-
-function newTransform(type: TransformStep['type']): TransformStep {
-  switch (type) {
-    case 'replace': return { type, find: '', replace: '' };
-    case 'pad': return { type, length: 1, fill: '0', side: 'left' };
-    case 'substr': return { type, start: 0 };
-    case 'prefix':
-    case 'suffix': return { type, text: '' };
-    default: return { type };
-  }
-}
 
 interface Props {
   initialSegments: readonly Seg[];
@@ -136,9 +125,14 @@ export function CompositeTemplateDialog({ initialSegments, variableNames, previe
                   )}
                   {variableNames.map((name) => <option key={name} value={name}>{name}</option>)}
                 </select>
-                <TransformList
+                <TransformPipelineEditor
                   steps={segment.transforms ?? []}
                   t={t}
+                  compact
+                  afterValues={previewTransformPipeline(
+                    previewValues[segment.variableName] ?? '',
+                    segment.transforms ?? [],
+                  ).map((p) => p.after)}
                   onChange={(transforms) => patch(index, { ...segment, transforms: transforms.length ? transforms : undefined })}
                 />
               </>
@@ -183,140 +177,4 @@ export function CompositeTemplateDialog({ initialSegments, variableNames, previe
   );
 }
 
-function TransformList({
-  steps,
-  t,
-  onChange,
-}: {
-  steps: readonly TransformStep[];
-  t: ReturnType<typeof variableDetailStrings>;
-  onChange: (steps: TransformStep[]) => void;
-}) {
-  const [adding, setAdding] = useState<TransformStep['type']>('trim');
-  const [dragIndex, setDragIndex] = useState<number | null>(null);
-  const [overIndex, setOverIndex] = useState<number | null>(null);
-  const patchStep = (index: number, next: TransformStep) =>
-    onChange(steps.map((step, i) => (i === index ? next : step)));
-  return (
-    <div className="flex flex-col gap-1.5 rounded border border-border/70 p-2">
-      <div className="flex items-center gap-1.5">
-        <span className="text-[10px] uppercase tracking-wider text-muted">{t.transforms}</span>
-        <span className="flex-1" />
-        <select aria-label={t.addTransform} className={`${inputCls} w-32`} value={adding}
-          onChange={(e) => setAdding(e.target.value as TransformStep['type'])}>
-          <option value="trim">{t.tfTrim}</option>
-          <option value="upper">{t.tfUpper}</option>
-          <option value="lower">{t.tfLower}</option>
-          <option value="replace">{t.tfReplace}</option>
-          <option value="pad">{t.tfPad}</option>
-          <option value="substr">{t.tfSubstr}</option>
-          <option value="prefix">{t.tfPrefix}</option>
-          <option value="suffix">{t.tfSuffix}</option>
-        </select>
-        <button type="button" onClick={() => onChange([...steps, newTransform(adding)])}
-          className="inline-flex items-center gap-1 rounded border border-border px-1.5 py-1 text-[10px] text-muted hover:text-text">
-          <PlusIcon className="w-3 h-3" />{t.addTransform}
-        </button>
-      </div>
-      {steps.map((step, index) => (
-        <div
-          key={index}
-          draggable
-          onDragStart={(e) => {
-            setDragIndex(index);
-            e.dataTransfer.effectAllowed = 'move';
-            e.dataTransfer.setData('text/plain', String(index));
-          }}
-          onDragOver={(e) => {
-            if (dragIndex === null) return;
-            e.preventDefault();
-            e.dataTransfer.dropEffect = 'move';
-            setOverIndex(index);
-          }}
-          onDrop={(e) => {
-            e.preventDefault();
-            const from = dragIndex ?? Number(e.dataTransfer.getData('text/plain'));
-            if (Number.isInteger(from)) onChange(moveTransformStep(steps, from, index));
-            setDragIndex(null);
-            setOverIndex(null);
-          }}
-          onDragEnd={() => { setDragIndex(null); setOverIndex(null); }}
-          className={`flex flex-wrap items-center gap-1.5 rounded px-1 py-0.5 ${
-            overIndex === index && dragIndex !== null && dragIndex !== index
-              ? 'border-t-2 border-accent bg-hover/60'
-              : dragIndex === index ? 'opacity-50' : ''
-          }`}
-        >
-          <span
-            title="Drag to reorder"
-            aria-label="Drag to reorder"
-            className="cursor-grab select-none px-0.5 text-muted hover:text-text active:cursor-grabbing"
-          >
-            ⠿
-          </span>
-          <span className="w-16 shrink-0 font-mono text-[10px] text-indigo">{step.type}</span>
-          {step.type === 'replace' && (
-            <>
-              <input aria-label={t.tfFind} className={`${inputCls} w-24`} placeholder={t.tfFind}
-                value={step.find} onChange={(e) => patchStep(index, { ...step, find: e.target.value })} />
-              <input aria-label={t.tfReplaceWith} className={`${inputCls} w-24`} placeholder={t.tfReplaceWith}
-                value={step.replace} onChange={(e) => patchStep(index, { ...step, replace: e.target.value })} />
-            </>
-          )}
-          {step.type === 'pad' && (
-            <>
-              <input aria-label={t.tfLength} type="number" min={1} className={`${inputCls} w-16`} placeholder={t.tfLength}
-                value={step.length}
-                onChange={(e) => patchStep(index, { ...step, length: Math.max(1, Number(e.target.value) || 1) })} />
-              <input aria-label={t.tfFill} className={`${inputCls} w-14`} placeholder={t.tfFill}
-                value={step.fill} onChange={(e) => patchStep(index, { ...step, fill: e.target.value })} />
-              <select aria-label={t.tfSide} className={`${inputCls} w-20`} value={step.side ?? 'left'}
-                onChange={(e) => patchStep(index, { ...step, side: e.target.value as 'left' | 'right' })}>
-                <option value="left">{t.tfLeft}</option>
-                <option value="right">{t.tfRight}</option>
-              </select>
-            </>
-          )}
-          {step.type === 'substr' && (
-            <>
-              <input aria-label={t.tfStart} type="number" min={0} className={`${inputCls} w-20`} placeholder={t.tfStart}
-                value={step.start}
-                onChange={(e) => patchStep(index, { ...step, start: Math.max(0, Number(e.target.value) || 0) })} />
-              <input aria-label={t.tfLength} type="number" min={0} className={`${inputCls} w-20`} placeholder={t.tfLength}
-                value={step.length ?? ''}
-                onChange={(e) => {
-                  const raw = e.target.value;
-                  patchStep(index, raw === '' ? { type: 'substr', start: step.start } : { ...step, length: Math.max(0, Number(raw) || 0) });
-                }} />
-            </>
-          )}
-          {(step.type === 'prefix' || step.type === 'suffix') && (
-            <input aria-label={t.tfText} className={`${inputCls} w-32`} placeholder={t.tfText}
-              value={step.text} onChange={(e) => patchStep(index, { ...step, text: e.target.value })} />
-          )}
-          <span className="flex-1" />
-          <button type="button" disabled={index === 0}
-            onClick={() => onChange(moveTransformStep(steps, index, index - 1))}
-            aria-label="Move transform up" title="Move up"
-            className="rounded p-1 text-muted hover:text-text disabled:opacity-30">
-            <ArrowUpIcon className="w-3 h-3" />
-          </button>
-          <button type="button" disabled={index === steps.length - 1}
-            onClick={() => onChange(moveTransformStep(steps, index, index + 1))}
-            aria-label="Move transform down" title="Move down"
-            className="rounded p-1 text-muted hover:text-text disabled:opacity-30">
-            <ArrowDownIcon className="w-3 h-3" />
-          </button>
-          <button type="button" onClick={() => onChange(steps.filter((_, i) => i !== index))} aria-label={t.remove} title={t.remove}
-            className="rounded p-1 text-muted hover:text-amber-500">
-            <TrashIcon className="w-3 h-3" />
-          </button>
-        </div>
-      ))}
-      {steps.length === 0 && (
-        <span className="text-[10px] text-muted">{t.formulaFallback}</span>
-      )}
-    </div>
-  );
-}
 
