@@ -25,6 +25,7 @@ coverage/
 
 # Test output
 tests/fixtures/__diffs__/
+tests/golden/__diffs__/
 tests/fixtures/__shape_diffs__/
 tests/fixtures/__text_diffs__/
 

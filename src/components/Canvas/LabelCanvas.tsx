@@ -117,6 +117,7 @@ import { usePathTextRasterSync } from "./usePathTextRasterSync";import { labelsR
 import { designIdOf, repeatCopySource } from "@lwlabel/core/lib/repeatCopyId";
 import { saveLabelImage } from "../../lib/saveLabelImage";
 import { printerPreviewLayout } from "../../lib/printerPreview";
+import { cullLeavesToViewport } from "../../lib/canvasViewport";
 
 /** Object types offered by the context menu's "Add object here". */
 // Curated quick-add subset for the context menu, not every registry type; the
@@ -853,6 +854,34 @@ export const LabelCanvas = forwardRef<LabelCanvasHandle, Props>(function LabelCa
     return node;
   })();
   const inlineEditRect = inlineEditLeaf ? toFramePx(objectBoundsDots(inlineEditLeaf, frameCtx)) : null;
+  // Large labels: only mount leaves whose model box can reach the visible
+  // stage. Geometry, hit-testing through the model, selection frames and
+  // capture/print all keep reading `renderedLeaves`; this only trims the
+  // Konva scene graph. View rotation is inverted inside viewportDotsRect, so
+  // the culling stays conservative at 90°/180°/270° too. Disabled while the
+  // frozen editor or multi-up repeats are showing because those paths have
+  // their own coordinate mapping (copies, preview bitmap) outside the model.
+  const viewportLeaves = cullLeavesToViewport(
+    renderedLeaves,
+    (obj) => objectBoundsDots(obj, frameCtx),
+    {
+      centerX: labelCenterX,
+      centerY: labelCenterY,
+      rotation: viewRotation,
+      offsetX: objectsOffsetX,
+      offsetY: labelOffsetY,
+      scale,
+      dpmm: effDpmm,
+      viewLeft: 0,
+      viewTop: 0,
+      viewRight: containerSize.width,
+      viewBottom: containerSize.height,
+    },
+    {
+      active: !editorFrozen && !acrossPx && !previewCoversCanvas,
+      keep: (id) => attachableIds.includes(id) || id === inlineEditId,
+    },
+  ).leaves;
   const commitInlineEdit = (id: string, content: string) => {
     const objs = currentObjects(useLabelStore.getState());
     const node = findObjectById(objs, id);
@@ -2203,7 +2232,7 @@ export const LabelCanvas = forwardRef<LabelCanvasHandle, Props>(function LabelCa
                   </>
                 )
               ) : (
-                renderedLeaves.map((obj) => {
+                viewportLeaves.map((obj) => {
                   // 跨排副本：点它选中的是它复制的那张对象。
                   const copyOf = repeatCopySource(obj.id);
                   if (copyOf !== null) {

@@ -1,0 +1,4109 @@
+{
+  "version": 1,
+  "records": [
+    {
+      "sample": "a4-imposition-sheet",
+      "dpmm": 8,
+      "dpi": 203,
+      "size": {
+        "widthMm": 210,
+        "heightMm": 297,
+        "width": 1680,
+        "height": 2376
+      },
+      "pixelDiff": {
+        "pixels": 0,
+        "ratio": 0
+      },
+      "zpl": {
+        "fields": 58,
+        "anchors": 58,
+        "maxPositionErrorMm": 0.058,
+        "roundTripObjects": 58
+      },
+      "tspl": {
+        "commands": 75,
+        "exact": true
+      },
+      "gdi": {
+        "packedBytes": 503712,
+        "aligned": true,
+        "exact": true
+      },
+      "pdf": {
+        "bytes": 8955,
+        "exact": true
+      },
+      "scans": [
+        {
+          "objectId": "cell-bc-1",
+          "type": "code128",
+          "expected": "A4CELL01",
+          "decoded": "A4CELL01",
+          "format": "4",
+          "ok": true,
+          "window": {
+            "x": 54,
+            "y": 202,
+            "width": 254,
+            "height": 68
+          }
+        },
+        {
+          "objectId": "cell-bc-6",
+          "type": "code128",
+          "expected": "A4CELL06",
+          "decoded": "A4CELL06",
+          "format": "4",
+          "ok": true,
+          "window": {
+            "x": 1134,
+            "y": 778,
+            "width": 254,
+            "height": 68
+          }
+        },
+        {
+          "objectId": "cell-bc-12",
+          "type": "code128",
+          "expected": "A4CELL12",
+          "decoded": "A4CELL12",
+          "format": "4",
+          "ok": true,
+          "window": {
+            "x": 1134,
+            "y": 1930,
+            "width": 254,
+            "height": 68
+          }
+        }
+      ]
+    },
+    {
+      "sample": "a4-imposition-sheet",
+      "dpmm": 12,
+      "dpi": 305,
+      "size": {
+        "widthMm": 210,
+        "heightMm": 297,
+        "width": 2520,
+        "height": 3564
+      },
+      "pixelDiff": {
+        "pixels": 0,
+        "ratio": 0
+      },
+      "zpl": {
+        "fields": 58,
+        "anchors": 58,
+        "maxPositionErrorMm": 0.039,
+        "roundTripObjects": 58
+      },
+      "tspl": {
+        "commands": 112,
+        "exact": true
+      },
+      "gdi": {
+        "packedBytes": 1126224,
+        "aligned": true,
+        "exact": true
+      },
+      "pdf": {
+        "bytes": 17166,
+        "exact": true
+      },
+      "scans": [
+        {
+          "objectId": "cell-bc-1",
+          "type": "code128",
+          "expected": "A4CELL01",
+          "decoded": "A4CELL01",
+          "format": "4",
+          "ok": true,
+          "window": {
+            "x": 81,
+            "y": 303,
+            "width": 381,
+            "height": 102
+          }
+        },
+        {
+          "objectId": "cell-bc-6",
+          "type": "code128",
+          "expected": "A4CELL06",
+          "decoded": "A4CELL06",
+          "format": "4",
+          "ok": true,
+          "window": {
+            "x": 1701,
+            "y": 1167,
+            "width": 381,
+            "height": 102
+          }
+        },
+        {
+          "objectId": "cell-bc-12",
+          "type": "code128",
+          "expected": "A4CELL12",
+          "decoded": "A4CELL12",
+          "format": "4",
+          "ok": true,
+          "window": {
+            "x": 1701,
+            "y": 2895,
+            "width": 381,
+            "height": 102
+          }
+        }
+      ]
+    },
+    {
+      "sample": "a4-imposition-sheet",
+      "dpmm": 16,
+      "dpi": 406,
+      "size": {
+        "widthMm": 210,
+        "heightMm": 297,
+        "width": 3360,
+        "height": 4752
+      },
+      "pixelDiff": {
+        "pixels": 0,
+        "ratio": 0
+      },
+      "zpl": {
+        "fields": 58,
+        "anchors": 58,
+        "maxPositionErrorMm": 0.0235,
+        "roundTripObjects": 58
+      },
+      "tspl": {
+        "commands": 149,
+        "exact": true
+      },
+      "gdi": {
+        "packedBytes": 1995840,
+        "aligned": true,
+        "exact": true
+      },
+      "pdf": {
+        "bytes": 26023,
+        "exact": true
+      },
+      "scans": [
+        {
+          "objectId": "cell-bc-1",
+          "type": "code128",
+          "expected": "A4CELL01",
+          "decoded": "A4CELL01",
+          "format": "4",
+          "ok": true,
+          "window": {
+            "x": 108,
+            "y": 404,
+            "width": 508,
+            "height": 136
+          }
+        },
+        {
+          "objectId": "cell-bc-6",
+          "type": "code128",
+          "expected": "A4CELL06",
+          "decoded": "A4CELL06",
+          "format": "4",
+          "ok": true,
+          "window": {
+            "x": 2268,
+            "y": 1556,
+            "width": 508,
+            "height": 136
+          }
+        },
+        {
+          "objectId": "cell-bc-12",
+          "type": "code128",
+          "expected": "A4CELL12",
+          "decoded": "A4CELL12",
+          "format": "4",
+          "ok": true,
+          "window": {
+            "x": 2268,
+            "y": 3860,
+            "width": 508,
+            "height": 136
+          }
+        }
+      ]
+    },
+    {
+      "sample": "a4-imposition-sheet",
+      "dpmm": 24,
+      "dpi": 610,
+      "size": {
+        "widthMm": 210,
+        "heightMm": 297,
+        "width": 5040,
+        "height": 7128
+      },
+      "pixelDiff": {
+        "pixels": 0,
+        "ratio": 0
+      },
+      "zpl": {
+        "fields": 58,
+        "anchors": 58,
+        "maxPositionErrorMm": 0.0163,
+        "roundTripObjects": 58
+      },
+      "tspl": {
+        "commands": 223,
+        "exact": true
+      },
+      "gdi": {
+        "packedBytes": 4504896,
+        "aligned": true,
+        "exact": true
+      },
+      "pdf": {
+        "bytes": 47496,
+        "exact": true
+      },
+      "scans": [
+        {
+          "objectId": "cell-bc-1",
+          "type": "code128",
+          "expected": "A4CELL01",
+          "decoded": "A4CELL01",
+          "format": "4",
+          "ok": true,
+          "window": {
+            "x": 162,
+            "y": 606,
+            "width": 762,
+            "height": 204
+          }
+        },
+        {
+          "objectId": "cell-bc-6",
+          "type": "code128",
+          "expected": "A4CELL06",
+          "decoded": "A4CELL06",
+          "format": "4",
+          "ok": true,
+          "window": {
+            "x": 3402,
+            "y": 2334,
+            "width": 762,
+            "height": 204
+          }
+        },
+        {
+          "objectId": "cell-bc-12",
+          "type": "code128",
+          "expected": "A4CELL12",
+          "decoded": "A4CELL12",
+          "format": "4",
+          "ok": true,
+          "window": {
+            "x": 3402,
+            "y": 5790,
+            "width": 762,
+            "height": 204
+          }
+        }
+      ]
+    },
+    {
+      "sample": "asset-code39-70x30",
+      "dpmm": 8,
+      "dpi": 203,
+      "size": {
+        "widthMm": 70,
+        "heightMm": 30,
+        "width": 560,
+        "height": 240
+      },
+      "pixelDiff": {
+        "pixels": 0,
+        "ratio": 0
+      },
+      "zpl": {
+        "fields": 4,
+        "anchors": 4,
+        "maxPositionErrorMm": 0.0285,
+        "roundTripObjects": 4
+      },
+      "tspl": {
+        "commands": 8,
+        "exact": true
+      },
+      "gdi": {
+        "packedBytes": 17280,
+        "aligned": true,
+        "exact": true
+      },
+      "pdf": {
+        "bytes": 1230,
+        "exact": true
+      },
+      "scans": [
+        {
+          "objectId": "c1",
+          "type": "code39",
+          "expected": "ASSET-0042",
+          "decoded": "ASSET-0042",
+          "format": "2",
+          "ok": true,
+          "window": {
+            "x": 22,
+            "y": 60,
+            "width": 390,
+            "height": 80
+          }
+        }
+      ]
+    },
+    {
+      "sample": "asset-code39-70x30",
+      "dpmm": 12,
+      "dpi": 305,
+      "size": {
+        "widthMm": 70,
+        "heightMm": 30,
+        "width": 840,
+        "height": 360
+      },
+      "pixelDiff": {
+        "pixels": 0,
+        "ratio": 0
+      },
+      "zpl": {
+        "fields": 4,
+        "anchors": 4,
+        "maxPositionErrorMm": 0.0317,
+        "roundTripObjects": 4
+      },
+      "tspl": {
+        "commands": 12,
+        "exact": true
+      },
+      "gdi": {
+        "packedBytes": 38880,
+        "aligned": true,
+        "exact": true
+      },
+      "pdf": {
+        "bytes": 1448,
+        "exact": true
+      },
+      "scans": [
+        {
+          "objectId": "c1",
+          "type": "code39",
+          "expected": "ASSET-0042",
+          "decoded": "ASSET-0042",
+          "format": "2",
+          "ok": true,
+          "window": {
+            "x": 33,
+            "y": 90,
+            "width": 586,
+            "height": 120
+          }
+        }
+      ]
+    },
+    {
+      "sample": "asset-code39-70x30",
+      "dpmm": 16,
+      "dpi": 406,
+      "size": {
+        "widthMm": 70,
+        "heightMm": 30,
+        "width": 1120,
+        "height": 480
+      },
+      "pixelDiff": {
+        "pixels": 0,
+        "ratio": 0
+      },
+      "zpl": {
+        "fields": 4,
+        "anchors": 4,
+        "maxPositionErrorMm": 0.0285,
+        "roundTripObjects": 4
+      },
+      "tspl": {
+        "commands": 15,
+        "exact": true
+      },
+      "gdi": {
+        "packedBytes": 67200,
+        "aligned": true,
+        "exact": true
+      },
+      "pdf": {
+        "bytes": 1855,
+        "exact": true
+      },
+      "scans": [
+        {
+          "objectId": "c1",
+          "type": "code39",
+          "expected": "ASSET-0042",
+          "decoded": "ASSET-0042",
+          "format": "2",
+          "ok": true,
+          "window": {
+            "x": 44,
+            "y": 120,
+            "width": 780,
+            "height": 160
+          }
+        }
+      ]
+    },
+    {
+      "sample": "asset-code39-70x30",
+      "dpmm": 24,
+      "dpi": 610,
+      "size": {
+        "widthMm": 70,
+        "heightMm": 30,
+        "width": 1680,
+        "height": 720
+      },
+      "pixelDiff": {
+        "pixels": 0,
+        "ratio": 0
+      },
+      "zpl": {
+        "fields": 4,
+        "anchors": 4,
+        "maxPositionErrorMm": 0.0132,
+        "roundTripObjects": 4
+      },
+      "tspl": {
+        "commands": 23,
+        "exact": true
+      },
+      "gdi": {
+        "packedBytes": 152640,
+        "aligned": true,
+        "exact": true
+      },
+      "pdf": {
+        "bytes": 2641,
+        "exact": true
+      },
+      "scans": [
+        {
+          "objectId": "c1",
+          "type": "code39",
+          "expected": "ASSET-0042",
+          "decoded": "ASSET-0042",
+          "format": "2",
+          "ok": true,
+          "window": {
+            "x": 66,
+            "y": 180,
+            "width": 1170,
+            "height": 240
+          }
+        }
+      ]
+    },
+    {
+      "sample": "chinese-product-80x50",
+      "dpmm": 8,
+      "dpi": 203,
+      "size": {
+        "widthMm": 80,
+        "heightMm": 50,
+        "width": 640,
+        "height": 400
+      },
+      "pixelDiff": {
+        "pixels": 0,
+        "ratio": 0
+      },
+      "zpl": {
+        "fields": 6,
+        "anchors": 6,
+        "maxPositionErrorMm": 0.0485,
+        "roundTripObjects": 6
+      },
+      "tspl": {
+        "commands": 13,
+        "exact": true
+      },
+      "gdi": {
+        "packedBytes": 32000,
+        "aligned": true,
+        "exact": true
+      },
+      "pdf": {
+        "bytes": 1804,
+        "exact": true
+      },
+      "scans": [
+        {
+          "objectId": "c1",
+          "type": "code128",
+          "expected": "CN-5040-1000",
+          "decoded": "CN-5040-1000",
+          "format": "4",
+          "ok": true,
+          "window": {
+            "x": 30,
+            "y": 142,
+            "width": 342,
+            "height": 84
+          }
+        }
+      ]
+    },
+    {
+      "sample": "chinese-product-80x50",
+      "dpmm": 12,
+      "dpi": 305,
+      "size": {
+        "widthMm": 80,
+        "heightMm": 50,
+        "width": 960,
+        "height": 600
+      },
+      "pixelDiff": {
+        "pixels": 0,
+        "ratio": 0
+      },
+      "zpl": {
+        "fields": 6,
+        "anchors": 6,
+        "maxPositionErrorMm": 0.0327,
+        "roundTripObjects": 6
+      },
+      "tspl": {
+        "commands": 19,
+        "exact": true
+      },
+      "gdi": {
+        "packedBytes": 72000,
+        "aligned": true,
+        "exact": true
+      },
+      "pdf": {
+        "bytes": 2379,
+        "exact": true
+      },
+      "scans": [
+        {
+          "objectId": "c1",
+          "type": "code128",
+          "expected": "CN-5040-1000",
+          "decoded": "CN-5040-1000",
+          "format": "4",
+          "ok": true,
+          "window": {
+            "x": 45,
+            "y": 213,
+            "width": 513,
+            "height": 126
+          }
+        }
+      ]
+    },
+    {
+      "sample": "chinese-product-80x50",
+      "dpmm": 16,
+      "dpi": 406,
+      "size": {
+        "widthMm": 80,
+        "heightMm": 50,
+        "width": 1280,
+        "height": 800
+      },
+      "pixelDiff": {
+        "pixels": 0,
+        "ratio": 0
+      },
+      "zpl": {
+        "fields": 6,
+        "anchors": 6,
+        "maxPositionErrorMm": 0.0285,
+        "roundTripObjects": 6
+      },
+      "tspl": {
+        "commands": 25,
+        "exact": true
+      },
+      "gdi": {
+        "packedBytes": 128000,
+        "aligned": true,
+        "exact": true
+      },
+      "pdf": {
+        "bytes": 3369,
+        "exact": true
+      },
+      "scans": [
+        {
+          "objectId": "c1",
+          "type": "code128",
+          "expected": "CN-5040-1000",
+          "decoded": "CN-5040-1000",
+          "format": "4",
+          "ok": true,
+          "window": {
+            "x": 60,
+            "y": 284,
+            "width": 684,
+            "height": 168
+          }
+        }
+      ]
+    },
+    {
+      "sample": "chinese-product-80x50",
+      "dpmm": 24,
+      "dpi": 610,
+      "size": {
+        "widthMm": 80,
+        "heightMm": 50,
+        "width": 1920,
+        "height": 1200
+      },
+      "pixelDiff": {
+        "pixels": 0,
+        "ratio": 0
+      },
+      "zpl": {
+        "fields": 6,
+        "anchors": 6,
+        "maxPositionErrorMm": 0.0132,
+        "roundTripObjects": 6
+      },
+      "tspl": {
+        "commands": 38,
+        "exact": true
+      },
+      "gdi": {
+        "packedBytes": 288000,
+        "aligned": true,
+        "exact": true
+      },
+      "pdf": {
+        "bytes": 4989,
+        "exact": true
+      },
+      "scans": [
+        {
+          "objectId": "c1",
+          "type": "code128",
+          "expected": "CN-5040-1000",
+          "decoded": "CN-5040-1000",
+          "format": "4",
+          "ok": true,
+          "window": {
+            "x": 90,
+            "y": 426,
+            "width": 1026,
+            "height": 252
+          }
+        }
+      ]
+    },
+    {
+      "sample": "datamatrix-part-50x40",
+      "dpmm": 8,
+      "dpi": 203,
+      "size": {
+        "widthMm": 50,
+        "heightMm": 40,
+        "width": 400,
+        "height": 320
+      },
+      "pixelDiff": {
+        "pixels": 0,
+        "ratio": 0
+      },
+      "zpl": {
+        "fields": 6,
+        "anchors": 6,
+        "maxPositionErrorMm": 0.0485,
+        "roundTripObjects": 6
+      },
+      "tspl": {
+        "commands": 10,
+        "exact": true
+      },
+      "gdi": {
+        "packedBytes": 16640,
+        "aligned": true,
+        "exact": true
+      },
+      "pdf": {
+        "bytes": 1509,
+        "exact": true
+      },
+      "scans": [
+        {
+          "objectId": "d1",
+          "type": "datamatrix",
+          "expected": "PART-8842-LOT-07",
+          "decoded": "PART-8842-LOT-07",
+          "format": "5",
+          "ok": true,
+          "window": {
+            "x": 24,
+            "y": 36,
+            "width": 80,
+            "height": 80
+          }
+        }
+      ]
+    },
+    {
+      "sample": "datamatrix-part-50x40",
+      "dpmm": 12,
+      "dpi": 305,
+      "size": {
+        "widthMm": 50,
+        "heightMm": 40,
+        "width": 600,
+        "height": 480
+      },
+      "pixelDiff": {
+        "pixels": 0,
+        "ratio": 0
+      },
+      "zpl": {
+        "fields": 6,
+        "anchors": 6,
+        "maxPositionErrorMm": 0.039,
+        "roundTripObjects": 6
+      },
+      "tspl": {
+        "commands": 15,
+        "exact": true
+      },
+      "gdi": {
+        "packedBytes": 36480,
+        "aligned": true,
+        "exact": true
+      },
+      "pdf": {
+        "bytes": 1895,
+        "exact": true
+      },
+      "scans": [
+        {
+          "objectId": "d1",
+          "type": "datamatrix",
+          "expected": "PART-8842-LOT-07",
+          "decoded": "PART-8842-LOT-07",
+          "format": "5",
+          "ok": true,
+          "window": {
+            "x": 36,
+            "y": 54,
+            "width": 120,
+            "height": 120
+          }
+        }
+      ]
+    },
+    {
+      "sample": "datamatrix-part-50x40",
+      "dpmm": 16,
+      "dpi": 406,
+      "size": {
+        "widthMm": 50,
+        "heightMm": 40,
+        "width": 800,
+        "height": 640
+      },
+      "pixelDiff": {
+        "pixels": 0,
+        "ratio": 0
+      },
+      "zpl": {
+        "fields": 6,
+        "anchors": 6,
+        "maxPositionErrorMm": 0.0285,
+        "roundTripObjects": 6
+      },
+      "tspl": {
+        "commands": 20,
+        "exact": true
+      },
+      "gdi": {
+        "packedBytes": 64000,
+        "aligned": true,
+        "exact": true
+      },
+      "pdf": {
+        "bytes": 2310,
+        "exact": true
+      },
+      "scans": [
+        {
+          "objectId": "d1",
+          "type": "datamatrix",
+          "expected": "PART-8842-LOT-07",
+          "decoded": "PART-8842-LOT-07",
+          "format": "5",
+          "ok": true,
+          "window": {
+            "x": 48,
+            "y": 72,
+            "width": 160,
+            "height": 160
+          }
+        }
+      ]
+    },
+    {
+      "sample": "datamatrix-part-50x40",
+      "dpmm": 24,
+      "dpi": 610,
+      "size": {
+        "widthMm": 50,
+        "heightMm": 40,
+        "width": 1200,
+        "height": 960
+      },
+      "pixelDiff": {
+        "pixels": 0,
+        "ratio": 0
+      },
+      "zpl": {
+        "fields": 6,
+        "anchors": 6,
+        "maxPositionErrorMm": 0.0132,
+        "roundTripObjects": 6
+      },
+      "tspl": {
+        "commands": 30,
+        "exact": true
+      },
+      "gdi": {
+        "packedBytes": 145920,
+        "aligned": true,
+        "exact": true
+      },
+      "pdf": {
+        "bytes": 4005,
+        "exact": true
+      },
+      "scans": [
+        {
+          "objectId": "d1",
+          "type": "datamatrix",
+          "expected": "PART-8842-LOT-07",
+          "decoded": "PART-8842-LOT-07",
+          "format": "5",
+          "ok": true,
+          "window": {
+            "x": 72,
+            "y": 108,
+            "width": 240,
+            "height": 240
+          }
+        }
+      ]
+    },
+    {
+      "sample": "dense-small-text-70x45",
+      "dpmm": 8,
+      "dpi": 203,
+      "size": {
+        "widthMm": 70,
+        "heightMm": 45,
+        "width": 560,
+        "height": 360
+      },
+      "pixelDiff": {
+        "pixels": 0,
+        "ratio": 0
+      },
+      "zpl": {
+        "fields": 9,
+        "anchors": 9,
+        "maxPositionErrorMm": 0.058,
+        "roundTripObjects": 9
+      },
+      "tspl": {
+        "commands": 12,
+        "exact": true
+      },
+      "gdi": {
+        "packedBytes": 25920,
+        "aligned": true,
+        "exact": true
+      },
+      "pdf": {
+        "bytes": 2676,
+        "exact": true
+      },
+      "scans": [
+        {
+          "objectId": "c1",
+          "type": "code128",
+          "expected": "DENSE-70-45-0001",
+          "decoded": "DENSE-70-45-0001",
+          "format": "4",
+          "ok": true,
+          "window": {
+            "x": 20,
+            "y": 192,
+            "width": 430,
+            "height": 80
+          }
+        }
+      ]
+    },
+    {
+      "sample": "dense-small-text-70x45",
+      "dpmm": 12,
+      "dpi": 305,
+      "size": {
+        "widthMm": 70,
+        "heightMm": 45,
+        "width": 840,
+        "height": 540
+      },
+      "pixelDiff": {
+        "pixels": 0,
+        "ratio": 0
+      },
+      "zpl": {
+        "fields": 9,
+        "anchors": 9,
+        "maxPositionErrorMm": 0.0253,
+        "roundTripObjects": 9
+      },
+      "tspl": {
+        "commands": 17,
+        "exact": true
+      },
+      "gdi": {
+        "packedBytes": 58320,
+        "aligned": true,
+        "exact": true
+      },
+      "pdf": {
+        "bytes": 3887,
+        "exact": true
+      },
+      "scans": [
+        {
+          "objectId": "c1",
+          "type": "code128",
+          "expected": "DENSE-70-45-0001",
+          "decoded": "DENSE-70-45-0001",
+          "format": "4",
+          "ok": true,
+          "window": {
+            "x": 30,
+            "y": 288,
+            "width": 645,
+            "height": 120
+          }
+        }
+      ]
+    },
+    {
+      "sample": "dense-small-text-70x45",
+      "dpmm": 16,
+      "dpi": 406,
+      "size": {
+        "widthMm": 70,
+        "heightMm": 45,
+        "width": 1120,
+        "height": 720
+      },
+      "pixelDiff": {
+        "pixels": 0,
+        "ratio": 0
+      },
+      "zpl": {
+        "fields": 9,
+        "anchors": 9,
+        "maxPositionErrorMm": 0.0045,
+        "roundTripObjects": 9
+      },
+      "tspl": {
+        "commands": 23,
+        "exact": true
+      },
+      "gdi": {
+        "packedBytes": 100800,
+        "aligned": true,
+        "exact": true
+      },
+      "pdf": {
+        "bytes": 5575,
+        "exact": true
+      },
+      "scans": [
+        {
+          "objectId": "c1",
+          "type": "code128",
+          "expected": "DENSE-70-45-0001",
+          "decoded": "DENSE-70-45-0001",
+          "format": "4",
+          "ok": true,
+          "window": {
+            "x": 40,
+            "y": 384,
+            "width": 860,
+            "height": 160
+          }
+        }
+      ]
+    },
+    {
+      "sample": "dense-small-text-70x45",
+      "dpmm": 24,
+      "dpi": 610,
+      "size": {
+        "widthMm": 70,
+        "heightMm": 45,
+        "width": 1680,
+        "height": 1080
+      },
+      "pixelDiff": {
+        "pixels": 0,
+        "ratio": 0
+      },
+      "zpl": {
+        "fields": 9,
+        "anchors": 9,
+        "maxPositionErrorMm": 0.0163,
+        "roundTripObjects": 9
+      },
+      "tspl": {
+        "commands": 34,
+        "exact": true
+      },
+      "gdi": {
+        "packedBytes": 228960,
+        "aligned": true,
+        "exact": true
+      },
+      "pdf": {
+        "bytes": 8686,
+        "exact": true
+      },
+      "scans": [
+        {
+          "objectId": "c1",
+          "type": "code128",
+          "expected": "DENSE-70-45-0001",
+          "decoded": "DENSE-70-45-0001",
+          "format": "4",
+          "ok": true,
+          "window": {
+            "x": 60,
+            "y": 576,
+            "width": 1290,
+            "height": 240
+          }
+        }
+      ]
+    },
+    {
+      "sample": "fnsku-qr-60x40",
+      "dpmm": 8,
+      "dpi": 203,
+      "size": {
+        "widthMm": 60,
+        "heightMm": 40,
+        "width": 480,
+        "height": 320
+      },
+      "pixelDiff": {
+        "pixels": 0,
+        "ratio": 0
+      },
+      "zpl": {
+        "fields": 6,
+        "anchors": 6,
+        "maxPositionErrorMm": 0.058,
+        "roundTripObjects": 6
+      },
+      "tspl": {
+        "commands": 10,
+        "exact": true
+      },
+      "gdi": {
+        "packedBytes": 19200,
+        "aligned": true,
+        "exact": true
+      },
+      "pdf": {
+        "bytes": 1515,
+        "exact": true
+      },
+      "scans": [
+        {
+          "objectId": "q1",
+          "type": "qrcode",
+          "expected": "X001ABCDEF",
+          "decoded": "X001ABCDEF",
+          "format": "11",
+          "ok": true,
+          "window": {
+            "x": 20,
+            "y": 36,
+            "width": 71,
+            "height": 71
+          }
+        }
+      ]
+    },
+    {
+      "sample": "fnsku-qr-60x40",
+      "dpmm": 12,
+      "dpi": 305,
+      "size": {
+        "widthMm": 60,
+        "heightMm": 40,
+        "width": 720,
+        "height": 480
+      },
+      "pixelDiff": {
+        "pixels": 0,
+        "ratio": 0
+      },
+      "zpl": {
+        "fields": 6,
+        "anchors": 6,
+        "maxPositionErrorMm": 0.0253,
+        "roundTripObjects": 6
+      },
+      "tspl": {
+        "commands": 15,
+        "exact": true
+      },
+      "gdi": {
+        "packedBytes": 44160,
+        "aligned": true,
+        "exact": true
+      },
+      "pdf": {
+        "bytes": 1932,
+        "exact": true
+      },
+      "scans": [
+        {
+          "objectId": "q1",
+          "type": "qrcode",
+          "expected": "X001ABCDEF",
+          "decoded": "X001ABCDEF",
+          "format": "11",
+          "ok": true,
+          "window": {
+            "x": 30,
+            "y": 49,
+            "width": 117,
+            "height": 117
+          }
+        }
+      ]
+    },
+    {
+      "sample": "fnsku-qr-60x40",
+      "dpmm": 16,
+      "dpi": 406,
+      "size": {
+        "widthMm": 60,
+        "heightMm": 40,
+        "width": 960,
+        "height": 640
+      },
+      "pixelDiff": {
+        "pixels": 0,
+        "ratio": 0
+      },
+      "zpl": {
+        "fields": 6,
+        "anchors": 6,
+        "maxPositionErrorMm": 0.0285,
+        "roundTripObjects": 6
+      },
+      "tspl": {
+        "commands": 20,
+        "exact": true
+      },
+      "gdi": {
+        "packedBytes": 76800,
+        "aligned": true,
+        "exact": true
+      },
+      "pdf": {
+        "bytes": 2351,
+        "exact": true
+      },
+      "scans": [
+        {
+          "objectId": "q1",
+          "type": "qrcode",
+          "expected": "X001ABCDEF",
+          "decoded": "X001ABCDEF",
+          "format": "11",
+          "ok": true,
+          "window": {
+            "x": 40,
+            "y": 62,
+            "width": 142,
+            "height": 142
+          }
+        }
+      ]
+    },
+    {
+      "sample": "fnsku-qr-60x40",
+      "dpmm": 24,
+      "dpi": 610,
+      "size": {
+        "widthMm": 60,
+        "heightMm": 40,
+        "width": 1440,
+        "height": 960
+      },
+      "pixelDiff": {
+        "pixels": 0,
+        "ratio": 0
+      },
+      "zpl": {
+        "fields": 6,
+        "anchors": 6,
+        "maxPositionErrorMm": 0.0163,
+        "roundTripObjects": 6
+      },
+      "tspl": {
+        "commands": 30,
+        "exact": true
+      },
+      "gdi": {
+        "packedBytes": 172800,
+        "aligned": true,
+        "exact": true
+      },
+      "pdf": {
+        "bytes": 3899,
+        "exact": true
+      },
+      "scans": [
+        {
+          "objectId": "q1",
+          "type": "qrcode",
+          "expected": "X001ABCDEF",
+          "decoded": "X001ABCDEF",
+          "format": "11",
+          "ok": true,
+          "window": {
+            "x": 60,
+            "y": 88,
+            "width": 213,
+            "height": 213
+          }
+        }
+      ]
+    },
+    {
+      "sample": "gs1-shipping-100x60",
+      "dpmm": 8,
+      "dpi": 203,
+      "size": {
+        "widthMm": 100,
+        "heightMm": 60,
+        "width": 800,
+        "height": 480
+      },
+      "pixelDiff": {
+        "pixels": 0,
+        "ratio": 0
+      },
+      "zpl": {
+        "fields": 8,
+        "anchors": 8,
+        "maxPositionErrorMm": 0.038,
+        "roundTripObjects": 8
+      },
+      "tspl": {
+        "commands": 15,
+        "exact": true
+      },
+      "gdi": {
+        "packedBytes": 48000,
+        "aligned": true,
+        "exact": true
+      },
+      "pdf": {
+        "bytes": 2280,
+        "exact": true
+      },
+      "scans": [
+        {
+          "objectId": "c1",
+          "type": "code128",
+          "expected": "GS1-09501101530003",
+          "decoded": "GS1-09501101530003",
+          "format": "4",
+          "ok": true,
+          "window": {
+            "x": 28,
+            "y": 74,
+            "width": 474,
+            "height": 100
+          }
+        }
+      ]
+    },
+    {
+      "sample": "gs1-shipping-100x60",
+      "dpmm": 12,
+      "dpi": 305,
+      "size": {
+        "widthMm": 100,
+        "heightMm": 60,
+        "width": 1200,
+        "height": 720
+      },
+      "pixelDiff": {
+        "pixels": 0,
+        "ratio": 0
+      },
+      "zpl": {
+        "fields": 8,
+        "anchors": 8,
+        "maxPositionErrorMm": 0.038,
+        "roundTripObjects": 8
+      },
+      "tspl": {
+        "commands": 23,
+        "exact": true
+      },
+      "gdi": {
+        "packedBytes": 109440,
+        "aligned": true,
+        "exact": true
+      },
+      "pdf": {
+        "bytes": 3550,
+        "exact": true
+      },
+      "scans": [
+        {
+          "objectId": "c1",
+          "type": "code128",
+          "expected": "GS1-09501101530003",
+          "decoded": "GS1-09501101530003",
+          "format": "4",
+          "ok": true,
+          "window": {
+            "x": 42,
+            "y": 111,
+            "width": 711,
+            "height": 150
+          }
+        }
+      ]
+    },
+    {
+      "sample": "gs1-shipping-100x60",
+      "dpmm": 16,
+      "dpi": 406,
+      "size": {
+        "widthMm": 100,
+        "heightMm": 60,
+        "width": 1600,
+        "height": 960
+      },
+      "pixelDiff": {
+        "pixels": 0,
+        "ratio": 0
+      },
+      "zpl": {
+        "fields": 8,
+        "anchors": 8,
+        "maxPositionErrorMm": 0.0285,
+        "roundTripObjects": 8
+      },
+      "tspl": {
+        "commands": 30,
+        "exact": true
+      },
+      "gdi": {
+        "packedBytes": 192000,
+        "aligned": true,
+        "exact": true
+      },
+      "pdf": {
+        "bytes": 5039,
+        "exact": true
+      },
+      "scans": [
+        {
+          "objectId": "c1",
+          "type": "code128",
+          "expected": "GS1-09501101530003",
+          "decoded": "GS1-09501101530003",
+          "format": "4",
+          "ok": true,
+          "window": {
+            "x": 56,
+            "y": 148,
+            "width": 948,
+            "height": 200
+          }
+        }
+      ]
+    },
+    {
+      "sample": "gs1-shipping-100x60",
+      "dpmm": 24,
+      "dpi": 610,
+      "size": {
+        "widthMm": 100,
+        "heightMm": 60,
+        "width": 2400,
+        "height": 1440
+      },
+      "pixelDiff": {
+        "pixels": 0,
+        "ratio": 0
+      },
+      "zpl": {
+        "fields": 8,
+        "anchors": 8,
+        "maxPositionErrorMm": 0.0132,
+        "roundTripObjects": 8
+      },
+      "tspl": {
+        "commands": 45,
+        "exact": true
+      },
+      "gdi": {
+        "packedBytes": 432000,
+        "aligned": true,
+        "exact": true
+      },
+      "pdf": {
+        "bytes": 8523,
+        "exact": true
+      },
+      "scans": [
+        {
+          "objectId": "c1",
+          "type": "code128",
+          "expected": "GS1-09501101530003",
+          "decoded": "GS1-09501101530003",
+          "format": "4",
+          "ok": true,
+          "window": {
+            "x": 84,
+            "y": 222,
+            "width": 1422,
+            "height": 300
+          }
+        }
+      ]
+    },
+    {
+      "sample": "long-product-name-100x50",
+      "dpmm": 8,
+      "dpi": 203,
+      "size": {
+        "widthMm": 100,
+        "heightMm": 50,
+        "width": 800,
+        "height": 400
+      },
+      "pixelDiff": {
+        "pixels": 0,
+        "ratio": 0
+      },
+      "zpl": {
+        "fields": 5,
+        "anchors": 5,
+        "maxPositionErrorMm": 0.0485,
+        "roundTripObjects": 5
+      },
+      "tspl": {
+        "commands": 13,
+        "exact": true
+      },
+      "gdi": {
+        "packedBytes": 40000,
+        "aligned": true,
+        "exact": true
+      },
+      "pdf": {
+        "bytes": 2831,
+        "exact": true
+      },
+      "scans": [
+        {
+          "objectId": "c1",
+          "type": "code128",
+          "expected": "PI5050-33M",
+          "decoded": "PI5050-33M",
+          "format": "4",
+          "ok": true,
+          "window": {
+            "x": 30,
+            "y": 196,
+            "width": 298,
+            "height": 78
+          }
+        }
+      ]
+    },
+    {
+      "sample": "long-product-name-100x50",
+      "dpmm": 12,
+      "dpi": 305,
+      "size": {
+        "widthMm": 100,
+        "heightMm": 50,
+        "width": 1200,
+        "height": 600
+      },
+      "pixelDiff": {
+        "pixels": 0,
+        "ratio": 0
+      },
+      "zpl": {
+        "fields": 5,
+        "anchors": 5,
+        "maxPositionErrorMm": 0.0132,
+        "roundTripObjects": 5
+      },
+      "tspl": {
+        "commands": 19,
+        "exact": true
+      },
+      "gdi": {
+        "packedBytes": 91200,
+        "aligned": true,
+        "exact": true
+      },
+      "pdf": {
+        "bytes": 4487,
+        "exact": true
+      },
+      "scans": [
+        {
+          "objectId": "c1",
+          "type": "code128",
+          "expected": "PI5050-33M",
+          "decoded": "PI5050-33M",
+          "format": "4",
+          "ok": true,
+          "window": {
+            "x": 45,
+            "y": 294,
+            "width": 447,
+            "height": 117
+          }
+        }
+      ]
+    },
+    {
+      "sample": "long-product-name-100x50",
+      "dpmm": 16,
+      "dpi": 406,
+      "size": {
+        "widthMm": 100,
+        "heightMm": 50,
+        "width": 1600,
+        "height": 800
+      },
+      "pixelDiff": {
+        "pixels": 0,
+        "ratio": 0
+      },
+      "zpl": {
+        "fields": 5,
+        "anchors": 5,
+        "maxPositionErrorMm": 0.0285,
+        "roundTripObjects": 5
+      },
+      "tspl": {
+        "commands": 25,
+        "exact": true
+      },
+      "gdi": {
+        "packedBytes": 160000,
+        "aligned": true,
+        "exact": true
+      },
+      "pdf": {
+        "bytes": 5978,
+        "exact": true
+      },
+      "scans": [
+        {
+          "objectId": "c1",
+          "type": "code128",
+          "expected": "PI5050-33M",
+          "decoded": "PI5050-33M",
+          "format": "4",
+          "ok": true,
+          "window": {
+            "x": 60,
+            "y": 392,
+            "width": 596,
+            "height": 156
+          }
+        }
+      ]
+    },
+    {
+      "sample": "long-product-name-100x50",
+      "dpmm": 24,
+      "dpi": 610,
+      "size": {
+        "widthMm": 100,
+        "heightMm": 50,
+        "width": 2400,
+        "height": 1200
+      },
+      "pixelDiff": {
+        "pixels": 0,
+        "ratio": 0
+      },
+      "zpl": {
+        "fields": 5,
+        "anchors": 5,
+        "maxPositionErrorMm": 0.0132,
+        "roundTripObjects": 5
+      },
+      "tspl": {
+        "commands": 38,
+        "exact": true
+      },
+      "gdi": {
+        "packedBytes": 360000,
+        "aligned": true,
+        "exact": true
+      },
+      "pdf": {
+        "bytes": 10642,
+        "exact": true
+      },
+      "scans": [
+        {
+          "objectId": "c1",
+          "type": "code128",
+          "expected": "PI5050-33M",
+          "decoded": "PI5050-33M",
+          "format": "4",
+          "ok": true,
+          "window": {
+            "x": 90,
+            "y": 588,
+            "width": 894,
+            "height": 234
+          }
+        }
+      ]
+    },
+    {
+      "sample": "photo-placeholder-80x60",
+      "dpmm": 8,
+      "dpi": 203,
+      "size": {
+        "widthMm": 80,
+        "heightMm": 60,
+        "width": 640,
+        "height": 480
+      },
+      "pixelDiff": {
+        "pixels": 0,
+        "ratio": 0
+      },
+      "zpl": {
+        "fields": 7,
+        "anchors": 7,
+        "maxPositionErrorMm": 0.039,
+        "roundTripObjects": 7
+      },
+      "tspl": {
+        "commands": 15,
+        "exact": true
+      },
+      "gdi": {
+        "packedBytes": 38400,
+        "aligned": true,
+        "exact": true
+      },
+      "pdf": {
+        "bytes": 1806,
+        "exact": true
+      },
+      "scans": [
+        {
+          "objectId": "c1",
+          "type": "code128",
+          "expected": "IMG8842-A",
+          "decoded": "IMG8842-A",
+          "format": "4",
+          "ok": true,
+          "window": {
+            "x": 32,
+            "y": 276,
+            "width": 276,
+            "height": 76
+          }
+        }
+      ]
+    },
+    {
+      "sample": "photo-placeholder-80x60",
+      "dpmm": 12,
+      "dpi": 305,
+      "size": {
+        "widthMm": 80,
+        "heightMm": 60,
+        "width": 960,
+        "height": 720
+      },
+      "pixelDiff": {
+        "pixels": 0,
+        "ratio": 0
+      },
+      "zpl": {
+        "fields": 7,
+        "anchors": 7,
+        "maxPositionErrorMm": 0.039,
+        "roundTripObjects": 7
+      },
+      "tspl": {
+        "commands": 23,
+        "exact": true
+      },
+      "gdi": {
+        "packedBytes": 86400,
+        "aligned": true,
+        "exact": true
+      },
+      "pdf": {
+        "bytes": 2457,
+        "exact": true
+      },
+      "scans": [
+        {
+          "objectId": "c1",
+          "type": "code128",
+          "expected": "IMG8842-A",
+          "decoded": "IMG8842-A",
+          "format": "4",
+          "ok": true,
+          "window": {
+            "x": 48,
+            "y": 414,
+            "width": 414,
+            "height": 114
+          }
+        }
+      ]
+    },
+    {
+      "sample": "photo-placeholder-80x60",
+      "dpmm": 16,
+      "dpi": 406,
+      "size": {
+        "widthMm": 80,
+        "heightMm": 60,
+        "width": 1280,
+        "height": 960
+      },
+      "pixelDiff": {
+        "pixels": 0,
+        "ratio": 0
+      },
+      "zpl": {
+        "fields": 7,
+        "anchors": 7,
+        "maxPositionErrorMm": 0.0285,
+        "roundTripObjects": 7
+      },
+      "tspl": {
+        "commands": 30,
+        "exact": true
+      },
+      "gdi": {
+        "packedBytes": 153600,
+        "aligned": true,
+        "exact": true
+      },
+      "pdf": {
+        "bytes": 3413,
+        "exact": true
+      },
+      "scans": [
+        {
+          "objectId": "c1",
+          "type": "code128",
+          "expected": "IMG8842-A",
+          "decoded": "IMG8842-A",
+          "format": "4",
+          "ok": true,
+          "window": {
+            "x": 64,
+            "y": 552,
+            "width": 552,
+            "height": 152
+          }
+        }
+      ]
+    },
+    {
+      "sample": "photo-placeholder-80x60",
+      "dpmm": 24,
+      "dpi": 610,
+      "size": {
+        "widthMm": 80,
+        "heightMm": 60,
+        "width": 1920,
+        "height": 1440
+      },
+      "pixelDiff": {
+        "pixels": 0,
+        "ratio": 0
+      },
+      "zpl": {
+        "fields": 7,
+        "anchors": 7,
+        "maxPositionErrorMm": 0.0132,
+        "roundTripObjects": 7
+      },
+      "tspl": {
+        "commands": 45,
+        "exact": true
+      },
+      "gdi": {
+        "packedBytes": 345600,
+        "aligned": true,
+        "exact": true
+      },
+      "pdf": {
+        "bytes": 5454,
+        "exact": true
+      },
+      "scans": [
+        {
+          "objectId": "c1",
+          "type": "code128",
+          "expected": "IMG8842-A",
+          "decoded": "IMG8842-A",
+          "format": "4",
+          "ok": true,
+          "window": {
+            "x": 96,
+            "y": 828,
+            "width": 828,
+            "height": 228
+          }
+        }
+      ]
+    },
+    {
+      "sample": "reprint-60x40",
+      "dpmm": 8,
+      "dpi": 203,
+      "size": {
+        "widthMm": 60,
+        "heightMm": 40,
+        "width": 480,
+        "height": 320
+      },
+      "pixelDiff": {
+        "pixels": 0,
+        "ratio": 0
+      },
+      "zpl": {
+        "fields": 5,
+        "anchors": 5,
+        "maxPositionErrorMm": 0.058,
+        "roundTripObjects": 5
+      },
+      "tspl": {
+        "commands": 10,
+        "exact": true
+      },
+      "gdi": {
+        "packedBytes": 19200,
+        "aligned": true,
+        "exact": true
+      },
+      "pdf": {
+        "bytes": 1543,
+        "exact": true
+      },
+      "scans": [
+        {
+          "objectId": "c1",
+          "type": "code128",
+          "expected": "ORIG-000123",
+          "decoded": "ORIG-000123",
+          "format": "4",
+          "ok": true,
+          "window": {
+            "x": 22,
+            "y": 128,
+            "width": 320,
+            "height": 84
+          }
+        }
+      ]
+    },
+    {
+      "sample": "reprint-60x40",
+      "dpmm": 12,
+      "dpi": 305,
+      "size": {
+        "widthMm": 60,
+        "heightMm": 40,
+        "width": 720,
+        "height": 480
+      },
+      "pixelDiff": {
+        "pixels": 0,
+        "ratio": 0
+      },
+      "zpl": {
+        "fields": 5,
+        "anchors": 5,
+        "maxPositionErrorMm": 0.038,
+        "roundTripObjects": 5
+      },
+      "tspl": {
+        "commands": 15,
+        "exact": true
+      },
+      "gdi": {
+        "packedBytes": 44160,
+        "aligned": true,
+        "exact": true
+      },
+      "pdf": {
+        "bytes": 2022,
+        "exact": true
+      },
+      "scans": [
+        {
+          "objectId": "c1",
+          "type": "code128",
+          "expected": "ORIG-000123",
+          "decoded": "ORIG-000123",
+          "format": "4",
+          "ok": true,
+          "window": {
+            "x": 33,
+            "y": 192,
+            "width": 480,
+            "height": 126
+          }
+        }
+      ]
+    },
+    {
+      "sample": "reprint-60x40",
+      "dpmm": 16,
+      "dpi": 406,
+      "size": {
+        "widthMm": 60,
+        "heightMm": 40,
+        "width": 960,
+        "height": 640
+      },
+      "pixelDiff": {
+        "pixels": 0,
+        "ratio": 0
+      },
+      "zpl": {
+        "fields": 5,
+        "anchors": 5,
+        "maxPositionErrorMm": 0.0245,
+        "roundTripObjects": 5
+      },
+      "tspl": {
+        "commands": 20,
+        "exact": true
+      },
+      "gdi": {
+        "packedBytes": 76800,
+        "aligned": true,
+        "exact": true
+      },
+      "pdf": {
+        "bytes": 2500,
+        "exact": true
+      },
+      "scans": [
+        {
+          "objectId": "c1",
+          "type": "code128",
+          "expected": "ORIG-000123",
+          "decoded": "ORIG-000123",
+          "format": "4",
+          "ok": true,
+          "window": {
+            "x": 44,
+            "y": 256,
+            "width": 640,
+            "height": 168
+          }
+        }
+      ]
+    },
+    {
+      "sample": "reprint-60x40",
+      "dpmm": 24,
+      "dpi": 610,
+      "size": {
+        "widthMm": 60,
+        "heightMm": 40,
+        "width": 1440,
+        "height": 960
+      },
+      "pixelDiff": {
+        "pixels": 0,
+        "ratio": 0
+      },
+      "zpl": {
+        "fields": 5,
+        "anchors": 5,
+        "maxPositionErrorMm": 0.0163,
+        "roundTripObjects": 5
+      },
+      "tspl": {
+        "commands": 30,
+        "exact": true
+      },
+      "gdi": {
+        "packedBytes": 172800,
+        "aligned": true,
+        "exact": true
+      },
+      "pdf": {
+        "bytes": 4032,
+        "exact": true
+      },
+      "scans": [
+        {
+          "objectId": "c1",
+          "type": "code128",
+          "expected": "ORIG-000123",
+          "decoded": "ORIG-000123",
+          "format": "4",
+          "ok": true,
+          "window": {
+            "x": 66,
+            "y": 384,
+            "width": 960,
+            "height": 252
+          }
+        }
+      ]
+    },
+    {
+      "sample": "retail-ean13-60x40",
+      "dpmm": 8,
+      "dpi": 203,
+      "size": {
+        "widthMm": 60,
+        "heightMm": 40,
+        "width": 480,
+        "height": 320
+      },
+      "pixelDiff": {
+        "pixels": 0,
+        "ratio": 0
+      },
+      "zpl": {
+        "fields": 4,
+        "anchors": 4,
+        "maxPositionErrorMm": 0.038,
+        "roundTripObjects": 4
+      },
+      "tspl": {
+        "commands": 10,
+        "exact": true
+      },
+      "gdi": {
+        "packedBytes": 19200,
+        "aligned": true,
+        "exact": true
+      },
+      "pdf": {
+        "bytes": 1201,
+        "exact": true
+      },
+      "scans": [
+        {
+          "objectId": "e1",
+          "type": "ean13",
+          "expected": "590123412345",
+          "decoded": "5901234123457",
+          "format": "7",
+          "ok": true,
+          "window": {
+            "x": 40,
+            "y": 88,
+            "width": 206,
+            "height": 129
+          }
+        }
+      ]
+    },
+    {
+      "sample": "retail-ean13-60x40",
+      "dpmm": 12,
+      "dpi": 305,
+      "size": {
+        "widthMm": 60,
+        "heightMm": 40,
+        "width": 720,
+        "height": 480
+      },
+      "pixelDiff": {
+        "pixels": 0,
+        "ratio": 0
+      },
+      "zpl": {
+        "fields": 4,
+        "anchors": 4,
+        "maxPositionErrorMm": 0.038,
+        "roundTripObjects": 4
+      },
+      "tspl": {
+        "commands": 15,
+        "exact": true
+      },
+      "gdi": {
+        "packedBytes": 44160,
+        "aligned": true,
+        "exact": true
+      },
+      "pdf": {
+        "bytes": 1480,
+        "exact": true
+      },
+      "scans": [
+        {
+          "objectId": "e1",
+          "type": "ean13",
+          "expected": "590123412345",
+          "decoded": "5901234123457",
+          "format": "7",
+          "ok": true,
+          "window": {
+            "x": 60,
+            "y": 132,
+            "width": 310,
+            "height": 187
+          }
+        }
+      ]
+    },
+    {
+      "sample": "retail-ean13-60x40",
+      "dpmm": 16,
+      "dpi": 406,
+      "size": {
+        "widthMm": 60,
+        "heightMm": 40,
+        "width": 960,
+        "height": 640
+      },
+      "pixelDiff": {
+        "pixels": 0,
+        "ratio": 0
+      },
+      "zpl": {
+        "fields": 4,
+        "anchors": 4,
+        "maxPositionErrorMm": 0.0245,
+        "roundTripObjects": 4
+      },
+      "tspl": {
+        "commands": 20,
+        "exact": true
+      },
+      "gdi": {
+        "packedBytes": 76800,
+        "aligned": true,
+        "exact": true
+      },
+      "pdf": {
+        "bytes": 1739,
+        "exact": true
+      },
+      "scans": [
+        {
+          "objectId": "e1",
+          "type": "ean13",
+          "expected": "590123412345",
+          "decoded": "5901234123457",
+          "format": "7",
+          "ok": true,
+          "window": {
+            "x": 80,
+            "y": 176,
+            "width": 412,
+            "height": 245
+          }
+        }
+      ]
+    },
+    {
+      "sample": "retail-ean13-60x40",
+      "dpmm": 24,
+      "dpi": 610,
+      "size": {
+        "widthMm": 60,
+        "heightMm": 40,
+        "width": 1440,
+        "height": 960
+      },
+      "pixelDiff": {
+        "pixels": 0,
+        "ratio": 0
+      },
+      "zpl": {
+        "fields": 4,
+        "anchors": 4,
+        "maxPositionErrorMm": 0.01,
+        "roundTripObjects": 4
+      },
+      "tspl": {
+        "commands": 30,
+        "exact": true
+      },
+      "gdi": {
+        "packedBytes": 172800,
+        "aligned": true,
+        "exact": true
+      },
+      "pdf": {
+        "bytes": 2835,
+        "exact": true
+      },
+      "scans": [
+        {
+          "objectId": "e1",
+          "type": "ean13",
+          "expected": "590123412345",
+          "decoded": "5901234123457",
+          "format": "7",
+          "ok": true,
+          "window": {
+            "x": 120,
+            "y": 264,
+            "width": 618,
+            "height": 361
+          }
+        }
+      ]
+    },
+    {
+      "sample": "reverse-panel-70x50",
+      "dpmm": 8,
+      "dpi": 203,
+      "size": {
+        "widthMm": 70,
+        "heightMm": 50,
+        "width": 560,
+        "height": 400
+      },
+      "pixelDiff": {
+        "pixels": 0,
+        "ratio": 0
+      },
+      "zpl": {
+        "fields": 6,
+        "anchors": 6,
+        "maxPositionErrorMm": 0.0475,
+        "roundTripObjects": 6
+      },
+      "tspl": {
+        "commands": 13,
+        "exact": true
+      },
+      "gdi": {
+        "packedBytes": 28800,
+        "aligned": true,
+        "exact": true
+      },
+      "pdf": {
+        "bytes": 2084,
+        "exact": true
+      },
+      "scans": [
+        {
+          "objectId": "c1",
+          "type": "code128",
+          "expected": "FRAGILE-0007",
+          "decoded": "FRAGILE-0007",
+          "format": "4",
+          "ok": true,
+          "window": {
+            "x": 36,
+            "y": 258,
+            "width": 342,
+            "height": 72
+          }
+        }
+      ]
+    },
+    {
+      "sample": "reverse-panel-70x50",
+      "dpmm": 12,
+      "dpi": 305,
+      "size": {
+        "widthMm": 70,
+        "heightMm": 50,
+        "width": 840,
+        "height": 600
+      },
+      "pixelDiff": {
+        "pixels": 0,
+        "ratio": 0
+      },
+      "zpl": {
+        "fields": 6,
+        "anchors": 6,
+        "maxPositionErrorMm": 0.0122,
+        "roundTripObjects": 6
+      },
+      "tspl": {
+        "commands": 19,
+        "exact": true
+      },
+      "gdi": {
+        "packedBytes": 64800,
+        "aligned": true,
+        "exact": true
+      },
+      "pdf": {
+        "bytes": 2997,
+        "exact": true
+      },
+      "scans": [
+        {
+          "objectId": "c1",
+          "type": "code128",
+          "expected": "FRAGILE-0007",
+          "decoded": "FRAGILE-0007",
+          "format": "4",
+          "ok": true,
+          "window": {
+            "x": 54,
+            "y": 387,
+            "width": 513,
+            "height": 108
+          }
+        }
+      ]
+    },
+    {
+      "sample": "reverse-panel-70x50",
+      "dpmm": 16,
+      "dpi": 406,
+      "size": {
+        "widthMm": 70,
+        "heightMm": 50,
+        "width": 1120,
+        "height": 800
+      },
+      "pixelDiff": {
+        "pixels": 0,
+        "ratio": 0
+      },
+      "zpl": {
+        "fields": 6,
+        "anchors": 6,
+        "maxPositionErrorMm": 0.0295,
+        "roundTripObjects": 6
+      },
+      "tspl": {
+        "commands": 25,
+        "exact": true
+      },
+      "gdi": {
+        "packedBytes": 112000,
+        "aligned": true,
+        "exact": true
+      },
+      "pdf": {
+        "bytes": 4079,
+        "exact": true
+      },
+      "scans": [
+        {
+          "objectId": "c1",
+          "type": "code128",
+          "expected": "FRAGILE-0007",
+          "decoded": "FRAGILE-0007",
+          "format": "4",
+          "ok": true,
+          "window": {
+            "x": 72,
+            "y": 516,
+            "width": 684,
+            "height": 144
+          }
+        }
+      ]
+    },
+    {
+      "sample": "reverse-panel-70x50",
+      "dpmm": 24,
+      "dpi": 610,
+      "size": {
+        "widthMm": 70,
+        "heightMm": 50,
+        "width": 1680,
+        "height": 1200
+      },
+      "pixelDiff": {
+        "pixels": 0,
+        "ratio": 0
+      },
+      "zpl": {
+        "fields": 6,
+        "anchors": 6,
+        "maxPositionErrorMm": 0.0122,
+        "roundTripObjects": 6
+      },
+      "tspl": {
+        "commands": 38,
+        "exact": true
+      },
+      "gdi": {
+        "packedBytes": 254400,
+        "aligned": true,
+        "exact": true
+      },
+      "pdf": {
+        "bytes": 6254,
+        "exact": true
+      },
+      "scans": [
+        {
+          "objectId": "c1",
+          "type": "code128",
+          "expected": "FRAGILE-0007",
+          "decoded": "FRAGILE-0007",
+          "format": "4",
+          "ok": true,
+          "window": {
+            "x": 108,
+            "y": 774,
+            "width": 1026,
+            "height": 216
+          }
+        }
+      ]
+    },
+    {
+      "sample": "rotated-instructions-80x50",
+      "dpmm": 8,
+      "dpi": 203,
+      "size": {
+        "widthMm": 80,
+        "heightMm": 50,
+        "width": 640,
+        "height": 400
+      },
+      "pixelDiff": {
+        "pixels": 0,
+        "ratio": 0
+      },
+      "zpl": {
+        "fields": 6,
+        "anchors": 6,
+        "maxPositionErrorMm": 0.0475,
+        "roundTripObjects": 6
+      },
+      "tspl": {
+        "commands": 13,
+        "exact": true
+      },
+      "gdi": {
+        "packedBytes": 32000,
+        "aligned": true,
+        "exact": true
+      },
+      "pdf": {
+        "bytes": 1445,
+        "exact": true
+      },
+      "scans": [
+        {
+          "objectId": "c1",
+          "type": "code128",
+          "expected": "ROT-8090",
+          "decoded": "ROT-8090",
+          "format": "4",
+          "ok": true,
+          "window": {
+            "x": 36,
+            "y": 246,
+            "width": 254,
+            "height": 72
+          }
+        }
+      ]
+    },
+    {
+      "sample": "rotated-instructions-80x50",
+      "dpmm": 12,
+      "dpi": 305,
+      "size": {
+        "widthMm": 80,
+        "heightMm": 50,
+        "width": 960,
+        "height": 600
+      },
+      "pixelDiff": {
+        "pixels": 0,
+        "ratio": 0
+      },
+      "zpl": {
+        "fields": 6,
+        "anchors": 6,
+        "maxPositionErrorMm": 0.0058,
+        "roundTripObjects": 6
+      },
+      "tspl": {
+        "commands": 19,
+        "exact": true
+      },
+      "gdi": {
+        "packedBytes": 72000,
+        "aligned": true,
+        "exact": true
+      },
+      "pdf": {
+        "bytes": 1883,
+        "exact": true
+      },
+      "scans": [
+        {
+          "objectId": "c1",
+          "type": "code128",
+          "expected": "ROT-8090",
+          "decoded": "ROT-8090",
+          "format": "4",
+          "ok": true,
+          "window": {
+            "x": 54,
+            "y": 369,
+            "width": 381,
+            "height": 108
+          }
+        }
+      ]
+    },
+    {
+      "sample": "rotated-instructions-80x50",
+      "dpmm": 16,
+      "dpi": 406,
+      "size": {
+        "widthMm": 80,
+        "heightMm": 50,
+        "width": 1280,
+        "height": 800
+      },
+      "pixelDiff": {
+        "pixels": 0,
+        "ratio": 0
+      },
+      "zpl": {
+        "fields": 6,
+        "anchors": 6,
+        "maxPositionErrorMm": 0.015,
+        "roundTripObjects": 6
+      },
+      "tspl": {
+        "commands": 25,
+        "exact": true
+      },
+      "gdi": {
+        "packedBytes": 128000,
+        "aligned": true,
+        "exact": true
+      },
+      "pdf": {
+        "bytes": 2578,
+        "exact": true
+      },
+      "scans": [
+        {
+          "objectId": "c1",
+          "type": "code128",
+          "expected": "ROT-8090",
+          "decoded": "ROT-8090",
+          "format": "4",
+          "ok": true,
+          "window": {
+            "x": 72,
+            "y": 492,
+            "width": 508,
+            "height": 144
+          }
+        }
+      ]
+    },
+    {
+      "sample": "rotated-instructions-80x50",
+      "dpmm": 24,
+      "dpi": 610,
+      "size": {
+        "widthMm": 80,
+        "heightMm": 50,
+        "width": 1920,
+        "height": 1200
+      },
+      "pixelDiff": {
+        "pixels": 0,
+        "ratio": 0
+      },
+      "zpl": {
+        "fields": 6,
+        "anchors": 6,
+        "maxPositionErrorMm": 0.0058,
+        "roundTripObjects": 6
+      },
+      "tspl": {
+        "commands": 38,
+        "exact": true
+      },
+      "gdi": {
+        "packedBytes": 288000,
+        "aligned": true,
+        "exact": true
+      },
+      "pdf": {
+        "bytes": 3709,
+        "exact": true
+      },
+      "scans": [
+        {
+          "objectId": "c1",
+          "type": "code128",
+          "expected": "ROT-8090",
+          "decoded": "ROT-8090",
+          "format": "4",
+          "ok": true,
+          "window": {
+            "x": 108,
+            "y": 738,
+            "width": 762,
+            "height": 216
+          }
+        }
+      ]
+    },
+    {
+      "sample": "serial-template-50x30",
+      "dpmm": 8,
+      "dpi": 203,
+      "size": {
+        "widthMm": 50,
+        "heightMm": 30,
+        "width": 400,
+        "height": 240
+      },
+      "pixelDiff": {
+        "pixels": 0,
+        "ratio": 0
+      },
+      "zpl": {
+        "fields": 4,
+        "anchors": 4,
+        "maxPositionErrorMm": 0.0295,
+        "roundTripObjects": 4
+      },
+      "tspl": {
+        "commands": 8,
+        "exact": true
+      },
+      "gdi": {
+        "packedBytes": 12480,
+        "aligned": true,
+        "exact": true
+      },
+      "pdf": {
+        "bytes": 1330,
+        "exact": true
+      },
+      "scans": [
+        {
+          "objectId": "c1",
+          "type": "code128",
+          "expected": "SN000001",
+          "decoded": "SN000001",
+          "format": "4",
+          "ok": true,
+          "window": {
+            "x": 22,
+            "y": 114,
+            "width": 254,
+            "height": 72
+          }
+        }
+      ]
+    },
+    {
+      "sample": "serial-template-50x30",
+      "dpmm": 12,
+      "dpi": 305,
+      "size": {
+        "widthMm": 50,
+        "heightMm": 30,
+        "width": 600,
+        "height": 360
+      },
+      "pixelDiff": {
+        "pixels": 0,
+        "ratio": 0
+      },
+      "zpl": {
+        "fields": 4,
+        "anchors": 4,
+        "maxPositionErrorMm": 0.0317,
+        "roundTripObjects": 4
+      },
+      "tspl": {
+        "commands": 12,
+        "exact": true
+      },
+      "gdi": {
+        "packedBytes": 27360,
+        "aligned": true,
+        "exact": true
+      },
+      "pdf": {
+        "bytes": 1646,
+        "exact": true
+      },
+      "scans": [
+        {
+          "objectId": "c1",
+          "type": "code128",
+          "expected": "SN000001",
+          "decoded": "SN000001",
+          "format": "4",
+          "ok": true,
+          "window": {
+            "x": 33,
+            "y": 171,
+            "width": 381,
+            "height": 108
+          }
+        }
+      ]
+    },
+    {
+      "sample": "serial-template-50x30",
+      "dpmm": 16,
+      "dpi": 406,
+      "size": {
+        "widthMm": 50,
+        "heightMm": 30,
+        "width": 800,
+        "height": 480
+      },
+      "pixelDiff": {
+        "pixels": 0,
+        "ratio": 0
+      },
+      "zpl": {
+        "fields": 4,
+        "anchors": 4,
+        "maxPositionErrorMm": 0.0295,
+        "roundTripObjects": 4
+      },
+      "tspl": {
+        "commands": 15,
+        "exact": true
+      },
+      "gdi": {
+        "packedBytes": 48000,
+        "aligned": true,
+        "exact": true
+      },
+      "pdf": {
+        "bytes": 2037,
+        "exact": true
+      },
+      "scans": [
+        {
+          "objectId": "c1",
+          "type": "code128",
+          "expected": "SN000001",
+          "decoded": "SN000001",
+          "format": "4",
+          "ok": true,
+          "window": {
+            "x": 44,
+            "y": 228,
+            "width": 508,
+            "height": 144
+          }
+        }
+      ]
+    },
+    {
+      "sample": "serial-template-50x30",
+      "dpmm": 24,
+      "dpi": 610,
+      "size": {
+        "widthMm": 50,
+        "heightMm": 30,
+        "width": 1200,
+        "height": 720
+      },
+      "pixelDiff": {
+        "pixels": 0,
+        "ratio": 0
+      },
+      "zpl": {
+        "fields": 4,
+        "anchors": 4,
+        "maxPositionErrorMm": 0.0122,
+        "roundTripObjects": 4
+      },
+      "tspl": {
+        "commands": 23,
+        "exact": true
+      },
+      "gdi": {
+        "packedBytes": 109440,
+        "aligned": true,
+        "exact": true
+      },
+      "pdf": {
+        "bytes": 3194,
+        "exact": true
+      },
+      "scans": [
+        {
+          "objectId": "c1",
+          "type": "code128",
+          "expected": "SN000001",
+          "decoded": "SN000001",
+          "format": "4",
+          "ok": true,
+          "window": {
+            "x": 66,
+            "y": 342,
+            "width": 762,
+            "height": 216
+          }
+        }
+      ]
+    },
+    {
+      "sample": "shapes-gallery-80x60",
+      "dpmm": 8,
+      "dpi": 203,
+      "size": {
+        "widthMm": 80,
+        "heightMm": 60,
+        "width": 640,
+        "height": 480
+      },
+      "pixelDiff": {
+        "pixels": 0,
+        "ratio": 0
+      },
+      "zpl": {
+        "fields": 9,
+        "anchors": 9,
+        "maxPositionErrorMm": 0.0475,
+        "roundTripObjects": 9
+      },
+      "tspl": {
+        "commands": 15,
+        "exact": true
+      },
+      "gdi": {
+        "packedBytes": 38400,
+        "aligned": true,
+        "exact": true
+      },
+      "pdf": {
+        "bytes": 2471,
+        "exact": true
+      },
+      "scans": []
+    },
+    {
+      "sample": "shapes-gallery-80x60",
+      "dpmm": 12,
+      "dpi": 305,
+      "size": {
+        "widthMm": 80,
+        "heightMm": 60,
+        "width": 960,
+        "height": 720
+      },
+      "pixelDiff": {
+        "pixels": 0,
+        "ratio": 0
+      },
+      "zpl": {
+        "fields": 9,
+        "anchors": 9,
+        "maxPositionErrorMm": 0.038,
+        "roundTripObjects": 9
+      },
+      "tspl": {
+        "commands": 23,
+        "exact": true
+      },
+      "gdi": {
+        "packedBytes": 86400,
+        "aligned": true,
+        "exact": true
+      },
+      "pdf": {
+        "bytes": 3555,
+        "exact": true
+      },
+      "scans": []
+    },
+    {
+      "sample": "shapes-gallery-80x60",
+      "dpmm": 16,
+      "dpi": 406,
+      "size": {
+        "widthMm": 80,
+        "heightMm": 60,
+        "width": 1280,
+        "height": 960
+      },
+      "pixelDiff": {
+        "pixels": 0,
+        "ratio": 0
+      },
+      "zpl": {
+        "fields": 9,
+        "anchors": 9,
+        "maxPositionErrorMm": 0.0245,
+        "roundTripObjects": 9
+      },
+      "tspl": {
+        "commands": 30,
+        "exact": true
+      },
+      "gdi": {
+        "packedBytes": 153600,
+        "aligned": true,
+        "exact": true
+      },
+      "pdf": {
+        "bytes": 4811,
+        "exact": true
+      },
+      "scans": []
+    },
+    {
+      "sample": "shapes-gallery-80x60",
+      "dpmm": 24,
+      "dpi": 610,
+      "size": {
+        "widthMm": 80,
+        "heightMm": 60,
+        "width": 1920,
+        "height": 1440
+      },
+      "pixelDiff": {
+        "pixels": 0,
+        "ratio": 0
+      },
+      "zpl": {
+        "fields": 9,
+        "anchors": 9,
+        "maxPositionErrorMm": 0.01,
+        "roundTripObjects": 9
+      },
+      "tspl": {
+        "commands": 45,
+        "exact": true
+      },
+      "gdi": {
+        "packedBytes": 345600,
+        "aligned": true,
+        "exact": true
+      },
+      "pdf": {
+        "bytes": 7793,
+        "exact": true
+      },
+      "scans": []
+    },
+    {
+      "sample": "ship-50x40",
+      "dpmm": 8,
+      "dpi": 203,
+      "size": {
+        "widthMm": 50,
+        "heightMm": 40,
+        "width": 400,
+        "height": 320
+      },
+      "pixelDiff": {
+        "pixels": 0,
+        "ratio": 0
+      },
+      "zpl": {
+        "fields": 5,
+        "anchors": 5,
+        "maxPositionErrorMm": 0.039,
+        "roundTripObjects": 5
+      },
+      "tspl": {
+        "commands": 10,
+        "exact": true
+      },
+      "gdi": {
+        "packedBytes": 16640,
+        "aligned": true,
+        "exact": true
+      },
+      "pdf": {
+        "bytes": 1550,
+        "exact": true
+      },
+      "scans": [
+        {
+          "objectId": "c1",
+          "type": "code128",
+          "expected": "SHIP261227",
+          "decoded": "SHIP261227",
+          "format": "4",
+          "ok": true,
+          "window": {
+            "x": 24,
+            "y": 116,
+            "width": 298,
+            "height": 88
+          }
+        }
+      ]
+    },
+    {
+      "sample": "ship-50x40",
+      "dpmm": 12,
+      "dpi": 305,
+      "size": {
+        "widthMm": 50,
+        "heightMm": 40,
+        "width": 600,
+        "height": 480
+      },
+      "pixelDiff": {
+        "pixels": 0,
+        "ratio": 0
+      },
+      "zpl": {
+        "fields": 5,
+        "anchors": 5,
+        "maxPositionErrorMm": 0.039,
+        "roundTripObjects": 5
+      },
+      "tspl": {
+        "commands": 15,
+        "exact": true
+      },
+      "gdi": {
+        "packedBytes": 36480,
+        "aligned": true,
+        "exact": true
+      },
+      "pdf": {
+        "bytes": 2010,
+        "exact": true
+      },
+      "scans": [
+        {
+          "objectId": "c1",
+          "type": "code128",
+          "expected": "SHIP261227",
+          "decoded": "SHIP261227",
+          "format": "4",
+          "ok": true,
+          "window": {
+            "x": 36,
+            "y": 174,
+            "width": 447,
+            "height": 132
+          }
+        }
+      ]
+    },
+    {
+      "sample": "ship-50x40",
+      "dpmm": 16,
+      "dpi": 406,
+      "size": {
+        "widthMm": 50,
+        "heightMm": 40,
+        "width": 800,
+        "height": 640
+      },
+      "pixelDiff": {
+        "pixels": 0,
+        "ratio": 0
+      },
+      "zpl": {
+        "fields": 5,
+        "anchors": 5,
+        "maxPositionErrorMm": 0.0285,
+        "roundTripObjects": 5
+      },
+      "tspl": {
+        "commands": 20,
+        "exact": true
+      },
+      "gdi": {
+        "packedBytes": 64000,
+        "aligned": true,
+        "exact": true
+      },
+      "pdf": {
+        "bytes": 2485,
+        "exact": true
+      },
+      "scans": [
+        {
+          "objectId": "c1",
+          "type": "code128",
+          "expected": "SHIP261227",
+          "decoded": "SHIP261227",
+          "format": "4",
+          "ok": true,
+          "window": {
+            "x": 48,
+            "y": 232,
+            "width": 596,
+            "height": 176
+          }
+        }
+      ]
+    },
+    {
+      "sample": "ship-50x40",
+      "dpmm": 24,
+      "dpi": 610,
+      "size": {
+        "widthMm": 50,
+        "heightMm": 40,
+        "width": 1200,
+        "height": 960
+      },
+      "pixelDiff": {
+        "pixels": 0,
+        "ratio": 0
+      },
+      "zpl": {
+        "fields": 5,
+        "anchors": 5,
+        "maxPositionErrorMm": 0.0132,
+        "roundTripObjects": 5
+      },
+      "tspl": {
+        "commands": 30,
+        "exact": true
+      },
+      "gdi": {
+        "packedBytes": 145920,
+        "aligned": true,
+        "exact": true
+      },
+      "pdf": {
+        "bytes": 4013,
+        "exact": true
+      },
+      "scans": [
+        {
+          "objectId": "c1",
+          "type": "code128",
+          "expected": "SHIP261227",
+          "decoded": "SHIP261227",
+          "format": "4",
+          "ok": true,
+          "window": {
+            "x": 72,
+            "y": 348,
+            "width": 894,
+            "height": 264
+          }
+        }
+      ]
+    },
+    {
+      "sample": "table-bom-100x60",
+      "dpmm": 8,
+      "dpi": 203,
+      "size": {
+        "widthMm": 100,
+        "heightMm": 60,
+        "width": 800,
+        "height": 480
+      },
+      "pixelDiff": {
+        "pixels": 0,
+        "ratio": 0
+      },
+      "zpl": {
+        "fields": 25,
+        "anchors": 25,
+        "maxPositionErrorMm": 0.0285,
+        "roundTripObjects": 25
+      },
+      "tspl": {
+        "commands": 15,
+        "exact": true
+      },
+      "gdi": {
+        "packedBytes": 48000,
+        "aligned": true,
+        "exact": true
+      },
+      "pdf": {
+        "bytes": 2285,
+        "exact": true
+      },
+      "scans": []
+    },
+    {
+      "sample": "table-bom-100x60",
+      "dpmm": 12,
+      "dpi": 305,
+      "size": {
+        "widthMm": 100,
+        "heightMm": 60,
+        "width": 1200,
+        "height": 720
+      },
+      "pixelDiff": {
+        "pixels": 0,
+        "ratio": 0
+      },
+      "zpl": {
+        "fields": 25,
+        "anchors": 25,
+        "maxPositionErrorMm": 0.0132,
+        "roundTripObjects": 25
+      },
+      "tspl": {
+        "commands": 23,
+        "exact": true
+      },
+      "gdi": {
+        "packedBytes": 109440,
+        "aligned": true,
+        "exact": true
+      },
+      "pdf": {
+        "bytes": 3283,
+        "exact": true
+      },
+      "scans": []
+    },
+    {
+      "sample": "table-bom-100x60",
+      "dpmm": 16,
+      "dpi": 406,
+      "size": {
+        "widthMm": 100,
+        "heightMm": 60,
+        "width": 1600,
+        "height": 960
+      },
+      "pixelDiff": {
+        "pixels": 0,
+        "ratio": 0
+      },
+      "zpl": {
+        "fields": 25,
+        "anchors": 25,
+        "maxPositionErrorMm": 0.0285,
+        "roundTripObjects": 25
+      },
+      "tspl": {
+        "commands": 30,
+        "exact": true
+      },
+      "gdi": {
+        "packedBytes": 192000,
+        "aligned": true,
+        "exact": true
+      },
+      "pdf": {
+        "bytes": 4410,
+        "exact": true
+      },
+      "scans": []
+    },
+    {
+      "sample": "table-bom-100x60",
+      "dpmm": 24,
+      "dpi": 610,
+      "size": {
+        "widthMm": 100,
+        "heightMm": 60,
+        "width": 2400,
+        "height": 1440
+      },
+      "pixelDiff": {
+        "pixels": 0,
+        "ratio": 0
+      },
+      "zpl": {
+        "fields": 25,
+        "anchors": 25,
+        "maxPositionErrorMm": 0.0132,
+        "roundTripObjects": 25
+      },
+      "tspl": {
+        "commands": 45,
+        "exact": true
+      },
+      "gdi": {
+        "packedBytes": 432000,
+        "aligned": true,
+        "exact": true
+      },
+      "pdf": {
+        "bytes": 7334,
+        "exact": true
+      },
+      "scans": []
+    },
+    {
+      "sample": "two-column-locator-100x50",
+      "dpmm": 8,
+      "dpi": 203,
+      "size": {
+        "widthMm": 100,
+        "heightMm": 50,
+        "width": 800,
+        "height": 400
+      },
+      "pixelDiff": {
+        "pixels": 0,
+        "ratio": 0
+      },
+      "zpl": {
+        "fields": 8,
+        "anchors": 8,
+        "maxPositionErrorMm": 0.039,
+        "roundTripObjects": 8
+      },
+      "tspl": {
+        "commands": 13,
+        "exact": true
+      },
+      "gdi": {
+        "packedBytes": 40000,
+        "aligned": true,
+        "exact": true
+      },
+      "pdf": {
+        "bytes": 1611,
+        "exact": true
+      },
+      "scans": [
+        {
+          "objectId": "c1",
+          "type": "code128",
+          "expected": "BINA01",
+          "decoded": "BINA01",
+          "format": "4",
+          "ok": true,
+          "window": {
+            "x": 28,
+            "y": 92,
+            "width": 210,
+            "height": 92
+          }
+        },
+        {
+          "objectId": "c2",
+          "type": "code128",
+          "expected": "BINB02",
+          "decoded": "BINB02",
+          "format": "4",
+          "ok": true,
+          "window": {
+            "x": 428,
+            "y": 92,
+            "width": 210,
+            "height": 92
+          }
+        }
+      ]
+    },
+    {
+      "sample": "two-column-locator-100x50",
+      "dpmm": 12,
+      "dpi": 305,
+      "size": {
+        "widthMm": 100,
+        "heightMm": 50,
+        "width": 1200,
+        "height": 600
+      },
+      "pixelDiff": {
+        "pixels": 0,
+        "ratio": 0
+      },
+      "zpl": {
+        "fields": 8,
+        "anchors": 8,
+        "maxPositionErrorMm": 0.039,
+        "roundTripObjects": 8
+      },
+      "tspl": {
+        "commands": 19,
+        "exact": true
+      },
+      "gdi": {
+        "packedBytes": 91200,
+        "aligned": true,
+        "exact": true
+      },
+      "pdf": {
+        "bytes": 2164,
+        "exact": true
+      },
+      "scans": [
+        {
+          "objectId": "c1",
+          "type": "code128",
+          "expected": "BINA01",
+          "decoded": "BINA01",
+          "format": "4",
+          "ok": true,
+          "window": {
+            "x": 42,
+            "y": 138,
+            "width": 315,
+            "height": 138
+          }
+        },
+        {
+          "objectId": "c2",
+          "type": "code128",
+          "expected": "BINB02",
+          "decoded": "BINB02",
+          "format": "4",
+          "ok": true,
+          "window": {
+            "x": 642,
+            "y": 138,
+            "width": 315,
+            "height": 138
+          }
+        }
+      ]
+    },
+    {
+      "sample": "two-column-locator-100x50",
+      "dpmm": 16,
+      "dpi": 406,
+      "size": {
+        "widthMm": 100,
+        "heightMm": 50,
+        "width": 1600,
+        "height": 800
+      },
+      "pixelDiff": {
+        "pixels": 0,
+        "ratio": 0
+      },
+      "zpl": {
+        "fields": 8,
+        "anchors": 8,
+        "maxPositionErrorMm": 0.0235,
+        "roundTripObjects": 8
+      },
+      "tspl": {
+        "commands": 25,
+        "exact": true
+      },
+      "gdi": {
+        "packedBytes": 160000,
+        "aligned": true,
+        "exact": true
+      },
+      "pdf": {
+        "bytes": 2827,
+        "exact": true
+      },
+      "scans": [
+        {
+          "objectId": "c1",
+          "type": "code128",
+          "expected": "BINA01",
+          "decoded": "BINA01",
+          "format": "4",
+          "ok": true,
+          "window": {
+            "x": 56,
+            "y": 184,
+            "width": 420,
+            "height": 184
+          }
+        },
+        {
+          "objectId": "c2",
+          "type": "code128",
+          "expected": "BINB02",
+          "decoded": "BINB02",
+          "format": "4",
+          "ok": true,
+          "window": {
+            "x": 856,
+            "y": 184,
+            "width": 420,
+            "height": 184
+          }
+        }
+      ]
+    },
+    {
+      "sample": "two-column-locator-100x50",
+      "dpmm": 24,
+      "dpi": 610,
+      "size": {
+        "widthMm": 100,
+        "heightMm": 50,
+        "width": 2400,
+        "height": 1200
+      },
+      "pixelDiff": {
+        "pixels": 0,
+        "ratio": 0
+      },
+      "zpl": {
+        "fields": 8,
+        "anchors": 8,
+        "maxPositionErrorMm": 0.01,
+        "roundTripObjects": 8
+      },
+      "tspl": {
+        "commands": 38,
+        "exact": true
+      },
+      "gdi": {
+        "packedBytes": 360000,
+        "aligned": true,
+        "exact": true
+      },
+      "pdf": {
+        "bytes": 5343,
+        "exact": true
+      },
+      "scans": [
+        {
+          "objectId": "c1",
+          "type": "code128",
+          "expected": "BINA01",
+          "decoded": "BINA01",
+          "format": "4",
+          "ok": true,
+          "window": {
+            "x": 84,
+            "y": 276,
+            "width": 630,
+            "height": 276
+          }
+        },
+        {
+          "objectId": "c2",
+          "type": "code128",
+          "expected": "BINB02",
+          "decoded": "BINB02",
+          "format": "4",
+          "ok": true,
+          "window": {
+            "x": 1284,
+            "y": 276,
+            "width": 630,
+            "height": 276
+          }
+        }
+      ]
+    },
+    {
+      "sample": "udi-device-60x40",
+      "dpmm": 8,
+      "dpi": 203,
+      "size": {
+        "widthMm": 60,
+        "heightMm": 40,
+        "width": 480,
+        "height": 320
+      },
+      "pixelDiff": {
+        "pixels": 0,
+        "ratio": 0
+      },
+      "zpl": {
+        "fields": 8,
+        "anchors": 8,
+        "maxPositionErrorMm": 0.058,
+        "roundTripObjects": 8
+      },
+      "tspl": {
+        "commands": 10,
+        "exact": true
+      },
+      "gdi": {
+        "packedBytes": 19200,
+        "aligned": true,
+        "exact": true
+      },
+      "pdf": {
+        "bytes": 2106,
+        "exact": true
+      },
+      "scans": [
+        {
+          "objectId": "q1",
+          "type": "qrcode",
+          "expected": "https://example.invalid/udi/0109512345678902",
+          "decoded": "https://example.invalid/udi/0109512345678902",
+          "format": "11",
+          "ok": true,
+          "window": {
+            "x": 20,
+            "y": 36,
+            "width": 95,
+            "height": 95
+          }
+        }
+      ]
+    },
+    {
+      "sample": "udi-device-60x40",
+      "dpmm": 12,
+      "dpi": 305,
+      "size": {
+        "widthMm": 60,
+        "heightMm": 40,
+        "width": 720,
+        "height": 480
+      },
+      "pixelDiff": {
+        "pixels": 0,
+        "ratio": 0
+      },
+      "zpl": {
+        "fields": 8,
+        "anchors": 8,
+        "maxPositionErrorMm": 0.0253,
+        "roundTripObjects": 8
+      },
+      "tspl": {
+        "commands": 15,
+        "exact": true
+      },
+      "gdi": {
+        "packedBytes": 44160,
+        "aligned": true,
+        "exact": true
+      },
+      "pdf": {
+        "bytes": 2860,
+        "exact": true
+      },
+      "scans": [
+        {
+          "objectId": "q1",
+          "type": "qrcode",
+          "expected": "https://example.invalid/udi/0109512345678902",
+          "decoded": "https://example.invalid/udi/0109512345678902",
+          "format": "11",
+          "ok": true,
+          "window": {
+            "x": 30,
+            "y": 49,
+            "width": 157,
+            "height": 157
+          }
+        }
+      ]
+    },
+    {
+      "sample": "udi-device-60x40",
+      "dpmm": 16,
+      "dpi": 406,
+      "size": {
+        "widthMm": 60,
+        "heightMm": 40,
+        "width": 960,
+        "height": 640
+      },
+      "pixelDiff": {
+        "pixels": 0,
+        "ratio": 0
+      },
+      "zpl": {
+        "fields": 8,
+        "anchors": 8,
+        "maxPositionErrorMm": 0.0285,
+        "roundTripObjects": 8
+      },
+      "tspl": {
+        "commands": 20,
+        "exact": true
+      },
+      "gdi": {
+        "packedBytes": 76800,
+        "aligned": true,
+        "exact": true
+      },
+      "pdf": {
+        "bytes": 3610,
+        "exact": true
+      },
+      "scans": [
+        {
+          "objectId": "q1",
+          "type": "qrcode",
+          "expected": "https://example.invalid/udi/0109512345678902",
+          "decoded": "https://example.invalid/udi/0109512345678902",
+          "format": "11",
+          "ok": true,
+          "window": {
+            "x": 40,
+            "y": 62,
+            "width": 190,
+            "height": 190
+          }
+        }
+      ]
+    },
+    {
+      "sample": "udi-device-60x40",
+      "dpmm": 24,
+      "dpi": 610,
+      "size": {
+        "widthMm": 60,
+        "heightMm": 40,
+        "width": 1440,
+        "height": 960
+      },
+      "pixelDiff": {
+        "pixels": 0,
+        "ratio": 0
+      },
+      "zpl": {
+        "fields": 8,
+        "anchors": 8,
+        "maxPositionErrorMm": 0.0195,
+        "roundTripObjects": 8
+      },
+      "tspl": {
+        "commands": 30,
+        "exact": true
+      },
+      "gdi": {
+        "packedBytes": 172800,
+        "aligned": true,
+        "exact": true
+      },
+      "pdf": {
+        "bytes": 6323,
+        "exact": true
+      },
+      "scans": [
+        {
+          "objectId": "q1",
+          "type": "qrcode",
+          "expected": "https://example.invalid/udi/0109512345678902",
+          "decoded": "https://example.invalid/udi/0109512345678902",
+          "format": "11",
+          "ok": true,
+          "window": {
+            "x": 60,
+            "y": 88,
+            "width": 285,
+            "height": 285
+          }
+        }
+      ]
+    },
+    {
+      "sample": "warehouse-100x70",
+      "dpmm": 8,
+      "dpi": 203,
+      "size": {
+        "widthMm": 100,
+        "heightMm": 70,
+        "width": 800,
+        "height": 560
+      },
+      "pixelDiff": {
+        "pixels": 0,
+        "ratio": 0
+      },
+      "zpl": {
+        "fields": 8,
+        "anchors": 8,
+        "maxPositionErrorMm": 0.0485,
+        "roundTripObjects": 8
+      },
+      "tspl": {
+        "commands": 18,
+        "exact": true
+      },
+      "gdi": {
+        "packedBytes": 56000,
+        "aligned": true,
+        "exact": true
+      },
+      "pdf": {
+        "bytes": 2628,
+        "exact": true
+      },
+      "scans": [
+        {
+          "objectId": "q1",
+          "type": "qrcode",
+          "expected": "WH-2026-12-27-BIN-A17",
+          "decoded": "WH-2026-12-27-BIN-A17",
+          "format": "11",
+          "ok": true,
+          "window": {
+            "x": 32,
+            "y": 102,
+            "width": 108,
+            "height": 108
+          }
+        },
+        {
+          "objectId": "c1",
+          "type": "code128",
+          "expected": "WH202612270017",
+          "decoded": "WH202612270017",
+          "format": "4",
+          "ok": true,
+          "window": {
+            "x": 32,
+            "y": 356,
+            "width": 386,
+            "height": 88
+          }
+        }
+      ]
+    },
+    {
+      "sample": "warehouse-100x70",
+      "dpmm": 12,
+      "dpi": 305,
+      "size": {
+        "widthMm": 100,
+        "heightMm": 70,
+        "width": 1200,
+        "height": 840
+      },
+      "pixelDiff": {
+        "pixels": 0,
+        "ratio": 0
+      },
+      "zpl": {
+        "fields": 8,
+        "anchors": 8,
+        "maxPositionErrorMm": 0.0122,
+        "roundTripObjects": 8
+      },
+      "tspl": {
+        "commands": 27,
+        "exact": true
+      },
+      "gdi": {
+        "packedBytes": 127680,
+        "aligned": true,
+        "exact": true
+      },
+      "pdf": {
+        "bytes": 4125,
+        "exact": true
+      },
+      "scans": [
+        {
+          "objectId": "q1",
+          "type": "qrcode",
+          "expected": "WH-2026-12-27-BIN-A17",
+          "decoded": "WH-2026-12-27-BIN-A17",
+          "format": "11",
+          "ok": true,
+          "window": {
+            "x": 48,
+            "y": 148,
+            "width": 162,
+            "height": 162
+          }
+        },
+        {
+          "objectId": "c1",
+          "type": "code128",
+          "expected": "WH202612270017",
+          "decoded": "WH202612270017",
+          "format": "4",
+          "ok": true,
+          "window": {
+            "x": 48,
+            "y": 534,
+            "width": 579,
+            "height": 132
+          }
+        }
+      ]
+    },
+    {
+      "sample": "warehouse-100x70",
+      "dpmm": 16,
+      "dpi": 406,
+      "size": {
+        "widthMm": 100,
+        "heightMm": 70,
+        "width": 1600,
+        "height": 1120
+      },
+      "pixelDiff": {
+        "pixels": 0,
+        "ratio": 0
+      },
+      "zpl": {
+        "fields": 8,
+        "anchors": 8,
+        "maxPositionErrorMm": 0.0295,
+        "roundTripObjects": 8
+      },
+      "tspl": {
+        "commands": 35,
+        "exact": true
+      },
+      "gdi": {
+        "packedBytes": 224000,
+        "aligned": true,
+        "exact": true
+      },
+      "pdf": {
+        "bytes": 5572,
+        "exact": true
+      },
+      "scans": [
+        {
+          "objectId": "q1",
+          "type": "qrcode",
+          "expected": "WH-2026-12-27-BIN-A17",
+          "decoded": "WH-2026-12-27-BIN-A17",
+          "format": "11",
+          "ok": true,
+          "window": {
+            "x": 64,
+            "y": 194,
+            "width": 216,
+            "height": 216
+          }
+        },
+        {
+          "objectId": "c1",
+          "type": "code128",
+          "expected": "WH202612270017",
+          "decoded": "WH202612270017",
+          "format": "4",
+          "ok": true,
+          "window": {
+            "x": 64,
+            "y": 712,
+            "width": 772,
+            "height": 176
+          }
+        }
+      ]
+    },
+    {
+      "sample": "warehouse-100x70",
+      "dpmm": 24,
+      "dpi": 610,
+      "size": {
+        "widthMm": 100,
+        "heightMm": 70,
+        "width": 2400,
+        "height": 1680
+      },
+      "pixelDiff": {
+        "pixels": 0,
+        "ratio": 0
+      },
+      "zpl": {
+        "fields": 8,
+        "anchors": 8,
+        "maxPositionErrorMm": 0.0122,
+        "roundTripObjects": 8
+      },
+      "tspl": {
+        "commands": 53,
+        "exact": true
+      },
+      "gdi": {
+        "packedBytes": 504000,
+        "aligned": true,
+        "exact": true
+      },
+      "pdf": {
+        "bytes": 10332,
+        "exact": true
+      },
+      "scans": [
+        {
+          "objectId": "q1",
+          "type": "qrcode",
+          "expected": "WH-2026-12-27-BIN-A17",
+          "decoded": "WH-2026-12-27-BIN-A17",
+          "format": "11",
+          "ok": true,
+          "window": {
+            "x": 96,
+            "y": 286,
+            "width": 324,
+            "height": 324
+          }
+        },
+        {
+          "objectId": "c1",
+          "type": "code128",
+          "expected": "WH202612270017",
+          "decoded": "WH202612270017",
+          "format": "4",
+          "ok": true,
+          "window": {
+            "x": 96,
+            "y": 1068,
+            "width": 1158,
+            "height": 264
+          }
+        }
+      ]
+    }
+  ]
+}

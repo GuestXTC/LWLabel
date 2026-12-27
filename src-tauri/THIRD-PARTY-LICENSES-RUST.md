@@ -4552,11 +4552,12 @@ DEALINGS IN THE SOFTWARE.
 
 Used by:
 
-- [zbus 5.17.0](https://github.com/z-galaxy/zbus/)
-- [zbus_macros 5.17.0](https://github.com/z-galaxy/zbus/)
-- [zbus_names 4.3.3](https://github.com/z-galaxy/zbus/)
-- [zvariant 5.13.0](https://github.com/z-galaxy/zbus/)
-- [zvariant_derive 5.13.0](https://github.com/z-galaxy/zbus/)
+- [zbus 5.18.0](https://github.com/z-galaxy/zbus/)
+- [zbus_macros 5.19.0](https://github.com/z-galaxy/zbus/)
+- [zbus_names 4.3.5](https://github.com/z-galaxy/zbus/)
+- [zcheapstr 1.4.0](https://github.com/z-galaxy/zcheapstr/)
+- [zvariant 5.15.1](https://github.com/z-galaxy/zbus/)
+- [zvariant_derive 5.15.1](https://github.com/z-galaxy/zbus/)
 ````
 Copyright (c) 2024 Zeeshan Ali Khan & zbus contributors
 
@@ -5972,7 +5973,7 @@ SOFTWARE.
 
 Used by:
 
-- [lwlabel 0.0.91](https://github.com/GuestXTC/LWLabel)
+- [lwlabel 0.0.92](https://github.com/GuestXTC/LWLabel)
 - [tauri-plugin-single-instance 2.5.5](https://github.com/tauri-apps/plugins-workspace)
 - [block2 0.6.2](https://github.com/madsmtm/objc2)
 - [brotli-decompressor 6.0.1](https://github.com/dropbox/rust-brotli-decompressor)
@@ -6310,7 +6311,7 @@ Used by:
 - [x11-dl 2.21.0](https://github.com/AltF02/x11-rs.git)
 - [x11 2.21.0](https://github.com/AltF02/x11-rs.git)
 - [zmij 1.0.21](https://github.com/dtolnay/zmij)
-- [zvariant_utils 3.5.0](https://github.com/z-galaxy/zbus/)
+- [zvariant_utils 4.2.0](https://github.com/z-galaxy/zbus/)
 ````
 Permission is hereby granted, free of charge, to any
 person obtaining a copy of this software and associated

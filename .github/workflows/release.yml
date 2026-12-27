@@ -58,6 +58,10 @@ jobs:
 
       - run: pnpm install --frozen-lockfile
 
+      # P3-5: the 20-label golden suite (4 DPI x 5 channels) is a pre-package
+      # regression gate on the Windows builder as well as in `gates`.
+      - run: pnpm golden
+
       # 1) 两个版本号必须同步，否则安装包的 FileVersion 与 tag 对不上。
       # 2) 同号只能发布一次：Release 已存在就直接失败，逼着先升版本号。
       # 3) tag 已存在但还没有 Release 时复用该 tag，但要求它正好指向本次构建的

@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef, type ReactElement } from "react";
+import { useMemo, useState, useEffect, useRef, type ReactElement } from "react";
 import { useNodeDraggable } from "./hooks/useNodeDraggable";
 import { Group, Image as KImage, Path, Rect } from "react-konva";
 import type { LabelObject } from "@lwlabel/core/types/Group";
@@ -92,11 +92,20 @@ export function ImageObject({
   // WYSIWYG mono preview (see monoPreviewCanvas), handed to Konva to nearest-
   // neighbour upscale (imageSmoothingEnabled=false, as BarcodeObject). Upright;
   // the inner Group turns it. The colored source is never shown on the label.
-  const preview = htmlImg && cached
-    ? monoPreviewCanvas(htmlImg, p.widthDots, p.threshold, p.dither ?? 'none', p.crop, imageTone(p), imageTransparentAs(p))
-    // Byte-only graphic: headerByteSource is the emit-side precedence, so the
-    // canvas cannot show bytes the print would not use.
-    : gfaPreviewCanvas(p, headerByteSource(p), imageEmitRotation(p));
+  // Rasterising a large bitmap is O(widthDots * heightDots), so memoise it per
+  // loaded image + props identity: dragging another object, hovering, or
+  // changing selection re-renders the canvas far more often than the bitmap
+  // actually changes. Props objects are immutable in the store (an edit swaps
+  // the object), which is what the WeakMap fallback above already relies on.
+  // Byte-only graphic: headerByteSource is the emit-side precedence, so the
+  // canvas cannot show bytes the print would not use.
+  const preview = useMemo(
+    () =>
+      htmlImg && cached
+        ? monoPreviewCanvas(htmlImg, p.widthDots, p.threshold, p.dither ?? "none", p.crop, imageTone(p), imageTransparentAs(p))
+        : gfaPreviewCanvas(p, headerByteSource(p), imageEmitRotation(p)),
+    [htmlImg, cached, p],
+  );
   const widthDots = !cached && preview ? preview.width : p.widthDots;
   const w = dotsToPx(widthDots, scale, dpmm);
   // Height from the raster is dot-quantised, so the box matches the emitted

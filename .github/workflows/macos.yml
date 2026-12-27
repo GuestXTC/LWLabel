@@ -44,6 +44,10 @@ jobs:
 
       - run: pnpm install --frozen-lockfile
 
+      # P3-5: run the golden print-channel regression on macOS before building
+      # either DMG so font/canvas differences fail the build instead of shipping.
+      - run: pnpm golden
+
       - name: install xcodegen
         run: |
           set -euo pipefail
