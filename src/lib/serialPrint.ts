@@ -101,6 +101,16 @@ export interface ExpandSerialResult {
   error?: string;
 }
 
+export interface ExpandSerialOptions {
+  count: number;
+  copies: number;
+  counters?: Record<string, number>;
+  /** The source ZPL is one document of several pages (one ^XA…^XZ block per
+   *  page). Every repetition keeps all pages in order instead of duplicating
+   *  a single serial-bearing frame. */
+  multiPage?: boolean;
+}
+
 function stripPrintQuantity(frame: string): string {
   return frame.replace(/\^PQ[^^]*/g, '');
 }
@@ -111,7 +121,7 @@ function stripPrintQuantity(frame: string): string {
 export function expandSerialScheduleZpl(
   zpl: string,
   fields: readonly SerialFieldInfo[],
-  options: { count: number; copies: number; counters?: Record<string, number> },
+  options: ExpandSerialOptions,
 ): ExpandSerialResult {
   const scheduled = scheduledSerialFields(fields);
   if (scheduled.length === 0) return { zpl, expanded: false, counters: {} };
@@ -137,23 +147,37 @@ export function expandSerialScheduleZpl(
   if (serialFrames.length === 0) return { zpl, expanded: false, counters: {} };
 
   const parts: string[] = [];
-  for (let i = 0; i < totalEntries; i++) {
-    const sourceFrame = serialFrames[Math.min(serialFrames.length - 1, Math.floor(i / copies))] ?? serialFrames[0];
-    if (!sourceFrame) continue;
-    let frame = stripPrintQuantity(sourceFrame);
-    let matchIndex = 0;
-    frame = frame.replace(SERIAL_FIELD_RE, (whole, snSeed) => {
-      const info = allPlans[matchIndex % allPlans.length];
-      matchIndex++;
+  const substitute = (frame: string, entryIndex: number, matchIndex: { value: number }): string => {
+    let out = stripPrintQuantity(frame);
+    out = out.replace(SERIAL_FIELD_RE, (whole) => {
+      const info = allPlans[matchIndex.value % allPlans.length];
+      matchIndex.value++;
       if (!info) return whole;
-      const entry = info.plan.entries[Math.min(i, info.plan.entries.length - 1)];
+      const entry = info.plan.entries[Math.min(entryIndex, info.plan.entries.length - 1)];
       if (!entry) return whole;
       const formatted = formatScheduledSerial(info.field.seed, entry.serial);
       if (formatted === null) return whole;
-      void snSeed;
       return `^FD${formatted}^FS`;
     });
-    parts.push(frame);
+    return out;
+  };
+
+  if (options.multiPage === true) {
+    // Each repetition is a complete multi-page document: keep every frame in
+    // order, including pages with no serial field, and reset the field match
+    // cursor at the start of each repetition so page 2 pairs with its own field.
+    for (let i = 0; i < totalEntries; i++) {
+      const matchIndex = { value: 0 };
+      for (const frame of frames) {
+        parts.push(substitute(frame, i, matchIndex));
+      }
+    }
+  } else {
+    for (let i = 0; i < totalEntries; i++) {
+      const sourceFrame = serialFrames[Math.min(serialFrames.length - 1, Math.floor(i / copies))] ?? serialFrames[0];
+      if (!sourceFrame) continue;
+      parts.push(substitute(sourceFrame, i, { value: 0 }));
+    }
   }
 
   const counters: Record<string, number> = {};

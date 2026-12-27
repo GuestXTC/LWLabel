@@ -55,6 +55,30 @@ describe('serialPrint scheduling', () => {
     ]);
   });
 
+  it('expands a multi-page document by repeating every page per copy', () => {
+    const twoPages = [
+      `^XA^FO10,10^A0N,30,30^FD0001^SN0001,1,Y^FS^XZ`,
+      `^XA^FO10,10^A0N,30,30^FDX0001^SNX0001,1,Y^FS^XZ`,
+    ].join('');
+    const fields = [field({ schedule: { enabled: true, copiesMode: 'perCopy' } }, '0001'), field({ schedule: { enabled: true, copiesMode: 'perCopy' } }, 'X0001')];
+    const result = expandSerialScheduleZpl(twoPages, fields, { count: 1, copies: 2, multiPage: true });
+    expect(result.expanded).toBe(true);
+    expect(result.zpl.match(/\^XA/g)).toHaveLength(4);
+    expect(result.zpl.match(/\^FD(\w+)\^FS/g)).toEqual([
+      '^FD0001^FS', '^FDX0001^FS', '^FD0002^FS', '^FDX0002^FS',
+    ]);
+    expect(result.counters).toEqual({ f1: 2 });
+  });
+
+  it('keeps every page and repeats one serial across copies in perSerial mode', () => {
+    const twoPages = `^XA^FO0,0^FD0001^SN0001,1,Y^FS^XZ^XA^FO0,0^FDX0001^SNX0001,1,Y^FS^XZ`;
+    const fields = [field({}, '0001'), field({}, 'X0001')];
+    const result = expandSerialScheduleZpl(twoPages, fields, { count: 1, copies: 2, multiPage: true });
+    expect(result.zpl.match(/\^FD(\w+)\^FS/g)).toEqual([
+      '^FD0001^FS', '^FDX0001^FS', '^FD0001^FS', '^FDX0001^FS',
+    ]);
+  });
+
   it('skips suffixes, rolls over and resumes from persisted counters', () => {
     const cfg: SerialMode = {
       increment: 1,

@@ -68,6 +68,28 @@ describe("sendZpl", () => {
     expect(exportPrinterImpact(sendZpl(s, 1))).toEqual(exportPrinterImpact(sendZpl(s)));
   });
 
+  it("keeps every page when software serial scheduling expands a multi-page document", () => {
+    const serial = (seed: string) => ({
+      content: seed,
+      serial: { increment: 1, zplMode: "SN", schedule: { enabled: true, copiesMode: "perCopy" } },
+    });
+    const multiPage: Page[] = [
+      { objects: [{ id: "s1", type: "text", x: 10, y: 10, rotation: 0, props: { ...serial("0001"), fontHeight: 30 } } as never] },
+      { objects: [{ id: "p2", type: "text", x: 10, y: 10, rotation: 0, props: { content: "SECOND PAGE", fontHeight: 30 } } as never] },
+    ];
+    useLabelStore.setState({
+      label: { widthMm: 50, heightMm: 30, dpmm: 8, printQuantity: 2 },
+      pages: multiPage,
+    });
+    const zpl = sendZpl(useLabelStore.getState());
+    expect(zpl.match(/\^XA/g)).toHaveLength(4);
+    expect(zpl.match(/SECOND PAGE/g)).toHaveLength(2);
+    expect(zpl.match(/\^FD0001\^FS/g)).toHaveLength(1);
+    expect(zpl.match(/\^FD0002\^FS/g)).toHaveLength(1);
+    expect(zpl).not.toContain("^SN");
+    expect(zpl).not.toContain("^PQ");
+  });
+
   it("switches conditional template pages per dataset record", () => {
     const conditioned: Page[] = [
       { objects: [{ id: "t1", type: "text", x: 10, y: 10, rotation: 0, props: { content: "PAGE1 [sku]", fontHeight: 30 } } as never] },

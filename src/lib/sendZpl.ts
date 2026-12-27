@@ -1,5 +1,5 @@
 import { generateBatchZpl, generateMultiPageZPL } from "@lwlabel/core/lib/zplGenerator";
-import { pagesForRow } from "@lwlabel/core/lib/pageConditions";
+import { pagePrintsFor, pagesForRow } from "@lwlabel/core/lib/pageConditions";
 import { pageLabelConfig, type Page } from "@lwlabel/core/types/Group";
 import { scriptedRows } from "@lwlabel/core/lib/variableBinding";
 import type { ActiveRow } from "@lwlabel/core/lib/variableBinding";
@@ -24,22 +24,31 @@ import {
  *  mode, all pages otherwise). */
 export function serialFieldsForSend(s: LabelState): ReturnType<typeof serialFieldsOfObjects> {
   const batch = selectBatchInputs(s);
-  const objects = batch
-    ? currentObjects(s)
-    : s.pages.flatMap((page) => page.objects);
+  if (batch) return serialFieldsOfObjects(currentObjects(s));
+  const { variables } = printDocumentOf(s);
+  const objects = s.pages
+    .filter((page) => pagePrintsFor(page, variables))
+    .flatMap((page) => page.objects);
   return serialFieldsOfObjects(objects);
 }
 
 /** Whether any page is a conditional template page. */
 const hasConditionalPages = (pages: readonly Page[]): boolean => pages.some((page) => page.printCondition !== undefined);
 
+/** Software serial scheduling applies to single-page jobs, single-label
+ *  multi-page documents (each copy keeps every page in order) and batch jobs on
+ *  a non-conditional template. A conditional multi-page batch switches page
+ *  sets per record, so firmware owns its serials there. */
+export function serialSoftwareExpansionActive(s: LabelState): boolean {
+  if (!hasSerialSchedule(serialFieldsForSend(s))) return false;
+  const batch = selectBatchInputs(s);
+  return !(batch !== null && s.pages.length > 1 && hasConditionalPages(s.pages));
+}
+
 function applySerialJob(s: LabelState, raw: string, sampleRows?: number): { zpl: string; expanded: boolean } {
   const fields = serialFieldsForSend(s);
   const batch = selectBatchInputs(s);
-  // Multi-page documents carry per-page serial fields; software expansion is
-  // defined for single-label/batch jobs only and falls back to firmware here.
-  // A conditional multi-page batch switches pages per record, so firmware owns its serials too.
-  if (!hasSerialSchedule(fields) || (!batch && s.pages.length > 1) || (batch && s.pages.length > 1 && hasConditionalPages(s.pages))) {
+  if (!serialSoftwareExpansionActive(s)) {
     return { zpl: raw, expanded: false };
   }
   const totalRows = batch?.dataset.rows.length ?? 1;
@@ -48,6 +57,7 @@ function applySerialJob(s: LabelState, raw: string, sampleRows?: number): { zpl:
     count,
     copies: printCopiesOf(s.label),
     counters: s.label.serialCounters,
+    multiPage: batch === null && s.pages.length > 1,
   });
   return { zpl: result.zpl, expanded: result.expanded };
 }
@@ -64,7 +74,7 @@ export function sendZpl(s: LabelState, sampleRows?: number): string {
   const { variables, pages } = printDocumentOf(s);
   let raw: string;
   const copies = printCopiesOf(s.label);
-  const serialScheduled = hasSerialSchedule(serialFieldsForSend(s)) && (!batch || s.pages.length === 1);
+  const serialScheduled = serialSoftwareExpansionActive(s);
   const liveClock = s.label.clockRefreshPerLabel === true && !serialScheduled;
   if (!batch) {
     raw = liveClock && copies > 1 && !serialScheduled
@@ -134,10 +144,10 @@ export function sendPrintZpl(s: LabelState, sampleRows?: number): string {
   const zpl = sendZpl(s, sampleRows);
   // Software serial expansion already emitted one frame per physical label
   // (including copies); stamping ^PQ again would multiply the job.
-  const serialActive = hasSerialSchedule(serialFieldsForSend(s)) && !(!selectBatchInputs(s) && s.pages.length > 1);
+  const serialActive = serialSoftwareExpansionActive(s);
   if (serialActive) return zpl;
   // 时钟逐张刷新模式已按份数展开成独立帧，不能再叠加 ^PQ。
-  if (s.label.clockRefreshPerLabel && !hasSerialSchedule(serialFieldsForSend(s))) return zpl;
+  if (s.label.clockRefreshPerLabel && !serialSoftwareExpansionActive(s)) return zpl;
   if (designQuantitySteersSend(s)) return zpl;
   return withPrintCopies(zpl, printCopiesOf(s.label));
 }
