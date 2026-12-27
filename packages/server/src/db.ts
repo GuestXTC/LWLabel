@@ -376,6 +376,42 @@ CREATE TABLE tenant_settings (
 );
 `,
   },
+  {
+    version: 10,
+    sql: `
+CREATE TABLE device_rules (
+  id             TEXT PRIMARY KEY,
+  tenant_id      TEXT NOT NULL DEFAULT 'default',
+  name           TEXT NOT NULL,
+  device_id      TEXT NOT NULL DEFAULT '*',
+  protocol       TEXT NOT NULL DEFAULT '*',
+  condition_json TEXT NOT NULL,
+  template_id    TEXT NOT NULL,
+  printer_id     TEXT NOT NULL,
+  copies         INTEGER NOT NULL DEFAULT 1,
+  mapping_json   TEXT,
+  enabled        INTEGER NOT NULL DEFAULT 1,
+  created_at     TEXT NOT NULL,
+  updated_at     TEXT NOT NULL
+);
+CREATE INDEX device_rules_match ON device_rules (tenant_id, enabled, device_id, protocol);
+
+CREATE TABLE device_events (
+  id            INTEGER PRIMARY KEY AUTOINCREMENT,
+  tenant_id     TEXT NOT NULL DEFAULT 'default',
+  device_id     TEXT NOT NULL,
+  protocol      TEXT NOT NULL,
+  payload       TEXT,
+  value         REAL,
+  decision      TEXT NOT NULL,
+  matched_rules INTEGER NOT NULL DEFAULT 0,
+  job_ids       TEXT,
+  error         TEXT,
+  ts            TEXT NOT NULL
+);
+CREATE INDEX device_events_tenant ON device_events (tenant_id, id);
+`,
+  },
 ];
 
 /** The open handle; every store module takes one of these. */

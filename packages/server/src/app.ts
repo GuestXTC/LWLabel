@@ -160,6 +160,18 @@ import {
   renderPrometheus,
   updateAlertRule,
 } from "./observability.js";
+import { ERP_ADAPTERS, parseErpPayload, type ErpVendor } from "./erpAdapters.js";
+import {
+  DEVICE_PROTOCOLS,
+  createDeviceRule,
+  deleteDeviceRule,
+  ingestDeviceEvent,
+  listDeviceEvents,
+  listDeviceRules,
+  renderTemplateWithData,
+  updateDeviceRule,
+  type DeviceEventInput,
+} from "./deviceTriggers.js";
 import {
   aclAllows,
   addAclRule,
@@ -2620,6 +2632,196 @@ export function createApp({
       return c.body(logsToCsv(entries), 200, { "Content-Type": "text/csv; charset=utf-8" });
     }
     return c.json({ entries }, 200);
+  });
+
+  // ── P4-3 ERP/MES inbound adapters and device triggers ──────────────────────
+  const ERP_VENDORS = new Set(["kingdee", "yonyou", "sap", "oracle", "dynamics", "generic"]);
+  app.get("/integrations/erp/adapters", (c) => {
+    requirePermission(c, "print:read");
+    return c.json({ adapters: ERP_ADAPTERS }, 200);
+  });
+  app.post("/integrations/erp/parse", async (c) => {
+    requirePermission(c, "print:run");
+    const body = await readJsonObject(c);
+    if (body instanceof Response) return body;
+    const vendor = String(body.vendor ?? "");
+    if (!ERP_VENDORS.has(vendor)) return c.json(toolError("vendor must be kingdee|yonyou|sap|oracle|dynamics|generic"), 400);
+    if (typeof body.payload !== "string") return c.json(toolError("payload string is required"), 400);
+    try {
+      const result = parseErpPayload(vendor as ErpVendor, body.payload, typeof body.contentType === "string" ? body.contentType : undefined);
+      return c.json(result, 200);
+    } catch (error) {
+      return badBody(c, error);
+    }
+  });
+  app.post("/integrations/erp/import", async (c) => {
+    requirePermission(c, "print:run");
+    const body = await readJsonObject(c);
+    if (body instanceof Response) return body;
+    const vendor = String(body.vendor ?? "");
+    if (!ERP_VENDORS.has(vendor)) return c.json(toolError("vendor must be kingdee|yonyou|sap|oracle|dynamics|generic"), 400);
+    if (typeof body.payload !== "string") return c.json(toolError("payload string is required"), 400);
+    if (typeof body.templateId !== "string" || !body.templateId.trim()) return c.json(toolError("templateId is required"), 400);
+    try {
+      const parsed = parseErpPayload(vendor as ErpVendor, body.payload, typeof body.contentType === "string" ? body.contentType : undefined);
+      const printerId = typeof body.printerId === "string" ? body.printerId.trim() : "";
+      const copies = Math.max(1, Math.trunc(typeof body.copies === "number" ? body.copies : 1));
+      const maxTasks = Math.max(1, Math.min(500, Math.trunc(typeof body.limit === "number" ? body.limit : 500)));
+      const tasks = parsed.tasks.slice(0, maxTasks);
+      const jobs = [];
+      const previews: { externalId: string; itemIndex: number; version: number | undefined; zpl: string }[] = [];
+      const errors: string[] = [];
+      for (const task of tasks) {
+        const rendered = renderTemplateWithData(db, body.templateId.trim(), task.data);
+        if (!rendered.zpl) {
+          errors.push(`${task.externalId}#${task.itemIndex + 1}: ${rendered.error ?? "export failed"}`);
+          continue;
+        }
+        if (printerId) {
+          jobs.push(
+            enqueueClusterJob(db, {
+              tenantId: clusterTenant(c),
+              printerId,
+              payload: rendered.zpl,
+              channel: "raw",
+              copies,
+              templateId: body.templateId.trim(),
+              templateVersion: rendered.version ?? null,
+              operator: `erp:${vendor}`,
+            }),
+          );
+        } else if (previews.length < 20) {
+          previews.push({ externalId: task.externalId, itemIndex: task.itemIndex, version: rendered.version, zpl: rendered.zpl });
+        }
+      }
+      audit(
+        c.get("role"),
+        "integration.erp.import",
+        "template",
+        body.templateId.trim(),
+        JSON.stringify({ vendor, tasks: tasks.length, queued: jobs.length, errors: errors.length }),
+        tokenActor(c),
+      );
+      return c.json(
+        {
+          vendor,
+          documents: parsed.documents,
+          tasks: parsed.tasks.length,
+          warnings: parsed.warnings,
+          queued: jobs.length,
+          jobs,
+          previews,
+          errors,
+          tasksPreview: tasks.slice(0, 10).map((t) => ({ externalId: t.externalId, itemIndex: t.itemIndex, data: t.data })),
+        },
+        200,
+      );
+    } catch (error) {
+      return badBody(c, error);
+    }
+  });
+
+  app.get("/integrations/devices/protocols", (c) => {
+    requirePermission(c, "print:read");
+    return c.json(
+      {
+        protocols: [
+          { id: "mqtt", transport: "内置 MQTT 3.1.1 订阅（LWLABEL_MQTT_URL）或 HTTP 转发", sample: { deviceId: "scale-1", protocol: "mqtt", value: 12.5, stable: true } },
+          { id: "opcua", transport: "OPC UA 网关（Kepware/Ignition/Node-RED）HTTP 转发", sample: { deviceId: "plc-line1", protocol: "opcua", fields: { tag: "Line1.Ready", triggered: true } } },
+          { id: "plc", transport: "PLC 网关 HTTP 转发或 JSON 行 TCP（LWLABEL_DEVICE_TCP_PORT）", sample: { deviceId: "plc-line1", protocol: "plc", fields: { station: "OP10", result: "OK" } } },
+          { id: "serial-scanner", transport: "串口转 TCP/键盘楔 HTTP 转发（SCAN|条码）", sample: { deviceId: "scanner-1", protocol: "serial-scanner", payload: "M-100|L01|120" } },
+          { id: "scale", transport: "电子秤串口转 TCP/HTTP（WEIGHT|数值|stable）", sample: { deviceId: "scale-1", protocol: "scale", value: 12.5, stable: true } },
+          { id: "http", transport: "HTTP webhook / SDK 直接调用", sample: { deviceId: "mes-1", protocol: "http", fields: { orderNo: "SO-001" } } },
+        ],
+        accepted: DEVICE_PROTOCOLS,
+      },
+      200,
+    );
+  });
+  app.get("/integrations/devices/rules", (c) => {
+    requirePermission(c, "print:read");
+    return c.json({ rules: listDeviceRules(db, clusterTenant(c)) }, 200);
+  });
+  app.post("/integrations/devices/rules", async (c) => {
+    requirePermission(c, "print:run");
+    const body = await readJsonObject(c);
+    if (body instanceof Response) return body;
+    if (typeof body.name !== "string" || typeof body.templateId !== "string" || typeof body.printerId !== "string") {
+      return c.json(toolError("name, templateId and printerId are required"), 400);
+    }
+    try {
+      const rule = createDeviceRule(db, {
+        tenantId: clusterTenant(c),
+        name: body.name,
+        templateId: body.templateId,
+        printerId: body.printerId,
+        ...(typeof body.deviceId === "string" ? { deviceId: body.deviceId } : {}),
+        ...(typeof body.protocol === "string" ? { protocol: body.protocol } : {}),
+        ...(body.condition && typeof body.condition === "object" ? { condition: body.condition as never } : {}),
+        ...(typeof body.copies === "number" ? { copies: body.copies } : {}),
+        ...(body.mapping && typeof body.mapping === "object" ? { mapping: body.mapping as Record<string, string> } : {}),
+        ...(typeof body.enabled === "boolean" ? { enabled: body.enabled } : {}),
+      });
+      audit(c.get("role"), "device.rule.create", "device_rule", rule.id, `${rule.deviceId}/${rule.protocol}`, tokenActor(c));
+      return c.json({ rule }, 200);
+    } catch (error) {
+      return badBody(c, error);
+    }
+  });
+  app.patch("/integrations/devices/rules/:id", async (c) => {
+    requirePermission(c, "print:run");
+    const body = await readJsonObject(c);
+    if (body instanceof Response) return body;
+    try {
+      const rule = updateDeviceRule(db, c.req.param("id"), body as Parameters<typeof updateDeviceRule>[2]);
+      if (!rule) return c.json(toolError("device rule not found"), 404);
+      audit(c.get("role"), "device.rule.update", "device_rule", rule.id, null, tokenActor(c));
+      return c.json({ rule }, 200);
+    } catch (error) {
+      return badBody(c, error);
+    }
+  });
+  app.delete("/integrations/devices/rules/:id", (c) => {
+    requirePermission(c, "print:run");
+    const id = c.req.param("id");
+    if (!deleteDeviceRule(db, id)) return c.json(toolError("device rule not found"), 404);
+    audit(c.get("role"), "device.rule.delete", "device_rule", id, null, tokenActor(c));
+    return c.json({ removed: true }, 200);
+  });
+  app.post("/integrations/devices/events", async (c) => {
+    requirePermission(c, "print:run");
+    const body = await readJsonObject(c);
+    if (body instanceof Response) return body;
+    try {
+      const result = ingestDeviceEvent(db, {
+        tenantId: clusterTenant(c),
+        deviceId: String(body.deviceId ?? ""),
+        protocol: String(body.protocol ?? ""),
+        ...(body.payload !== undefined ? { payload: body.payload } : {}),
+        ...(typeof body.value === "number" ? { value: body.value } : {}),
+        ...(body.fields && typeof body.fields === "object" ? { fields: body.fields as Record<string, unknown> } : {}),
+        ...(typeof body.stable === "boolean" ? { stable: body.stable } : {}),
+      } as DeviceEventInput);
+      audit(
+        c.get("role"),
+        "device.event",
+        "device",
+        String(body.deviceId ?? ""),
+        JSON.stringify({ decision: result.decision, jobs: result.jobs.length }),
+        tokenActor(c),
+      );
+      return c.json(result, 200);
+    } catch (error) {
+      return badBody(c, error);
+    }
+  });
+  app.get("/integrations/devices/events", (c) => {
+    requirePermission(c, "print:read");
+    const q = c.req.query();
+    return c.json(
+      { events: listDeviceEvents(db, { tenantId: clusterTenant(c), limit: intParam(q.limit, 100, 1, 500) }) },
+      200,
+    );
   });
   return app;
 }

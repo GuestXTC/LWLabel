@@ -6,6 +6,11 @@
 [advisories]
 unmaintained = "workspace"
 yanked = "deny"
+# RUSTSEC-2026-0724 (zbus unknown-header D-Bus DoS) is only patched in zbus >= 6.9.0,
+# while Tauri 2 plugins (tauri-plugin-opener / tauri-plugin-single-instance) still pin
+# zbus ^5.9. Risk is local session-bus denial only on Linux; revisit when Tauri 2
+# plugins publish zbus 6 support.
+ignore = ["RUSTSEC-2026-0724"]
 
 [licenses]
 allow = [
