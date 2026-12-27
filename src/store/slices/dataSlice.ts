@@ -1,6 +1,6 @@
 import type { StateCreator } from 'zustand';
 import { forgetImport } from '../../lib/csvImport';
-import { normalizeRowSelection } from '../../lib/datasetQuery';
+import { normalizeRowCopies, normalizeRowSelection } from '../../lib/datasetQuery';
 import type { DatasetInput, DatasetSource, DbSourceRef } from '@lwlabel/core/types/DataSource';
 import {
   validateVariablesUnique,
@@ -38,6 +38,12 @@ export interface DataSlice {
   /** Session-only subset of dataset row indexes used by batch print/export.
    *  null = all rows; [] = no rows (batch unavailable until reset). */
   datasetRowSelection: number[] | null;
+  /** Session-only copies per original dataset row (batch print/export repeats
+   *  each selected row this many times). null = one copy per record. */
+  datasetRowCopies: number[] | null;
+  /** Dataset column the copies came from, kept so the browser reopens on the
+   *  same choice. null = fixed one copy per record. */
+  datasetCopiesColumn: number | null;
   /** Persistent mapping between Variables and dataset column names. Lives
    *  in the design file (round-tripped via Save/Load) so a user can
    *  re-load the same data structure later without re-mapping. */
@@ -73,6 +79,9 @@ export interface DataSlice {
   /** Choose which dataset rows batch print/export uses. null (or every row)
    *  resets to all rows; invalid/duplicate indexes are dropped. */
   setDatasetRowSelection: (indices: number[] | null) => void;
+  /** Choose per-record batch copies. Values are clamped to 1..999 and trimmed
+   *  to the current row count; all-ones collapses to null. */
+  setDatasetRowCopies: (copies: number[] | null, column?: number | null) => void;
   setColumnMapping: (mapping: ColumnMapping | null) => void;
   /** Mapping-modal Apply: one atomic, single-undo-step mutation of variables,
    *  dataset, mapping and active row. Undo tracks variables+mapping only (rows
@@ -108,6 +117,8 @@ export const createDataSlice: StateCreator<LabelState, [], [], DataSlice> = (set
   dataSourceRef: null,
   columnMapping: null,
   datasetRowSelection: null,
+  datasetRowCopies: null,
+  datasetCopiesColumn: null,
   mappingModalOpen: false,
   connectWizardOpen: false,
   datasetFetchToken: 0,
@@ -126,6 +137,8 @@ export const createDataSlice: StateCreator<LabelState, [], [], DataSlice> = (set
       },
       dataSourceRef: refOf(result.source),
       datasetRowSelection: null,
+      datasetRowCopies: null,
+      datasetCopiesColumn: null,
       datasetFetchToken: s.datasetFetchToken + 1,
     }));
   },
@@ -139,6 +152,8 @@ export const createDataSlice: StateCreator<LabelState, [], [], DataSlice> = (set
     set((s) => ({
       dataset: null,
       datasetRowSelection: null,
+      datasetRowCopies: null,
+      datasetCopiesColumn: null,
       datasetFetchToken: s.datasetFetchToken + 1,
     }));
   },
@@ -162,6 +177,16 @@ export const createDataSlice: StateCreator<LabelState, [], [], DataSlice> = (set
       return {
         datasetRowSelection:
           indices === null ? null : normalizeRowSelection(indices, ds.rows.length),
+      };
+    }),
+
+  setDatasetRowCopies: (copies, column = null) =>
+    set((state) => {
+      const ds = state.dataset;
+      if (!ds || ds.rows.length === 0) return { datasetRowCopies: null, datasetCopiesColumn: null };
+      return {
+        datasetRowCopies: normalizeRowCopies(copies, ds.rows.length),
+        datasetCopiesColumn: copies === null ? null : column,
       };
     }),
 
@@ -224,6 +249,8 @@ export const createDataSlice: StateCreator<LabelState, [], [], DataSlice> = (set
         dataSourceRef: refOf(dataset.source),
         columnMapping: mapping,
         datasetRowSelection: null,
+        datasetRowCopies: null,
+        datasetCopiesColumn: null,
         datasetFetchToken: state.datasetFetchToken + 1,
         ...(pages !== state.pages ? { pages } : {}),
       };
@@ -252,6 +279,8 @@ export const createDataSlice: StateCreator<LabelState, [], [], DataSlice> = (set
       dataSourceRef: snap.dataSourceRef,
       columnMapping: snap.columnMapping,
       datasetRowSelection: null,
+      datasetRowCopies: null,
+      datasetCopiesColumn: null,
       datasetFetchToken: s.datasetFetchToken + 1,
     }));
   },

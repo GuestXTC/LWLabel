@@ -203,6 +203,7 @@ export const selectEditorFrozen = (s: LabelState): boolean =>
 export const selectBatchInputs = (
   s: Pick<LabelState, "dataset" | "columnMapping" | "variables"> & {
     datasetRowSelection?: number[] | null;
+    datasetRowCopies?: number[] | null;
   },
 ): { dataset: Dataset; mapping: ColumnMapping } | null => {
   const { dataset, columnMapping } = s;
@@ -213,16 +214,22 @@ export const selectBatchInputs = (
   );
   if (!hasLiveBinding) return null;
   const selection = s.datasetRowSelection ?? null;
-  if (selection === null) return { dataset: dataset, mapping: columnMapping };
-  const rows = selection.reduce<Dataset['rows']>((acc, index) => {
+  const copies = s.datasetRowCopies ?? null;
+  if (selection === null && copies === null) return { dataset: dataset, mapping: columnMapping };
+  const indexes = selection ?? dataset.rows.map((_, index) => index);
+  const rows: Dataset['rows'][number][] = [];
+  let activePosition = -1;
+  for (const index of indexes) {
     const row = Number.isInteger(index) ? dataset.rows[index] : undefined;
-    if (row) acc.push(row);
-    return acc;
-  }, []);
+    if (!row) continue;
+    const rawCopies = copies?.[index] ?? 1;
+    const count = Number.isFinite(rawCopies) ? Math.min(999, Math.max(1, Math.trunc(rawCopies))) : 1;
+    if (index === dataset.activeRowIndex && activePosition === -1) activePosition = rows.length;
+    for (let copy = 0; copy < count; copy++) rows.push(row);
+  }
   if (rows.length === 0) return null;
-  // activeRowIndex indexes the narrowed rows, not the original dataset: keep
-  // pointing at the same record when it is selected, else start at the first.
-  const activePosition = selection.indexOf(dataset.activeRowIndex);
+  // activeRowIndex indexes the narrowed/expanded rows, not the original dataset:
+  // keep pointing at the same record when selected, else start at the first.
   const selectedDataset: Dataset = {
     ...dataset,
     rows,

@@ -52,6 +52,28 @@ const S = {
     'zh-hans': '批量打印使用 {n} / {total} 行',
     'zh-hant': '批次列印使用 {n} / {total} 列',
   },
+  rangeLabel: { en: 'Records', 'zh-hans': '记录区间', 'zh-hant': '記錄區間' },
+  rangeStart: { en: 'From #', 'zh-hans': '起始行', 'zh-hant': '起始列' },
+  rangeEnd: { en: 'To #', 'zh-hans': '结束行', 'zh-hant': '結束列' },
+  skipLabel: { en: 'Skip first', 'zh-hans': '跳过前', 'zh-hant': '略過前' },
+  skipUnit: { en: 'rows', 'zh-hans': '行', 'zh-hant': '列' },
+  dedupeColumn: { en: 'De-duplicate by', 'zh-hans': '去重列', 'zh-hant': '去重欄' },
+  dedupeNone: { en: 'No de-duplication', 'zh-hans': '不去重', 'zh-hant': '不去重' },
+  copiesColumn: { en: 'Copies from column', 'zh-hans': '每记录份数列', 'zh-hant': '每記錄份數欄' },
+  copiesNone: { en: 'One copy per record', 'zh-hans': '每条记录 1 份', 'zh-hant': '每筆記錄 1 份' },
+  copiesHeader: { en: 'Copies', 'zh-hans': '份数', 'zh-hant': '份數' },
+  copiesFmt: { en: '×{n}', 'zh-hans': '×{n}', 'zh-hant': '×{n}' },
+  totalCopiesFmt: {
+    en: 'Batch prints {total} labels for {n} selected records',
+    'zh-hans': '批量将打印 {n} 条记录，共 {total} 张标签',
+    'zh-hant': '批次將列印 {n} 筆記錄，共 {total} 張標籤',
+  },
+  savedFilterLabel: { en: 'Saved view', 'zh-hans': '已存筛选', 'zh-hant': '已存篩選' },
+  savedFilterPlaceholder: { en: 'Choose a saved view…', 'zh-hans': '选择已保存的筛选…', 'zh-hant': '選擇已儲存的篩選…' },
+  filterNamePlaceholder: { en: 'View name', 'zh-hans': '筛选名称', 'zh-hant': '篩選名稱' },
+  saveFilter: { en: 'Save view', 'zh-hans': '保存筛选', 'zh-hant': '儲存篩選' },
+  deleteFilter: { en: 'Delete', 'zh-hans': '删除', 'zh-hant': '刪除' },
+  filterSavedFmt: { en: 'Saved view “{name}”.', 'zh-hans': '已保存筛选“{name}”。', 'zh-hant': '已儲存篩選「{name}」。' },
 } satisfies Record<string, Tri>;
 
 export type DatasetBrowserStrings = Record<keyof typeof S, string>;

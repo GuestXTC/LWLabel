@@ -42,6 +42,8 @@ function reset() {
     variables: [],
     dataset: null,
     datasetRowSelection: null,
+    datasetRowCopies: null,
+    datasetCopiesColumn: null,
     dataSourceRef: null,
     dbProfiles: [],
     datasetFetchToken: 0,
@@ -2496,6 +2498,45 @@ describe('dataset', () => {
     state().setDatasetRowSelection([1]);
     state().loadDataset(sampleResult);
     expect(state().datasetRowSelection).toBeNull();
+  });
+
+  it('selectBatchInputs repeats each record according to datasetRowCopies', () => {
+    const varId = defined(state().addVariable({ name: 'sku' }));
+    state().loadDataset(sampleResult);
+    state().setColumnMapping({ bindings: { [varId]: 'sku' }, headerSnapshot: ['sku'] });
+    state().setDatasetRowCopies([2, 1, 3], 1);
+    expect(state().datasetRowCopies).toEqual([2, 1, 3]);
+    expect(state().datasetCopiesColumn).toBe(1);
+    expect(selectBatchInputs(state())?.dataset.rows).toEqual([
+      ['A1', '10'],
+      ['A1', '10'],
+      ['B2', '5'],
+      ['C3', '7'],
+      ['C3', '7'],
+      ['C3', '7'],
+    ]);
+    // activeRowIndex stays on the same record block after expansion.
+    state().setActiveRow(2);
+    expect(selectBatchInputs(state())?.dataset.activeRowIndex).toBe(3);
+
+    state().setDatasetRowSelection([2, 0]);
+    expect(selectBatchInputs(state())?.dataset.rows).toEqual([
+      ['A1', '10'],
+      ['A1', '10'],
+      ['C3', '7'],
+      ['C3', '7'],
+      ['C3', '7'],
+    ]);
+    expect(selectBatchInputs(state())?.dataset.activeRowIndex).toBe(2);
+  });
+
+  it('loadDataset resets per-record copies and copies column', () => {
+    state().loadDataset(sampleResult);
+    state().setDatasetRowCopies([2, 2, 2], 1);
+    expect(state().datasetRowCopies).toEqual([2, 2, 2]);
+    state().loadDataset(sampleResult);
+    expect(state().datasetRowCopies).toBeNull();
+    expect(state().datasetCopiesColumn).toBeNull();
   });
 
   it('selectBatchInputs keeps activeRowIndex pointing at the same record inside the subset', () => {
