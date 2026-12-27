@@ -10,8 +10,9 @@ import { useLabelStore } from '../store/labelStore';
 import { ddlToZpl, isDdlDocument, type DdlTableObject, type DdlTextStyle } from './ddlImport';
 import { isXtcDoc, xtcDocToZpl } from './xtcDoc';
 import { findSystemFontFor } from './systemFontPick';
+import { eplToZpl, isEplDocument } from '@lwlabel/core/lib/eplImport';
 
-export type LabelFileKind = 'design' | 'zpl' | 'ddl' | 'xtc' | 'unknown';
+export type LabelFileKind = 'design' | 'zpl' | 'ddl' | 'xtc' | 'epl' | 'unknown';
 
 /**
  * 本应用存出来的是 JSON 设计文件（默认扩展名 .lw，.prn 同内容）；别人给的原始 ZPL 指令文本；
@@ -32,6 +33,7 @@ export function classifyLabelFile(text: string): LabelFileKind {
   }
   if (isDdlDocument(text)) return 'ddl';
   if (/^\^XA/.test(head) || (/^~/.test(head) && text.includes('^XA'))) return 'zpl';
+  if (isEplDocument(text)) return 'epl';
   return 'unknown';
 }
 
@@ -144,6 +146,13 @@ export function openLabelFileText(text: string): LabelFileKind {
     // design would make every later file open at 12 dpmm and rescale it):
     // without a declared density the shop default, 203 dpi, applies.
     importAsZpl(text, DEFAULT_DPMM);
+    return kind;
+  }
+  if (kind === 'epl') {
+    // EPL/EPL2 templates are migrated through the shared ZPL importer; the
+    // converter reports commands it cannot map faithfully instead of guessing.
+    const converted = eplToZpl(text);
+    importAsZpl(converted.zpl, DEFAULT_DPMM);
     return kind;
   }
   if (kind === 'xtc') {
