@@ -30,6 +30,9 @@ export interface VectorProps {
   rotation: ZplRotation;
   /** Field-level inversion (^LRY wrap), same as box/shape. */
   reverse?: boolean;
+  /** Filled glyph outlines (text converted to curves) instead of a stroked
+   *  line icon. The filled path keeps the printer free of font dependencies. */
+  fill?: boolean;
   /** Last ^GFA generated for these props, for a headless host with no canvas. */
   _gfaCache?: string;
 }
@@ -43,11 +46,12 @@ export const VECTOR_PROP_SPECS: PropSpecs<VectorProps> = {
   strokeColor: { type: 'string' },
   rotation: ROTATION_SPEC,
   reverse: { type: 'boolean' },
+  fill: { type: 'boolean' },
   _gfaCache: { type: 'string' },
 };
 
 /** Props that change the bits; editing one drops the cached payload. */
-const RASTER_KEYS = ['d', 'width', 'height', 'strokeWidth', 'rotation'] as const;
+const RASTER_KEYS = ['d', 'width', 'height', 'strokeWidth', 'rotation', 'fill'] as const;
 
 /** Footprint the field occupies: a quarter turn swaps the upright box. Shared
  *  by the ^GF/^GB anchor and (via objectBounds) the selection math. */

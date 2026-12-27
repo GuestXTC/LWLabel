@@ -27,6 +27,8 @@ export interface VectorRasterRequest {
   height: number;
   strokeWidth: number;
   rotation?: ZplRotation;
+  /** Filled path (text outlines) instead of a stroked line icon. */
+  fill?: boolean;
 }
 
 /** Re-exported under the old name for existing callers/tests. */
@@ -48,6 +50,12 @@ export function vectorGfa(req: VectorRasterRequest): string | undefined {
     const { ctx, uprightW, uprightH } = rc;
     ctx.scale(uprightW / VECTOR_GRID, uprightH / VECTOR_GRID);
     ctx.strokeStyle = '#000000';
+    if (req.fill) {
+      // Text outlines: solid glyph ink, non-zero winding (matches TrueType).
+      ctx.fillStyle = '#000000';
+      ctx.fill(new Path2D(req.d));
+      return canvasToGfa(rc);
+    }
     // Dots → grid units along the x axis, so the stroke keeps the weight
     // the properties panel shows.
     ctx.lineWidth = (Math.max(1, req.strokeWidth) * VECTOR_GRID) / uprightW;
@@ -66,6 +74,6 @@ export function vectorGfa(req: VectorRasterRequest): string | undefined {
 export const vectorGfaCached = makeGfaLru<VectorRasterRequest>(
   96,
   (req) =>
-    `${Math.round(req.width)}x${Math.round(req.height)}|${Math.round(req.strokeWidth)}|${req.rotation ?? 'N'}|${req.d}`,
+    `${Math.round(req.width)}x${Math.round(req.height)}|${Math.round(req.strokeWidth)}|${req.rotation ?? 'N'}|${req.fill ? 'f' : 's'}|${req.d}`,
   vectorGfa,
 );

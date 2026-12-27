@@ -24,7 +24,7 @@ console.log(event.decision, event.jobs.length);
 const result = await lw.importErp({ vendor: "kingdee", payload: erpJson, templateId: "tpl-material", printerId: "p1" });
 
 // 3) 监控与备份
-await lw.heartbeatNode({ id: "edge-1", version: "0.0.96" });
+await lw.heartbeatNode({ id: "edge-1", version: "1.0.0" });
 console.log(await lw.dashboard());
 const metricsText = await lw.prometheusMetrics();
 const backup = await lw.createBackup();

@@ -3,13 +3,14 @@ import type { PropSpecs } from '../types/propSpec';
 import { ROTATION_SPEC } from './rotation';
 import { TEXT_MODES } from './textMode';
 import type { ObjectTypeCore } from "../types/ObjectType";
-import { textFieldPos, fdFieldFor, resolveFontCmd } from "./zplHelpers";
+import { textFieldPos, fdFieldFor, resolveFontCmd, wholeDot } from "./zplHelpers";
 import { effectiveScale } from "./transformHelpers";
 import { encodeFbContent } from "../lib/fbContent";
 import { encodeTbContent } from "../lib/tbContent";
 import { serialFieldData, serialSeed, type SerialMode } from "./serialField";
 import { deriveBlockTextPatch } from "../lib/textBlock";
 import {
+  blockLineStepDots,
   blockLineWidthDots,
   isBlockTooNarrow,
   wrapBlockLines,
@@ -19,8 +20,18 @@ import {
 
 import { resolveTextMode, type TextMode } from "./textMode";
 import { resolveDeviceFontId } from "../lib/customFonts";
+import {
+  TEXT_VALIGNS,
+  stackShiftDots,
+  textFrameRectDots,
+  textVAlignShiftDots,
+  type TextBoxColor,
+  type TextBoxFrame,
+  type TextVAlign,
+} from "../lib/textBoxLayout";
 
 export { resolveTextMode, type TextMode };
+export type { TextBoxFrame, TextBoxColor, TextVAlign };
 
 /** Whether the field's content may contain line breaks. Only text in a block
  *  mode (^FB/^TB) wraps to multiple lines; plain text (^A) and every barcode
@@ -115,6 +126,17 @@ export interface TextProps {
   /** ^TB block height in dots; the rendered text is clipped at this height
    *  (Labelary truncates mid-glyph). tb-mode only. */
   blockHeight?: number;
+  /** Extra dots inserted after a blank (paragraph-gap) row. On the canvas the
+   *  blank row pushes the next paragraph down by this amount; at emit the
+   *  ^FB block is split into one field per paragraph so the printer matches.
+   *  Unset/0 keeps the single-field emit. */
+  blockParaSpacing?: number;
+  /** Vertical alignment of the text inside its block box: T (top, default),
+   *  M (middle), B (bottom). Implemented as a stacking-axis anchor shift so
+   *  the block keeps its size and the text moves inside it. */
+  valign?: TextVAlign;
+  /** Optional frame / background / padding around the text footprint. */
+  textBox?: TextBoxFrame;
   /** ^FP field-direction modifier. 'H' = horizontal advance (default,
    *  omitted on emit), 'V' = stack glyphs along the field's
    *  perpendicular axis, 'R' = reverse glyph order (RTL languages). */
@@ -150,6 +172,9 @@ export const TEXT_PROP_SPECS: PropSpecs<TextProps> = {
   blockJustify: { type: 'string', values: BLOCK_JUSTIFY_VALUES },
   blockHangingIndent: { type: 'number', scale: 'dotsMin0' },
   blockHeight: { type: 'number', scale: 'dots' },
+  blockParaSpacing: { type: 'number', scale: 'dotsMin0' },
+  valign: { type: 'string', values: TEXT_VALIGNS },
+  textBox: { type: 'object' },
   fpDirection: { type: 'string', values: FP_DIRECTIONS },
   fpCharGap: { type: 'number', scale: 'dotsMin0' },
   serial: { type: 'object' },
@@ -287,6 +312,15 @@ export const text: ObjectTypeCore<TextProps> = {
     }
     const mode = resolveTextMode(p);
     const fontCmd = resolveFontCmd(p, ctx);
+    const deviceFontId = resolveDeviceFontId(p.fontId, p.printerFontName, ctx?.label ?? {});
+    // Frame padding and vertical alignment translate the whole field along
+    // display axes; the frame itself stays on the unpadded block box.
+    const frame = p.textBox;
+    const pad = frame ? Math.max(0, Math.round(frame.padding ?? 0)) : 0;
+    const va = textVAlignShiftDots(p, deviceFontId);
+    const shiftX = pad + va.dx;
+    const shiftY = pad + va.dy;
+    const moved = shiftX !== 0 || shiftY !== 0 ? { ...obj, x: obj.x + shiftX, y: obj.y + shiftY } : obj;
     // ^FB uses `\&` line-breaks + soft hyphens; ^TB has neither and instead
     // escapes `<` as `<<>` (verified via Labelary). Literal `content` is
     // pre-encoded here (before fdFieldFor substitutes ^FE/^FC markers, which
@@ -309,13 +343,82 @@ export const text: ObjectTypeCore<TextProps> = {
     const fpDir = p.fpDirection ?? "H";
     const fpGap = p.fpCharGap ?? 0;
     const fpCmd = fpDir !== "H" || fpGap > 0 ? `^FP${fpDir},${fpGap}` : "";
-    const anchor = textFieldPos(obj, ctx?.label, ctx?.variables);
-    const fd = fdFieldFor(content, ctx, undefined, encodeDefault);
     // ^FR is the spec-true reverse: it knocks the glyph ink out of whatever is
     // already drawn (e.g. a black ^GB placed behind the text), so we emit it as
     // a bare field flag and never synthesize a background box. The field's
     // position type and any separately-authored box round-trip unchanged.
     const frCmd = p.reverse ? "^FR" : "";
-    return [anchor, fpCmd, fontCmd, blockCmd, frCmd, fd].filter(Boolean).join("");
+    const frameZpl = frame ? textFrameZpl(obj, p, deviceFontId) : "";
+    // Paragraph spacing: ^FB has no paragraph pitch, so a block whose content
+    // separates paragraphs with blank rows and sets blockParaSpacing > 0 is
+    // emitted as one ^FB field per paragraph, each anchored at its stacked
+    // offset — canvas (fbRows) uses the same arithmetic.
+    if (mode === "fb" && (p.blockParaSpacing ?? 0) > 0) {
+      const paras = splitFbParagraphs(p.content ?? "");
+      if (paras.length > 1) {
+        const measure = (line: string) =>
+          blockLineWidthDots(line, p.fontHeight, p.fontWidth ?? 0, deviceFontId);
+        const step = blockLineStepDots(p.fontHeight, p.blockLineSpacing ?? 0, deviceFontId);
+        const gap = Math.max(0, p.blockParaSpacing ?? 0);
+        let offset = 0;
+        const out: string[] = [];
+        for (const para of paras) {
+          const v = stackShiftDots(p.rotation, Math.round(offset));
+          const anchor = textFieldPos({ ...moved, x: moved.x + v.dx, y: moved.y + v.dy }, ctx?.label, ctx?.variables);
+          const fd = fdFieldFor(encodeFbContent(para), ctx, undefined, encodeFbContent);
+          out.push([anchor, fpCmd, fontCmd, blockCmd, frCmd, fd].filter(Boolean).join(""));
+          const rows = wrapBlockLines(para, p.blockWidth ?? 0, measure).length;
+          // Mirrors fbRows(): a paragraph takes `rows` line steps, then the
+          // blank separator row (one more step) plus blockParaSpacing.
+          offset += (Math.max(1, rows) + 1) * step + gap;
+        }
+        return frameZpl + out.join("");
+      }
+    }
+    const anchor = textFieldPos(moved, ctx?.label, ctx?.variables);
+    const fd = fdFieldFor(content, ctx, undefined, encodeDefault);
+    return [frameZpl, anchor, fpCmd, fontCmd, blockCmd, frCmd, fd].filter(Boolean).join("");
   },
 };
+
+/** Split ^FB content on blank (whitespace-only) rows into paragraph strings.
+ *  Single newlines inside a paragraph stay hard line breaks. */
+export function splitFbParagraphs(content: string): string[] {
+  const lines = content.split("\n");
+  const paras: string[] = [];
+  let cur: string[] = [];
+  const flush = () => {
+    if (cur.length > 0) {
+      paras.push(cur.join("\n"));
+      cur = [];
+    }
+  };
+  for (const line of lines) {
+    if (line.trim() === "") flush();
+    else cur.push(line);
+  }
+  flush();
+  return paras;
+}
+
+/** ^GB frame / fill field for a text object's `textBox`; empty when the frame
+ *  is disabled or has neither border nor fill. */
+function textFrameZpl(
+  obj: { x: number; y: number },
+  p: TextProps,
+  deviceFontId?: string,
+): string {
+  const frame = p.textBox;
+  if (!frame) return "";
+  const rect = textFrameRectDots(p, deviceFontId);
+  if (!rect) return "";
+  const w = Math.max(1, wholeDot(rect.width));
+  const h = Math.max(1, wholeDot(rect.height));
+  const border = Math.max(0, Math.round(frame.border ?? 0));
+  // ^GB fills solid once thickness reaches the smaller side.
+  const t = frame.fill ? Math.max(border, Math.min(w, h)) : border;
+  if (t <= 0) return "";
+  const rounding = Math.max(0, Math.min(8, Math.round(frame.rounding ?? 0)));
+  const color = frame.color === "W" ? "W" : "B";
+  return `^FO${wholeDot(obj.x + rect.x)},${wholeDot(obj.y + rect.y)}^GB${w},${h},${t},${color},${rounding}^FS`;
+}

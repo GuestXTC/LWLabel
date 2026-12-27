@@ -1,17 +1,17 @@
 import type { PropSpecs } from "../types/propSpec";
 import type { ObjectTypeCore } from "../types/ObjectType";
-import { layoutRichText, type RichRun } from "../lib/richTextLayout";
+import { layoutRichText, type RichAlign, type RichRun } from "../lib/richTextLayout";
 import { blockLineWidthDots } from "../lib/zebraTextLayout";
 import { resolveFontCmd, wholeDot, fdFieldFor } from "./zplHelpers";
 
-export type { RichRun };
+export type { RichAlign, RichRun };
 
 export interface RichTextProps {
   runs: RichRun[];
   fontHeight: number;
   fontWidth: number;
   rotation: "N" | "R" | "I" | "B";
-  align?: "L" | "C" | "R";
+  align?: RichAlign;
   lineSpacing?: number;
   blockWidth?: number;
   reverse?: boolean;
@@ -19,12 +19,14 @@ export interface RichTextProps {
   color?: string;
 }
 
+export const RICH_TEXT_ALIGN_VALUES: readonly RichAlign[] = ["L", "C", "R", "J", "D"];
+
 export const RICH_TEXT_PROP_SPECS: PropSpecs<RichTextProps> = {
   runs: { type: "array" },
   fontHeight: { type: "number", scale: "dots" },
   fontWidth: { type: "number", scale: "dotsMin0" },
   rotation: { type: "string", values: ["N", "R", "I", "B"] },
-  align: { type: "string", values: ["L", "C", "R"] },
+  align: { type: "string", values: RICH_TEXT_ALIGN_VALUES },
   lineSpacing: { type: "number", scale: "dots" },
   blockWidth: { type: "number", scale: "dots" },
   reverse: { type: "boolean" },

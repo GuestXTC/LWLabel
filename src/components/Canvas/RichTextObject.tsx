@@ -66,7 +66,7 @@ export function RichTextObject({
                 text={seg.text}
                 fontFamily={DEFAULT_FAMILY}
                 fontSize={Math.max(1, dotsToPx(seg.fontHeight, scale, dpmm))}
-                fontStyle={seg.bold ? "bold" : "normal"}
+                fontStyle={seg.bold ? (seg.italic ? "bold italic" : "bold") : seg.italic ? "italic" : "normal"}
                 fill={fill}
                 globalCompositeOperation={p.reverse ? "difference" : "source-over"}
                 listening={false}

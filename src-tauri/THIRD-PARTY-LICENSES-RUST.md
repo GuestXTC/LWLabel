@@ -6006,7 +6006,7 @@ SOFTWARE.
 
 Used by:
 
-- [lwlabel 0.0.96](https://github.com/GuestXTC/LWLabel)
+- [lwlabel 1.0.0](https://github.com/GuestXTC/LWLabel)
 - [tauri-plugin-single-instance 2.5.5](https://github.com/tauri-apps/plugins-workspace)
 - [block2 0.6.2](https://github.com/madsmtm/objc2)
 - [brotli-decompressor 6.0.1](https://github.com/dropbox/rust-brotli-decompressor)
