@@ -242,7 +242,7 @@ fn rows_from_grid(
       heights -= 1;
     }
     while widths > 0
-      && (0..heights).all(|r| grid[r].get(widths - 1).map_or(true, |cell| cell.is_empty()))
+      && (0..heights).all(|r| grid[r].get(widths - 1).is_none_or(|cell| cell.is_empty()))
     {
       widths -= 1;
     }
