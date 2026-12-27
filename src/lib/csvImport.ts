@@ -92,26 +92,118 @@ export function parseCsvText(
   });
 }
 
+export interface CsvImportFile {
+  filename: string;
+  bytes: Uint8Array;
+}
+
+/**
+ * Merge several parsed CSV/text files into one dataset by column name. Columns
+ * keep first-seen order; a file missing a column gets empty cells, and a new
+ * column in a later file is appended. Rows keep file order and row order.
+ */
+export function mergeCsvResults(parts: { filename: string; parsed: CsvParseResult }[]): Result<CsvParseResult, CsvParseError> {
+  if (parts.length === 0) return err("empty");
+  const first = parts[0];
+  if (!first) return err("empty");
+  if (parts.length === 1) return ok(first.parsed);
+
+  const headers: string[] = [];
+  for (const part of parts) {
+    for (const header of part.parsed.headers) {
+      if (!headers.includes(header)) headers.push(header);
+    }
+  }
+  const rows: string[][] = [];
+  for (const part of parts) {
+    // Map each target header to the FIRST matching source column; duplicate
+    // source header names cannot be distinguished reliably across files.
+    const sourceIndex = new Map<string, number>();
+    part.parsed.headers.forEach((header, index) => {
+      if (!sourceIndex.has(header)) sourceIndex.set(header, index);
+    });
+    for (const row of part.parsed.rows) {
+      rows.push(
+        headers.map((header) => {
+          const index = sourceIndex.get(header);
+          return index === undefined ? "" : (row[index] ?? "");
+        }),
+      );
+    }
+  }
+  const files = parts.map((part) => part.filename);
+  const baseSource = first.parsed.source;
+  return ok({
+    headers,
+    rows,
+    source: {
+      ...baseSource,
+      filename: first.filename,
+      files,
+      rowCount: rows.length,
+    },
+  });
+}
+
+/** Decode and parse several picked text files with the same options, then union
+ *  their columns. Throws only through Result for decode/parse failures. */
+export function parseCsvFiles(
+  files: readonly CsvImportFile[],
+  options: CsvParseOptions = {},
+): Result<CsvParseResult, CsvParseError> {
+  if (files.length === 0) return err("empty");
+  const parts: { filename: string; parsed: CsvParseResult }[] = [];
+  for (const file of files) {
+    let text: string;
+    try {
+      text = new TextDecoder(options.encoding ?? "utf-8").decode(file.bytes);
+    } catch {
+      return err("read_failed");
+    }
+    const parsed = parseCsvText(text, { ...options, filename: file.filename });
+    if (!parsed.ok) return parsed;
+    parts.push({ filename: file.filename, parsed: parsed.value });
+  }
+  // Align parse-time metadata with what actually decoded (the UI passes the
+  // persisted encoding; parseCsvText defaults to utf-8 when omitted).
+  const merged = mergeCsvResults(parts);
+  if (!merged.ok) return merged;
+  return ok({ ...merged.value, source: { ...merged.value.source, encoding: options.encoding ?? "utf-8" } });
+}
+
 // Outside the store: the raw bytes (can't survive persist), re-decoded per
-// chosen encoding by decodeImportedText.
-let lastImportedBytes: Uint8Array | null = null;
+// chosen encoding by decodeImportedText / parseImportedCsv.
+let lastImportedFiles: CsvImportFile[] = [];
 
 export function rememberImport(bytes: Uint8Array): void {
-  lastImportedBytes = bytes;
+  lastImportedFiles = [{ filename: "(pasted)", bytes }];
+}
+
+export function rememberImports(files: readonly CsvImportFile[]): void {
+  lastImportedFiles = files.map((file) => ({ filename: file.filename, bytes: file.bytes }));
 }
 
 export function forgetImport(): void {
-  lastImportedBytes = null;
+  lastImportedFiles = [];
 }
 
 export function getImportedBytes(): Uint8Array | null {
-  return lastImportedBytes;
+  return lastImportedFiles[0]?.bytes ?? null;
 }
 
-/** Invalid labels throw; modal validates via dropdown. */
+/** Invalid labels throw; modal validates via dropdown. First file only, kept
+ *  for callers that only need raw text (mapping modal uses parseImportedCsv). */
 export function decodeImportedText(encoding: string): string | null {
-  if (!lastImportedBytes) return null;
-  return new TextDecoder(encoding).decode(lastImportedBytes);
+  const first = lastImportedFiles[0];
+  if (!first) return null;
+  return new TextDecoder(encoding).decode(first.bytes);
+}
+
+/** Re-decode and re-parse every remembered file with the mapping draft's
+ *  current options, preserving multi-file column union. */
+export function parseImportedCsv(options: CsvParseOptions = {}): Result<CsvParseResult, CsvParseError> | null {
+  if (lastImportedFiles.length === 0) return null;
+  return parseCsvFiles(lastImportedFiles, options);
 }
 
 export const csvParseErrors: Record<CsvParseError, string> = {

@@ -1896,7 +1896,7 @@ const zhHant = {
   connectData: {
     title: '連接資料',
     chooseSource: '您想如何連接資料？',
-    csv: 'CSV 檔案',
+    csv: 'CSV / 文字（可多選）',
     excel: 'Excel 檔案',
     sqlite: 'SQLite 檔案',
     mysql: 'MySQL / MariaDB',

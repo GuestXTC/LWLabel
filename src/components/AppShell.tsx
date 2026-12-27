@@ -765,6 +765,7 @@ export function AppShell() {
           <input
             ref={csvInputRef}
             type="file"
+            multiple
             accept={acceptAttr(CSV_FILTER)}
             className="hidden"
             onChange={handleCsvImport}

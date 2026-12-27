@@ -1978,7 +1978,7 @@ const en = {
   connectData: {
     title: 'Connect data',
     chooseSource: 'How do you want to connect your data?',
-    csv: 'CSV file',
+    csv: 'CSV / text (multi-select)',
     excel: 'Excel file',
     sqlite: 'SQLite file',
     mysql: 'MySQL / MariaDB',

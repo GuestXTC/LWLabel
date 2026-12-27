@@ -13,7 +13,7 @@ import {
   type Variable,
 } from '@lwlabel/core/types/Variable';
 import type { DatasetInput } from '@lwlabel/core/types/DataSource';
-import { decodeImportedText, parseCsvText } from '../../lib/csvImport';
+import { parseImportedCsv } from '../../lib/csvImport';
 import { newId } from '@lwlabel/core/lib/ids';
 import { remapColumnMapping } from '@lwlabel/core/lib/fieldRemap';
 
@@ -87,26 +87,23 @@ export function useMappingDraft(): MappingDraft {
     encoding: columnMapping?.parseOptions?.encoding ?? csvMeta?.encoding ?? 'utf-8',
   }));
 
-  // Always re-decode the cached raw bytes for the chosen encoding, including
-  // utf-8: reusing the import-time text would keep a prior wrong-encoding
-  // decode, so switching back to utf-8 couldn't rescue a mis-decoded file.
-  const rawText = useMemo(() => {
-    if (!csvSource) return null;
-    return decodeImportedText(draftOptions.encoding);
-  }, [csvSource, draftOptions.encoding]);
   const [draftRow, setDraftRow] = useState<number>(dataset?.activeRowIndex ?? 0);
 
-  // Live re-parse from the (possibly re-decoded) raw text on every option change.
+  // Always re-decode every cached file for the chosen encoding, including
+  // utf-8, then re-parse and union columns so switching encoding/delimiter
+  // rescues mis-decoded multi-file imports too.
   const draftParse = useMemo(() => {
-    if (!rawText) return null;
-    return parseCsvText(rawText, {
+    if (!csvSource) return null;
+    // Re-run when a fresh import replaces the source metadata even if the
+    // draft options happen to be identical.
+    void csvMeta?.importedAt;
+    return parseImportedCsv({
       delimiter: draftOptions.delimiter || undefined,
       hasHeaderRow: draftOptions.hasHeaderRow,
       skipRows: draftOptions.skipRows,
       encoding: draftOptions.encoding,
-      filename: csvMeta?.filename,
     });
-  }, [rawText, draftOptions, csvMeta?.filename]);
+  }, [csvSource, draftOptions, csvMeta]);
 
   const virtualHeaders = useMemo(
     () => (draftParse?.ok ? draftParse.value.headers : dataset?.headers ?? []),
@@ -280,7 +277,7 @@ export function useMappingDraft(): MappingDraft {
     columnMapping !== null && !isMappingCompatibleWith(columnMapping, virtualHeaders);
   const allSlotsTaken = nextFreeFnNumber(draftVariables.map((v) => v.fnNumber)) === null;
   const parseError = draftParse !== null && !draftParse.ok;
-  const hasEditableDataset = dataset !== null && !(csvSource && !rawText);
+  const hasEditableDataset = dataset !== null && !(csvSource && draftParse === null);
   const canApply = !((csvSource && !draftParse?.ok) || hasNameError);
 
   return {

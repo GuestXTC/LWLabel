@@ -2,11 +2,15 @@ import { describe, it, expect } from "vitest";
 import {
   parseCsvFile,
   parseCsvText,
+  parseCsvFiles,
+  parseImportedCsv,
   rememberImport,
+  rememberImports,
   forgetImport,
   decodeImportedText,
   getImportedBytes,
 } from "./csvImport";
+import { datasetDisplayName } from "@lwlabel/core/types/DataSource";
 
 function fileOf(text: string, name = "test.csv"): File {
   return new File([text], name, { type: "text/csv" });
@@ -174,5 +178,98 @@ describe('encoding cache', () => {
     forgetImport();
     expect(getImportedBytes()).toBeNull();
     expect(decodeImportedText('utf-8')).toBeNull();
+  });
+});
+
+describe('multi-file text union', () => {
+  const enc = (text: string) => new TextEncoder().encode(text);
+
+  it('concatenates rows in pick order when headers match', () => {
+    const result = parseCsvFiles([
+      { filename: 'a.csv', bytes: enc('sku,qty\nA,1\n') },
+      { filename: 'b.csv', bytes: enc('sku,qty\nB,2\n') },
+    ]);
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.value.headers).toEqual(['sku', 'qty']);
+    expect(result.value.rows).toEqual([
+      ['A', '1'],
+      ['B', '2'],
+    ]);
+    expect(result.value.source.files).toEqual(['a.csv', 'b.csv']);
+    expect(result.value.source.filename).toBe('a.csv');
+    expect(result.value.source.rowCount).toBe(2);
+    expect(datasetDisplayName(result.value.source)).toBe('a.csv +1');
+  });
+
+  it('unions columns in first-seen order and pads missing cells', () => {
+    const result = parseCsvFiles([
+      { filename: 'day1.csv', bytes: enc('sku,qty\nA,1\n') },
+      { filename: 'day2.csv', bytes: enc('sku,note,qty\nB,ok,2\n') },
+    ]);
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.value.headers).toEqual(['sku', 'qty', 'note']);
+    expect(result.value.rows).toEqual([
+      ['A', '1', ''],
+      ['B', '2', 'ok'],
+    ]);
+  });
+
+  it('auto-detects TSV columns', () => {
+    const result = parseCsvFiles([
+      { filename: 'a.tsv', bytes: enc('sku\tqty\nA\t1\n') },
+      { filename: 'b.tsv', bytes: enc('sku\tqty\nB\t2\n') },
+    ]);
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.value.headers).toEqual(['sku', 'qty']);
+    expect(result.value.rows).toEqual([
+      ['A', '1'],
+      ['B', '2'],
+    ]);
+  });
+
+  it('skips preamble rows in each file', () => {
+    const result = parseCsvFiles(
+      [
+        { filename: 'a.csv', bytes: enc('report,generated\nsku,qty\nA,1\n') },
+        { filename: 'b.csv', bytes: enc('report,generated\nsku,qty\nB,2\n') },
+      ],
+      { skipRows: 1 },
+    );
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.value.headers).toEqual(['sku', 'qty']);
+    expect(result.value.rows).toEqual([
+      ['A', '1'],
+      ['B', '2'],
+    ]);
+  });
+
+  it('returns an error when any file is empty', () => {
+    const result = parseCsvFiles([
+      { filename: 'a.csv', bytes: enc('sku,qty\nA,1\n') },
+      { filename: 'empty.csv', bytes: enc('') },
+    ]);
+    expect(result).toEqual({ ok: false, error: 'empty' });
+  });
+
+  it('re-parses all remembered files with the chosen delimiter and encoding', () => {
+    rememberImports([
+      { filename: 'a.csv', bytes: enc('sku;qty\nA;1\n') },
+      { filename: 'b.csv', bytes: enc('sku;qty\nB;2\n') },
+    ]);
+    const result = parseImportedCsv({ delimiter: ';' });
+    expect(result?.ok).toBe(true);
+    if (result?.ok) {
+      expect(result.value.rows).toEqual([
+        ['A', '1'],
+        ['B', '2'],
+      ]);
+      expect(result.value.source.files).toEqual(['a.csv', 'b.csv']);
+    }
+    forgetImport();
+    expect(parseImportedCsv({ delimiter: ';' })).toBeNull();
   });
 });

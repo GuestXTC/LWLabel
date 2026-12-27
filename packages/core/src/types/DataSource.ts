@@ -14,6 +14,9 @@ export type DbSourceRef = z.infer<typeof dbSourceRefSchema>;
 export interface CsvDatasetSource {
   kind: "csv";
   filename: string;
+  /** All merged source filenames in pick order when more than one text file
+   *  was imported together; omitted for a single file / pasted text. */
+  files?: string[];
   importedAt: string;
   encoding: string;
   delimiter: string;
@@ -90,7 +93,9 @@ export function datasetDisplayName(source: DatasetSource): string {
         ? `${source.filename} · ${source.regionName}`
         : `${source.filename} · ${source.sheet}`;
     case "csv":
-      return source.filename;
+      return source.files && source.files.length > 1
+        ? `${source.filename} +${source.files.length - 1}`
+        : source.filename;
     case "json":
       return source.filename;
     case "zpl":

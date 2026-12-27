@@ -1,13 +1,14 @@
 import { useRef, useState, type ChangeEvent } from "react";
 import { useLabelStore, selectSourceEditing } from "../store/labelStore";
 import {
-  parseCsvText,
-  rememberImport,
+  parseCsvFiles,
+  rememberImports,
   csvParseErrors,
+  type CsvImportFile,
   type CsvParseResult,
 } from "../lib/csvImport";
 import { isMappingCompatibleWith, type ColumnMapping } from "@lwlabel/core/types/Variable";
-import { pickFileBytes, pickViaMenu, CSV_FILTER } from "../lib/fileDialogs";
+import { pickFilesBytes, pickViaMenu, CSV_FILTER } from "../lib/fileDialogs";
 import { datasetDisplayName } from "@lwlabel/core/types/DataSource";
 import { needsMappingReview, currentDataContext, isCurrentDataContext } from "../store/datasetActions";
 
@@ -17,7 +18,7 @@ import { needsMappingReview, currentDataContext, isCurrentDataContext } from "..
  *  module-scope cache that the modal re-decodes from. */
 interface ParsedImport {
   filename: string;
-  bytes: Uint8Array;
+  files: CsvImportFile[];
   result: CsvParseResult;
 }
 
@@ -51,7 +52,8 @@ export function useCsvImportActions(onApplied?: () => void) {
   const setUserError = useLabelStore((s) => s.setUserError);
   const [pendingImport, setPendingImport] = useState<PendingImport | null>(null);
 
-  const importCsvData = (filename: string, bytes: Uint8Array, token: number) => {
+  const importCsvData = (files: CsvImportFile[], token: number) => {
+    if (files.length === 0) return;
     // The context changed during the pick/read (another document loaded): drop
     // the import rather than commit it into a document it wasn't picked for.
     if (!isCurrentDataContext(token)) return;
@@ -63,15 +65,7 @@ export function useCsvImportActions(onApplied?: () => void) {
     // get re-parsed under defaults and falsely flagged as "different".
     const persistedOpts = columnMapping?.parseOptions;
     const encoding = persistedOpts?.encoding ?? "utf-8";
-    let text: string;
-    try {
-      text = new TextDecoder(encoding).decode(bytes);
-    } catch {
-      setUserError(csvParseErrors.read_failed);
-      return;
-    }
-    const result = parseCsvText(text, {
-      filename,
+    const result = parseCsvFiles(files, {
       delimiter: persistedOpts?.delimiter,
       hasHeaderRow: persistedOpts?.hasHeaderRow,
       skipRows: persistedOpts?.skipRows,
@@ -82,7 +76,11 @@ export function useCsvImportActions(onApplied?: () => void) {
       return;
     }
 
-    const parsed: ParsedImport = { filename, bytes, result: result.value };
+    const parsed: ParsedImport = {
+      filename: datasetDisplayName(result.value.source),
+      files,
+      result: result.value,
+    };
 
     // Fresh import (nothing to overwrite): commit immediately. The
     // mapping-modal auto-open (driven by absent or incompatible
@@ -109,21 +107,23 @@ export function useCsvImportActions(onApplied?: () => void) {
   };
 
   const handleCsvImport = async (e: ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
+    const picked = Array.from(e.target.files ?? []);
     e.target.value = "";
-    if (!file) return;
+    if (picked.length === 0) return;
 
     // Web: the browser file dialog is modal (no doc swap while it is open), so
     // sampling here, before the read, covers the only exploitable async gap.
     const token = currentDataContext();
-    let bytes: Uint8Array;
-    try {
-      bytes = new Uint8Array(await file.arrayBuffer());
-    } catch {
-      setUserError(csvParseErrors.read_failed);
-      return;
+    const files: CsvImportFile[] = [];
+    for (const file of picked) {
+      try {
+        files.push({ filename: file.name, bytes: new Uint8Array(await file.arrayBuffer()) });
+      } catch {
+        setUserError(csvParseErrors.read_failed);
+        return;
+      }
     }
-    importCsvData(file.name, bytes, token);
+    importCsvData(files, token);
   };
 
   // No clear here: a cancelled pick keeps any existing error; a committed
@@ -134,8 +134,11 @@ export function useCsvImportActions(onApplied?: () => void) {
     const token = currentDataContext();
     pickViaMenu(
       csvInputRef,
-      () => pickFileBytes(CSV_FILTER),
-      (picked) => importCsvData(picked.name, picked.bytes, token),
+      async () => {
+        const picked = await pickFilesBytes(CSV_FILTER);
+        return picked ? picked.map((f) => ({ filename: f.name, bytes: f.bytes })) : null;
+      },
+      (picked) => importCsvData(picked, token),
       () => setUserError(csvParseErrors.read_failed),
     );
   };
@@ -174,7 +177,7 @@ function applyImport(p: ParsedImport, opts: { keepMapping: boolean }): void {
   // All-or-nothing under a source edit: setColumnMapping would be blocked
   // while loadDataset went through, leaving a dataset under a stale mapping.
   if (selectSourceEditing(useLabelStore.getState())) return;
-  rememberImport(p.bytes);
+  rememberImports(p.files);
   const effectiveMapping: ColumnMapping | null = opts.keepMapping ? columnMapping : null;
   if (!opts.keepMapping) setColumnMapping(null);
   loadDataset(p.result);

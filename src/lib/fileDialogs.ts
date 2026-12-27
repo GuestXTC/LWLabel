@@ -29,7 +29,7 @@ export const DESIGN_OPEN_FILTER: FileFilter = {
   extensions: ['lw', 'prn', 'zpl', 'json', 'ddl', 'xtc'],
   mimeType: 'application/x-lwlabel',
 };
-export const CSV_FILTER: FileFilter = { name: 'CSV', extensions: ['csv'], mimeType: 'text/csv' };
+export const CSV_FILTER: FileFilter = { name: 'CSV / Text', extensions: ['csv', 'tsv', 'txt'], mimeType: 'text/csv' };
 export const ZPL_FILTER: FileFilter = { name: 'ZPL', extensions: ['zpl'], mimeType: 'text/plain' };
 export const PNG_FILTER: FileFilter = { name: 'PNG', extensions: ['png'], mimeType: 'image/png' };
 export const SVG_FILTER: FileFilter = { name: 'SVG', extensions: ['svg'], mimeType: 'image/svg+xml' };
@@ -149,6 +149,33 @@ export async function pickFileBytes(filter: FileFilter): Promise<{ name: string;
     return readFile(path);
   });
   return picked && { name: picked.name, bytes: picked.value };
+}
+
+export interface PickedBytesFile {
+  name: string;
+  bytes: Uint8Array;
+}
+
+/** 多选文本/数据文件并读取原始字节，供 CSV 多文件合并导入使用。
+ *  取消返回 null；全部读取失败时抛错，部分失败保留成功的项（按选择顺序）。 */
+export async function pickFilesBytes(filter: FileFilter): Promise<PickedBytesFile[] | null> {
+  const { open } = await import('@tauri-apps/plugin-dialog');
+  const picked = await open({ multiple: true, directory: false, filters: nativeFilters([filter]) });
+  if (!picked) return null;
+  const paths = Array.isArray(picked) ? picked : [picked];
+  if (paths.length === 0) return null;
+  const { readFile } = await import('@tauri-apps/plugin-fs');
+  const results = await Promise.allSettled(
+    paths.map(async (path) => ({ name: basename(path), bytes: await readFile(path) })),
+  );
+  const files: PickedBytesFile[] = [];
+  let firstError: unknown = null;
+  for (const result of results) {
+    if (result.status === 'fulfilled') files.push(result.value);
+    else if (firstError === null) firstError = result.reason;
+  }
+  if (files.length === 0 && firstError !== null) throw firstError;
+  return files;
 }
 
 interface SaveOptions {

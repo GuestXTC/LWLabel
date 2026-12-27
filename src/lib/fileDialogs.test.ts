@@ -6,6 +6,8 @@ import {
   dirname,
   pickFileText,
   pickFilesText,
+  pickFilesBytes,
+  CSV_FILTER,
   acceptAttr,
   ZPL_SAVE_FILTERS,
   ZPL_FILTER,
@@ -14,15 +16,16 @@ import {
 } from "./fileDialogs";
 
 vi.mock("./platform", () => ({ isDesktopShell: true }));
-const { save, open, writeFile, readTextFile, invoke } = vi.hoisted(() => ({
+const { save, open, writeFile, readTextFile, readFile, invoke } = vi.hoisted(() => ({
   save: vi.fn(),
   open: vi.fn(),
   writeFile: vi.fn(),
   readTextFile: vi.fn(),
+  readFile: vi.fn(),
   invoke: vi.fn(),
 }));
 vi.mock("@tauri-apps/plugin-dialog", () => ({ save, open }));
-vi.mock("@tauri-apps/plugin-fs", () => ({ writeFile, readTextFile }));
+vi.mock("@tauri-apps/plugin-fs", () => ({ writeFile, readTextFile, readFile }));
 vi.mock("@tauri-apps/api/core", () => ({ invoke }));
 
 beforeEach(() => {
@@ -30,6 +33,7 @@ beforeEach(() => {
   open.mockReset();
   writeFile.mockReset();
   readTextFile.mockReset();
+  readFile.mockReset();
   invoke.mockReset();
 });
 
@@ -151,6 +155,34 @@ describe("pickFilesText on the desktop", () => {
     expect(await pickFilesText(DESIGN_OPEN_FILTER)).toEqual([
       { name: "好.lw", path: "C:\\in\\好.lw", text: '{"pages":[]}' },
     ]);
+  });
+});
+
+describe("pickFilesBytes on the desktop", () => {
+  it("multi-selects CSV/TSV/TXT and reads raw bytes in order", async () => {
+    open.mockResolvedValue(["C:\\in\\a.csv", "C:\\in\\b.tsv"]);
+    readFile.mockImplementation(async (path: string) => new TextEncoder().encode(`bytes:${path}`));
+    const picked = await pickFilesBytes(CSV_FILTER);
+    expect(open).toHaveBeenCalledWith({
+      multiple: true,
+      directory: false,
+      filters: [{ name: "CSV / Text", extensions: ["csv", "tsv", "txt"] }],
+    });
+    expect(picked?.map((f) => f.name)).toEqual(["a.csv", "b.tsv"]);
+    expect(new TextDecoder().decode(picked?.[1]?.bytes)).toBe("bytes:C:\\in\\b.tsv");
+  });
+
+  it("returns null on cancel and keeps readable files when one fails", async () => {
+    open.mockResolvedValue(null);
+    expect(await pickFilesBytes(CSV_FILTER)).toBeNull();
+
+    open.mockResolvedValue(["C:\\in\\好.csv", "C:\\in\\坏.csv"]);
+    readFile.mockImplementation(async (path: string) => {
+      if (path.endsWith("坏.csv")) throw new Error("EACCES");
+      return new Uint8Array([65]);
+    });
+    const picked = await pickFilesBytes(CSV_FILTER);
+    expect(picked?.map((f) => f.name)).toEqual(["好.csv"]);
   });
 });
 
