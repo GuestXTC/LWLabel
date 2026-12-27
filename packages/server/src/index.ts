@@ -11,6 +11,10 @@ import { parsePrinters } from "./printers.js";
 import { sendToPrinter } from "./printerSocket.js";
 import { shutdown } from "./shutdown.js";
 import { parseSsoConfigFromEnv } from "./sso.js";
+import { ingestDeviceEvent } from "./deviceTriggers.js";
+import { connectMqttBridge, mqttMessageToDeviceEvent } from "./mqttBridge.js";
+import { startDeviceLineServer } from "./deviceLineServer.js";
+import { startClusterWorker } from "./clusterWorker.js";
 
 import { isServerRole, type ServerRole } from "./permissions.js";
 
@@ -147,6 +151,52 @@ function main(): void {
     },
   });
   const app = designer ? withDesigner(api, designer) : api;
+  const tenantId = envAny("TENANT")?.trim() || "default";
+  const stoppers: (() => void)[] = [];
+  const mqttUrl = envAny("MQTT_URL")?.trim();
+  if (mqttUrl) {
+    try {
+      const bridge = connectMqttBridge({
+        url: mqttUrl,
+        onLog: (line) => process.stdout.write(`${line}\n`),
+        onMessage: (message) => {
+          const event = mqttMessageToDeviceEvent(message.topic, message.payload);
+          const result = ingestDeviceEvent(db, { tenantId, ...event });
+          process.stdout.write(`mqtt ${message.topic}: ${result.decision}, jobs=${result.jobs.length}${result.errors.length ? `, errors=${result.errors.join("; ")}` : ""}\n`);
+        },
+      });
+      stoppers.push(bridge.stop);
+    } catch (error) {
+      process.stderr.write(`LWLABEL_MQTT_URL is invalid: ${error instanceof Error ? error.message : String(error)}\n`);
+    }
+  }
+  const devicePort = Number(envAny("DEVICE_TCP_PORT") || "0");
+  if (Number.isInteger(devicePort) && devicePort > 0 && devicePort < 65536) {
+    const lineServer = startDeviceLineServer({
+      port: devicePort,
+      host: envAny("DEVICE_TCP_HOST") || "127.0.0.1",
+      defaultDeviceId: envAny("DEVICE_ID")?.trim() || "serial-gateway",
+      onLog: (line) => process.stdout.write(`${line}\n`),
+      onEvent: (event) => {
+        const result = ingestDeviceEvent(db, { tenantId, ...event });
+        process.stdout.write(`device ${event.deviceId}/${event.protocol}: ${result.decision}, jobs=${result.jobs.length}\n`);
+      },
+    });
+    stoppers.push(() => lineServer.close());
+  }
+  if (envAny("CLUSTER_WORKER") === "1" || envAny("CLUSTER_WORKER") === "true") {
+    const worker = startClusterWorker({
+      db,
+      printers: listed.printers,
+      tenantId,
+      version: process.env.LWLABEL_VERSION || process.env.ZPLAB_VERSION || "dev",
+      nodeId: envAny("NODE_ID")?.trim() || undefined,
+      pollMs: Number(envAny("CLUSTER_POLL_MS") || "1000"),
+      log: (line) => process.stdout.write(`${line}\n`),
+    });
+    stoppers.push(worker.stop);
+    process.stdout.write(`cluster worker enabled (node=${envAny("NODE_ID") || "hostname"})\n`);
+  }
   // serve() types the result for HTTP/2 too, so the cast to Server is needed for plain HTTP.
   const server = serve({ fetch: app.fetch, hostname, port }, (info) => {
     process.stdout.write(`lwlabel-server listening on http://${info.address}:${info.port}/api/v1\n`);
@@ -155,7 +205,10 @@ function main(): void {
   }) as Server;
   server.on("error", (err) => fail(`lwlabel-server cannot listen on ${hostname}:${port}: ${err.message}`));
   for (const signal of ["SIGINT", "SIGTERM"] as const) {
-    process.on(signal, () => void hotFolders.stop().then(() => shutdown(server, SHUTDOWN_GRACE_MS)).then(() => process.exit(0)));
+    process.on(signal, () => {
+      for (const stop of stoppers) stop();
+      void hotFolders.stop().then(() => shutdown(server, SHUTDOWN_GRACE_MS)).then(() => process.exit(0));
+    });
   }
 }
 
