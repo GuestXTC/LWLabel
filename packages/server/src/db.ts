@@ -114,6 +114,76 @@ CREATE TABLE template_comments (
 CREATE INDEX template_comments_template ON template_comments (template_id, id);
 `,
   },
+  {
+    version: 5,
+    sql: `
+CREATE TABLE api_tokens (
+  id           TEXT PRIMARY KEY,
+  name         TEXT NOT NULL,
+  role         TEXT NOT NULL,
+  scopes       TEXT NOT NULL,
+  token_hash   TEXT NOT NULL UNIQUE,
+  prefix       TEXT NOT NULL,
+  expires_at   TEXT,
+  revoked_at   TEXT,
+  last_used_at TEXT,
+  created_at   TEXT NOT NULL,
+  created_by   TEXT NOT NULL
+);
+CREATE INDEX api_tokens_hash ON api_tokens (token_hash);
+
+CREATE TABLE template_locks (
+  template_id TEXT PRIMARY KEY REFERENCES templates (id) ON DELETE CASCADE,
+  holder      TEXT NOT NULL,
+  note        TEXT,
+  created_at  TEXT NOT NULL
+);
+
+CREATE TABLE template_reviews (
+  id          INTEGER PRIMARY KEY AUTOINCREMENT,
+  template_id TEXT NOT NULL REFERENCES templates (id) ON DELETE CASCADE,
+  version     INTEGER NOT NULL,
+  action      TEXT NOT NULL,
+  actor       TEXT NOT NULL,
+  role        TEXT NOT NULL,
+  note        TEXT,
+  created_at  TEXT NOT NULL
+);
+CREATE INDEX template_reviews_template ON template_reviews (template_id, id);
+
+CREATE TABLE template_environments (
+  template_id TEXT NOT NULL REFERENCES templates (id) ON DELETE CASCADE,
+  env         TEXT NOT NULL,
+  version     INTEGER NOT NULL,
+  promoted_by TEXT NOT NULL,
+  promoted_at TEXT NOT NULL,
+  PRIMARY KEY (template_id, env)
+);
+
+CREATE TABLE acl_rules (
+  id            INTEGER PRIMARY KEY AUTOINCREMENT,
+  resource_type TEXT NOT NULL,
+  resource_id   TEXT NOT NULL,
+  principal     TEXT NOT NULL,
+  permission    TEXT NOT NULL,
+  created_at    TEXT NOT NULL,
+  UNIQUE (resource_type, resource_id, principal, permission)
+);
+CREATE INDEX acl_rules_resource ON acl_rules (resource_type, resource_id);
+
+CREATE TABLE governance_notifications (
+  id          INTEGER PRIMARY KEY AUTOINCREMENT,
+  ts          TEXT NOT NULL,
+  actor       TEXT NOT NULL,
+  role        TEXT NOT NULL,
+  event       TEXT NOT NULL,
+  template_id TEXT,
+  version     INTEGER,
+  detail      TEXT NOT NULL
+);
+CREATE INDEX governance_notifications_template ON governance_notifications (template_id, id);
+`,
+  },
 ];
 
 /** The open handle; every store module takes one of these. */

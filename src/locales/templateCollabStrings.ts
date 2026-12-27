@@ -38,6 +38,23 @@ const S = {
   unauthorized: { en: "The server refused the token.", "zh-hans": "服务器拒绝了令牌。", "zh-hant": "伺服器拒絕了權杖。" },
   unreachable: { en: "The server is out of reach.", "zh-hans": "服务器连不上。", "zh-hant": "伺服器連不上。" },
   errorFmt: { en: "Failed: {error}", "zh-hans": "操作失败：{error}", "zh-hant": "操作失敗：{error}" },
+  lockTitle: { en: "Checkout", "zh-hans": "签出锁", "zh-hant": "簽出鎖" },
+  unlocked: { en: "Available for editing", "zh-hans": "未签出，可编辑", "zh-hant": "未簽出，可編輯" },
+  lockedByFmt: { en: "Checked out by {holder}", "zh-hans": "已由 {holder} 签出", "zh-hant": "已由 {holder} 簽出" },
+  checkout: { en: "Check out", "zh-hans": "签出编辑", "zh-hant": "簽出編輯" },
+  checkin: { en: "Check in", "zh-hans": "签入释放", "zh-hant": "簽入釋放" },
+  lockNotePlaceholder: { en: "Checkout note (optional)", "zh-hans": "签出说明（可选）", "zh-hant": "簽出說明（可選）" },
+  envTitle: { en: "Promotion", "zh-hans": "环境晋级", "zh-hant": "環境晉級" },
+  envDev: { en: "Promote to Dev", "zh-hans": "晋级 Dev", "zh-hant": "晉級 Dev" },
+  envQa: { en: "Promote to QA", "zh-hans": "晋级 QA", "zh-hant": "晉級 QA" },
+  envProd: { en: "Promote to Prod", "zh-hans": "晋级 Prod", "zh-hant": "晉級 Prod" },
+  envNotPromoted: { en: "not promoted", "zh-hans": "未晋级", "zh-hant": "未晉級" },
+  reviewHistoryTitle: { en: "Approval trail", "zh-hans": "审批记录", "zh-hant": "審批記錄" },
+  noReviews: { en: "No review events yet.", "zh-hans": "暂无审批记录。", "zh-hant": "暫無審批記錄。" },
+  actionSubmit: { en: "submitted", "zh-hans": "提交审核", "zh-hant": "提交審核" },
+  actionApprove: { en: "approved", "zh-hans": "通过", "zh-hant": "通過" },
+  actionReject: { en: "sent back", "zh-hans": "退回", "zh-hant": "退回" },
+  serverRoleFmt: { en: "role: {role}", "zh-hans": "角色：{role}", "zh-hant": "角色：{role}" },
 } satisfies Record<string, Tri>;
 
 export type TemplateCollabStrings = Record<keyof typeof S, string>;

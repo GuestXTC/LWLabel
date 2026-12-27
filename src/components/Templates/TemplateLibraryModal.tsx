@@ -14,6 +14,8 @@ import { DialogShell } from "../ui/DialogShell";
 import { DialogHeader } from "../ui/DialogHeader";
 import { LocalTemplatePanel } from "./LocalTemplatePanel";
 import { TemplateCollaborationPanel } from "./TemplateCollaborationPanel";
+import { GovernanceModal } from "./GovernanceModal";
+import { governanceStrings } from "../../locales/governanceStrings";
 import { useIsMobile } from "../../hooks/useIsMobile";
 
 /** The library drawer; renders nothing while closed, so its state resets each open. */
@@ -85,6 +87,9 @@ function Drawer({ t, onClose }: { t: TemplateStrings; onClose: () => void }) {
 }
 
 function CloudTemplatePanel({ t, onClose }: { t: TemplateStrings; onClose: () => void }) {
+  const locale = useLabelStore((s) => s.locale);
+  const g = useMemo(() => governanceStrings(locale), [locale]);
+  const [governanceOpen, setGovernanceOpen] = useState(false);
   const [state, setState] = useState<"loading" | "ready" | "failed">("loading");
   const [failure, setFailure] = useState<TemplateFailure | null>(null);
   const [rows, setRows] = useState<TemplateSummary[]>([]);
@@ -682,6 +687,14 @@ function CloudTemplatePanel({ t, onClose }: { t: TemplateStrings; onClose: () =>
         <button
           type="button"
           disabled={busy}
+          onClick={() => setGovernanceOpen(true)}
+          className="rounded border border-border px-2.5 py-1.5 text-xs text-text hover:bg-surface-2 disabled:opacity-40"
+        >
+          {g.button}
+        </button>
+        <button
+          type="button"
+          disabled={busy}
           onClick={() => void load()}
           title={t.refresh}
           aria-label={t.refresh}
@@ -726,6 +739,7 @@ function CloudTemplatePanel({ t, onClose }: { t: TemplateStrings; onClose: () =>
       {notice && (
         <div className="border-t border-border px-4 py-2 text-xs text-amber-700 dark:text-amber-400">{notice}</div>
       )}
+      {governanceOpen && <GovernanceModal onClose={() => setGovernanceOpen(false)} />}
     </>
   );
 }

@@ -16,6 +16,10 @@ export function TemplateCollaborationPanel({ template, onChanged }: Props) {
   const t = useMemo(() => templateCollabStrings(locale), [locale]);
   const ts = useMemo(() => templateStringsFor(locale), [locale]);
   const [comments, setComments] = useState<TemplateComment[] | null>(null);
+  const [lock, setLock] = useState<api.TemplateLock | null>(null);
+  const [lockNote, setLockNote] = useState("");
+  const [environments, setEnvironments] = useState<api.TemplateEnvironmentRecord[]>([]);
+  const [reviews, setReviews] = useState<api.TemplateReviewEvent[]>([]);
   const [note, setNote] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -27,32 +31,28 @@ export function TemplateCollaborationPanel({ template, onChanged }: Props) {
   );
 
   const load = useCallback(async () => {
-    const result = await api.listTemplateComments(template.id);
-    if (result.kind !== "ok") {
-      setError(failText(result));
+    const [commentsResult, lockResult, reviewsResult, envResult] = await Promise.all([
+      api.listTemplateComments(template.id),
+      api.getTemplateLock(template.id),
+      api.listTemplateReviews(template.id),
+      api.listTemplateEnvironments(template.id),
+    ]);
+    if (commentsResult.kind !== "ok") {
+      setError(failText(commentsResult));
       setComments([]);
-      return;
+    } else {
+      setError("");
+      setComments(commentsResult.value);
     }
-    setError("");
-    setComments(result.value);
+    setLock(lockResult.kind === "ok" ? lockResult.value : null);
+    setReviews(reviewsResult.kind === "ok" ? reviewsResult.value : []);
+    setEnvironments(envResult.kind === "ok" ? envResult.value : []);
   }, [template.id, failText]);
 
   useEffect(() => {
-    let alive = true;
-    void api.listTemplateComments(template.id).then((result) => {
-      if (!alive) return;
-      if (result.kind !== "ok") {
-        setError(failText(result));
-        setComments([]);
-        return;
-      }
-      setError("");
-      setComments(result.value);
-    });
-    return () => {
-      alive = false;
-    };
-  }, [template.id, failText]);
+    const timer = globalThis.setTimeout(() => void load(), 0);
+    return () => globalThis.clearTimeout(timer);
+  }, [load]);
 
   const statusLabel =
     template.status === "approved"
@@ -96,6 +96,11 @@ export function TemplateCollaborationPanel({ template, onChanged }: Props) {
   const toggleResolved = (comment: TemplateComment) =>
     run(() => api.setTemplateCommentResolved(template.id, comment.id, !comment.resolved), false);
 
+  const envVersion = (env: api.DeployEnvironment) => environments.find((row) => row.environment === env)?.version ?? null;
+  const actionLabel = (action: api.TemplateReviewAction) =>
+    action === "submit" ? t.actionSubmit : action === "approve" ? t.actionApprove : t.actionReject;
+  const promote = (env: api.DeployEnvironment) => run(() => api.promoteTemplate(template.id, env), true);
+
   return (
     <div className="mt-4 border-t border-border pt-3" data-testid="template-collab">
       <div className="mb-1.5 flex items-center justify-between gap-2">
@@ -103,6 +108,89 @@ export function TemplateCollaborationPanel({ template, onChanged }: Props) {
         <span className="rounded bg-surface-2 px-1.5 py-0.5 text-[10px] text-muted">{statusLabel}</span>
       </div>
       <p className="mb-2 text-[10px] leading-snug text-muted">{template.status === "in_review" ? t.lockedHint : t.hint}</p>
+
+      {template.status !== "archived" && (
+        <div className="mb-2 rounded border border-border bg-surface-2/40 p-2 text-[11px]" data-testid="template-lock">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span className="font-medium text-text">{t.lockTitle}</span>
+            <span className={lock ? "text-amber-600" : "text-muted"}>
+              {lock ? t.lockedByFmt.replace("{holder}", lock.holder) : t.unlocked}
+            </span>
+          </div>
+          {lock ? (
+            <div className="mt-1.5 flex flex-wrap items-center gap-2">
+              {lock.note && <span className="min-w-0 flex-1 truncate text-[10px] text-muted">{lock.note}</span>}
+              <button
+                type="button"
+                disabled={busy}
+                onClick={() => void run(() => api.checkinTemplate(template.id), true)}
+                className="ml-auto rounded border border-border px-2 py-0.5 text-[11px] text-text hover:bg-surface-2 disabled:opacity-40"
+              >
+                {t.checkin}
+              </button>
+            </div>
+          ) : (
+            <div className="mt-1.5 flex flex-wrap items-center gap-2">
+              <input
+                value={lockNote}
+                onChange={(e) => setLockNote(e.target.value)}
+                placeholder={t.lockNotePlaceholder}
+                className="min-w-0 flex-1 rounded border border-border bg-surface px-2 py-1 text-[11px] text-text outline-none focus:border-accent"
+              />
+              <button
+                type="button"
+                disabled={busy}
+                onClick={() => void run(() => api.checkoutTemplate(template.id, lockNote.trim() || undefined), false)}
+                className="rounded border border-border px-2 py-0.5 text-[11px] text-text hover:bg-surface-2 disabled:opacity-40"
+              >
+                {t.checkout}
+              </button>
+            </div>
+          )}
+        </div>
+      )}
+
+      {template.status !== "archived" && (
+        <div className="mb-2 rounded border border-border bg-surface-2/40 p-2 text-[11px]" data-testid="template-environments">
+          <div className="mb-1.5 font-medium text-text">{t.envTitle}</div>
+          <div className="mb-1.5 flex flex-wrap gap-1.5">
+            {(["dev", "qa", "prod"] as const).map((env) => {
+              const version = envVersion(env);
+              return (
+                <span key={env} className="rounded bg-surface px-1.5 py-0.5 text-[10px] text-muted">
+                  {env.toUpperCase()} · {version === null ? t.envNotPromoted : `v${version}`}
+                </span>
+              );
+            })}
+          </div>
+          <div className="flex flex-wrap gap-1.5">
+            <button
+              type="button"
+              disabled={busy}
+              onClick={() => void promote("dev")}
+              className="rounded border border-border px-2 py-0.5 text-[10px] text-text hover:bg-surface-2 disabled:opacity-40"
+            >
+              {t.envDev}
+            </button>
+            <button
+              type="button"
+              disabled={busy}
+              onClick={() => void promote("qa")}
+              className="rounded border border-border px-2 py-0.5 text-[10px] text-text hover:bg-surface-2 disabled:opacity-40"
+            >
+              {t.envQa}
+            </button>
+            <button
+              type="button"
+              disabled={busy}
+              onClick={() => void promote("prod")}
+              className="rounded border border-border px-2 py-0.5 text-[10px] text-text hover:bg-surface-2 disabled:opacity-40"
+            >
+              {t.envProd}
+            </button>
+          </div>
+        </div>
+      )}
 
       {template.status === "draft" && (
         <button
@@ -162,6 +250,28 @@ export function TemplateCollaborationPanel({ template, onChanged }: Props) {
           </div>
         </div>
       )}
+
+      <div className="mt-3 border-t border-border pt-2" data-testid="template-review-history">
+        <h4 className="mb-1.5 text-[11px] font-medium text-text">{t.reviewHistoryTitle}</h4>
+        {reviews.length === 0 ? (
+          <p className="text-[10px] text-muted">{t.noReviews}</p>
+        ) : (
+          <ul className="flex flex-col gap-1">
+            {reviews.slice(0, 8).map((event) => (
+              <li key={event.id} className="rounded border border-border px-2 py-1 text-[10px] text-muted">
+                <div className="flex flex-wrap items-center gap-x-1.5">
+                  <span className="font-medium text-text">{event.actor}</span>
+                  <span>{actionLabel(event.action)}</span>
+                  <span>v{event.version}</span>
+                  <span className="ml-auto">{new Date(event.createdAt).toLocaleString()}</span>
+                </div>
+                <div className="mt-0.5 opacity-80">{t.serverRoleFmt.replace("{role}", event.role)}</div>
+                {event.note && <p className="mt-0.5 break-words text-text">{event.note}</p>}
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
 
       {comments === null ? (
         <p className="text-[11px] text-muted">{t.loading}</p>

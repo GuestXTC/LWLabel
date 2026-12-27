@@ -69,11 +69,40 @@ import {
   updateTemplate,
 } from "./templates.js";
 import { addComment, listComments, setCommentResolved } from "./comments.js";
+import { authCan, requirePermission, type Permission } from "./auth.js";
+import {
+  ApiTokenError,
+  createApiToken,
+  listApiTokens,
+  revokeApiToken,
+  rotateApiToken,
+} from "./apiTokens.js";
+import { isServerRole, ROLE_PERMISSIONS, ALL_PERMISSIONS } from "./permissions.js";
+import {
+  aclAllows,
+  addAclRule,
+  addGovernanceNotification,
+  checkinTemplate,
+  checkoutTemplate,
+  ensureNotLockedByOther,
+  getTemplateLock,
+  GovernanceError,
+  listAclRules,
+  listGovernanceNotifications,
+  listTemplateEnvironments,
+  listTemplateReviews,
+  promoteTemplate,
+  recordTemplateReview,
+  removeAclRule,
+  type DeployEnvironment,
+} from "./governance.js";
 
 export interface AppOptions {
   token: string;
   /** Optional second token that may only call read routes. */
   readonlyToken?: string;
+  /** Optional static bearer token per governance role (designer/reviewer/...). */
+  roleTokens?: Partial<Record<ServerRole, string>>;
   version: string;
   printers: Printers;
   db: Db;
@@ -721,7 +750,7 @@ const templateRoutes = {
 const auditEntrySchema = z.object({
   id: z.number().int(),
   ts: z.string(),
-  role: z.enum(["admin", "viewer"]),
+  role: z.string(),
   actor: z.string(),
   action: z.string(),
   targetType: z.string(),
@@ -752,11 +781,275 @@ const auditRoutes = {
   }),
 };
 
+const apiTokenSchema = z.object({
+  id: z.string(),
+  name: z.string(),
+  role: z.string(),
+  permissions: z.array(z.string()),
+  prefix: z.string(),
+  expiresAt: z.string().nullable(),
+  revokedAt: z.string().nullable(),
+  lastUsedAt: z.string().nullable(),
+  createdAt: z.string(),
+  createdBy: z.string(),
+});
+
+const aclRuleSchema = z.object({
+  id: z.number().int(),
+  resourceType: z.enum(["folder", "template"]),
+  resourceId: z.string(),
+  principal: z.string(),
+  permission: z.enum(["read", "write", "review"]),
+  createdAt: z.string(),
+});
+
+const templateLockSchema = z.object({
+  templateId: z.string(),
+  holder: z.string(),
+  note: z.string().nullable(),
+  createdAt: z.string(),
+});
+
+const templateReviewSchema = z.object({
+  id: z.number().int(),
+  templateId: z.string(),
+  version: z.number().int(),
+  action: z.enum(["submit", "approve", "reject"]),
+  actor: z.string(),
+  role: z.string(),
+  note: z.string().nullable(),
+  createdAt: z.string(),
+});
+
+const templateEnvironmentSchema = z.object({
+  templateId: z.string(),
+  environment: z.enum(["dev", "qa", "prod"]),
+  version: z.number().int(),
+  promotedBy: z.string(),
+  promotedAt: z.string(),
+});
+
+const governanceNotificationSchema = z.object({
+  id: z.number().int(),
+  ts: z.string(),
+  actor: z.string(),
+  role: z.string(),
+  event: z.string(),
+  templateId: z.string().nullable(),
+  version: z.number().int().nullable(),
+  detail: z.string(),
+});
+
+const tokenIdParams = z.object({ tokenId: z.string() });
+const aclIdParams = z.object({ ruleId: z.string().regex(/^\d+$/, "must be a number") });
+
+const governanceRoutes = {
+  notifications: createRoute({
+    method: "get",
+    operationId: "listGovernanceNotifications",
+    path: "/governance/notifications",
+    summary: "Review/publish/promotion notification feed for template governance",
+    security: [{ bearerAuth: [] }],
+    request: {
+      query: z.object({
+        templateId: z.string().optional(),
+        limit: z.string().regex(/^\d+$/, "must be a number").optional(),
+      }),
+    },
+    responses: { 200: json(z.object({ notifications: z.array(governanceNotificationSchema) }), "Newest first"), ...refusals },
+  }),
+  roles: createRoute({
+    method: "get",
+    operationId: "listGovernanceRoles",
+    path: "/governance/roles",
+    summary: "Role capability matrix and active static token roles",
+    security: [{ bearerAuth: [] }],
+    responses: {
+      200: json(
+        z.object({
+          roles: z.array(z.object({ role: z.string(), permissions: z.array(z.string()) })),
+          permissions: z.array(z.string()),
+          configuredTokens: z.array(z.string()),
+        }),
+        "Roles and their permissions",
+      ),
+      ...refusals,
+    },
+  }),
+  aclList: createRoute({
+    method: "get",
+    operationId: "listAclRules",
+    path: "/governance/acl",
+    summary: "Folder and template access-control rules",
+    security: [{ bearerAuth: [] }],
+    responses: { 200: json(z.object({ rules: z.array(aclRuleSchema) }), "All ACL rules"), ...refusals },
+  }),
+  aclAdd: createRoute({
+    method: "post",
+    operationId: "addAclRule",
+    path: "/governance/acl",
+    summary: "Allow a role or user on a folder/template (explicit allow list)",
+    security: [{ bearerAuth: [] }],
+    request: {
+      body: {
+        ...json(
+          strictBody(
+            {
+              resourceType: z.enum(["folder", "template"]),
+              resourceId: z.string().min(1),
+              principal: z.string().min(1),
+              permission: z.enum(["read", "write", "review"]),
+            },
+            "request",
+          ),
+          "request",
+        ),
+        required: true,
+      },
+    },
+    responses: { 200: json(aclRuleSchema, "The stored rule"), ...refusals },
+  }),
+  aclRemove: createRoute({
+    method: "delete",
+    operationId: "removeAclRule",
+    path: "/governance/acl/{ruleId}",
+    summary: "Delete an ACL rule",
+    security: [{ bearerAuth: [] }],
+    request: { params: aclIdParams },
+    responses: { 200: json(z.object({ removed: z.boolean() }), "Whether a rule was removed"), ...refusals },
+  }),
+  tokensList: createRoute({
+    method: "get",
+    operationId: "listApiTokens",
+    path: "/api-tokens",
+    summary: "Server-issued API tokens (never includes the secret value)",
+    security: [{ bearerAuth: [] }],
+    responses: { 200: json(z.object({ tokens: z.array(apiTokenSchema) }), "Tokens newest first"), ...refusals },
+  }),
+  tokensCreate: createRoute({
+    method: "post",
+    operationId: "createApiToken",
+    path: "/api-tokens",
+    summary: "Mint a scoped, expiring API token; the plaintext is shown once",
+    security: [{ bearerAuth: [] }],
+    request: {
+      body: {
+        ...json(
+          strictBody(
+            {
+              name: z.string().min(1),
+              role: z.enum(["admin", "viewer", "designer", "reviewer", "operator", "auditor"]),
+              scopes: z.array(z.string()).optional(),
+              expiresAt: z.string().nullable().optional(),
+            },
+            "request",
+          ),
+          "request",
+        ),
+        required: true,
+      },
+    },
+    responses: { 200: json(z.object({ token: z.string(), record: apiTokenSchema }), "Plaintext token and record"), ...refusals },
+  }),
+  tokenRotate: createRoute({
+    method: "post",
+    operationId: "rotateApiToken",
+    path: "/api-tokens/{tokenId}/rotate",
+    summary: "Replace an API token secret (old secret stops working immediately)",
+    security: [{ bearerAuth: [] }],
+    request: {
+      params: tokenIdParams,
+      body: { ...json(strictBody({ expiresAt: z.string().nullable().optional() }, "request"), "request"), required: true },
+    },
+    responses: { 200: json(z.object({ token: z.string(), record: apiTokenSchema }), "New plaintext token and record"), ...refusals },
+  }),
+  tokenRevoke: createRoute({
+    method: "delete",
+    operationId: "revokeApiToken",
+    path: "/api-tokens/{tokenId}",
+    summary: "Revoke an API token immediately",
+    security: [{ bearerAuth: [] }],
+    request: { params: tokenIdParams },
+    responses: { 200: json(apiTokenSchema, "The revoked token record"), ...refusals },
+  }),
+  lock: createRoute({
+    method: "get",
+    operationId: "getTemplateLock",
+    path: "/templates/{id}/lock",
+    summary: "Current checkout state of a template",
+    security: [{ bearerAuth: [] }],
+    request: { params: idParams },
+    responses: { 200: json(z.object({ lock: templateLockSchema.nullable() }), "The active lock or null"), ...refusals },
+  }),
+  checkout: createRoute({
+    method: "post",
+    operationId: "checkoutTemplate",
+    path: "/templates/{id}/checkout",
+    summary: "Check a template out for exclusive editing",
+    security: [{ bearerAuth: [] }],
+    request: {
+      params: idParams,
+      body: { ...json(strictBody({ note: z.string().optional() }, "request"), "request"), required: true },
+    },
+    responses: { 200: json(templateLockSchema, "The lock"), ...refusals },
+  }),
+  checkin: createRoute({
+    method: "post",
+    operationId: "checkinTemplate",
+    path: "/templates/{id}/checkin",
+    summary: "Release a template checkout (force releases anyone's lock)",
+    security: [{ bearerAuth: [] }],
+    request: {
+      params: idParams,
+      body: { ...json(strictBody({ force: z.boolean().optional() }, "request"), "request"), required: true },
+    },
+    responses: { 200: json(z.object({ released: z.boolean() }), "Whether a lock was released"), ...refusals },
+  }),
+  reviews: createRoute({
+    method: "get",
+    operationId: "listTemplateReviews",
+    path: "/templates/{id}/reviews",
+    summary: "Immutable review event history for a template",
+    security: [{ bearerAuth: [] }],
+    request: { params: idParams },
+    responses: { 200: json(z.object({ reviews: z.array(templateReviewSchema) }), "Newest first"), ...refusals },
+  }),
+  environments: createRoute({
+    method: "get",
+    operationId: "listTemplateEnvironments",
+    path: "/templates/{id}/environments",
+    summary: "Dev/QA/prod promotion state of a template",
+    security: [{ bearerAuth: [] }],
+    request: { params: idParams },
+    responses: { 200: json(z.object({ environments: z.array(templateEnvironmentSchema) }), "Promoted environments"), ...refusals },
+  }),
+  promote: createRoute({
+    method: "post",
+    operationId: "promoteTemplate",
+    path: "/templates/{id}/promote",
+    summary: "Promote a version to dev, qa or prod (QA before prod; prod needs approval)",
+    security: [{ bearerAuth: [] }],
+    request: {
+      params: idParams,
+      body: {
+        ...json(strictBody({ environment: z.enum(["dev", "qa", "prod"]), version: z.number().int().positive().optional() }, "request"), "request"),
+        required: true,
+      },
+    },
+    responses: { 200: json(templateEnvironmentSchema, "The environment record"), ...refusals },
+  }),
+};
+
 /** The app without a listener, so tests drive it through `app.request()`. */
-export function createApp({ token, readonlyToken, version, printers, db, corsOrigins = [...DEFAULT_CORS_ORIGINS] }: AppOptions) {
+export function createApp({ token, readonlyToken, roleTokens, version, printers, db, corsOrigins = [...DEFAULT_CORS_ORIGINS] }: AppOptions) {
   if (token === "") throw new Error("the bearer token must not be empty");
   if (readonlyToken === "") throw new Error("the read-only token must not be empty when set");
   if (readonlyToken && readonlyToken === token) throw new Error("the read-only token must differ from the admin token");
+  for (const [role, value] of Object.entries(roleTokens ?? {})) {
+    if (!isServerRole(role)) throw new Error(`unknown role token role: ${role}`);
+    if (value === "") throw new Error(`the role token for ${role} must not be empty`);
+    if (value === token || (readonlyToken && value === readonlyToken)) throw new Error(`the role token for ${role} must differ from existing tokens`);
+  }
   const audit = (role: ServerRole, action: string, targetType: string, targetId?: string | null, detail?: string | null, actor?: string | null) =>
     recordAudit(db, { role, actor, action, targetType, targetId, detail });
   const app = new OpenAPIHono<ServerEnv>({
@@ -778,6 +1071,8 @@ export function createApp({ token, readonlyToken, version, printers, db, corsOri
   // Hono and the validator answer in plain text, so every refusal is mapped to the ToolError shape.
   app.onError((err, c) => {
     if (err instanceof TemplateError) return c.json(toolError(err.message), err.code === "not_found" ? 404 : 409);
+    if (err instanceof GovernanceError) return c.json(toolError(err.message), err.code === "not_found" ? 404 : err.code === "invalid" ? 400 : 409);
+    if (err instanceof ApiTokenError) return c.json(toolError(err.message), err.code === "not_found" ? 404 : err.code === "invalid" ? 400 : 409);
     if (err instanceof HTTPException) return c.json(toolError(err.message || "request refused"), err.status);
     process.stderr.write(`${err.stack ?? err.message}\n`);
     return c.json(toolError("internal error"), 500);
@@ -789,7 +1084,7 @@ export function createApp({ token, readonlyToken, version, printers, db, corsOri
   app.openapi(routes.health, (c) => c.json({ ok: true as const, version }, 200));
 
   // Registered after the two public routes, so they alone answer without a token.
-  app.use("*", requireToken(token, readonlyToken));
+  app.use("*", requireToken(token, readonlyToken, { db, ...(roleTokens ? { roleTokens } : {}) }));
   app.post("*", bodyLimit({ maxSize: MAX_BODY_BYTES, onError: (c) => c.json(toolError("body exceeds 16 MiB"), 413) }));
 
   app.openapi(routes.draft, (c) => {
@@ -837,96 +1132,385 @@ export function createApp({ token, readonlyToken, version, printers, db, corsOri
     );
   });
 
+  const tokenActor = (c: Context<ServerEnv>) => c.get("actor");
+  const aclSubject = (c: Context<ServerEnv>) => ({
+    role: c.get("role"),
+    actor: c.req.header("x-lwlabel-actor") ?? c.get("actor"),
+  });
+  const denyAcl = (permission: string): never => {
+    throw new HTTPException(403, { message: `access denied by template ACL (${permission})` });
+  };
+  const requireAcl = (c: Context<ServerEnv>, templateId: string, folder: string | null | undefined, permission: "read" | "write" | "review") => {
+    if (!aclAllows(db, aclSubject(c), { templateId, ...(folder !== undefined && folder !== null ? { folder } : {}) }, permission)) {
+      denyAcl(permission);
+    }
+  };
+  const requireAnyPermission = (c: Context<ServerEnv>, permissions: Permission[]) => {
+    if (!permissions.some((permission) => authCan(c, permission))) {
+      throw new HTTPException(403, { message: `one of these permissions is required: ${permissions.join(", ")}` });
+    }
+  };
+  const requireTemplateReadable = (c: Context<ServerEnv>, id: string) => {
+    const found = getTemplateWithCurrent(db, id);
+    requireAcl(c, found.template.id, found.template.folder, "read");
+    return found;
+  };
+  const emitGovernanceNotification = (
+    c: Context<ServerEnv>,
+    event: string,
+    templateId: string,
+    version: number | null,
+    detail: string,
+  ) => {
+    addGovernanceNotification(db, {
+      actor: tokenActor(c),
+      role: c.get("role"),
+      event,
+      templateId,
+      version,
+      detail,
+    });
+  };
+
   app.openapi(templateRoutes.list, (c) => {
+    requirePermission(c, "template:read");
     const { folder, q, status } = c.req.valid("query");
-    return c.json({ templates: listTemplates(db, { folder, q, status }) }, 200);
+    const subject = aclSubject(c);
+    const visible = listTemplates(db, { folder, q, status }).filter((template) =>
+      aclAllows(db, subject, { templateId: template.id, folder: template.folder }, "read"),
+    );
+    return c.json({ templates: visible }, 200);
   });
   app.openapi(templateRoutes.create, (c) => {
+    requirePermission(c, "template:write");
     const input = canonicalTemplateInput(c.req.valid("json"));
     if (!input) return c.json(toolError("designFile must be a valid LWLabel label design"), 400);
+    if (!aclAllows(db, aclSubject(c), { folder: input.folder ?? "/" }, "write")) denyAcl("write");
     const made = createTemplate(db, input);
-    audit(c.get("role"), "template.create", "template", made.id, made.name);
+    audit(c.get("role"), "template.create", "template", made.id, made.name, tokenActor(c));
+    emitGovernanceNotification(c, "governance.template.created", made.id, made.currentVersion, `${made.name} · notification`);
     return c.json(made, 200);
   });
-  app.openapi(templateRoutes.detail, (c) => c.json(getTemplateWithCurrent(db, c.req.valid("param").id), 200));
+  app.openapi(templateRoutes.detail, (c) => c.json(requireTemplateReadable(c, c.req.valid("param").id), 200));
   app.openapi(templateRoutes.patch, (c) => {
+    requirePermission(c, "template:write");
     const { id } = c.req.valid("param");
     const patch = c.req.valid("json");
+    const before = getTemplateWithCurrent(db, id).template;
+    ensureNotLockedByOther(db, id, tokenActor(c));
+    requireAcl(c, id, before.folder, "write");
+    if (patch.folder !== undefined && patch.folder !== before.folder) {
+      if (!aclAllows(db, aclSubject(c), { folder: patch.folder }, "write")) denyAcl("write");
+    }
     const made = updateTemplate(db, id, patch);
-    audit(c.get("role"), "template.update", "template", id, JSON.stringify(patch));
+    audit(c.get("role"), "template.update", "template", id, JSON.stringify(patch), tokenActor(c));
     return c.json(made, 200);
   });
   app.openapi(templateRoutes.remove, (c) => {
-    const made = archiveTemplate(db, c.req.valid("param").id);
-    audit(c.get("role"), "template.archive", "template", made.id, made.name);
+    requirePermission(c, "template:write");
+    const { id } = c.req.valid("param");
+    const before = getTemplateWithCurrent(db, id).template;
+    requireAcl(c, id, before.folder, "write");
+    const made = archiveTemplate(db, id);
+    audit(c.get("role"), "template.archive", "template", made.id, made.name, tokenActor(c));
     return c.json(made, 200);
   });
-  app.openapi(templateRoutes.versions, (c) => c.json({ versions: listVersions(db, c.req.valid("param").id) }, 200));
+  app.openapi(templateRoutes.versions, (c) => {
+    requirePermission(c, "template:read");
+    const { id } = c.req.valid("param");
+    requireTemplateReadable(c, id);
+    return c.json({ versions: listVersions(db, id) }, 200);
+  });
   app.openapi(templateRoutes.addVersion, (c) => {
+    requirePermission(c, "template:write");
     const { id } = c.req.valid("param");
     const input = canonicalTemplateInput(c.req.valid("json"));
     if (!input) return c.json(toolError("designFile must be a valid LWLabel label design"), 400);
+    const before = requireTemplateReadable(c, id).template;
+    ensureNotLockedByOther(db, id, tokenActor(c));
+    requireAcl(c, id, before.folder, "write");
     const made = addVersion(db, id, input);
-    audit(c.get("role"), "template.version", "template", id, `v${made.version}${input.note ? `: ${input.note}` : ""}`, input.author ?? null);
+    audit(c.get("role"), "template.version", "template", id, `v${made.version}${input.note ? `: ${input.note}` : ""}`, input.author ?? tokenActor(c));
+    emitGovernanceNotification(c, "governance.template.version", id, made.version, `${input.author ?? tokenActor(c)} saved v${made.version}`);
     return c.json(made, 200);
   });
   app.openapi(templateRoutes.versionDetail, (c) => {
+    requirePermission(c, "template:read");
     const { id, version } = c.req.valid("param");
+    requireTemplateReadable(c, id);
     return c.json(getVersion(db, id, versionOf(version)), 200);
   });
   app.openapi(templateRoutes.rollback, (c) => {
+    requirePermission(c, "template:rollback");
     const { id, version } = c.req.valid("param");
+    const before = requireTemplateReadable(c, id).template;
+    ensureNotLockedByOther(db, id, tokenActor(c));
+    requireAcl(c, id, before.folder, "write");
     const made = rollback(db, id, versionOf(version));
-    audit(c.get("role"), "template.rollback", "template", id, `to v${versionOf(version)} as v${made.version}`);
+    audit(c.get("role"), "template.rollback", "template", id, `to v${versionOf(version)} as v${made.version}`, tokenActor(c));
+    emitGovernanceNotification(c, "governance.template.rollback", id, made.version, `rolled back to v${versionOf(version)} as v${made.version}`);
     return c.json(made, 200);
   });
   app.openapi(templateRoutes.publish, (c) => {
-    const made = publishTemplate(db, c.req.valid("param").id);
-    audit(c.get("role"), "template.publish", "template", made.id, made.name);
+    requirePermission(c, "template:publish");
+    const { id } = c.req.valid("param");
+    const found = requireTemplateReadable(c, id);
+    const before = found.template;
+    requireAcl(c, id, before.folder, "review");
+    const role = c.get("role");
+    if (role !== "admin") {
+      if (before.status !== "approved") {
+        return c.json(toolError("non-admin publish requires an approved template with a second-person approval"), 409);
+      }
+      const approval = listTemplateReviews(db, id).find(
+        (event) => event.version === before.currentVersion && event.action === "approve" && event.actor !== tokenActor(c),
+      );
+      if (!approval) {
+        return c.json(toolError("two-person review required: another reviewer must approve before publishing"), 409);
+      }
+    }
+    const made = publishTemplate(db, id);
+    audit(role, "template.publish", "template", made.id, made.name, tokenActor(c));
+    emitGovernanceNotification(c, "governance.template.published", made.id, made.currentVersion, `published by ${tokenActor(c)}`);
     return c.json(made, 200);
   });
   app.openapi(templateRoutes.variants, (c) => {
+    requirePermission(c, "template:read");
     const { id } = c.req.valid("param");
-    const variants = listVariants(db, id);
-    const template = getTemplateWithCurrent(db, id).template;
-    return c.json({ group: template.variantGroup ?? template.id, variants }, 200);
+    const found = requireTemplateReadable(c, id);
+    const variants = listVariants(db, id).filter((variant) =>
+      aclAllows(db, aclSubject(c), { templateId: variant.id, folder: variant.folder }, "read"),
+    );
+    return c.json({ group: found.template.variantGroup ?? found.template.id, variants }, 200);
   });
   app.openapi(templateRoutes.diff, (c) => {
+    requirePermission(c, "template:read");
     const { id } = c.req.valid("param");
     const { from, to } = c.req.valid("query");
+    requireTemplateReadable(c, id);
     return c.json({ diff: diffVersions(db, id, versionOf(from), versionOf(to)) }, 200);
   });
   app.openapi(templateRoutes.review, (c) => {
     const { id } = c.req.valid("param");
     const { action, actor, note } = c.req.valid("json");
+    const before = requireTemplateReadable(c, id).template;
+    if (action === "submit") {
+      requirePermission(c, "template:write");
+      requireAcl(c, id, before.folder, "write");
+    } else {
+      requirePermission(c, "template:review");
+      requireAcl(c, id, before.folder, "review");
+    }
+    const reviewer = tokenActor(c);
+    if (action === "approve" && c.get("role") !== "admin") {
+      const priorSubmit = listTemplateReviews(db, id).find(
+        (event) => event.version === before.currentVersion && event.action === "submit",
+      );
+      const submitter = priorSubmit?.actor ?? null;
+      if (submitter && submitter === reviewer) {
+        return c.json(toolError("two-person review required: the submitter cannot approve their own template"), 409);
+      }
+    }
     const made = reviewTemplate(db, id, action);
     const trimmed = note?.trim();
-    if (trimmed) addComment(db, id, { body: trimmed, author: actor, version: made.currentVersion });
-    audit(c.get("role"), `template.${action}`, "template", id, trimmed || made.name, actor ?? null);
+    if (trimmed) addComment(db, id, { body: trimmed, author: actor ?? reviewer, version: made.currentVersion });
+    recordTemplateReview(db, {
+      templateId: id,
+      version: made.currentVersion,
+      action,
+      actor: reviewer,
+      role: c.get("role"),
+      note: trimmed ?? null,
+    });
+    audit(c.get("role"), `template.${action}`, "template", id, trimmed || made.name, reviewer);
+    emitGovernanceNotification(
+      c,
+      `governance.template.review.${action}`,
+      id,
+      made.currentVersion,
+      `${reviewer} ${action} → ${made.status}`,
+    );
     return c.json(made, 200);
   });
   app.openapi(templateRoutes.comments, (c) => {
+    requirePermission(c, "template:read");
     const { id } = c.req.valid("param");
+    requireTemplateReadable(c, id);
     return c.json({ comments: listComments(db, id) }, 200);
   });
   app.openapi(templateRoutes.addComment, (c) => {
+    requireAnyPermission(c, ["template:write", "template:review"]);
     const { id } = c.req.valid("param");
+    const before = requireTemplateReadable(c, id).template;
+    requireAcl(c, id, before.folder, "write");
     const input = c.req.valid("json");
     const made = addComment(db, id, input);
     audit(c.get("role"), "template.comment", "template", id, `v${made.version ?? "?"}: ${made.body.slice(0, 120)}`, made.author);
     return c.json(made, 200);
   });
   app.openapi(templateRoutes.resolveComment, (c) => {
+    requireAnyPermission(c, ["template:write", "template:review"]);
     const { id, commentId } = c.req.valid("param");
+    const before = requireTemplateReadable(c, id).template;
+    requireAcl(c, id, before.folder, "write");
     const { resolved } = c.req.valid("json");
     const made = setCommentResolved(db, id, Number(commentId), resolved);
-    audit(c.get("role"), "template.comment.resolve", "template", id, `${resolved ? "resolved" : "reopened"} #${made.id}`);
+    audit(c.get("role"), "template.comment.resolve", "template", id, `${resolved ? "resolved" : "reopened"} #${made.id}`, tokenActor(c));
     return c.json(made, 200);
   });
 
+  // ---- governance: roles, ACL, API tokens, checkouts, review history, env promotion ----
+  app.openapi(governanceRoutes.notifications, (c) => {
+    requirePermission(c, "template:read");
+    const { templateId, limit } = c.req.valid("query");
+    return c.json(
+      {
+        notifications: listGovernanceNotifications(db, {
+          ...(templateId ? { templateId } : {}),
+          ...(limit ? { limit: Number.parseInt(limit, 10) } : {}),
+        }),
+      },
+      200,
+    );
+  });
+  app.openapi(governanceRoutes.roles, (c) => {
+    requireAnyPermission(c, ["governance:manage", "audit:read"]);
+    const roles = (Object.keys(ROLE_PERMISSIONS) as ServerRole[]).map((role) => ({ role, permissions: [...ROLE_PERMISSIONS[role]] }));
+    const configured: string[] = ["admin", ...(readonlyToken ? ["viewer"] : []), ...Object.keys(roleTokens ?? {}).filter(isServerRole)];
+    return c.json({ roles, permissions: [...ALL_PERMISSIONS], configuredTokens: [...new Set(configured)] }, 200);
+  });
+  app.openapi(governanceRoutes.aclList, (c) => {
+    requirePermission(c, "acl:manage");
+    return c.json({ rules: listAclRules(db) }, 200);
+  });
+  app.openapi(governanceRoutes.aclAdd, (c) => {
+    requirePermission(c, "acl:manage");
+    const input = c.req.valid("json");
+    const rule = addAclRule(db, input);
+    audit(c.get("role"), "governance.acl.add", "acl_rule", String(rule.id), `${rule.resourceType}:${rule.resourceId} ${rule.principal} ${rule.permission}`, tokenActor(c));
+    return c.json(rule, 200);
+  });
+  app.openapi(governanceRoutes.aclRemove, (c) => {
+    requirePermission(c, "acl:manage");
+    const id = Number.parseInt(c.req.valid("param").ruleId, 10);
+    const removed = removeAclRule(db, id);
+    audit(c.get("role"), "governance.acl.remove", "acl_rule", String(id), removed ? "removed" : "not found", tokenActor(c));
+    return c.json({ removed }, 200);
+  });
+  app.openapi(governanceRoutes.tokensList, (c) => {
+    requirePermission(c, "token:manage");
+    return c.json({ tokens: listApiTokens(db) }, 200);
+  });
+  app.openapi(governanceRoutes.tokensCreate, (c) => {
+    requirePermission(c, "token:manage");
+    const { name, role, scopes, expiresAt } = c.req.valid("json");
+    if (role === "admin" && c.get("role") !== "admin") {
+      throw new HTTPException(403, { message: "only the admin credential can mint another admin token" });
+    }
+    const made = createApiToken(db, {
+      name,
+      role,
+      ...(scopes === undefined ? {} : { scopes }),
+      ...(expiresAt === undefined ? {} : { expiresAt }),
+      createdBy: tokenActor(c),
+    });
+    audit(c.get("role"), "governance.token.create", "api_token", made.record.id, `${made.record.name} · ${made.record.role} · ${made.record.permissions.join(",")}`, tokenActor(c));
+    return c.json({ token: made.token, record: made.record }, 200);
+  });
+  app.openapi(governanceRoutes.tokenRotate, (c) => {
+    requirePermission(c, "token:manage");
+    const { tokenId } = c.req.valid("param");
+    const existing = listApiTokens(db).find((token) => token.id === tokenId);
+    if (!existing) throw new HTTPException(404, { message: `no API token with id ${tokenId}` });
+    if (existing.role === "admin" && c.get("role") !== "admin") {
+      throw new HTTPException(403, { message: "only the admin credential can rotate an admin token" });
+    }
+    const { expiresAt } = c.req.valid("json");
+    const made = rotateApiToken(db, tokenId, expiresAt);
+    audit(c.get("role"), "governance.token.rotate", "api_token", tokenId, `${made.record.name} · rotated`, tokenActor(c));
+    return c.json({ token: made.token, record: made.record }, 200);
+  });
+  app.openapi(governanceRoutes.tokenRevoke, (c) => {
+    requirePermission(c, "token:manage");
+    const { tokenId } = c.req.valid("param");
+    const existing = listApiTokens(db).find((token) => token.id === tokenId);
+    if (!existing) throw new HTTPException(404, { message: `no API token with id ${tokenId}` });
+    if (existing.role === "admin" && c.get("role") !== "admin") {
+      throw new HTTPException(403, { message: "only the admin credential can revoke an admin token" });
+    }
+    const record = revokeApiToken(db, tokenId);
+    audit(c.get("role"), "governance.token.revoke", "api_token", tokenId, record.name, tokenActor(c));
+    return c.json(record, 200);
+  });
+  app.openapi(governanceRoutes.lock, (c) => {
+    requirePermission(c, "template:read");
+    const { id } = c.req.valid("param");
+    const found = requireTemplateReadable(c, id);
+    void found;
+    return c.json({ lock: getTemplateLock(db, id) }, 200);
+  });
+  app.openapi(governanceRoutes.checkout, (c) => {
+    requirePermission(c, "template:write");
+    const { id } = c.req.valid("param");
+    const before = requireTemplateReadable(c, id).template;
+    requireAcl(c, id, before.folder, "write");
+    const { note } = c.req.valid("json");
+    const lock = checkoutTemplate(db, id, tokenActor(c), note ?? null);
+    audit(c.get("role"), "template.checkout", "template", id, `${lock.holder}${lock.note ? `: ${lock.note}` : ""}`, tokenActor(c));
+    return c.json(lock, 200);
+  });
+  app.openapi(governanceRoutes.checkin, (c) => {
+    const { id } = c.req.valid("param");
+    const before = requireTemplateReadable(c, id).template;
+    const { force } = c.req.valid("json");
+    if (force) {
+      requirePermission(c, "governance:manage");
+      requireAcl(c, id, before.folder, "write");
+    } else {
+      requirePermission(c, "template:write");
+      requireAcl(c, id, before.folder, "write");
+    }
+    const released = checkinTemplate(db, id, tokenActor(c), force === true);
+    audit(c.get("role"), "template.checkin", "template", id, `${released ? (force ? "force-released" : "released") : "no lock"}`, tokenActor(c));
+    return c.json({ released }, 200);
+  });
+  app.openapi(governanceRoutes.reviews, (c) => {
+    requirePermission(c, "template:read");
+    const { id } = c.req.valid("param");
+    requireTemplateReadable(c, id);
+    return c.json({ reviews: listTemplateReviews(db, id) }, 200);
+  });
+  app.openapi(governanceRoutes.environments, (c) => {
+    requirePermission(c, "template:read");
+    const { id } = c.req.valid("param");
+    requireTemplateReadable(c, id);
+    return c.json({ environments: listTemplateEnvironments(db, id) }, 200);
+  });
+  app.openapi(governanceRoutes.promote, (c) => {
+    const { id } = c.req.valid("param");
+    const { environment, version } = c.req.valid("json") as { environment: DeployEnvironment; version?: number };
+    const found = requireTemplateReadable(c, id).template;
+    if (environment === "prod") {
+      requirePermission(c, "template:publish");
+      requireAcl(c, id, found.folder, "review");
+    } else {
+      requireAnyPermission(c, ["governance:manage", "template:write", "template:publish"]);
+      requireAcl(c, id, found.folder, "write");
+    }
+    const targetVersion = version ?? found.currentVersion;
+    const promoted = promoteTemplate(db, id, { environment, version: targetVersion, actor: tokenActor(c) });
+    audit(c.get("role"), "governance.template.promote", "template", id, `${promoted.environment} ← v${promoted.version}`, tokenActor(c));
+    emitGovernanceNotification(c, "governance.template.promoted", id, promoted.version, `${promoted.environment.toUpperCase()} ← v${promoted.version}`);
+    return c.json(promoted, 200);
+  });
+
   // The answer leaves out host and port, since a printer is named by id.
-  app.openapi(routes.printers, (c) => c.json({ printers: [...printers.values()].map(({ id, name }) => ({ id, name })) }, 200));
+  app.openapi(routes.printers, (c) => {
+    requirePermission(c, "print:read");
+    return c.json({ printers: [...printers.values()].map(({ id, name }) => ({ id, name })) }, 200);
+  });
   app.openapi(routes.sendToPrinter, async (c) => {
+    requirePermission(c, "print:run");
     const printer = printers.get(c.req.valid("param").id);
     if (!printer) return c.json(toolError("no such printer"), 404);
     const { zpl, templateId, templateVersion, operator, copies } = c.req.valid("json");
@@ -953,6 +1537,7 @@ export function createApp({ token, readonlyToken, version, printers, db, corsOri
   });
 
   app.openapi(printJobRoutes.stats, (c) => {
+    requirePermission(c, "print:read");
     const { from, to, printer, operator } = c.req.valid("query");
     return c.json(
       printJobStats(db, {
@@ -965,6 +1550,7 @@ export function createApp({ token, readonlyToken, version, printers, db, corsOri
     );
   });
   app.openapi(printJobRoutes.list, (c) => {
+    requirePermission(c, "print:read");
     const { from, to, printer, status, operator, limit, offset } = c.req.valid("query");
     return c.json(
       listJobs(db, {
@@ -980,10 +1566,12 @@ export function createApp({ token, readonlyToken, version, printers, db, corsOri
     );
   });
   app.openapi(printJobRoutes.detail, (c) => {
+    requirePermission(c, "print:read");
     const job = getJob(db, c.req.valid("param").id);
     return job ? c.json(job, 200) : c.json(toolError("no such print job"), 404);
   });
   app.openapi(printJobRoutes.reprint, async (c) => {
+    requirePermission(c, "print:run");
     const original = getJob(db, c.req.valid("param").id);
     if (!original) return c.json(toolError("no such print job"), 404);
     // Imported desktop rows carry "N bytes" or "file:<path>" instead of the bytes.
@@ -1009,12 +1597,16 @@ export function createApp({ token, readonlyToken, version, printers, db, corsOri
     return c.json(closed ?? made, 200);
   });
   app.openapi(printJobRoutes.importLocal, (c) => {
+    requirePermission(c, "print:run");
     const made = importLocalJobs(db, c.req.valid("json").rows as LocalJobRow[]);
     audit(c.get("role"), "print.import", "print_job", null, `imported ${made.imported}, skipped ${made.skipped}`);
     return c.json(made, 200);
   });
   app.openapi(auditRoutes.list, (c) => {
-    if (c.get("role") !== "admin") return c.json(toolError("only the admin token can read the audit log"), 403);
+    if (c.get("role") === "viewer") {
+      throw new HTTPException(403, { message: "only the admin token can read the audit log" });
+    }
+    requirePermission(c, "audit:read");
     const { limit, action, targetType, targetId } = c.req.valid("query");
     return c.json(
       listAudit(db, {
@@ -1027,6 +1619,7 @@ export function createApp({ token, readonlyToken, version, printers, db, corsOri
     );
   });
   app.openapi(routes.queryPrinter, (c) => {
+    requirePermission(c, "print:run");
     const printer = printers.get(c.req.valid("param").id);
     if (!printer) return c.json(toolError("no such printer"), 404);
     const { zpl, deadlineMs } = c.req.valid("json");

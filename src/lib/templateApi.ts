@@ -164,6 +164,70 @@ export const setTemplateCommentResolved = (
 export const archiveTemplate = (id: string): Promise<TemplateResult<TemplateSummary>> =>
   serverRequest<TemplateSummary>(`/templates/${encodeURIComponent(id)}`, { method: "DELETE" });
 
+export interface TemplateLock {
+  templateId: string;
+  holder: string;
+  note: string | null;
+  createdAt: string;
+}
+
+export interface TemplateReviewEvent {
+  id: number;
+  templateId: string;
+  version: number;
+  action: TemplateReviewAction;
+  actor: string;
+  role: string;
+  note: string | null;
+  createdAt: string;
+}
+
+export type DeployEnvironment = "dev" | "qa" | "prod";
+
+export interface TemplateEnvironmentRecord {
+  templateId: string;
+  environment: DeployEnvironment;
+  version: number;
+  promotedBy: string;
+  promotedAt: string;
+}
+
+export const getTemplateLock = async (id: string): Promise<TemplateResult<TemplateLock | null>> => {
+  const result = await serverRequest<{ lock: TemplateLock | null }>(`/templates/${encodeURIComponent(id)}/lock`);
+  return result.kind === "ok" ? { kind: "ok", value: result.value.lock } : result;
+};
+
+export const checkoutTemplate = (id: string, note?: string): Promise<TemplateResult<TemplateLock>> =>
+  serverRequest<TemplateLock>(`/templates/${encodeURIComponent(id)}/checkout`, jsonInit("POST", { ...(note ? { note } : {}) }));
+
+export const checkinTemplate = async (id: string, force = false): Promise<TemplateResult<boolean>> => {
+  const result = await serverRequest<{ released: boolean }>(
+    `/templates/${encodeURIComponent(id)}/checkin`,
+    jsonInit("POST", { ...(force ? { force: true } : {}) }),
+  );
+  return result.kind === "ok" ? { kind: "ok", value: result.value.released } : result;
+};
+
+export const listTemplateReviews = async (id: string): Promise<TemplateResult<TemplateReviewEvent[]>> => {
+  const result = await serverRequest<{ reviews: TemplateReviewEvent[] }>(`/templates/${encodeURIComponent(id)}/reviews`);
+  return result.kind === "ok" ? { kind: "ok", value: result.value.reviews } : result;
+};
+
+export const listTemplateEnvironments = async (id: string): Promise<TemplateResult<TemplateEnvironmentRecord[]>> => {
+  const result = await serverRequest<{ environments: TemplateEnvironmentRecord[] }>(`/templates/${encodeURIComponent(id)}/environments`);
+  return result.kind === "ok" ? { kind: "ok", value: result.value.environments } : result;
+};
+
+export const promoteTemplate = (
+  id: string,
+  environment: DeployEnvironment,
+  version?: number,
+): Promise<TemplateResult<TemplateEnvironmentRecord>> =>
+  serverRequest<TemplateEnvironmentRecord>(
+    `/templates/${encodeURIComponent(id)}/promote`,
+    jsonInit("POST", { environment, ...(version === undefined ? {} : { version }) }),
+  );
+
 /** The line a failure shows; the drawer prints it as-is. */
 export function failureText(failure: TemplateFailure, t: TemplateStrings): string {
   switch (failure.kind) {

@@ -11,6 +11,33 @@ import { parsePrinters } from "./printers.js";
 import { sendToPrinter } from "./printerSocket.js";
 import { shutdown } from "./shutdown.js";
 
+import { isServerRole, type ServerRole } from "./permissions.js";
+
+/** Parse LWLABEL_ROLE_TOKENS as a JSON object such as
+ *  {"designer":"...","reviewer":"...","operator":"...","auditor":"..."}. */
+function parseRoleTokens(raw: string | undefined): Partial<Record<ServerRole, string>> | undefined {
+  const text = raw?.trim();
+  if (!text) return undefined;
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(text);
+  } catch {
+    fail("LWLABEL_ROLE_TOKENS must be a JSON object mapping role names to bearer tokens");
+  }
+  if (typeof parsed !== "object" || parsed === null || Array.isArray(parsed)) {
+    fail("LWLABEL_ROLE_TOKENS must be a JSON object mapping role names to bearer tokens");
+  }
+  const out: Partial<Record<ServerRole, string>> = {};
+  for (const [role, value] of Object.entries(parsed as Record<string, unknown>)) {
+    if (!isServerRole(role) || role === "admin" || role === "viewer") {
+      fail(`LWLABEL_ROLE_TOKENS contains unsupported role "${role}"`);
+    }
+    if (typeof value !== "string" || value.trim() === "") fail(`LWLABEL_ROLE_TOKENS.${role} must be a non-empty string`);
+    out[role] = value.trim();
+  }
+  return Object.keys(out).length > 0 ? out : undefined;
+}
+
 // Docker's default stop timeout is 10 s, so open requests get half of that.
 const SHUTDOWN_GRACE_MS = 5000;
 
@@ -48,6 +75,7 @@ function main(): void {
   // Optional read-only token: GET routes only, for dashboards and shop-floor screens.
   const readonlyToken = envAny("READONLY_TOKEN")?.trim() || undefined;
   if (readonlyToken && readonlyToken === token) fail("LWLABEL_READONLY_TOKEN must differ from LWLABEL_TOKEN");
+  const roleTokens = parseRoleTokens(envAny("ROLE_TOKENS"));
   // An empty variable from a compose file or .env means the default, not port 0.
   const port = Number(envAny("PORT") || "8787");
   if (!Number.isInteger(port) || port < 1 || port > 65535) fail("LWLABEL_PORT must be a port number from 1 to 65535");
@@ -78,6 +106,7 @@ function main(): void {
   const api = createApp({
     token,
     ...(readonlyToken ? { readonlyToken } : {}),
+    ...(roleTokens ? { roleTokens } : {}),
     version: process.env.LWLABEL_VERSION || process.env.ZPLAB_VERSION || "dev",
     printers: listed.printers,
     db,
