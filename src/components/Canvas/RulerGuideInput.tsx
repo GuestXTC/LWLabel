@@ -27,6 +27,7 @@ export function RulerGuideInput({ at, value, unit, label, onEnd }: Props) {
     onEnd(keep && draft !== shown && draft.trim() !== "" && typed !== null ? typed : null);
   };
 
+  const parsedDraft = parseNumericExpression(draft);
   const { x, y } = guideBadgeOrigin(at);
   return (
     <label
@@ -37,6 +38,10 @@ export function RulerGuideInput({ at, value, unit, label, onEnd }: Props) {
       <input
         type="text"
         inputMode="decimal"
+        role="spinbutton"
+        aria-valuenow={parsedDraft ?? value}
+        aria-valuetext={draft}
+        aria-valuemin={0}
         aria-label={`${label} (${unit})`}
         autoFocus
         className="w-14 bg-transparent py-0.5 text-text outline-none"
