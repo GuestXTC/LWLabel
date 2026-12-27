@@ -1,3 +1,4 @@
+import { useMemo, useState } from "react";
 import { useT } from "../../hooks/useT";
 import { labelCls } from "./styles";
 import { fieldGridCols, fieldGridCell } from "../ui/formStyles";
@@ -8,6 +9,7 @@ import { BlockDragModeToggle } from "./BlockDragModeToggle";
 import type { TextProps } from "@lwlabel/core/registry/text";
 import { resolveDeviceFontId } from "@lwlabel/core/lib/customFonts";
 import { useLabelStore } from "../../store/labelStore";
+import { textToolsStrings } from "../../locales/textToolsStrings";
 import {
   blockGlyphCellDots,
   blockLineWidthDots,
@@ -43,6 +45,34 @@ export function BlockTextSettings({ props: p, onChange }: Props) {
   const truncates = contentLines > maxLines;
   const advance = Math.ceil(blockGlyphCellDots(p.fontHeight, p.fontWidth, deviceFontId));
   const tooNarrow = isBlockTooNarrow(p.blockWidth ?? 0, p.fontHeight, p.fontWidth, deviceFontId);
+  const locale = useLabelStore((s) => s.locale);
+  const tools = useMemo(() => textToolsStrings(locale), [locale]);
+  const [fitMsg, setFitMsg] = useState("");
+
+  // Line-height multiple derived from the stored dot gap: ×1.0 = no extra gap.
+  const lineMultiple = Math.round(((advance + (p.blockLineSpacing ?? 0)) / Math.max(1, advance)) * 100) / 100;
+  const setLineMultiple = (mult: number) => {
+    const gap = Math.max(0, Math.round(advance * (mult - 1)));
+    onChange({ blockLineSpacing: gap > 0 ? gap : undefined });
+  };
+
+  // Shrink the glyph height until the soft-wrapped content fits the line cap.
+  const fitToLines = () => {
+    setFitMsg("");
+    if (!p.blockWidth || p.blockWidth <= 0) return;
+    const minH = 6;
+    for (let h = p.fontHeight; h >= minH; h -= 1) {
+      const lines = wrapBlockLines(p.content, p.blockWidth, (line) =>
+        blockLineWidthDots(line, h, p.fontWidth, deviceFontId),
+      ).length;
+      if (lines <= maxLines) {
+        if (h !== p.fontHeight) onChange({ fontHeight: h });
+        return;
+      }
+    }
+    setFitMsg(tools.fitLinesImpossible);
+  };
+
   return (
     <div className="flex flex-col gap-3">
       <BlockDragModeToggle />
@@ -89,6 +119,38 @@ export function BlockTextSettings({ props: p, onChange }: Props) {
           onChangeDots={(blockHangingIndent) => onChange({ blockHangingIndent })}
           className={fieldGridCell}
         />
+      </div>
+      <div className={`grid grid-cols-2 ${fieldGridCols}`}>
+        <NumberInput
+          label={tools.lineHeightMultiple}
+          value={lineMultiple}
+          min={1}
+          max={4}
+          step={0.05}
+          hint={tools.lineHeightMultiple}
+          onChange={(mult) => setLineMultiple(mult)}
+          className={fieldGridCell}
+        />
+        <UnitNumberInput
+          label={tools.paraSpacing}
+          scope="page"
+          valueDots={p.blockParaSpacing}
+          minDots={0}
+          allowUnset
+          onChangeDots={(blockParaSpacing) => onChange({ blockParaSpacing })}
+          className={fieldGridCell}
+        />
+      </div>
+      <div className="flex flex-wrap items-center gap-2">
+        <button
+          type="button"
+          className="rounded border border-border bg-surface-2 px-2 py-1 text-[11px] text-text"
+          title={tools.fitLinesHint}
+          onClick={fitToLines}
+        >
+          {tools.fitLines}
+        </button>
+        {fitMsg && <span className="text-[10px] text-warning">{fitMsg}</span>}
       </div>
       {tooNarrow && (
         <p className="font-mono text-[10px] text-warning">

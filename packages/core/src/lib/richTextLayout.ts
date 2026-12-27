@@ -6,6 +6,9 @@ export interface RichRun {
   id: string;
   text: string;
   bold?: boolean;
+  /** Slanted (italic / oblique) face — canvas & raster only; ZPL has no
+   *  italic command, so the print stream uses the upright printer font. */
+  italic?: boolean;
   /** Override the base font height for this run only. */
   fontHeight?: number;
   /** Override the base font id for this run only (^A{id} / ^CW alias). */
@@ -16,13 +19,22 @@ export interface RichRun {
   underline?: boolean;
   /** Superscript / subscript: smaller glyphs shifted up or down on the line. */
   script?: "super" | "sub";
+  /** Explicit baseline shift in dots (positive = down, negative = up).
+   *  Overrides the shift the `script` mode would derive, so a chemical
+   *  formula or footnote can be tuned to the dot. */
+  baselineOffset?: number;
 }
+
+/** Horizontal alignment. J = justified (all lines but the last stretch their
+ *  spaces to the wrap width); D = distributed (every line stretches, including
+ *  the last). */
+export type RichAlign = "L" | "C" | "R" | "J" | "D";
 
 export interface RichBase {
   fontHeight: number;
   fontWidth: number;
   rotation: ZplRotation;
-  align?: "L" | "C" | "R";
+  align?: RichAlign;
   /** Extra dots stacked between lines. */
   lineSpacing?: number;
   /** Wrap frame in dots; 0 = no wrapping, hard breaks only. */
@@ -33,12 +45,14 @@ export interface RichBase {
 interface ResolvedStyle {
   runId: string;
   bold: boolean;
+  italic: boolean;
   fontHeight: number;
   fontWidth: number;
   fontId?: string;
   color?: string;
   underline: boolean;
   script?: "super" | "sub";
+  baselineOffset?: number;
 }
 
 /** Script runs render at this fraction of their requested size. */
@@ -56,12 +70,14 @@ export interface RichSegment {
   text: string;
   /** X offset relative to the object anchor, after alignment. */
   x: number;
-  /** Vertical shift of this segment inside its line (super/subscript). */
+  /** Vertical shift of this segment inside its line (super/subscript or an
+   *  explicit baselineOffset). */
   yOffset: number;
   fontHeight: number;
   fontWidth: number;
   fontId?: string;
   bold: boolean;
+  italic?: boolean;
   color?: string;
   underline?: boolean;
   script?: "super" | "sub";
@@ -84,13 +100,17 @@ export interface RichLayout {
 interface Atom {
   ch: string;
   style: ResolvedStyle;
+  /** Hard line-break marker (ch === "\n"); wrapIntoLines terminates the line
+   *  here. Kept as an atom (not a side index set) so consecutive breaks and
+   *  trailing breaks each get their own empty row and the first glyph after a
+   *  break is never skipped. */
+  br?: boolean;
 }
 
 /** Resolve each run's inherited style and expand it into per-character atoms,
- *  cutting hard line breaks into the returned break flags. */
-function expandRuns(runs: readonly RichRun[], base: RichBase): { atoms: Atom[]; hardBreaks: Set<number> } {
+ *  turning hard line breaks into break-marker atoms. */
+function expandRuns(runs: readonly RichRun[], base: RichBase): Atom[] {
   const atoms: Atom[] = [];
-  const hardBreaks = new Set<number>();
   for (const run of runs) {
     const requestedHeight = run.fontHeight && run.fontHeight > 0 ? run.fontHeight : base.fontHeight;
     const fontHeight = run.script
@@ -99,6 +119,7 @@ function expandRuns(runs: readonly RichRun[], base: RichBase): { atoms: Atom[]; 
     const style: ResolvedStyle = {
       runId: run.id,
       bold: run.bold ?? false,
+      italic: run.italic === true,
       fontHeight,
       // A proportional run (base width 0) stays proportional; a condensed base
       // width is carried through and scaled by the size ratio.
@@ -110,22 +131,25 @@ function expandRuns(runs: readonly RichRun[], base: RichBase): { atoms: Atom[]; 
       color: run.color,
       underline: run.underline === true,
       script: run.script,
+      baselineOffset:
+        typeof run.baselineOffset === "number" && Number.isFinite(run.baselineOffset)
+          ? run.baselineOffset
+          : undefined,
     };
     for (const ch of run.text) {
       if (ch === "\n") {
-        hardBreaks.add(atoms.length);
+        atoms.push({ ch, style, br: true });
         continue;
       }
       atoms.push({ ch, style });
     }
   }
-  return { atoms, hardBreaks };
+  return atoms;
 }
 
 /** Greedily wrap atoms into lines at hard breaks and the block width. */
 function wrapIntoLines(
   atoms: readonly Atom[],
-  hardBreaks: ReadonlySet<number>,
   blockWidth: number,
   measure: RichMeasure,
 ): Atom[][] {
@@ -144,10 +168,8 @@ function wrapIntoLines(
     }
     return total;
   };
-  for (let idx = 0; idx < atoms.length; idx += 1) {
-    const atom = atoms[idx];
-    if (!atom) continue;
-    if (hardBreaks.has(idx)) {
+  for (const atom of atoms) {
+    if (atom.br) {
       lines.push(current);
       current = [];
       continue;
@@ -164,9 +186,68 @@ function wrapIntoLines(
     current.push(atom);
   }
   lines.push(current);
-  // A trailing hard break leaves an empty final line; keep it so the break is
-  // visible (the line still occupies a row).
-  return lines.filter((line, i) => line.length > 0 || (i === lines.length - 1 && hardBreaks.has(atoms.length)));
+  // Empty input lays out zero lines; otherwise every pushed line stays,
+  // including the empty rows produced by leading / consecutive / trailing
+  // hard breaks (they occupy a row so the break is visible).
+  return atoms.length === 0 ? [] : lines;
+}
+
+function segmentFromAtoms(
+  runId: string,
+  text: string,
+  style: ResolvedStyle,
+): RichSegment {
+  return {
+    runId,
+    text,
+    x: 0,
+    yOffset: 0,
+    fontHeight: style.fontHeight,
+    fontWidth: style.fontWidth,
+    fontId: style.fontId,
+    bold: style.bold,
+    italic: style.italic || undefined,
+    color: style.color,
+    underline: style.underline || undefined,
+    script: style.script,
+  };
+}
+
+/** Merge adjacent atoms of one style into segments. */
+function mergeSegments(lineAtoms: readonly Atom[]): RichSegment[] {
+  const segments: RichSegment[] = [];
+  let i = 0;
+  while (i < lineAtoms.length) {
+    let j = i;
+    while (j + 1 < lineAtoms.length && lineAtoms[j + 1]?.style === lineAtoms[i]?.style) j += 1;
+    const styleAtom = lineAtoms[i];
+    if (!styleAtom) break;
+    const text = lineAtoms.slice(i, j + 1).map((a) => a.ch).join("");
+    segments.push(segmentFromAtoms(styleAtom.style.runId, text, styleAtom.style));
+    i = j + 1;
+  }
+  return segments;
+}
+
+/** Split segments at space boundaries so justification can widen the gaps. */
+function splitAtSpaces(segments: readonly RichSegment[], styleOf: (seg: RichSegment) => ResolvedStyle): RichSegment[] {
+  const out: RichSegment[] = [];
+  for (const seg of segments) {
+    const style = styleOf(seg);
+    const parts = seg.text.match(/\s+|\S+/g) ?? [];
+    for (const part of parts) out.push(segmentFromAtoms(seg.runId, part, style));
+  }
+  return out;
+}
+
+/** Split every segment into single-character segments (distributed alignment
+ *  for scripts without spaces, e.g. CJK). */
+function splitPerChar(segments: readonly RichSegment[], styleOf: (seg: RichSegment) => ResolvedStyle): RichSegment[] {
+  const out: RichSegment[] = [];
+  for (const seg of segments) {
+    for (const ch of seg.text) out.push(segmentFromAtoms(seg.runId, ch, styleOf(seg)));
+  }
+  return out;
 }
 
 /** Lay out rich runs into positioned lines and segments. Pure: the same input
@@ -176,58 +257,91 @@ export function layoutRichText(
   base: RichBase,
   measure: RichMeasure,
 ): RichLayout {
-  const { atoms, hardBreaks } = expandRuns(runs, base);
+  const atoms = expandRuns(runs, base);
   const blockWidth = base.blockWidth ?? 0;
-  const atomLines = wrapIntoLines(atoms, hardBreaks, blockWidth, measure);
+  const atomLines = wrapIntoLines(atoms, blockWidth, measure);
+  const align: RichAlign = base.align ?? "L";
+
+  // Resolved style is atom-level; segments produced from atoms share it, so a
+  // rebuild by segment fields is enough when justification splits them again.
+  const styleFromSegment = (seg: RichSegment): ResolvedStyle => ({
+    runId: seg.runId,
+    bold: seg.bold,
+    italic: seg.italic === true,
+    fontHeight: seg.fontHeight,
+    fontWidth: seg.fontWidth,
+    fontId: seg.fontId,
+    color: seg.color,
+    underline: seg.underline === true,
+    script: seg.script,
+  });
 
   let y = 0;
   let layoutWidth = 0;
-  const lines: RichLine[] = atomLines.map((lineAtoms) => {
-    // Merge adjacent atoms that share the same resolved style into segments.
-    const segments: RichSegment[] = [];
-    let i = 0;
-    while (i < lineAtoms.length) {
-      let j = i;
-      while (j + 1 < lineAtoms.length && lineAtoms[j + 1]?.style === lineAtoms[i]?.style) j += 1;
-      const styleAtom = lineAtoms[i];
-      if (!styleAtom) break;
-      const style = styleAtom.style;
-      const text = lineAtoms.slice(i, j + 1).map((a) => a.ch).join("");
-      segments.push({
-        runId: style.runId,
-        text,
-        x: 0,
-        yOffset: 0,
-        fontHeight: style.fontHeight,
-        fontWidth: style.fontWidth,
-        fontId: style.fontId,
-        bold: style.bold,
-        color: style.color,
-        underline: style.underline || undefined,
-        script: style.script,
-      });
-      i = j + 1;
-    }
+  const total = atomLines.length;
+  const lines: RichLine[] = atomLines.map((lineAtoms, lineIndex) => {
+    let segments = mergeSegments(lineAtoms);
     const height = lineAtoms.reduce((m, a) => Math.max(m, a.style.fontHeight), 0);
-    // Subscript drops below the baseline, superscript rises above it. Both stay
-    // inside the line's row pitch so adjacent lines keep their spacing.
+    // Subscript drops below the baseline, superscript rises above it. An
+    // explicit run baselineOffset (dots) wins over the derived shift.
+    const offsetByRun = new Map<string, number>();
+    for (const a of lineAtoms) {
+      if (a.style.baselineOffset !== undefined && !offsetByRun.has(a.style.runId)) {
+        offsetByRun.set(a.style.runId, a.style.baselineOffset);
+      }
+    }
     for (const seg of segments) {
+      const explicit = offsetByRun.get(seg.runId);
       seg.yOffset =
-        seg.script === "super"
-          ? -Math.round(height * 0.2)
-          : seg.script === "sub"
-            ? Math.round(height * 0.32)
-            : 0;
+        explicit !== undefined
+          ? explicit
+          : seg.script === "super"
+            ? -Math.round(height * 0.2)
+            : seg.script === "sub"
+              ? Math.round(height * 0.32)
+              : 0;
     }
-    // Segment x positions from the running measured advance.
-    let cursor = 0;
-    for (const seg of segments) {
-      seg.x = cursor;
-      cursor += measure(seg.text, seg);
+    const naturalWidth = segments.reduce((sum, seg) => sum + measure(seg.text, seg), 0);
+    const isLast = lineIndex === total - 1;
+    const wantsStretch =
+      blockWidth > 0 &&
+      naturalWidth > 0 &&
+      (align === "D" || (align === "J" && !isLast));
+    const extra = wantsStretch ? blockWidth - naturalWidth : 0;
+
+    let width = naturalWidth;
+    if (wantsStretch && extra > 0) {
+      const hasSpaces = segments.some((seg) => /\s/.test(seg.text));
+      if (hasSpaces) {
+        segments = splitAtSpaces(segments, styleFromSegment);
+        const spaceCount = segments.reduce((n, seg) => n + (seg.text.match(/ /g)?.length ?? 0), 0);
+        const perSpace = spaceCount > 0 ? extra / spaceCount : 0;
+        let cursor = 0;
+        for (const seg of segments) {
+          seg.x = cursor;
+          cursor += measure(seg.text, seg) + perSpace * (seg.text.match(/ /g)?.length ?? 0);
+        }
+        width = cursor;
+      } else if (align === "D" && lineAtoms.length > 1) {
+        segments = splitPerChar(segments, styleFromSegment);
+        const perChar = extra / Math.max(1, segments.length - 1);
+        let cursor = 0;
+        segments.forEach((seg, i) => {
+          seg.x = cursor;
+          cursor += measure(seg.text, seg) + (i < segments.length - 1 ? perChar : 0);
+        });
+        width = cursor;
+      }
     }
-    const width = cursor;
-    // Alignment offset inside the wrap frame.
-    const align = base.align ?? "L";
+    if (!wantsStretch || extra <= 0) {
+      let cursor = 0;
+      for (const seg of segments) {
+        seg.x = cursor;
+        cursor += measure(seg.text, seg);
+      }
+      width = cursor;
+    }
+    // Alignment offset inside the wrap frame (justify modes already fill it).
     const indent = blockWidth > 0
       ? align === "C"
         ? Math.max(0, Math.round((blockWidth - width) / 2))

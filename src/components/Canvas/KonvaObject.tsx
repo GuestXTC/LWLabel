@@ -39,6 +39,7 @@ import { DEFAULT_GS_SYMBOL_META, GS_SYMBOLS, symbolCodeOf } from "@lwlabel/core/
 import { GS_SYMBOL_PATHS, GS_VECTOR_CODES, type GsVectorCode } from "../../registry/gsSymbolPaths";
 import { isPrintedBlank, blockBoundsDots, blockJustifyWordPositions, blockLineStartDots, blockLineStepDots, EMPTY_TEXT_PLACEHOLDER_GLYPHS, isBlankText, tbBoundsDots, tbLineStepDots, wrapBlockLines, zebraAlignOffsetDots, zebraHangingIndentOffsetDots, zebraJustifyGapDots, zebraLineWidthDots, type ZplRotation } from "@lwlabel/core/lib/zebraTextLayout";
 import { resolveTextMode } from "@lwlabel/core/registry/text";
+import { textFrameRectDots, textVAlignShiftDots } from "@lwlabel/core/lib/textBoxLayout";
 import { effectiveFontHeightDots } from "@lwlabel/core/lib/labelGeometry/deviceFonts";
 import { isAxisSwapped, objectRotation } from "@lwlabel/core/registry/rotation";
 import { ctrlParityFor, type LeafObject } from "@lwlabel/core/registry";
@@ -318,17 +319,30 @@ function TextFieldContent({
   // overprints onto the last line (matches Labelary), so pin overflow rows to
   // the last index rather than dropping them.
   const cap = blockLines ?? 1;
-  const lines = wrapBlockLines(
+  const rawLines = wrapBlockLines(
     content,
     dotsToPx(blockWidth, scale, dpmm),
     measureLinePx,
-  ).map((line, i) => ({ line, row: Math.min(i, cap - 1) }));
+  );
+  // Paragraph spacing: a blank row pushes the next row down by blockParaSpacing
+  // dots (same arithmetic as core fbRows / paragraph-per-field ZPL emit).
+  const paraSpacing = Math.max(0, obj.props.blockParaSpacing ?? 0);
+  const rowOffsetsDots: number[] = [];
+  let accDots = 0;
+  for (let i = 0; i < rawLines.length; i++) {
+    if (i > 0) accDots += lineStepDots + ((rawLines[i - 1] ?? "").trim() === "" ? paraSpacing : 0);
+    rowOffsetsDots.push(accDots);
+  }
+  const lines = rawLines.map((line, i) => {
+    const row = Math.min(i, cap - 1);
+    return { line, row, offsetDots: rowOffsetsDots[row] ?? 0 };
+  });
   // Labelary centers / justifies as if a trailing space is present; feed the
   // rendered space width so both match the preview on scaled / device fonts.
   const spaceWidthDots = pxToDots(measureLinePx(" "), scale, dpmm);
   return (
     <>
-      {lines.flatMap(({ line, row }, i) => {
+      {lines.flatMap(({ line, row, offsetDots }, i) => {
         const indentDots = zebraHangingIndentOffsetDots(row, indent);
         // Measure the rendered glyphs (same basis as the wrap) so justify
         // offsets match what is drawn; zebraLineWidthDots over-estimates
@@ -342,7 +356,7 @@ function TextFieldContent({
           const words = line.split(" ");
           const extraGap = zebraJustifyGapDots(lineWidthDots, effectiveBlockWidth, words.length - 1, isLast);
           if (extraGap > 0) {
-            const startDots = blockLineStartDots(row, obj.props.rotation, indentDots, lineStepDots);
+            const startDots = blockLineStartDots(1, obj.props.rotation, indentDots, offsetDots);
             const positions = blockJustifyWordPositions({
               words, rotation: obj.props.rotation, startDots,
               fontHeight, fontWidth, extraGapDots: extraGap,
@@ -361,7 +375,7 @@ function TextFieldContent({
           }
         }
         const alignOffsetDots = zebraAlignOffsetDots(lineWidthDots, effectiveBlockWidth, justify, spaceWidthDots);
-        const startDots = blockLineStartDots(row, obj.props.rotation, indentDots + alignOffsetDots, lineStepDots);
+        const startDots = blockLineStartDots(1, obj.props.rotation, indentDots + alignOffsetDots, offsetDots);
         return [
           <Text
             key={`${fontVersion}-${i}`}
@@ -700,6 +714,14 @@ function KonvaObjectInner({
     // stays a separate object and the field round-trips with its own anchor.
     const reverseText = obj.type === "text" && obj.props.reverse && !obj.props.serial;
 
+    // Text box frame / padding + vertical alignment: same helpers as ZPL emit.
+    const frame = p.textBox;
+    const frameRect = frame ? textFrameRectDots(p, baseMetrics?.deviceFontId) : null;
+    const va = textVAlignShiftDots(p, baseMetrics?.deviceFontId);
+    const padDots = frame ? Math.max(0, Math.round(frame.padding ?? 0)) : 0;
+    const shiftPadXPx = dotsToPx(padDots + va.dx, scale, dpmm);
+    const shiftPadYPx = dotsToPx(padDots + va.dy, scale, dpmm);
+
     // Outer Group stays axis-aligned for the Transformer; rotation is
     // applied to the inner Text. Direct rotation on the transformer's
     // node produces drift and 1e15-class numbers on commit.
@@ -717,6 +739,28 @@ function KonvaObjectInner({
         onDragMove={handleDragMove}
         onDragEnd={handleDragEnd}
       >
+        {frame && frameRect && (() => {
+          const frameInk = frame.color === "W" ? "#ffffff" : "#000000";
+          const borderDots = Math.max(0, Math.round(frame.border ?? 0));
+          const fw = dotsToPx(frameRect.width, scale, dpmm);
+          const fh = dotsToPx(frameRect.height, scale, dpmm);
+          const rounding = Math.max(0, Math.min(8, Math.round(frame.rounding ?? 0)));
+          return (
+            <Rect
+              name={CAPTURE_CHROME}
+              x={dotsToPx(frameRect.x, scale, dpmm)}
+              y={dotsToPx(frameRect.y, scale, dpmm)}
+              width={fw}
+              height={fh}
+              fill={frame.fill ? frameInk : undefined}
+              stroke={borderDots > 0 ? frameInk : undefined}
+              strokeWidth={borderDots > 0 ? Math.max(0.5, dotsToPx(borderDots, scale, dpmm)) : 0}
+              strokeScaleEnabled={false}
+              cornerRadius={rounding > 0 ? dotsToPx(Math.min(frameRect.width, frameRect.height) * 0.03 * rounding, scale, dpmm) : 0}
+              listening={false}
+            />
+          );
+        })()}
         <TextFieldContent
           obj={obj as TextFieldObj}
           content={fpContent}
@@ -738,8 +782,8 @@ function KonvaObjectInner({
             strokeWidth: isSelected && !reverseText ? 1 : 0,
             name: isSelected && !reverseText ? CAPTURE_SELECTION : undefined,
             letterSpacing: fpLetterSpacingPx + deviceLetterSpacingPx,
-            offsetXPx: fpShiftXPx + deviceXOffPx,
-            offsetYPx: deviceYOffPx,
+            offsetXPx: fpShiftXPx + deviceXOffPx + shiftPadXPx,
+            offsetYPx: deviceYOffPx + shiftPadYPx,
           }}
           scale={scale}
           dpmm={dpmm}
@@ -1125,7 +1169,13 @@ function KonvaObjectInner({
               ctx._context.lineWidth = (strokePx / w) * VECTOR_GRID;
               ctx._context.lineCap = "round";
               ctx._context.lineJoin = "round";
-              ctx._context.stroke(new Path2D(p.d));
+              if (p.fill) {
+                // Text outlines: solid glyph fill (non-zero winding like TTF).
+                ctx._context.fillStyle = ink;
+                ctx._context.fill(new Path2D(p.d));
+              } else {
+                ctx._context.stroke(new Path2D(p.d));
+              }
               ctx.restore();
             }}
           />

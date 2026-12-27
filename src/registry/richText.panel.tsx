@@ -1,6 +1,10 @@
 import type { ObjectTypeUi } from "./panelTypes";
+import { useState } from "react";
 import { useLabelStore } from "../store/labelStore";
 import { richTextStrings } from "../locales/richTextStrings";
+import { textToolsStrings } from "../locales/textToolsStrings";
+import { RtfImportDialog } from "../components/Properties/RtfImportDialog";
+import { getAvailableFontIds } from "@lwlabel/core/lib/customFonts";
 import { makeRunId, type RichTextProps, type RichRun } from "@lwlabel/core/registry/richText";
 import { buttonCls, inputCls, labelCls } from "./../components/ui/formStyles";
 
@@ -13,7 +17,14 @@ export const richTextPanel: ObjectTypeUi<RichTextProps> = {
   PropertiesPanel: ({ obj, onChange, locked }) => {
     const p = obj.props;
     const locale = useLabelStore((s) => s.locale);
+    const label = useLabelStore((s) => s.label);
     const s = richTextStrings(locale);
+    const tools = textToolsStrings(locale);
+    const [rtfOpen, setRtfOpen] = useState(false);
+    const fontOptions = getAvailableFontIds(label).map((o) => ({
+      value: o.id,
+      label: `${o.id} · ${o.path || o.previewFontName || (o.builtin ? "ZPL" : o.id)}`,
+    }));
 
     const patchRun = (id: string, patch: Partial<RichRun>) => {
       onChange({ runs: p.runs.map((r) => (r.id === id ? { ...r, ...patch } : r)) });
@@ -27,7 +38,24 @@ export const richTextPanel: ObjectTypeUi<RichTextProps> = {
 
     return (
       <div className="flex flex-col gap-3">
-        <p className="text-[11px] leading-snug text-muted">{s.hint}</p>
+        <div className="flex items-center gap-2">
+          <p className="flex-1 text-[11px] leading-snug text-muted">{s.hint}</p>
+          <button type="button" disabled={locked} className={buttonCls} onClick={() => setRtfOpen(true)}>
+            {tools.rtfOpen}
+          </button>
+        </div>
+        {rtfOpen && (
+          <RtfImportDialog
+            onClose={() => setRtfOpen(false)}
+            onImport={(res) => {
+              if (res.runs.length === 0) return;
+              onChange({
+                runs: res.runs,
+                fontHeight: Math.max(1, Math.round(res.baseFontHeight || p.fontHeight)),
+              });
+            }}
+          />
+        )}
 
         <div className="flex flex-col gap-1">
           <label className={labelCls}>{s.baseFont}</label>
@@ -42,9 +70,9 @@ export const richTextPanel: ObjectTypeUi<RichTextProps> = {
 
         <div className="flex flex-col gap-1">
           <label className={labelCls}>{s.alignment}</label>
-          <div className="grid grid-cols-3 gap-1">
-            {(["L", "C", "R"] as const).map((a) => {
-              const label = a === "L" ? s.alignLeft : a === "C" ? s.alignCenter : s.alignRight;
+          <div className="grid grid-cols-5 gap-1">
+            {(["L", "C", "R", "J", "D"] as const).map((a) => {
+              const label = a === "L" ? s.alignLeft : a === "C" ? s.alignCenter : a === "R" ? s.alignRight : a === "J" ? tools.alignJustify : tools.alignDistributed;
               const active = (p.align ?? "L") === a;
               return (
                 <button
@@ -131,6 +159,49 @@ export const richTextPanel: ObjectTypeUi<RichTextProps> = {
                     }}
                   />
                 </div>
+              </div>
+              <div className="grid grid-cols-2 gap-2">
+                <div className="flex flex-col gap-0.5">
+                  <label className={labelCls}>{tools.runFont}</label>
+                  <select
+                    className={inputCls}
+                    disabled={locked}
+                    aria-label={tools.runFont}
+                    value={run.fontId ?? ""}
+                    onChange={(e) => patchRun(run.id, { fontId: e.target.value || undefined })}
+                  >
+                    <option value="">{s.baseFont}</option>
+                    {fontOptions.map((o) => (
+                      <option key={o.value} value={o.value}>
+                        {o.label}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <div className="flex flex-col gap-0.5">
+                  <label className={labelCls}>{tools.baselineOffset}</label>
+                  <input
+                    className={inputCls}
+                    type="number"
+                    disabled={locked}
+                    value={run.baselineOffset ?? 0}
+                    onChange={(e) => {
+                      const n = num(e.target.value);
+                      patchRun(run.id, { baselineOffset: n !== 0 ? Math.round(n) : undefined });
+                    }}
+                  />
+                </div>
+              </div>
+              <div className="flex items-center gap-3">
+                <label className="flex items-center gap-1 text-[11px] text-text">
+                  <input
+                    type="checkbox"
+                    disabled={locked}
+                    checked={!!run.italic}
+                    onChange={(e) => patchRun(run.id, { italic: e.target.checked || undefined })}
+                  />
+                  {tools.italic}
+                </label>
               </div>
               <div className="flex flex-col gap-0.5">
                 <label className={labelCls}>{s.script}</label>

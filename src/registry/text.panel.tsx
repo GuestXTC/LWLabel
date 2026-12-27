@@ -28,7 +28,37 @@ import { fieldGridCols, fieldGridCell } from "../components/ui/formStyles";
 import type { TextProps } from "@lwlabel/core/registry/text";
 import { objectEditorStrings } from "../locales/objectEditorStrings";
 import { SymbolPalette } from "../components/Properties/SymbolPalette";
-import { invisibleCharCount, stripInvisibleChars } from "@lwlabel/core/lib/invisibleChars";
+import {
+  invisibleCharCount,
+  stripInvisibleChars,
+  visualizeInvisible,
+} from "@lwlabel/core/lib/invisibleChars";
+import { CharMapDialog } from "../components/Properties/CharMapDialog";
+import { FontSubstitutionDialog } from "../components/Properties/FontSubstitutionDialog";
+import { TextFrameSection } from "../components/Properties/TextFrameSection";
+import { textToolsStrings } from "../locales/textToolsStrings";
+import fontOutlineUrl from "../assets/fonts/PrintLabZPL-Bold.ttf?url";
+import { parseTtf, textToOutlinePath, type ParsedFont } from "@lwlabel/core/lib/glyphOutline";
+import type { LabelObject } from "@lwlabel/core/types/Group";
+
+/** Parsed outline font shared by every "convert to outlines" click; the TTF
+ *  is a bundled asset so one fetch per session is enough. */
+let outlineFontPromise: Promise<ParsedFont> | null = null;
+function loadOutlineFont(): Promise<ParsedFont> {
+  if (!outlineFontPromise) {
+    outlineFontPromise = fetch(fontOutlineUrl)
+      .then((r) => {
+        if (!r.ok) throw new Error(`font fetch ${r.status}`);
+        return r.arrayBuffer();
+      })
+      .then((buf) => parseTtf(buf))
+      .catch((err) => {
+        outlineFontPromise = null;
+        throw err;
+      });
+  }
+  return outlineFontPromise;
+}
 
 export const textPanel: ObjectTypeUi<TextProps> = {
   PropertiesPanel: ({ obj, onChange }) => {
@@ -72,6 +102,51 @@ export const textPanel: ObjectTypeUi<TextProps> = {
     // dormant (suppressed via resolveTextMode, not dropped), so turning serial
     // off restores the formatting.
     const isSerial = !!p.serial;
+    const locale = useLabelStore((s) => s.locale);
+    const tools = useMemo(() => textToolsStrings(locale), [locale]);
+    const convertObjectType = useLabelStore((s) => s.convertObjectType);
+    const [charMapOpen, setCharMapOpen] = useState(false);
+    const [fontSubOpen, setFontSubOpen] = useState(false);
+    const [showInvisible, setShowInvisible] = useState(false);
+    const [outlineMsg, setOutlineMsg] = useState("");
+    const [outlineBusy, setOutlineBusy] = useState(false);
+
+    const convertToOutlines = async () => {
+      if (outlineBusy) return;
+      setOutlineBusy(true);
+      setOutlineMsg("");
+      try {
+        const font = await loadOutlineFont();
+        // ZPL escape sequences: \& is a literal ampersand, \n a forced break.
+        const text = (p.content ?? "").replace(/\\&/g, "").replace(/\\n/g, "\n");
+        const res = textToOutlinePath(font, text, p.fontHeight);
+        if (!res.d || res.glyphCount === 0) {
+          setOutlineMsg(tools.outlineNoGlyphs);
+          return;
+        }
+        convertObjectType(obj.id, (o) =>
+          ({
+            ...o,
+            type: "vector",
+            props: {
+              d: res.d,
+              width: Math.max(1, Math.round(res.widthDots)),
+              height: Math.max(1, Math.round(res.heightDots)),
+              strokeWidth: 1,
+              color: "B",
+              strokeColor: p.color,
+              rotation: p.rotation,
+              reverse: p.reverse,
+              fill: true,
+            },
+          }) as unknown as LabelObject,
+        );
+      } catch {
+        setOutlineMsg(tools.outlineFailed);
+      } finally {
+        setOutlineBusy(false);
+      }
+    };
 
     return (
       <>
@@ -84,6 +159,27 @@ export const textPanel: ObjectTypeUi<TextProps> = {
               <SymbolPalette
                 onInsert={(symbol) => onChange({ content: `${p.content ?? ""}${symbol}` })}
               />
+              <div className="flex flex-wrap items-center gap-2">
+                <button type="button" className={buttonCls} onClick={() => setCharMapOpen(true)}>
+                  {tools.charMapOpen}
+                </button>
+                <button
+                  type="button"
+                  className="text-[10px] text-muted hover:text-text text-left"
+                  aria-pressed={showInvisible}
+                  onClick={() => setShowInvisible((v) => !v)}
+                >
+                  {showInvisible ? `▾ ${tools.invisibleHide}` : `▸ ${tools.invisibleShow}`}
+                </button>
+              </div>
+              {showInvisible && (
+                <div className="flex flex-col gap-1 rounded border border-border bg-surface-2 p-1.5">
+                  <p className="text-[10px] leading-snug text-muted">{tools.invisibleHint}</p>
+                  <pre className="max-h-24 overflow-auto whitespace-pre-wrap break-all font-mono text-[11px] leading-snug text-text">
+                    {visualizeInvisible(p.content ?? "")}
+                  </pre>
+                </div>
+              )}
               {invisibleCharCount(p.content ?? "") > 0 && (
                 <div className="flex flex-wrap items-center gap-1.5 rounded border border-warning/50 bg-warning/10 px-2 py-1 text-[10px] text-warning">
                   <span>
@@ -217,6 +313,24 @@ export const textPanel: ObjectTypeUi<TextProps> = {
             </div>
           )}
 
+          <div className="flex flex-wrap items-center gap-1.5">
+            <button type="button" className={buttonCls} onClick={() => setFontSubOpen(true)}>
+              {tools.fontSubOpen}
+            </button>
+            {!isSerial && (
+              <button
+                type="button"
+                className={buttonCls}
+                disabled={outlineBusy}
+                title={tools.outlineHint}
+                onClick={() => void convertToOutlines()}
+              >
+                {tools.outlineButton}
+              </button>
+            )}
+          </div>
+          {outlineMsg && <p className="text-[10px] leading-snug text-warning">{outlineMsg}</p>}
+
           <div className="flex flex-col gap-1">
             <button
               type="button"
@@ -236,7 +350,21 @@ export const textPanel: ObjectTypeUi<TextProps> = {
           </div>
         </SectionCard>
 
+        {!isSerial && (
+          <SectionCard id="text-frame" title={tools.boxSection}>
+            <TextFrameSection p={p} onChange={onChange} />
+          </SectionCard>
+        )}
+
         {!isSerial && <TextModeSection props={p} onChange={onChange} />}
+
+        {charMapOpen && (
+          <CharMapDialog
+            onPick={(symbol) => onChange({ content: `${p.content ?? ""}${symbol}` })}
+            onClose={() => setCharMapOpen(false)}
+          />
+        )}
+        {fontSubOpen && <FontSubstitutionDialog onClose={() => setFontSubOpen(false)} />}
       </>
     );
   },
