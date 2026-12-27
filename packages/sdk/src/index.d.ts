@@ -54,6 +54,17 @@ export class LwlabelClient {
   listBackups(): Promise<{ files: Record<string, unknown>[] }>;
   getBackup(filename: string): Promise<Record<string, unknown>>;
   restoreBackup(bundleOrFilename: string | Record<string, unknown>): Promise<Record<string, unknown>>;
+  part11Evidence(format?: "json"): Promise<Record<string, unknown>>;
+  part11Evidence(format: "markdown"): Promise<string>;
+  validationTemplate(format?: "json"): Promise<Record<string, unknown>>;
+  validationTemplate(format: "markdown"): Promise<string>;
+  ghsPictograms(): Promise<{ pictograms: Record<string, unknown>[] }>;
+  validateGhs(data: Record<string, unknown>): Promise<{
+    valid: boolean;
+    issues: { code: string; severity: "error" | "warning" | "info"; field: string; message: string }[];
+    normalized: Record<string, unknown>;
+    summary: string;
+  }>;
   dashboard(): Promise<Record<string, unknown>>;
   metrics(): Promise<Record<string, unknown>>;
   prometheusMetrics(): Promise<string>;

@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="28mm" height="28mm" viewBox="0 0 100 100" role="img" aria-label="GHS05 Corrosive">
+  <title>GHS05 Corrosive</title>
+  <polygon points="50,1 99,50 50,99 1,50" fill="#d0021b"/>
+  <polygon points="50,9 91,50 50,91 9,50" fill="#ffffff"/>
+  <polygon points="18,28 31,22 44,49 31,55" fill="#111111"/>
+  <polygon points="45,20 58,20 58,56 45,56" fill="#111111"/>
+  <circle cx="35" cy="60" r="3" fill="#111111"/>
+  <circle cx="51" cy="64" r="3" fill="#111111"/>
+  <rect x="20" y="68" width="50" height="7" fill="#111111"/>
+  <polygon points="70,64 82,64 82,82 70,82" fill="#111111"/>
+  <rect x="24" y="77" width="17" height="5" fill="#111111"/>
+</svg>

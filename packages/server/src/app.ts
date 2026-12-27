@@ -37,6 +37,7 @@ import {
   type DesignFileJson,
   type PreflightDesignFile,
 } from "@lwlabel/headless";
+import { GHS_PICTOGRAMS, validateGhsLabel, type GhsLabelData } from "@lwlabel/headless";
 import { listAudit, recordAudit, verifyAuditChain } from "./audit.js";
 import {
   applyRetention,
@@ -51,6 +52,12 @@ import {
   type ComplianceReportType,
 } from "./compliance.js";
 import { createFailureLimiter, requireToken, toolError, type ServerEnv, type ServerRole } from "./auth.js";
+import {
+  buildPart11Evidence,
+  renderPart11EvidenceMarkdown,
+  VALIDATION_PROTOCOL_ID,
+  VALIDATION_PROTOCOL_TEMPLATE,
+} from "./part11.js";
 import {
   OidcStateStore,
   SESSION_COOKIE,
@@ -2140,6 +2147,64 @@ export function createApp({
     c.header("Content-Disposition", `attachment; filename="lwlabel-${type}-report.pdf"`);
     const buffer = pdf.buffer.slice(pdf.byteOffset, pdf.byteOffset + pdf.byteLength) as ArrayBuffer;
     return c.body(buffer, 200, { "Content-Type": "application/pdf" });
+  });
+  app.get("/compliance/part11/evidence", (c) => {
+    requirePermission(c, "audit:read");
+    const format = c.req.query("format") ?? "json";
+    if (format !== "json" && format !== "markdown") {
+      return c.json(toolError("format must be json or markdown"), 400);
+    }
+    audit(
+      c.get("role"),
+      "compliance.part11.export",
+      "evidence",
+      format,
+      `format=${format}`,
+      tokenActor(c),
+    );
+    const bundle = buildPart11Evidence(db, { version });
+    if (format === "markdown") {
+      c.header("Content-Disposition", 'attachment; filename="lwlabel-part11-evidence.md"');
+      return c.body(renderPart11EvidenceMarkdown(bundle), 200, {
+        "Content-Type": "text/markdown; charset=utf-8",
+        "X-LWLabel-Evidence-SHA256": bundle.integrity.checksum,
+      });
+    }
+    return c.json(bundle, 200);
+  });
+  app.get("/compliance/validation-template", (c) => {
+    requirePermission(c, "audit:read");
+    const format = c.req.query("format") ?? "json";
+    if (format === "markdown") {
+      c.header("Content-Disposition", 'attachment; filename="lwlabel-validation-protocol-template.md"');
+      return c.body(VALIDATION_PROTOCOL_TEMPLATE, 200, { "Content-Type": "text/markdown; charset=utf-8" });
+    }
+    if (format !== "json") return c.json(toolError("format must be json or markdown"), 400);
+    return c.json(
+      {
+        id: VALIDATION_PROTOCOL_ID,
+        stages: ["IQ", "OQ", "PQ"],
+        markdown: VALIDATION_PROTOCOL_TEMPLATE,
+      },
+      200,
+    );
+  });
+  app.get("/compliance/ghs/pictograms", (c) => {
+    requirePermission(c, "audit:read");
+    return c.json({ pictograms: GHS_PICTOGRAMS }, 200);
+  });
+  app.post("/compliance/ghs/validate", async (c) => {
+    requirePermission(c, "audit:read");
+    let parsed: unknown;
+    try {
+      parsed = await c.req.json();
+    } catch {
+      return c.json(toolError("invalid JSON body"), 400);
+    }
+    if (typeof parsed !== "object" || parsed === null || Array.isArray(parsed)) {
+      return c.json(toolError("body must be a GHS label data object"), 400);
+    }
+    return c.json(validateGhsLabel(parsed as GhsLabelData), 200);
   });
   const readJsonObject = async (c: Context<ServerEnv>): Promise<Record<string, unknown> | Response> => {
     let parsed: unknown;

@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="28mm" height="28mm" viewBox="0 0 100 100" role="img" aria-label="GHS08 Health hazard">
+  <title>GHS08 Health hazard</title>
+  <polygon points="50,1 99,50 50,99 1,50" fill="#d0021b"/>
+  <polygon points="50,9 91,50 50,91 9,50" fill="#ffffff"/>
+  <circle cx="50" cy="20" r="10" fill="#111111"/>
+  <polygon points="26,86 26,55 32,40 41,35 46,44 50,36 54,44 59,35 68,40 74,55 74,86" fill="#111111"/>
+  <polygon points="50,48 54,57 63,52 58,61 67,66 57,67 60,77 50,71 40,77 43,67 33,66 42,61 37,52 46,57" fill="#ffffff"/>
+</svg>
