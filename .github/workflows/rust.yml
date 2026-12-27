@@ -61,8 +61,10 @@ jobs:
         # Windows covers the winspool RAW path (#[cfg(windows)] in print.rs);
         # Linux covers the libcups + Secret Service + USB ioctl paths; macOS
         # covers the nusb/IOKit USB transport (#[cfg(target_os = "macos")]).
-        # ubuntu-22.04 matches the release runner in release.yml.
-        platform: [ubuntu-22.04, windows-latest, macos-latest]
+        # ubuntu-22.04 matches the release runner in release.yml; macOS pins
+        # the Intel runner (also used by macos.yml) instead of macos-latest,
+        # whose arm64 hosted pool can fail to acquire a runner.
+        platform: [ubuntu-22.04, windows-latest, macos-15-intel]
     runs-on: ${{ matrix.platform }}
     steps:
       - uses: actions/checkout@v7
