@@ -18,10 +18,7 @@ import { dotsToMm, mmToDots } from "@lwlabel/core/lib/coordinates";
 import { lineWidthKeysFor } from "@lwlabel/core/lib/lineWidthKeys";
 import { objectBoundsDots } from "@lwlabel/core/lib/objectBounds";
 import {
-  mmToUnit,
-  unitToMm,
   unitLabel,
-  unitStep,
   SNAP_DEFAULT_MM,
 } from "@lwlabel/core/lib/units";
 import type { Unit } from "@lwlabel/core/lib/units";
@@ -62,7 +59,6 @@ import { backgroundStrings } from "../../locales/backgroundStrings";
 import { defaultStylesStrings } from "../../locales/defaultStylesStrings";
 import { hasDefaultStyles } from "@lwlabel/core/lib/defaultStyles";
 import type { LabelConfig } from "@lwlabel/core/types/LabelConfig";
-import { effectiveDpmm } from "@lwlabel/core/types/LabelConfig";
 import type { LabelObjectBase } from "@lwlabel/core/types/LabelObject";
 
 /** Tooltip-icon flagging that the canvas render is approximate for
@@ -341,38 +337,30 @@ export function PropertiesPanel({ canvasRef }: PropertiesPanelProps) {
                 <FieldLabel cmd={obj.positionType === "FT" ? "^FT" : "^FO"}>
                   {t.properties.x}
                 </FieldLabel>
-                <input
-                  type="number"
-                  className={inputCls}
-                  value={mmToUnit(dotsToMm(obj.x, effectiveDpmm(label)), unit)}
-                  step={unitStep(unit)}
-                  onChange={(e) =>
-                    updateObject(obj.id, {
-                      x: mmToDots(
-                        unitToMm(Number(e.target.value), unit),
-                        effectiveDpmm(label),
-                      ),
-                    })
-                  }
+                <UnitNumberInput
+                  label={t.properties.x}
+                  hideLabel
+                  scope="page"
+                  valueDots={obj.x}
+                  minDots={0}
+                  onChangeDots={(x) => {
+                    if (x !== undefined) updateObject(obj.id, { x });
+                  }}
                 />
               </div>
               <div className={fieldGridCell}>
                 <FieldLabel cmd={obj.positionType === "FT" ? "^FT" : "^FO"}>
                   {t.properties.y}
                 </FieldLabel>
-                <input
-                  type="number"
-                  className={inputCls}
-                  value={mmToUnit(dotsToMm(obj.y, effectiveDpmm(label)), unit)}
-                  step={unitStep(unit)}
-                  onChange={(e) =>
-                    updateObject(obj.id, {
-                      y: mmToDots(
-                        unitToMm(Number(e.target.value), unit),
-                        effectiveDpmm(label),
-                      ),
-                    })
-                  }
+                <UnitNumberInput
+                  label={t.properties.y}
+                  hideLabel
+                  scope="page"
+                  valueDots={obj.y}
+                  minDots={0}
+                  onChangeDots={(y) => {
+                    if (y !== undefined) updateObject(obj.id, { y });
+                  }}
                 />
               </div>
             </div>

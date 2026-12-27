@@ -133,6 +133,32 @@ export const richTextPanel: ObjectTypeUi<RichTextProps> = {
                 </div>
               </div>
               <div className="flex flex-col gap-0.5">
+                <label className={labelCls}>{s.script}</label>
+                <div className="grid grid-cols-3 gap-1">
+                  {([
+                    [undefined, s.scriptNone],
+                    ["super", s.scriptSuper],
+                    ["sub", s.scriptSub],
+                  ] as const).map(([value, label]) => {
+                    const active = (run.script ?? undefined) === value;
+                    return (
+                      <button
+                        key={label}
+                        type="button"
+                        disabled={locked}
+                        aria-pressed={active}
+                        onClick={() => patchRun(run.id, { script: value })}
+                        className={`rounded px-1 py-1 text-[10px] ${
+                          active ? "bg-accent text-bg" : "bg-surface-2 border border-border text-text"
+                        }`}
+                      >
+                        {label}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+              <div className="flex flex-col gap-0.5">
                 <label className={labelCls}>{s.runColor}</label>
                 <div className="flex items-center gap-1">
                   <input
@@ -151,6 +177,15 @@ export const richTextPanel: ObjectTypeUi<RichTextProps> = {
                   >
                     {s.runColor}
                   </button>
+                  <label className="ml-2 flex items-center gap-1 text-[11px] text-text">
+                    <input
+                      type="checkbox"
+                      disabled={locked}
+                      checked={!!run.underline}
+                      onChange={(e) => patchRun(run.id, { underline: e.target.checked || undefined })}
+                    />
+                    {s.underline}
+                  </label>
                 </div>
               </div>
               <button

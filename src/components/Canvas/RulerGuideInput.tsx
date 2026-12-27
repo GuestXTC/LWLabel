@@ -1,4 +1,5 @@
 import { useRef, useState } from "react";
+import { parseNumericExpression } from "@lwlabel/core/lib/numericExpression";
 import type { StageRulerGuide } from "../../lib/rulerGuides";
 import { guideBadgeOrigin } from "./rulerGuideLayout";
 
@@ -21,9 +22,9 @@ export function RulerGuideInput({ at, value, unit, label, onEnd }: Props) {
   const end = (keep: boolean) => {
     if (endedRef.current) return;
     endedRef.current = true;
-    const typed = Number(draft);
+    const typed = parseNumericExpression(draft);
     // The shown value is rounded, so taking it back unchanged would move the guide.
-    onEnd(keep && draft !== shown && draft.trim() !== "" && Number.isFinite(typed) ? typed : null);
+    onEnd(keep && draft !== shown && draft.trim() !== "" && typed !== null ? typed : null);
   };
 
   const { x, y } = guideBadgeOrigin(at);
@@ -34,8 +35,8 @@ export function RulerGuideInput({ at, value, unit, label, onEnd }: Props) {
       onMouseDown={(e) => e.stopPropagation()}
     >
       <input
-        type="number"
-        step="any"
+        type="text"
+        inputMode="decimal"
         aria-label={`${label} (${unit})`}
         autoFocus
         className="w-14 bg-transparent py-0.5 text-text outline-none"

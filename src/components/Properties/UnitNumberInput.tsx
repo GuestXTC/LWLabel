@@ -1,9 +1,10 @@
-import { useId, useState } from 'react';
+import { useId, useRef, useState } from 'react';
 import { useLabelStore, currentPageLabel } from '../../store/labelStore';
 import { inputCls } from './styles';
 import { FieldLabel } from './ZplCmd';
-import { dotsToUnit, unitToMm, unitLabel, unitStep } from '@lwlabel/core/lib/units';
+import { dotsToUnit, unitToMm, unitLabel } from '@lwlabel/core/lib/units';
 import { mmToDots } from '@lwlabel/core/lib/coordinates';
+import { isPlainNumberText, parseNumericExpression } from '@lwlabel/core/lib/numericExpression';
 import { effectiveDpmm } from '@lwlabel/core/types/LabelConfig';
 
 interface UnitNumberInputProps {
@@ -64,13 +65,19 @@ export function UnitNumberInput({
   // null = not editing; show the canonical store value. Otherwise show the raw
   // keystrokes verbatim so the input never fights the user mid-entry.
   const [draft, setDraft] = useState<string | null>(null);
+  const cancelRef = useRef(false);
 
-  const commit = (raw: string) => {
+  const commit = (raw: string, live: boolean) => {
     if (raw.trim() === '') {
-      if (allowUnset) onChangeDots(undefined);
+      if (!live && allowUnset) onChangeDots(undefined);
       return;
     }
-    let dots = mmToDots(unitToMm(Number(raw), unit), dpmm);
+    // While typing, only commit a plain number; expressions like `25.4/2`
+    // wait for blur/Enter so intermediate keystrokes never jump the canvas.
+    if (live && !isPlainNumberText(raw)) return;
+    const value = parseNumericExpression(raw);
+    if (value === null) return;
+    let dots = mmToDots(unitToMm(value, unit), dpmm);
     if (isNaN(dots)) return;
     if (minDots !== undefined && dots < minDots) dots = minDots;
     if (maxDots !== undefined && dots > maxDots) dots = maxDots;
@@ -90,24 +97,33 @@ export function UnitNumberInput({
       )}
       <input
         id={id}
-        type="number"
+        type="text"
+        inputMode="decimal"
         aria-label={hideLabel ? `${label} (${unitLabel(unit)})` : undefined}
         className={inputCls}
         value={display}
-        min={minDots !== undefined ? toUnit(minDots) : undefined}
-        max={maxDots !== undefined ? toUnit(maxDots) : undefined}
-        step={unitStep(unit)}
         disabled={disabled}
         onFocus={() => setDraft(canonical)}
         onChange={(e) => {
-          // Keep raw keystrokes in `draft` (no snap-back) but commit live so the
-          // canvas tracks; commit clamps without touching `draft`.
+          // Keep raw keystrokes in `draft` (no snap-back) but commit plain
+          // numbers live so the canvas tracks; expressions commit on blur/Enter.
           setDraft(e.target.value);
-          commit(e.target.value);
+          commit(e.target.value, true);
+        }}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter') e.currentTarget.blur();
+          if (e.key === 'Escape') {
+            cancelRef.current = true;
+            e.currentTarget.blur();
+          }
         }}
         // Drop the draft on blur so the field re-renders the canonical, clamped
-        // value in the active unit.
-        onBlur={() => setDraft(null)}
+        // value in the active unit; arithmetic expressions evaluate here.
+        onBlur={(e) => {
+          if (!cancelRef.current) commit(e.target.value, false);
+          cancelRef.current = false;
+          setDraft(null);
+        }}
       />
     </div>
   );

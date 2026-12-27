@@ -20,6 +20,18 @@ const S = {
     'zh-hans': '为该条码显式设置 ^CI28 UTF-8，使中文内容携带 UTF-8 ECI；取消勾选则按打印机默认代码页编码，打印后恢复 UTF-8。',
     'zh-hant': '為該條碼顯式設定 ^CI28 UTF-8，使中文內容攜帶 UTF-8 ECI；取消勾選則依印表機預設碼頁編碼，列印後恢復 UTF-8。',
   },
+  normalizeItf14: { en: 'Normalize to ITF-14', 'zh-hans': '一键规范为 ITF-14', 'zh-hant': '一鍵規範為 ITF-14' },
+  itf14Hint: {
+    en: 'Pads GTIN-8/12/13 to 14 digits, strips separators and recomputes the GS1 check digit.',
+    'zh-hans': '自动去除分隔符、补齐 14 位并重算 GS1 校验位（支持 8/12/13/14 位 GTIN）。',
+    'zh-hant': '自動去除分隔符、補齊 14 位並重算 GS1 校驗位（支援 8/12/13/14 位 GTIN）。',
+  },
+  itf14Invalid: {
+    en: 'Enter 8, 12, 13 or 14 digits to normalize.',
+    'zh-hans': '请输入 8/12/13/14 位数字后再规范。',
+    'zh-hant': '請輸入 8/12/13/14 位數字後再規範。',
+  },
+  itf14Valid: { en: 'Valid ITF-14', 'zh-hans': 'ITF-14 有效', 'zh-hant': 'ITF-14 有效' },
 } satisfies Record<string, Tri>;
 
 export type BarcodeStrings = Record<keyof typeof S, string>;

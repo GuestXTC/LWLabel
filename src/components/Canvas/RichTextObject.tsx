@@ -52,23 +52,43 @@ export function RichTextObject({
   return (
     <Group id={obj.id}>
       <Group x={originX} y={originY}>
-        {layout.lines.flatMap((line) =>
-          line.segments.map((seg) => (
-            <Text
-              key={`${line.y}-${seg.runId}-${seg.x}`}
-              x={dotsToPx(seg.x, scale, dpmm)}
-              y={dotsToPx(line.y, scale, dpmm)}
-              width={dotsToPx(measure(seg.text, seg), scale, dpmm)}
-              text={seg.text}
-              fontFamily={DEFAULT_FAMILY}
-              fontSize={Math.max(1, dotsToPx(seg.fontHeight, scale, dpmm))}
-              fontStyle={seg.bold ? "bold" : "normal"}
-              fill={p.reverse ? "#ffffff" : seg.color ?? p.color ?? "#101114"}
-              globalCompositeOperation={p.reverse ? "difference" : "source-over"}
-              listening={false}
-            />
-          )),
-        )}
+        {layout.lines.flatMap((line) => {
+          const segs = line.segments.flatMap((seg) => {
+            const segY = dotsToPx(line.y + seg.yOffset, scale, dpmm);
+            const segW = measure(seg.text, seg);
+            const fill = p.reverse ? "#ffffff" : seg.color ?? p.color ?? "#101114";
+            const textNode = (
+              <Text
+                key={`${line.y}-${seg.runId}-${seg.x}`}
+                x={dotsToPx(seg.x, scale, dpmm)}
+                y={segY}
+                width={dotsToPx(segW, scale, dpmm)}
+                text={seg.text}
+                fontFamily={DEFAULT_FAMILY}
+                fontSize={Math.max(1, dotsToPx(seg.fontHeight, scale, dpmm))}
+                fontStyle={seg.bold ? "bold" : "normal"}
+                fill={fill}
+                globalCompositeOperation={p.reverse ? "difference" : "source-over"}
+                listening={false}
+              />
+            );
+            if (!seg.underline) return [textNode];
+            const underline = (
+              <Rect
+                key={`${line.y}-${seg.runId}-${seg.x}-ul`}
+                x={dotsToPx(seg.x, scale, dpmm)}
+                y={dotsToPx(line.y + seg.yOffset + seg.fontHeight + 1, scale, dpmm)}
+                width={Math.max(1, dotsToPx(segW, scale, dpmm))}
+                height={Math.max(1, dotsToPx(1, scale, dpmm))}
+                fill={fill}
+                globalCompositeOperation={p.reverse ? "difference" : "source-over"}
+                listening={false}
+              />
+            );
+            return [textNode, underline];
+          });
+          return segs;
+        })}
         {isSelected && (
           <Rect
             name={CAPTURE_CHROME}

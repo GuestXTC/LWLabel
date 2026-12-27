@@ -67,6 +67,14 @@ const S = {
   bold: { en: 'Bold', 'zh-hans': '加粗', 'zh-hant': '粗體' },
   textColor: { en: 'Text color', 'zh-hans': '文字颜色', 'zh-hant': '文字顏色' },
   resetBlack: { en: 'Back to black', 'zh-hans': '还原黑色', 'zh-hant': '還原黑色' },
+  symbols: { en: 'Symbols & special characters', 'zh-hans': '符号 / 字符映射', 'zh-hant': '符號 / 字元對應' },
+  insertSymbol: { en: 'Insert {symbol}', 'zh-hans': '插入 {symbol}', 'zh-hant': '插入 {symbol}' },
+  invisibleFound: {
+    en: '{n} invisible character(s) found (zero-width / BOM / bidi controls)',
+    'zh-hans': '检测到 {n} 个不可见字符（零宽 / BOM / 双向控制符）',
+    'zh-hant': '偵測到 {n} 個不可見字元（零寬 / BOM / 雙向控制符）',
+  },
+  removeInvisible: { en: 'Remove invisible characters', 'zh-hans': '清除不可见字符', 'zh-hant': '清除不可見字元' },
 
   // 图标库插入的矢量图标属性卡
   iconSection: { en: 'Icon', 'zh-hans': '图标', 'zh-hant': '圖示' },
