@@ -52,8 +52,35 @@ export function sendZpl(s: LabelState, sampleRows?: number): string {
   // 打印时输入的值随文档一起生效：它们只在默认值未变时有效。
   const { variables, pages } = printDocumentOf(s);
   let raw: string;
+  const copies = printCopiesOf(s.label);
+  const serialScheduled = hasSerialSchedule(serialFieldsForSend(s)) && (!batch || s.pages.length === 1);
+  const liveClock = s.label.clockRefreshPerLabel === true && !serialScheduled;
   if (!batch) {
-    raw = generateMultiPageZPL(s.label, pages, variables);
+    raw = liveClock && copies > 1 && !serialScheduled
+      // 逐张刷新：每份标签单独求值一次时钟标记（不能用同一时刻拼成一份）。
+      ? Array.from({ length: copies }, () => generateMultiPageZPL(s.label, pages, variables)).join('\n')
+      : generateMultiPageZPL(s.label, pages, variables);
+  } else if (liveClock && !serialScheduled) {
+    const data = sampleRows === undefined ? batch.dataset : { ...batch.dataset, rows: batch.dataset.rows.slice(0, sampleRows) };
+    const label = currentPageLabel(s);
+    const objects = currentObjects(s);
+    const frames: string[] = [];
+    for (const row of data.rows) {
+      for (let copy = 0; copy < Math.max(1, copies); copy++) {
+        frames.push(
+          generateBatchZpl(
+            label,
+            objects,
+            variables,
+            { ...data, rows: [row] },
+            batch.mapping,
+            variables,
+            new Date(),
+          ),
+        );
+      }
+    }
+    raw = frames.join('\n');
   } else {
     const dataset =
       sampleRows === undefined ? batch.dataset : { ...batch.dataset, rows: batch.dataset.rows.slice(0, sampleRows) };
@@ -76,7 +103,10 @@ export function sendPrintZpl(s: LabelState, sampleRows?: number): string {
   const zpl = sendZpl(s, sampleRows);
   // Software serial expansion already emitted one frame per physical label
   // (including copies); stamping ^PQ again would multiply the job.
-  if (hasSerialSchedule(serialFieldsForSend(s)) && !(!selectBatchInputs(s) && s.pages.length > 1)) return zpl;
+  const serialActive = hasSerialSchedule(serialFieldsForSend(s)) && !(!selectBatchInputs(s) && s.pages.length > 1);
+  if (serialActive) return zpl;
+  // 时钟逐张刷新模式已按份数展开成独立帧，不能再叠加 ^PQ。
+  if (s.label.clockRefreshPerLabel && !hasSerialSchedule(serialFieldsForSend(s))) return zpl;
   if (designQuantitySteersSend(s)) return zpl;
   return withPrintCopies(zpl, printCopiesOf(s.label));
 }

@@ -479,6 +479,7 @@ const ru = {
     renderFailed: 'Невозможно закодировать',
     blockTooNarrow: 'Блок слишком узкий',
     barcodeTooSmall: 'Модуль слишком мал',
+    barcodeReverseContrast: 'Barcode contrast is too low on a dark/reverse background; keep a white background behind the symbol',
     checkDigitMismatch: 'Неправильная контрольная цифра',
     barcodeQuietZone: 'Тихая зона слишком узкая',
     textOverset: 'Текст обрезан',

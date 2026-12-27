@@ -482,6 +482,7 @@ const sk = {
     renderFailed: 'Nekódovateľné',
     blockTooNarrow: 'Blok príliš úzky',
     barcodeTooSmall: 'Modul príliš malý',
+    barcodeReverseContrast: 'Barcode contrast is too low on a dark/reverse background; keep a white background behind the symbol',
     checkDigitMismatch: 'Chybná kontrolná číslica',
     barcodeQuietZone: 'Tichá zóna príliš úzka',
     textOverset: 'Text orezaný',

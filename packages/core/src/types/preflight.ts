@@ -25,6 +25,9 @@ export const PREFLIGHT_SEVERITY = {
   checkDigitMismatch: 'warning',
   // The bars sit too close to the label edge for a scanner to find the symbol's start or stop.
   barcodeQuietZone: 'warning',
+  // A dark printable label background makes black barcode bars merge into it;
+  // printers can't invert a symbol reliably, so warn and ask for a white pad.
+  barcodeReverseContrast: 'warning',
   textOverset: 'warning',
   // Warning, not error like blockTooNarrow, although both print blank: image
   // bytes may still be hydrating from storage, so the state can self-resolve.

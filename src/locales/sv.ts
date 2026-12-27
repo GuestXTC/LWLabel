@@ -482,6 +482,7 @@ const sv = {
     renderFailed: 'Kan inte kodas',
     blockTooNarrow: 'Block för smalt',
     barcodeTooSmall: 'Modul för liten',
+    barcodeReverseContrast: 'Barcode contrast is too low on a dark/reverse background; keep a white background behind the symbol',
     checkDigitMismatch: 'Fel kontrollsiffra',
     barcodeQuietZone: 'Tyst zon för smal',
     textOverset: 'Text avklippt',

@@ -482,6 +482,7 @@ const da = {
     renderFailed: 'Kan ikke kodes',
     blockTooNarrow: 'Blok for smal',
     barcodeTooSmall: 'Modul for lille',
+    barcodeReverseContrast: 'Barcode contrast is too low on a dark/reverse background; keep a white background behind the symbol',
     checkDigitMismatch: 'Forkert kontrolciffer',
     barcodeQuietZone: 'Stillezone for smal',
     textOverset: 'Tekst afskåret',

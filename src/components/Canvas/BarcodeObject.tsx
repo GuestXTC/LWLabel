@@ -286,10 +286,13 @@ export function BarcodeObject({
     const baseFontDots = hri?.fontDots
       ? hri.fontDots(moduleWidth)
       : moduleWidth * VERA_MONO_HRI_EM_PER_MODULE;
-    const fontDots =
+    const hriProps = obj.props as { hriStandalone?: boolean; hriFontHeight?: number };
+    const standaloneHriDots = hriProps.hriStandalone ? Math.max(6, hriProps.hriFontHeight ?? 20) : undefined;
+    const fontDots = standaloneHriDots ?? (
       gs1Hri && printInterpEnabled
         ? gs1HriFontDots(rawContent, baseFontDots, uprightBarWDots)
-        : baseFontDots;
+        : baseFontDots
+    );
     const textFontSize = Math.max(dotsToPx(fontDots, scale, dpmm), 6);
     // Generic 1D subtracts this below the bars so the visible bar-to-cap gap
     // equals textGap and stays module-width-independent (see the constant).

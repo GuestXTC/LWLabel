@@ -482,6 +482,7 @@ const lv = {
     renderFailed: 'Nevar kodēt',
     blockTooNarrow: 'Bloks pārāk šaurs',
     barcodeTooSmall: 'Modulis pārāk mazs',
+    barcodeReverseContrast: 'Barcode contrast is too low on a dark/reverse background; keep a white background behind the symbol',
     checkDigitMismatch: 'Nepareizs kontrolcipars',
     barcodeQuietZone: 'Klusā zona pārāk šaura',
     textOverset: 'Teksts apgriezts',

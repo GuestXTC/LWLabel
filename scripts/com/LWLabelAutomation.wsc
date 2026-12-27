@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- LWLabel Windows COM automation bridge (Scriptlet COM component).
+     Registers ProgID: LWLabel.Automation
+     Methods call the LWLabel CLI (`lwlabel` on PATH, or set LWLABEL_CLI to lwlabel.exe).
+     Usage from VBScript / PowerShell:
+       Set app = CreateObject("LWLabel.Automation")
+       rc = app.SendDesign "192.168.1.50:9100", "C:\labels\box.lw", "C:\labels\data.csv"
+-->
+<component>
+  <registration
+    description="LWLabel Automation Bridge"
+    progid="LWLabel.Automation"
+    version="1.0"
+    classid="{B7C7C2C1-6E64-4D9B-9A55-8F2D0B8A6C71}" />
+  <public>
+    <method name="RunCli">
+      <parameter name="arguments" />
+    </method>
+    <method name="ExportZpl">
+      <parameter name="designPath" />
+      <parameter name="outPath" />
+    </method>
+    <method name="SendDesign">
+      <parameter name="hostPort" />
+      <parameter name="designPath" />
+      <parameter name="dataPath" />
+    </method>
+  </public>
+  <script language="JScript">
+  <![CDATA[
+    var shell = new ActiveXObject("WScript.Shell");
+
+    function quote(value) {
+      return '"' + String(value).replace(/"/g, '""') + '"';
+    }
+
+    function cliCommand() {
+      var env = shell.ExpandEnvironmentStrings("%LWLABEL_CLI%");
+      if (env && env !== "%LWLABEL_CLI%") return quote(env);
+      return "lwlabel";
+    }
+
+    function run(args) {
+      return shell.Run("cmd.exe /d /s /c " + quote(cliCommand() + " " + args), 0, true);
+    }
+
+    function RunCli(arguments) {
+      return run(String(arguments));
+    }
+
+    function ExportZpl(designPath, outPath) {
+      return run("export " + quote(designPath) + " -o " + quote(outPath));
+    }
+
+    function SendDesign(hostPort, designPath, dataPath) {
+      var cmd = "send " + quote(hostPort) + " " + quote(designPath);
+      if (dataPath) cmd += " --data " + quote(dataPath);
+      return run(cmd);
+    }
+  ]]>
+  </script>
+</component>

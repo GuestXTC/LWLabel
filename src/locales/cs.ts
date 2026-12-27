@@ -482,6 +482,7 @@ const cs = {
     renderFailed: 'Nelze zakódovat',
     blockTooNarrow: 'Blok příliš úzký',
     barcodeTooSmall: 'Modul příliš malý',
+    barcodeReverseContrast: 'Barcode contrast is too low on a dark/reverse background; keep a white background behind the symbol',
     checkDigitMismatch: 'Chybná kontrolní číslice',
     barcodeQuietZone: 'Klidová zóna příliš úzká',
     textOverset: 'Text oříznut',

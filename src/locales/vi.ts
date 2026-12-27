@@ -479,6 +479,7 @@ const vi = {
     renderFailed: 'Không thể mã hóa',
     blockTooNarrow: 'Khối quá hẹp',
     barcodeTooSmall: 'Mô-đun quá nhỏ',
+    barcodeReverseContrast: 'Barcode contrast is too low on a dark/reverse background; keep a white background behind the symbol',
     checkDigitMismatch: 'Sai số kiểm tra',
     barcodeQuietZone: 'Vùng lặng quá hẹp',
     textOverset: 'Đã cắt bớt văn bản',

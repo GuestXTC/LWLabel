@@ -2,6 +2,7 @@ import type { ObjectTypeUi } from "./panelTypes";
 import { useT } from "../hooks/useT";
 import { RotationSelect } from "../components/Properties/RotationSelect";
 import { NumberInput } from "../components/Properties/NumberInput";
+import { BarcodeContrastWarning, BarcodeXDimensionInput } from "../components/Properties/BarcodeXDimensionInput";
 import { UnitNumberInput } from "../components/Properties/UnitNumberInput";
 import { SectionCard, StaticSectionCard } from "../components/Properties/SectionCard";
 import { ContentEditorButton } from "../components/Properties/ContentEditorButton";
@@ -21,6 +22,7 @@ export const codablockPanel: ObjectTypeUi<CodablockProps> = {
         </StaticSectionCard>
 
         <SectionCard id={`${obj.type}-settings`} title={t.properties.settingsSection}>
+          <BarcodeContrastWarning />
           <div className={`grid grid-cols-2 ${fieldGridCols}`}>
             <UnitNumberInput
               label={loc.rowHeight}
@@ -31,12 +33,12 @@ export const codablockPanel: ObjectTypeUi<CodablockProps> = {
               zplCmd="^BB"
               className={fieldGridCell}
             />
-            <NumberInput
+            <BarcodeXDimensionInput
               label={loc.moduleWidth}
-              value={p.moduleWidth}
-              min={CODABLOCK_PROP_SPECS.moduleWidth.min}
-              max={CODABLOCK_PROP_SPECS.moduleWidth.max}
-              onChange={(moduleWidth) => onChange({ moduleWidth })}
+              valueDots={p.moduleWidth}
+              minDots={CODABLOCK_PROP_SPECS.moduleWidth.min}
+              maxDots={CODABLOCK_PROP_SPECS.moduleWidth.max}
+              onChangeDots={(moduleWidth) => onChange({ moduleWidth })}
               zplCmd="^BY"
               className={fieldGridCell}
             />

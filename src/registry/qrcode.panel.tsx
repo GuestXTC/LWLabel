@@ -3,7 +3,9 @@ import type { ObjectTypeUi } from './panelTypes';
 import { useT } from '../hooks/useT';
 import { useLabelStore } from '../store/labelStore';
 import { RotationSelect } from '../components/Properties/RotationSelect';
-import { NumberInput } from '../components/Properties/NumberInput';
+import { BarcodeContrastWarning, BarcodeXDimensionInput } from '../components/Properties/BarcodeXDimensionInput';
+import { CheckboxRow } from '../components/Properties/CheckboxRow';
+import { barcodeStrings } from '../locales/barcodeStrings';
 import { SectionCard } from '../components/Properties/SectionCard';
 import { TypedContentSection } from './typedContentSection';
 import { FieldLabel } from '../components/Properties/ZplCmd';
@@ -15,18 +17,31 @@ export const qrcodePanel: ObjectTypeUi<QrCodeProps> = {
     const t = useT();
     const p = obj.props;
     const showZpl = useLabelStore((s) => s.showZplCommands);
+    const locale = useLabelStore((s) => s.locale);
+    const bs = barcodeStrings(locale);
+    const magBounds = editBounds(QRCODE_PROP_SPECS.magnification);
     return (
       <>
         <TypedContentSection obj={obj} />
 
         <SectionCard id={`${obj.type}-settings`} title={t.properties.settingsSection}>
-          <NumberInput
+          <BarcodeContrastWarning />
+          <BarcodeXDimensionInput
             label={t.registry.qrcode.magnification}
-            value={p.magnification}
-            {...editBounds(QRCODE_PROP_SPECS.magnification)}
-            onChange={(magnification) => onChange({ magnification })}
+            valueDots={p.magnification}
+            minDots={magBounds.min}
+            maxDots={magBounds.max}
+            onChangeDots={(magnification) => onChange({ magnification })}
             zplCmd="^BQ"
           />
+
+          <CheckboxRow
+            checked={p.utf8Eci !== false}
+            onChange={(utf8Eci) => onChange({ utf8Eci })}
+            label={bs.eciUtf8}
+            cmd="^CI28"
+          />
+          <span className="text-[10px] leading-snug text-muted">{bs.eciUtf8Hint}</span>
 
           <div className="flex flex-col gap-1">
             <FieldLabel cmd="^BQ">{t.registry.qrcode.errorCorrection}</FieldLabel>

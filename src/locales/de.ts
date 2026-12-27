@@ -482,6 +482,7 @@ const de = {
     renderFailed: 'Nicht kodierbar',
     blockTooNarrow: 'Block zu schmal',
     barcodeTooSmall: 'Modul zu klein',
+    barcodeReverseContrast: 'Barcode contrast is too low on a dark/reverse background; keep a white background behind the symbol',
     checkDigitMismatch: 'Falsche Prüfziffer',
     barcodeQuietZone: 'Ruhezone zu schmal',
     textOverset: 'Text beschnitten',

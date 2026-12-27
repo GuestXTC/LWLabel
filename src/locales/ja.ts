@@ -482,6 +482,7 @@ const ja = {
     renderFailed: 'エンコード不可',
     blockTooNarrow: 'ブロックが狭すぎる',
     barcodeTooSmall: 'モジュールが小さすぎる',
+    barcodeReverseContrast: 'Barcode contrast is too low on a dark/reverse background; keep a white background behind the symbol',
     checkDigitMismatch: 'チェックディジットが不正',
     barcodeQuietZone: 'クワイエットゾーンが狭すぎる',
     textOverset: 'テキスト切れ',

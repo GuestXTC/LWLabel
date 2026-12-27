@@ -4,7 +4,8 @@ import { useT } from '../hooks/useT';
 import { dataMatrixMinFitIndex } from '../components/Canvas/bwipHelpers';
 import { useLabelStore } from '../store/labelStore';
 import { RotationSelect } from '../components/Properties/RotationSelect';
-import { NumberInput } from '../components/Properties/NumberInput';
+import { BarcodeContrastWarning, BarcodeXDimensionInput } from '../components/Properties/BarcodeXDimensionInput';
+import { barcodeStrings } from '../locales/barcodeStrings';
 import { SectionCard } from '../components/Properties/SectionCard';
 import { TypedContentSection } from './typedContentSection';
 import { FieldLabel } from '../components/Properties/ZplCmd';
@@ -38,6 +39,9 @@ export const datamatrixPanel: ObjectTypeUi<DataMatrixProps> = {
     const p = obj.props;
     const loc = t.registry.datamatrix;
     const showZpl = useLabelStore((s) => s.showZplCommands);
+    const locale = useLabelStore((s) => s.locale);
+    const bs = barcodeStrings(locale);
+    const dmBounds = editBounds(DATAMATRIX_PROP_SPECS.dimension);
     const variables = useLabelStore((s) => s.variables);
     // Only the GS1 enable-patch cares about a bound field (it must not clobber
     // the variable's content with the GS1 seed); the builders take markers.
@@ -51,6 +55,7 @@ export const datamatrixPanel: ObjectTypeUi<DataMatrixProps> = {
         <TypedContentSection obj={obj} />
 
         <SectionCard id={`${obj.type}-settings`} title={t.properties.settingsSection}>
+          <BarcodeContrastWarning />
           <CheckboxRow
             checked={p.gs1}
             // GS1 requires ECC 200, so force it on alongside the enable patch.
@@ -59,13 +64,22 @@ export const datamatrixPanel: ObjectTypeUi<DataMatrixProps> = {
             cmd="^BX"
           />
 
-          <NumberInput
+          <BarcodeXDimensionInput
             label={loc.dimension}
-            value={p.dimension}
-            {...editBounds(DATAMATRIX_PROP_SPECS.dimension)}
-            onChange={(dimension) => onChange({ dimension })}
+            valueDots={p.dimension}
+            minDots={dmBounds.min}
+            maxDots={dmBounds.max}
+            onChangeDots={(dimension) => onChange({ dimension })}
             zplCmd="^BX"
           />
+
+          <CheckboxRow
+            checked={p.utf8Eci !== false}
+            onChange={(utf8Eci) => onChange({ utf8Eci })}
+            label={bs.eciUtf8}
+            cmd="^CI28"
+          />
+          <span className="text-[10px] leading-snug text-muted">{bs.eciUtf8Hint}</span>
 
           {/* Legacy convolution ECC is a closed-system niche (the spec says
               use 200 for anything new), so the picker is power-user only —

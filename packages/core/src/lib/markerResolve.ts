@@ -7,6 +7,7 @@ import { makeVariableValueOf, type NamedSourceResolver } from "./variableFormula
 import type { TextSources } from "./textSource";
 import type { ClockOffset, LabelConfig } from "../types/LabelConfig";
 import type { Variable } from "../types/Variable";
+import { parseHolidayList, rollToWorkday } from "./workdayCalendar";
 
 // Leaf module (no registry import) so registry emitters (qrcode's ^GFA
 // pre-rotation) can resolve content without a variableBinding -> registry
@@ -19,13 +20,23 @@ export interface ClockResolveCtx {
   tertiaryOffset?: ClockOffset;
 }
 
-/** Builds a ClockResolveCtx from the label's ^SO offsets. */
+/** Builds a ClockResolveCtx from the label's ^SO offsets and holiday rule. */
 export function clockCtxFromLabel(
-  label: Pick<LabelConfig, "secondaryClockOffset" | "tertiaryClockOffset">,
+  label: Pick<
+    LabelConfig,
+    | "secondaryClockOffset"
+    | "tertiaryClockOffset"
+    | "clockHolidays"
+    | "clockRollWorkday"
+  >,
   now: Date = new Date(),
 ): ClockResolveCtx {
+  let clockNow = now;
+  if (label.clockRollWorkday) {
+    clockNow = rollToWorkday(now, { holidays: parseHolidayList(label.clockHolidays) });
+  }
   return {
-    now,
+    now: clockNow,
     secondaryOffset: label.secondaryClockOffset,
     tertiaryOffset: label.tertiaryClockOffset,
   };

@@ -482,6 +482,7 @@ const zhHant = {
     renderFailed: '無法編碼',
     blockTooNarrow: '區塊太窄',
     barcodeTooSmall: '模組太小',
+    barcodeReverseContrast: '深色/反白背景上的條碼對比度不足，請保留白底條碼',
     checkDigitMismatch: '檢查碼錯誤',
     barcodeQuietZone: '靜區太窄',
     textOverset: '文字截斷',

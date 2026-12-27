@@ -482,6 +482,7 @@ const hu = {
     renderFailed: 'Nem kódolható',
     blockTooNarrow: 'Blokk túl keskeny',
     barcodeTooSmall: 'Modul túl kicsi',
+    barcodeReverseContrast: 'Barcode contrast is too low on a dark/reverse background; keep a white background behind the symbol',
     checkDigitMismatch: 'Hibás ellenőrző számjegy',
     barcodeQuietZone: 'Csendes zóna túl keskeny',
     textOverset: 'Szöveg vágva',

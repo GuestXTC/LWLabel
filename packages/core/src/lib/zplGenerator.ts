@@ -1194,8 +1194,9 @@ export function generateBatchZpl(
   },
   columnMapping: { bindings: Record<string, string> },
   design: readonly DesignVariable[] = variables,
+  nowOverride?: Date,
 ): string {
-  const now = new Date();
+  const now = nowOverride ?? new Date();
   const row = emittedRow(objects, { label, variables }, undefined, now);
   const shippedFonts = new Set<string>();
   const { template, path, recalls: planned } = planRecalls(label, row, dataset, columnMapping, shippedFonts, now);
