@@ -1,0 +1,45 @@
+{
+  "id": "deli-dl888d",
+  "vendor": "Deli",
+  "match": {
+    "driverPattern": "Deli*DL-888*",
+    "queuePattern": "*DL-888*"
+  },
+  "pdl": [
+    "tspl"
+  ],
+  "dpi": [
+    203
+  ],
+  "maxWidthMm": 108,
+  "features": {
+    "cutter": false,
+    "peeler": false,
+    "blackMark": true,
+    "rfid": false
+  },
+  "port": {
+    "raw": 9100,
+    "usb": true
+  },
+  "rawPassthrough": true,
+  "notes": "国产 4 英寸 TSPL；切刀不支持",
+  "defaults": {
+    "density": 8,
+    "speed": 4,
+    "gapMm": 2
+  },
+  "calibration": {
+    "native": true,
+    "commands": [
+      "GAPDETECT"
+    ],
+    "newline": "crlf",
+    "fallback": "manual"
+  },
+  "status": {
+    "dialect": "tspl",
+    "query": true
+  },
+  "quirks": []
+}

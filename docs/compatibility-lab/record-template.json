@@ -1,0 +1,34 @@
+{
+  "profileId": "zebra-zd411",
+  "model": "Zebra ZD411",
+  "testedAt": "YYYY-MM-DD",
+  "tester": "姓名/台架",
+  "firmware": "固件版本",
+  "queue": "Windows 队列名",
+  "dpi": 203,
+  "channel": "native",
+  "cases": {
+    "sample-print": {
+      "status": "not-tested",
+      "note": "固定样张出纸结果",
+      "evidence": "照片/文件名或日志路径"
+    },
+    "barcode-scan": {
+      "status": "not-tested",
+      "note": "扫码枪实扫结果与内容"
+    },
+    "registration": {
+      "status": "not-tested",
+      "note": "X/Y 偏差 mm，是否在规格内"
+    },
+    "cutter": {
+      "status": "not-applicable",
+      "note": "无切刀写 not-applicable"
+    },
+    "peeler": {
+      "status": "not-applicable",
+      "note": "无剥离器写 not-applicable"
+    }
+  },
+  "notes": ""
+}

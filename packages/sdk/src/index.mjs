@@ -116,6 +116,12 @@ export class LwlabelClient {
     return this.request("/backup/restore", { method: "POST", body });
   }
 
+  // P4-5 Compliance evidence / validation / GHS
+  part11Evidence(format = "json") { return this.request("/compliance/part11/evidence", { ...(format === "json" ? {} : { query: { format } }) }); }
+  validationTemplate(format = "json") { return this.request("/compliance/validation-template", { ...(format === "json" ? {} : { query: { format } }) }); }
+  ghsPictograms() { return this.request("/compliance/ghs/pictograms"); }
+  validateGhs(data) { return this.request("/compliance/ghs/validate", { method: "POST", body: data }); }
+
   // P4-2 Monitoring / alerts / logs
   dashboard() { return this.request("/cluster/dashboard"); }
   metrics() { return this.request("/cluster/metrics"); }

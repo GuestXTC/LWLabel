@@ -62,3 +62,10 @@ export {
   type PreflightRequest,
   type PreflightRule,
 } from "./preflight.js";
+export {
+  GHS_PICTOGRAMS,
+  GHS_SAMPLE_DATA,
+  validateGhsLabel,
+  type GhsLabelData,
+  type GhsValidationResult,
+} from "@lwlabel/core/lib/ghsCompliance";

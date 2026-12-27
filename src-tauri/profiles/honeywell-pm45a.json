@@ -1,0 +1,46 @@
+{
+  "id": "honeywell-pm45a",
+  "vendor": "Honeywell",
+  "match": {
+    "driverPattern": "Honeywell*PM45*",
+    "queuePattern": "*PM45*"
+  },
+  "pdl": [
+    "zpl"
+  ],
+  "dpi": [
+    203,
+    300
+  ],
+  "maxWidthMm": 110,
+  "features": {
+    "cutter": true,
+    "peeler": true,
+    "blackMark": true,
+    "rfid": false
+  },
+  "port": {
+    "raw": 9100,
+    "usb": true
+  },
+  "rawPassthrough": true,
+  "notes": "工业级 ZPL 兼容模式；切刀/剥离为选件",
+  "defaults": {
+    "density": 8,
+    "speed": 4,
+    "gapMm": 2
+  },
+  "calibration": {
+    "native": true,
+    "commands": [
+      "~JC"
+    ],
+    "newline": "none",
+    "fallback": "manual"
+  },
+  "status": {
+    "dialect": "zpl",
+    "query": true
+  },
+  "quirks": []
+}

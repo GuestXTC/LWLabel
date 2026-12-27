@@ -1,0 +1,45 @@
+{
+  "id": "godex-rt730i",
+  "vendor": "Godex",
+  "match": {
+    "driverPattern": "GoDEX*RT730*",
+    "queuePattern": "*RT730*"
+  },
+  "pdl": [
+    "tspl"
+  ],
+  "dpi": [
+    300
+  ],
+  "maxWidthMm": 105,
+  "features": {
+    "cutter": true,
+    "peeler": true,
+    "blackMark": true,
+    "rfid": false
+  },
+  "port": {
+    "raw": 9100,
+    "usb": true
+  },
+  "rawPassthrough": true,
+  "notes": "300 dpi 桌面 TSPL；切刀/剥离为选件",
+  "defaults": {
+    "density": 8,
+    "speed": 4,
+    "gapMm": 2
+  },
+  "calibration": {
+    "native": true,
+    "commands": [
+      "GAPDETECT"
+    ],
+    "newline": "crlf",
+    "fallback": "manual"
+  },
+  "status": {
+    "dialect": "tspl",
+    "query": true
+  },
+  "quirks": []
+}

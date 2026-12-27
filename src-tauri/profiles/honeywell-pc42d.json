@@ -1,0 +1,45 @@
+{
+  "id": "honeywell-pc42d",
+  "vendor": "Honeywell",
+  "match": {
+    "driverPattern": "Honeywell*PC42d*",
+    "queuePattern": "*PC42d*"
+  },
+  "pdl": [
+    "epl"
+  ],
+  "dpi": [
+    203
+  ],
+  "maxWidthMm": 104,
+  "features": {
+    "cutter": false,
+    "peeler": false,
+    "blackMark": true,
+    "rfid": false
+  },
+  "port": {
+    "raw": 9100,
+    "usb": true
+  },
+  "rawPassthrough": true,
+  "notes": "PC42d 直热机型；EPL/DPL 兼容指令集",
+  "defaults": {
+    "density": 8,
+    "speed": 4,
+    "gapMm": 2
+  },
+  "calibration": {
+    "native": true,
+    "commands": [
+      "GAPDETECT"
+    ],
+    "newline": "crlf",
+    "fallback": "manual"
+  },
+  "status": {
+    "dialect": "none",
+    "query": false
+  },
+  "quirks": []
+}

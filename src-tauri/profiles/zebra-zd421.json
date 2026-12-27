@@ -1,0 +1,45 @@
+{
+  "id": "zebra-zd421",
+  "vendor": "Zebra",
+  "match": {
+    "driverPattern": "ZDesigner*ZD421*",
+    "queuePattern": "*ZD421*"
+  },
+  "pdl": [
+    "zpl"
+  ],
+  "dpi": [
+    203,
+    300
+  ],
+  "maxWidthMm": 108,
+  "features": {
+    "cutter": true,
+    "peeler": true,
+    "blackMark": true,
+    "rfid": false
+  },
+  "port": {
+    "raw": 9100,
+    "usb": true
+  },
+  "rawPassthrough": true,
+  "notes": "原生 ZPL；桌面级 4 英寸机型，支持切刀/剥离选件",
+  "defaults": {
+    "density": 8,
+    "speed": 4
+  },
+  "calibration": {
+    "native": true,
+    "commands": [
+      "~JC"
+    ],
+    "newline": "none",
+    "fallback": "manual"
+  },
+  "status": {
+    "dialect": "zpl",
+    "query": true
+  },
+  "quirks": []
+}

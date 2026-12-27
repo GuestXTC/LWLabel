@@ -1,0 +1,45 @@
+{
+  "id": "zebra-gk420t",
+  "vendor": "Zebra",
+  "match": {
+    "driverPattern": "ZDesigner*GK420*",
+    "queuePattern": "*GK420*"
+  },
+  "pdl": [
+    "zpl"
+  ],
+  "dpi": [
+    203,
+    300
+  ],
+  "maxWidthMm": 104,
+  "features": {
+    "cutter": true,
+    "peeler": true,
+    "blackMark": true,
+    "rfid": false
+  },
+  "port": {
+    "raw": 9100,
+    "usb": true
+  },
+  "rawPassthrough": true,
+  "notes": "经典 4 英寸 ZPL；切刀/剥离为选件",
+  "defaults": {
+    "density": 8,
+    "speed": 4
+  },
+  "calibration": {
+    "native": true,
+    "commands": [
+      "~JC"
+    ],
+    "newline": "none",
+    "fallback": "manual"
+  },
+  "status": {
+    "dialect": "zpl",
+    "query": true
+  },
+  "quirks": []
+}

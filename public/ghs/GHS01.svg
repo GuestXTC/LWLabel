@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="28mm" height="28mm" viewBox="0 0 100 100" role="img" aria-label="GHS01 Exploding bomb">
+  <title>GHS01 Exploding bomb</title>
+  <polygon points="50,1 99,50 50,99 1,50" fill="#d0021b"/>
+  <polygon points="50,9 91,50 50,91 9,50" fill="#ffffff"/>
+  <circle cx="50" cy="55" r="12" fill="#111111"/>
+  <circle cx="67" cy="41" r="5" fill="#111111"/>
+  <circle cx="36" cy="38" r="4" fill="#111111"/>
+  <circle cx="31" cy="62" r="4" fill="#111111"/>
+  <circle cx="64" cy="69" r="4" fill="#111111"/>
+  <polygon points="50,24 54,34 48,34" fill="#111111"/>
+  <line x1="50" y1="20" x2="50" y2="29" stroke="#111111" stroke-width="4"/>
+  <line x1="73" y1="55" x2="82" y2="57" stroke="#111111" stroke-width="4"/>
+  <line x1="26" y1="49" x2="18" y2="45" stroke="#111111" stroke-width="4"/>
+  <line x1="31" y1="76" x2="25" y2="83" stroke="#111111" stroke-width="4"/>
+  <line x1="67" y1="78" x2="73" y2="85" stroke="#111111" stroke-width="4"/>
+</svg>

@@ -1,0 +1,45 @@
+{
+  "id": "xprinter-xp460b",
+  "vendor": "Xprinter",
+  "match": {
+    "driverPattern": "Xprinter*XP-460B*",
+    "queuePattern": "*XP-460B*"
+  },
+  "pdl": [
+    "tspl"
+  ],
+  "dpi": [
+    203
+  ],
+  "maxWidthMm": 108,
+  "features": {
+    "cutter": false,
+    "peeler": false,
+    "blackMark": true,
+    "rfid": false
+  },
+  "port": {
+    "raw": 9100,
+    "usb": true
+  },
+  "rawPassthrough": true,
+  "notes": "国产 4 英寸 TSPL",
+  "defaults": {
+    "density": 8,
+    "speed": 4,
+    "gapMm": 2
+  },
+  "calibration": {
+    "native": true,
+    "commands": [
+      "GAPDETECT"
+    ],
+    "newline": "crlf",
+    "fallback": "manual"
+  },
+  "status": {
+    "dialect": "tspl",
+    "query": true
+  },
+  "quirks": []
+}

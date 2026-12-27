@@ -1,0 +1,3 @@
+productName,productCode,signalWord,hCodes,pCodes,pictograms,supplier,emergencyPhone,netContent,lotNo,expiryDate,barcode
+"无水乙醇（分析纯）",ET-001-500,危险,"H225,H319,H336","P210,P233,P280,P305+P351+P338","GHS02,GHS07",示例化工有限公司,+86-512-0000-0000,500 mL,LOT-2026-001,2027-12-31,6901234567892
+"次氯酸钠消毒液",NA-050-100,警告,"H315,H319","P264,P280,P305+P351+P338","GHS05,GHS07",示例化工有限公司,+86-512-0000-0001,100 mL,LOT-2026-002,2027-06-30,6901234567893
