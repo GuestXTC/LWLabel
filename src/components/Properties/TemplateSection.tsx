@@ -9,7 +9,10 @@ import { storedFormatSlotVariables } from "@lwlabel/core/lib/zplGenerator";
 import { baseVariableOf } from "@lwlabel/core/types/Variable";
 import { formatDelivery, recallWayIssue } from "@lwlabel/core/lib/storedFormat";
 import { datasetDisplayName } from "@lwlabel/core/types/DataSource";
-import { useRef } from "react";
+import { useRef, useState } from "react";
+import { MigrationBatchDialog } from "../Templates/MigrationBatchDialog";
+import { openLabelFileText } from "../../lib/openLabelFile";
+import { migrationStrings } from "../../locales/migrationStrings";
 import { designJsonToBtxml, btxmlToDesignJson } from "@lwlabel/core/lib/btxml";
 import { serializeDesign } from "@lwlabel/core/lib/designFile";
 import { btxmlStrings } from "../../locales/btxmlStrings";
@@ -36,6 +39,7 @@ export function TemplateSection({ locked }: { locked: boolean }) {
   const setUserError = useLabelStore((s) => s.setUserError);
   const clearUserError = useLabelStore((s) => s.clearUserError);
   const btFileRef = useRef<HTMLInputElement>(null);
+  const [migrationOpen, setMigrationOpen] = useState(false);
   const bt = btxmlStrings(locale);
   const exportBtxml = () => {
     const s = useLabelStore.getState();
@@ -52,7 +56,13 @@ export function TemplateSection({ locked }: { locked: boolean }) {
     const text = await file.text();
     const result = btxmlToDesignJson(text);
     if (!result.ok) {
-      setUserError(result.error === "missing_payload" ? bt.noPayload : bt.badFile);
+      // Real BarTender BTXML has no LWLabel payload; try the foreign subset
+      // conversion through the shared open pipeline before reporting failure.
+      if (result.error === "missing_payload") {
+        openLabelFileText(text);
+        return;
+      }
+      setUserError(bt.badFile);
       return;
     }
     if (useLabelStore.getState().loadDesignText(result.json)) clearUserError();
@@ -111,6 +121,21 @@ export function TemplateSection({ locked }: { locked: boolean }) {
         </div>
         <span className="text-[10px] leading-snug text-muted">{bt.hint}</span>
       </div>
+
+      <div className="flex flex-col gap-1.5 rounded border border-border/70 p-2">
+        <div className="flex items-center justify-between gap-2">
+          <span className="text-[10px] uppercase tracking-wider text-muted">{migrationStrings(locale).title}</span>
+          <button
+            type="button"
+            onClick={() => setMigrationOpen(true)}
+            className="rounded border border-border px-2 py-1 text-[11px] text-muted hover:bg-hover hover:text-text"
+          >
+            {migrationStrings(locale).chooseFiles}
+          </button>
+        </div>
+        <span className="text-[10px] leading-snug text-muted">{migrationStrings(locale).hint}</span>
+      </div>
+      {migrationOpen && <MigrationBatchDialog onClose={() => setMigrationOpen(false)} />}
     </SectionCard>
   );
 }

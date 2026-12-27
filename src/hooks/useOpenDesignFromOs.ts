@@ -6,6 +6,7 @@ import { openLabelFileText, editableOpenedPath } from "../lib/openLabelFile";
 import { prefetchSystemFonts } from "../lib/systemFontPick";
 import { openDocument } from "../lib/documentTabs";
 import { basename, dirname } from "../lib/fileDialogs";
+import { unsupportedExternalMessage } from "../locales/migrationStrings";
 
 // 动态 import 放在模块级的 loader 里，钩子内部只调函数（react-hooks 规则不接受
 // 钩子体内的 import 表达式，也顺带把 Tauri 包挡在 web 主包之外）。
@@ -45,6 +46,11 @@ export function useOpenDesignFromOs(): void {
     let unlisten: (() => void) | undefined;
 
     const openPath = async (path: string) => {
+      const blocked = unsupportedExternalMessage(basename(path), useLabelStore.getState().locale);
+      if (blocked) {
+        useLabelStore.getState().setUserError(blocked);
+        return;
+      }
       try {
         const text = await readDesign(path);
         // 只有「本应用自己存的 .lw/.prn/.zpl 设计」和可回写的旧工程 .xtc 才记路径，

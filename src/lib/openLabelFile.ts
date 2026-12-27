@@ -11,8 +11,20 @@ import { ddlToZpl, isDdlDocument, type DdlTableObject, type DdlTextStyle } from 
 import { isXtcDoc, xtcDocToZpl } from './xtcDoc';
 import { findSystemFontFor } from './systemFontPick';
 import { eplToZpl, isEplDocument } from '@lwlabel/core/lib/eplImport';
+import { btxmlToDesignJson } from '@lwlabel/core/lib/btxml';
+import { migrateExternalXml } from './migration/externalTemplate';
+import { migrationStrings } from '../locales/migrationStrings';
 
-export type LabelFileKind = 'design' | 'zpl' | 'ddl' | 'xtc' | 'epl' | 'unknown';
+export type LabelFileKind =
+  | 'design'
+  | 'zpl'
+  | 'ddl'
+  | 'xtc'
+  | 'epl'
+  | 'btxml'
+  | 'bartender-xml'
+  | 'nicelabel-xml'
+  | 'unknown';
 
 /**
  * 本应用存出来的是 JSON 设计文件（默认扩展名 .lw，.prn 同内容）；别人给的原始 ZPL 指令文本；
@@ -34,6 +46,14 @@ export function classifyLabelFile(text: string): LabelFileKind {
   if (isDdlDocument(text)) return 'ddl';
   if (/^\^XA/.test(head) || (/^~/.test(head) && text.includes('^XA'))) return 'zpl';
   if (isEplDocument(text)) return 'epl';
+  if (head.startsWith('<')) {
+    const sample = head.slice(0, 4000);
+    if (/<BarTenderDocument\b/i.test(sample)) {
+      return /<Payload\b/i.test(text) ? 'btxml' : 'bartender-xml';
+    }
+    if (/<(?:NiceLabelDocument|NiceLabel|nlabel)\b/i.test(sample)) return 'nicelabel-xml';
+    if (/<labels\b/i.test(sample) && /<variable\b/i.test(sample)) return 'nicelabel-xml';
+  }
   return 'unknown';
 }
 
@@ -161,6 +181,31 @@ export function openLabelFileText(text: string): LabelFileKind {
     const doc = JSON.parse(text.replace(/^\uFEFF/, '')) as Parameters<typeof xtcDocToZpl>[0];
     const converted = xtcDocToZpl(doc);
     importAsZpl(converted.zpl, converted.dpmm, converted.tables, converted.textStyles);
+    return kind;
+  }
+  if (kind === 'btxml' || kind === 'bartender-xml') {
+    const t = migrationStrings(store.locale);
+    if (kind === 'btxml') {
+      const native = btxmlToDesignJson(text);
+      if (native.ok && store.loadDesignText(native.json)) return kind;
+      // No LWLabel payload: fall through to the foreign BTXML subset conversion.
+    }
+    const outcome = migrateExternalXml(text);
+    if (outcome.ok) {
+      importAsZpl(outcome.zpl, outcome.dpmm);
+      return kind;
+    }
+    store.setUserError(outcome.code === 'no_objects' ? t.noObjects : t.unrecognizedXml);
+    return kind;
+  }
+  if (kind === 'nicelabel-xml') {
+    const t = migrationStrings(store.locale);
+    const outcome = migrateExternalXml(text);
+    if (!outcome.ok && outcome.code === 'nicelabel_data_only') {
+      store.setUserError(t.niceLabelDataHint.replace('{n}', String(outcome.variables?.length ?? 0)));
+    } else {
+      store.setUserError(t.niceLabelTemplateHint);
+    }
     return kind;
   }
   store.setUserError(designFileErrors.parse_error);

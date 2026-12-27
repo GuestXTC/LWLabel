@@ -4,6 +4,7 @@ import { serializeDesign, designFileErrors } from "@lwlabel/core/lib/designFile"
 import { printerBindingForSave } from "../lib/printerBinding";
 import { readFileAsText } from "../lib/readFile";
 import { openLabelFileText, editableOpenedPath } from "../lib/openLabelFile";
+import { unsupportedExternalMessage } from "../locales/migrationStrings";
 import { exportXtcDoc } from "../lib/xtcDoc";
 import { isModalOpen } from "../lib/dom";
 import {
@@ -153,6 +154,11 @@ export function useDesignFileActions() {
       () => pickFilesText(DESIGN_OPEN_FILTER),
       (picked) => {
         for (const file of picked) {
+          const blocked = unsupportedExternalMessage(file.name, useLabelStore.getState().locale);
+          if (blocked) {
+            setUserError(blocked);
+            continue;
+          }
           openDocument(
             file.name,
             openLabelFileText,
@@ -174,6 +180,11 @@ export function useDesignFileActions() {
     // 浏览器里没有原生对话框，走 <input type=file multiple>；每个文件按内容分流，
     // 某个文件读取失败不拦住其余文件。
     for (const file of files) {
+      const blocked = unsupportedExternalMessage(file.name, useLabelStore.getState().locale);
+      if (blocked) {
+        setUserError(blocked);
+        continue;
+      }
       try {
         const text = await readFileAsText(file);
         openDocument(file.name, openLabelFileText, text);

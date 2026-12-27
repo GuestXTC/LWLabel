@@ -96,4 +96,34 @@ describe("openLabelFileText", () => {
     expect(textProps?.printerFontName).toMatch(/msyh/i);
     expect(textProps?.bold).toBeUndefined();
   });
+
+  it("classifies BarTender and NiceLabel XML separately from LWLabel BTXML", () => {
+    const lwBtxml = `<BarTenderDocument Version="1.0"><Format/><Payload Encoding="base64">eyJsYWJlbCI6e319</Payload></BarTenderDocument>`;
+    expect(classifyLabelFile(lwBtxml)).toBe("btxml");
+    expect(classifyLabelFile(`<BarTenderDocument><Format/></BarTenderDocument>`)).toBe("bartender-xml");
+    expect(
+      classifyLabelFile(`<BarTenderDocument><Format/><Payload>{"label":{}}</Payload></BarTenderDocument>`),
+    ).toBe("btxml");
+    expect(classifyLabelFile(`<NiceLabelDocument><Page/></NiceLabelDocument>`)).toBe("nicelabel-xml");
+    expect(classifyLabelFile(`<labels><label><variable name="A"/></label></labels>`)).toBe("nicelabel-xml");
+  });
+
+  it("imports a BarTender XML subset into the canvas", () => {
+    const xml = `<BarTenderDocument><Format Units="mm" Dpi="203" Width="100" Height="60"><Objects>
+      <Object Type="Textbox" X="10" Y="5"><Property Name="Content">HELLO</Property><Property Name="FontSize">12</Property></Object>
+      <Object Type="QRCode" X="70" Y="25"><Property Name="Content">Q1</Property></Object>
+    </Objects></Format></BarTenderDocument>`;
+    expect(openLabelFileText(xml)).toBe("bartender-xml");
+    expect(useLabelStore.getState().userError).toBeNull();
+    expect(useLabelStore.getState().pages[0]!.objects.length).toBe(2);
+    expect(useLabelStore.getState().label.widthMm).toBe(100);
+  });
+
+  it("refuses NiceLabel XML with guidance instead of importing an empty canvas", () => {
+    openLabelFileText(`<labels _FORMAT="x"><label><variable name="SN"/></label></labels>`);
+    const err = useLabelStore.getState().userError?.message ?? "";
+    expect(err).toContain("NiceLabel");
+    expect(err).toContain("1");
+    expect(useLabelStore.getState().pages[0]!.objects.length).toBe(0);
+  });
 });

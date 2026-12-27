@@ -23,10 +23,10 @@ export const XTC_FILTER: FileFilter = { name: '旧版 XTC 标签 (.xtc)', extens
 // Zebra tools and print spoolers expect the same bytes under a .prn name.
 export const PRN_FILTER: FileFilter = { name: 'PRN', extensions: ['prn'], mimeType: 'text/plain' };
 export const DESIGN_SAVE_FILTERS: [FileFilter, ...FileFilter[]] = [DESIGN_FILTER, PRN_FILTER, XTC_FILTER];
-/** 打开设计文件：本应用的 .lw、旧 .prn/.zpl/.json，以及 .ddl / .xtc 标签文件。 */
+/** 打开设计文件：本应用的 .lw、旧 .prn/.zpl/.json，.ddl / .xtc / .epl，以及 BarTender BTXML/XML（含 .btw/.nlbl 指引）。 */
 export const DESIGN_OPEN_FILTER: FileFilter = {
-  name: 'LWLabel 设计文件',
-  extensions: ['lw', 'prn', 'zpl', 'json', 'ddl', 'xtc'],
+  name: 'LWLabel 设计文件 / 外部模板',
+  extensions: ['lw', 'prn', 'zpl', 'json', 'ddl', 'xtc', 'epl', 'btxml', 'xml', 'btw', 'nlbl'],
   mimeType: 'application/x-lwlabel',
 };
 export const CSV_FILTER: FileFilter = { name: 'CSV / Text', extensions: ['csv', 'tsv', 'txt'], mimeType: 'text/csv' };

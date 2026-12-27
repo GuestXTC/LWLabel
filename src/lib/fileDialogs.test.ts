@@ -134,7 +134,7 @@ describe("pickFilesText on the desktop", () => {
     expect(open).toHaveBeenCalledWith({
       multiple: true,
       directory: false,
-      filters: [{ name: "LWLabel 设计文件", extensions: ["lw", "prn", "zpl", "json", "ddl", "xtc"] }],
+      filters: [{ name: "LWLabel 设计文件 / 外部模板", extensions: ["lw", "prn", "zpl", "json", "ddl", "xtc", "epl", "btxml", "xml", "btw", "nlbl"] }],
     });
     expect(picked).toEqual([
       { name: "一.lw", path: "C:\\in\\一.lw", text: "content:C:\\in\\一.lw" },
@@ -188,7 +188,7 @@ describe("pickFilesBytes on the desktop", () => {
 
 describe("acceptAttr", () => {
   it("lists the extensions and each mime type once", () => {
-    expect(acceptAttr(DESIGN_OPEN_FILTER)).toBe(".lw,.prn,.zpl,.json,.ddl,.xtc,application/x-lwlabel");
+    expect(acceptAttr(DESIGN_OPEN_FILTER)).toBe(".lw,.prn,.zpl,.json,.ddl,.xtc,.epl,.btxml,.xml,.btw,.nlbl,application/x-lwlabel");
     expect(acceptAttr(...ZPL_SAVE_FILTERS)).toBe(".zpl,.prn,text/plain");
   });
 });
