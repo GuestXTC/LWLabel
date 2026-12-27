@@ -1,9 +1,10 @@
 import { useState } from "react";
-import { PlusIcon, TrashIcon } from "@heroicons/react/16/solid";
+import { FunnelIcon, PlusIcon, TrashIcon } from "@heroicons/react/16/solid";
 import { useLabelStore, selectEditorFrozen, selectPreviewLocksEditor, selectRenderPages, selectRenderPageIndex, selectSourceEditing } from "../../store/labelStore";
 import { useT } from "../../hooks/useT";
 import { ConfirmDialog } from "../ui/ConfirmDialog";
 import { Tooltip } from "../ui/Tooltip";
+import { PageConditionDialog } from "./PageConditionDialog";
 
 // A locked button keeps focus and a press on it still reaches the group, so the buttons use aria-disabled.
 const btnCls = "w-6 h-4.5 flex items-center justify-center text-muted transition-colors aria-disabled:opacity-25 aria-disabled:cursor-not-allowed aria-disabled:hover:text-muted";
@@ -12,8 +13,10 @@ const stepCls = `${btnCls} hover:text-text font-mono text-sm`;
 export function PaginationControl() {
   const t = useT();
   const [confirmOpen, setConfirmOpen] = useState(false);
+  const [conditionOpen, setConditionOpen] = useState(false);
   const pageCount = useLabelStore((s) => selectRenderPages(s).length);
   const currentPageIndex = useLabelStore(selectRenderPageIndex);
+  const hasPageCondition = useLabelStore((s) => selectRenderPages(s)[selectRenderPageIndex(s)]?.printCondition !== undefined);
   const setCurrentPage = useLabelStore((s) => s.setCurrentPage);
   const addPage = useLabelStore((s) => s.addPage);
   const removePage = useLabelStore((s) => s.removePage);
@@ -64,6 +67,16 @@ export function PaginationControl() {
         </button>
       </Tooltip>
       <div className="w-px h-3.5 bg-border mx-0.5" />
+      <Tooltip content={t.app.pageCondition}>
+        <button
+          onClick={() => !editorFrozen && setConditionOpen(true)}
+          aria-disabled={editorFrozen}
+          aria-label={t.app.pageCondition}
+          className={`${btnCls} hover:text-text ${hasPageCondition ? "text-accent" : ""}`}
+        >
+          <FunnelIcon className="w-3.5 h-3.5" />
+        </button>
+      </Tooltip>
       <Tooltip content={t.app.addPage}>
         <button
           onClick={addPage}
@@ -95,6 +108,13 @@ export function PaginationControl() {
             setConfirmOpen(false);
           }}
           onCancel={() => setConfirmOpen(false)}
+        />
+      )}
+      {conditionOpen && (
+        <PageConditionDialog
+          key={currentPageIndex}
+          pageIndex={currentPageIndex}
+          onClose={() => setConditionOpen(false)}
         />
       )}
     </div>

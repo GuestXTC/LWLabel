@@ -266,12 +266,25 @@ export const labelConfigSchema = z.object({
       shapeColor: z.enum(['B', 'W']).optional(),
     })
     .optional(),
-  /** The liner carries this many labels side by side. The canvas draws them, the print does not read it. */
+  /** A sheet (or liner) carries labels in a grid. Width and height stay the full sheet size;
+   *  each label's width/height is derived from margins, gaps and the row/column counts. */
   labelsAcross: z
     .object({
+      /** Labels across (columns). */
       count: z.number().int().min(1).max(LABELS_ACROSS_MAX),
+      /** Horizontal gap between columns. */
       gapMm: z.number().min(0),
-      /** Every label of the row is a label of its own, so a repeating counter counts on from label to label. */
+      /** Rows down the sheet; absent means one. */
+      rows: z.number().int().min(1).max(LABELS_ACROSS_MAX).optional(),
+      /** Vertical gap between rows; absent falls back to gapMm. */
+      rowGapMm: z.number().min(0).optional(),
+      marginTopMm: z.number().min(0).optional(),
+      marginBottomMm: z.number().min(0).optional(),
+      marginLeftMm: z.number().min(0).optional(),
+      marginRightMm: z.number().min(0).optional(),
+      /** Which cell each record advances to: across then down (default), or down then across. */
+      order: z.enum(['row', 'column']).optional(),
+      /** Every label of the grid is a label of its own, so a repeating counter counts on from label to label. */
       separate: z.boolean().optional(),
     })
     .optional(),

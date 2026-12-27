@@ -720,3 +720,60 @@ describe("the repeat mark in a design file", () => {
     expect(posing([{ ...text, id: "price~labelled" }]).ok).toBe(true);
   });
 });
+
+describe("a repeating object on a sheet grid", () => {
+  // 64 x 48 mm sheet, 4 mm margins, 8 mm gaps, two columns and two rows:
+  // 24 x 16 mm cells start at x 32 / 288 and y 32 / 224 dots.
+  const sheet = (across: Partial<NonNullable<LabelConfig["labelsAcross"]>> = {}) =>
+    designAsPageLabel({
+      widthMm: 64,
+      heightMm: 48,
+      dpmm: 8,
+      labelsAcross: {
+        count: 2,
+        gapMm: 8,
+        rows: 2,
+        rowGapMm: 8,
+        marginTopMm: 4,
+        marginBottomMm: 4,
+        marginLeftMm: 4,
+        marginRightMm: 4,
+        ...across,
+      },
+    });
+
+  it("copies a repeating leaf to every cell by both the column and row shift", () => {
+    const [text] = imported("^XA^FO20,30^A0N,30,30^FDHello^FS^XZ").objects;
+    if (!text) throw new Error("fixture");
+    const repeating = { ...text, repeat: true };
+    const rowMajor = getAllLeaves(inPrintOrder([repeating], { label: sheet(), variables: [] }).objects);
+    const home = rowMajor[0];
+    if (!home) throw new Error("fixture");
+    expect(rowMajor.slice(1).map((c) => [c.x - home.x, c.y - home.y])).toEqual([
+      [256, 0],
+      [0, 192],
+      [256, 192],
+    ]);
+
+    const columnMajor = getAllLeaves(
+      inPrintOrder([repeating], { label: sheet({ order: "column" }), variables: [] }).objects,
+    );
+    const homeColumn = columnMajor[0];
+    if (!homeColumn) throw new Error("fixture");
+    expect(columnMajor.slice(1).map((c) => [c.x - homeColumn.x, c.y - homeColumn.y])).toEqual([
+      [0, 192],
+      [256, 0],
+      [256, 192],
+    ]);
+  });
+
+  it("counts a separate grid counter through all four cells", () => {
+    const [text] = imported("^XA^FO20,30^A0N,30,30^FD001^FS^XZ").objects;
+    if (!text) throw new Error("fixture");
+    const serial: SerialMode = { increment: 1, zplMode: "SN" };
+    const leaf = text as LeafObject;
+    const counter = { ...leaf, repeat: true, props: { ...leaf.props, content: "001", serial } } as LeafObject;
+    const zpl = generateZPL(sheet({ separate: true }), [counter]);
+    expect(zpl.match(/\^SN[^^]*/g) ?? []).toEqual(["^SN001,4,Y", "^SN002,4,Y", "^SN003,4,Y", "^SN004,4,Y"]);
+  });
+});

@@ -2,6 +2,7 @@ import type { LeafObject } from '../registry/leafObject';
 import type { LabelObjectBase } from './LabelObject';
 import type { BlockOverlay } from '../lib/zplOverlay/overlay';
 import { withJmDensity, type JmDensity, type LabelConfig, type PageLabel, type StoredFormatDelivery } from './LabelConfig';
+import type { PrintCondition } from './PrintCondition';
 export type { LeafObject };
 /** Non-leaf container; cascades lock/visibility/inclusion. Intentionally
  *  outside the registry (no toZPL/defaultSize/PropertiesPanel). */
@@ -31,6 +32,9 @@ export interface Page {
    *  and on pages the parser couldn't fully link; those regenerate from the
    *  model. Rides persist + zundo as part of the page. */
   overlay?: BlockOverlay;
+  /** Conditional template page: when set, the page is skipped unless the
+   *  condition holds for the values or data record being printed. */
+  printCondition?: PrintCondition;
 }
 
 /** The questions a page asks, an empty list being none. */

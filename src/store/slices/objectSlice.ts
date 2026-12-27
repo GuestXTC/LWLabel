@@ -144,6 +144,8 @@ export interface ObjectSlice {
   removePage: (index: number) => void;
   duplicatePage: (index: number) => void;
   setCurrentPage: (index: number) => void;
+  /** Set or clear a template page's conditional-print predicate. */
+  setPageCondition: (index: number, condition: Page['printCondition']) => void;
 }
 
 /** Shared apply path for the format painter and named styles: patch every
@@ -837,6 +839,12 @@ export const createObjectSlice: StateCreator<LabelState, [], [], ObjectSlice> = 
       // The ^JM override travels along: the cloned dots are in its density.
       const cloned: Page = { objects: cloneChildrenFresh(source.objects) };
       if (source.jmDensity !== undefined) cloned.jmDensity = source.jmDensity;
+      if (source.printCondition !== undefined) {
+        cloned.printCondition = {
+          ...source.printCondition,
+          rules: source.printCondition.rules.map((rule) => ({ ...rule })),
+        };
+      }
       const questions = pageHostCommands(source);
       if (questions !== undefined) cloned.hostCommands = questions;
       // The ^DF does not: two blocks under one name would overwrite each other on the printer.
@@ -861,5 +869,18 @@ export const createObjectSlice: StateCreator<LabelState, [], [], ObjectSlice> = 
       if (index < 0 || index >= selectRenderPages(state).length) return {};
       if (index === state.currentPageIndex) return {};
       return { currentPageIndex: index, selectedIds: [] };
+    }),
+
+  setPageCondition: (index, condition) =>
+    set((state) => {
+      if (selectEditorFrozen(state)) return {};
+      const page = state.pages[index];
+      if (!page) return {};
+      if (condition === undefined) {
+        if (page.printCondition === undefined) return {};
+        const { printCondition: _removed, ...rest } = page;
+        return { pages: state.pages.map((p, i) => (i === index ? rest : p)) };
+      }
+      return { pages: state.pages.map((p, i) => (i === index ? { ...p, printCondition: condition } : p)) };
     }),
 });

@@ -15,6 +15,9 @@ import { saveTextFile, saveErrorMessage, ZPL_SAVE_FILTERS } from "../lib/fileDia
 import { saveLabelImage } from "../lib/saveLabelImage";
 import { currentPageLabel } from "../store/labelStore.selectors";
 import { buildActiveRow } from "@lwlabel/core/lib/variableBinding";
+import { pagePrintsFor } from "@lwlabel/core/lib/pageConditions";
+import { pageLabelConfig, type Page } from "@lwlabel/core/types/Group";
+import { useT } from "./useT";
 import { renderLabelImageUrl, renderLabelMono } from "../lib/labelImage";
 import { tsplFromMono } from "../lib/tspl";
 import { dotsAt, packDibRows, scaleMono } from "../lib/localBitmap";
@@ -27,7 +30,14 @@ import { applyZplOffset, getPrinterOverride, localPrinterOverrideKey, mmToDotsAt
 import { errorMessage } from "../lib/errorMessage";
 import type { LabelCanvasHandle } from "../components/Canvas/LabelCanvas";
 
+/** Runs after the canvas has drawn the page switched into view; frame-less test hosts fall back to a task. */
+function afterNextPaint(run: () => void): void {
+  if (typeof requestAnimationFrame === "function") requestAnimationFrame(() => requestAnimationFrame(run));
+  else setTimeout(run, 0);
+}
+
 export function useZplImportExport(canvasRef: RefObject<LabelCanvasHandle | null>) {
+  const t = useT();
   // Reactive: only what the UI rendering needs (menu enable +
   // label-count text). Event handlers below all read a fresh
   // snapshot via `useLabelStore.getState()` so generator inputs
@@ -62,8 +72,31 @@ export function useZplImportExport(canvasRef: RefObject<LabelCanvasHandle | null
   };
 
   // The canvas capture the context menu saves, so both image exports hold the same pixels.
+  // Conditional template pages: PNG covers the active data row, so if the current page is skipped
+  // for that record, switch to the first page whose condition holds before capturing it.
   const handleExportPng = () => {
-    void saveLabelImage(canvasRef.current?.captureLabel() ?? Promise.resolve(null), "label.png");
+    const s = useLabelStore.getState();
+    const { variables } = printDocumentOf(s);
+    const activeOf = (page: Page) => buildActiveRow(s.dataset, s.columnMapping, pageLabelConfig(s.label, page));
+    const current = s.pages[s.currentPageIndex];
+    let target = current && pagePrintsFor(current, variables, activeOf(current)) ? s.currentPageIndex : -1;
+    if (target === -1) {
+      target = s.pages.findIndex((page) => pagePrintsFor(page, variables, activeOf(page)));
+    }
+    if (target === -1) {
+      setUserError(t.app.pageConditionNoMatch);
+      return;
+    }
+    const save = () => {
+      clearUserError();
+      void saveLabelImage(canvasRef.current?.captureLabel() ?? Promise.resolve(null), "label.png");
+    };
+    if (target !== s.currentPageIndex) {
+      s.setCurrentPage(target);
+      afterNextPaint(save);
+    } else {
+      save();
+    }
   };
 
   // Prints the current page as the canvas draws it, with the active row substituted.

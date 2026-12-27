@@ -15,7 +15,7 @@ import { rewriteTemplateMarkers } from '../labelStore.internals';
 import { dropPageOverlays } from '@lwlabel/core/lib/pageOverlay';
 import { removeVariables } from '@lwlabel/core/lib/variableRemoval';
 import { sanitisePrintForm } from '@lwlabel/core/lib/printForm';
-import { pruneConditionsInTree } from '@lwlabel/core/lib/printCondition';
+import { pruneConditionsInTree, sanitisePrintCondition } from '@lwlabel/core/lib/printCondition';
 import {
   switchFieldInputMode,
   type FieldInputMode,
@@ -195,9 +195,12 @@ export const createVariablesSlice: StateCreator<LabelState, [], [], VariablesSli
       let pruneChanged = false;
       const pages = next.pages.map((page) => {
         const objects = pruneConditionsInTree(page.objects, variableIds);
-        if (objects === page.objects) return page;
+        const condition = page.printCondition ? sanitisePrintCondition(page.printCondition, variableIds) : undefined;
+        if (objects === page.objects && condition === page.printCondition) return page;
         pruneChanged = true;
-        return { ...page, objects: [...objects] };
+        if (condition === page.printCondition) return { ...page, objects: [...objects] };
+        const { printCondition: _removed, ...rest } = page;
+        return condition ? { ...rest, objects: [...objects], printCondition: condition } : { ...rest, objects: [...objects] };
       });
       // next.pages already carries marker substitution/overlay drops; include
       // the pages whenever that changed them or condition pruning did.

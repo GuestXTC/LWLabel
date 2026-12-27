@@ -5,6 +5,7 @@ import { PaginationControl } from "./PaginationControl";
 import { useGlobalShortcuts } from "../../hooks/useGlobalShortcuts";
 import { useLabelStore } from "../../store/labelStore";
 import { fallbackTranslations as en } from "../../locales";
+import { printConditionStrings } from "../../locales/printConditionStrings";
 import type { Page } from "@lwlabel/core/types/Group";
 
 afterEach(cleanup);
@@ -55,5 +56,23 @@ describe("PaginationControl under its delete dialog", () => {
     openDeleteDialog();
     fireEvent.keyDown(document.activeElement ?? document.body, { code: "KeyZ", key: "z", ctrlKey: true });
     expect(useLabelStore.getState().pages).toHaveLength(count);
+  });
+});
+
+describe("PaginationControl page condition", () => {
+  it("edits a condition for the current page", () => {
+    const locale = useLabelStore.getState().locale;
+    const t = printConditionStrings(locale);
+    useLabelStore.setState({
+      variables: [{ id: "v1", name: "grade", fnNumber: 1, defaultValue: "A" }],
+    });
+    render(<Pager />);
+    fireEvent.click(screen.getByRole("button", { name: en.app.pageCondition }));
+    expect(screen.getByRole("dialog")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: t.enable }));
+    expect(useLabelStore.getState().pages[0]?.printCondition?.rules[0]?.variableId).toBe("v1");
+    // Clearing through the editor removes the page condition again.
+    fireEvent.click(screen.getByRole("button", { name: t.clear }));
+    expect(useLabelStore.getState().pages[0]?.printCondition).toBeUndefined();
   });
 });

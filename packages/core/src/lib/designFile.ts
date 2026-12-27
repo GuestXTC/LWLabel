@@ -11,6 +11,7 @@ import {
 } from "../types/Variable";
 import { dbSourceRefSchema, type DbSourceRef } from "../types/DataSource";
 import { printFormSchema, type PrintFormDefinition } from "../types/PrintForm";
+import { printConditionSchema, type PrintCondition } from "../types/PrintCondition";
 import { printerBindingSchema, type PrinterBinding } from "../types/PrinterBinding";
 import { sanitisePrintForm } from "./printForm";
 import type { LabelObject } from "../types/Group";
@@ -42,7 +43,7 @@ export interface DesignFileFailure {
 
 export type DesignFileResult = { ok: true; value: DesignFile } | DesignFileFailure;
 
-export interface DesignFilePage { objects: LabelObject[]; overlay?: BlockOverlay; jmDensity?: JmDensity; storedFormatPath?: string; storedFormatDelivery?: StoredFormatDelivery; hostCommands?: readonly string[] }
+export interface DesignFilePage { objects: LabelObject[]; overlay?: BlockOverlay; jmDensity?: JmDensity; storedFormatPath?: string; storedFormatDelivery?: StoredFormatDelivery; hostCommands?: readonly string[]; printCondition?: PrintCondition }
 export interface DesignFile {
   label: LabelConfig;
   pages: DesignFilePage[];
@@ -107,6 +108,7 @@ const pageSchema = z.object({
   storedFormatPath: storedFormatPathSchema().optional(),
   storedFormatDelivery: z.enum(STORED_FORMAT_DELIVERIES).optional(),
   hostCommands: z.array(z.string()).optional().transform((lines) => pageHostCommands({ hostCommands: lines?.filter(isHostCommandLine) })),
+  printCondition: printConditionSchema.optional().catch(undefined),
 });
 
 /** The page keys the file persists, for the tripwire that keeps every page field accounted for. */

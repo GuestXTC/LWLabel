@@ -2101,7 +2101,14 @@ export const LabelCanvas = forwardRef<LabelCanvasHandle, Props>(function LabelCa
               )}
               {/* Above the paper, so grid and objects draw over the gaps. */}
               {acrossPx && (
-                <AcrossPaper across={acrossPx} linerX={physicalLabelX} y={labelOffsetY} height={labelHeightPx} background={colors.canvasBg} />
+                <AcrossPaper
+                  across={acrossPx}
+                  linerX={physicalLabelX}
+                  linerY={labelOffsetY}
+                  width={physicalWidthPx}
+                  height={labelHeightPx}
+                  background={colors.canvasBg}
+                />
               )}
 
               {/* Safe-area guide: non-interactive dashed inset, accent like the ^FB wrap-guide. */}
@@ -2141,7 +2148,10 @@ export const LabelCanvas = forwardRef<LabelCanvasHandle, Props>(function LabelCa
                   // The grid stops at the gaps, as it belongs to the labels.
                   clipFunc={
                     acrossPx
-                      ? (ctx) => acrossPx.labels.forEach((l) => ctx.rect(physicalLabelX + l.x, labelOffsetY, l.width, labelHeightPx))
+                      ? (ctx) =>
+                          acrossPx.labels.forEach((l) =>
+                            ctx.rect(physicalLabelX + l.x, labelOffsetY + l.y, l.width, l.height),
+                          )
                       : undefined
                   }
                 >
