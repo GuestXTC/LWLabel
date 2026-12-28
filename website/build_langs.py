@@ -88,20 +88,31 @@ def build_page(entry):
 <title>{esc(title)}</title>
 <meta name="description" content="{esc(desc)}">
 <meta name="keywords" content="{esc(seo)}">
+<meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1">
 <link rel="canonical" href="{SITE}{file_}">
+<link rel="preload" as="image" href="assets/screenshot-light.png" fetchpriority="high">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="LWLabel">
 <meta property="og:locale" content="{html_lang.replace('-', '_')}">
 <meta property="og:title" content="{esc(title)}">
 <meta property="og:description" content="{esc(desc)}">
 <meta property="og:url" content="{SITE}{file_}">
-<meta property="og:image" content="{SITE}assets/screenshot-light.png">
+<meta property="og:image" content="{SITE}assets/og-cover.png">
+<meta property="og:image:secure_url" content="{SITE}assets/og-cover.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="LWLabel — open-source label design and printing software">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#4f46e5">
+<meta name="twitter:title" content="{esc(title)}">
+<meta name="twitter:description" content="{esc(desc)}">
+<meta name="twitter:image" content="{SITE}assets/og-cover.png">
+<meta name="application-name" content="LWLabel">
+<meta name="theme-color" content="#07070f">
+<link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="assets/favicon.png">
 <link rel="apple-touch-icon" href="assets/logo.png">
 <link rel="stylesheet" href="assets/style.css">
-<script>document.documentElement.classList.add('js');</script>
 {HREFLANG_STR}
 <script type="application/ld+json">
 {json.dumps(ld, ensure_ascii=False)}
@@ -111,8 +122,8 @@ def build_page(entry):
 
 <header class="hd" id="hd">
   <div class="wrap nav">
-    <a class="logo" href="{file_}" aria-label="LWLabel"><img src="assets/logo.png" alt="LWLabel"><span>LWLabel</span></a>
-    <nav class="nav-links" aria-label="{esc(nf)}">
+    <a class="logo" href="{file_}" aria-label="LWLabel"><img src="assets/logo.png" alt="LWLabel Logo" width="32" height="32"><span>LWLabel</span></a>
+    <nav class="nav-links" id="navLinks" aria-label="{esc(nf)}">
       <a href="#features">{esc(nf)}</a>
       <a href="#ai">AI</a>
       <a href="#download">{esc(nd)}</a>
@@ -121,6 +132,7 @@ def build_page(entry):
     <div class="nav-cta">
       <a class="nav-gh" href="{REPO_GH}" target="_blank" rel="noopener">GitHub</a>
       <a class="btn btn-primary btn-sm" href="#download">{esc(dlbtn)}</a>
+      <button class="nav-burger" id="navBurger" type="button" aria-label="Menu" aria-expanded="false" aria-controls="navLinks"><span></span></button>
     </div>
   </div>
 </header>
@@ -150,14 +162,14 @@ def build_page(entry):
     <div class="shot reveal">
       <div class="window">
         <div class="window-bar"><span class="dots"><i></i><i></i><i></i></span><span>LWLabel · 80 × 50 mm · 8 dpmm</span></div>
-        <img src="assets/screenshot-light.png" alt="LWLabel label designer interface" width="1600" height="1000" fetchpriority="high">
+        <img src="assets/screenshot-light.png" alt="LWLabel label designer interface" width="2624" height="1634" fetchpriority="high">
       </div>
     </div>
   </div>
 </section>
 
 <div class="stats reveal">
-  <div class="stats-in" style="grid-template-columns:repeat(4,1fr)">
+  <div class="stats-in cols4">
     <div class="stat"><b>28</b><span>{esc(t['stat1'])}</span></div>
     <div class="stat"><b>36</b><span>{esc(t['stat2'])}</span></div>
     <div class="stat"><b>132<i>/225</i></b><span>{esc(t['stat3'])}</span></div>
@@ -227,6 +239,7 @@ def build_page(entry):
           <a href="{DEMO}" target="_blank" rel="noopener"><span>Web Demo<small>demo.lwlabel.cn</small></span><span class="arr">↗</span></a>
         </div>
       </div>
+      <p class="dl-fine">macOS (Apple Silicon / Intel dmg) and Linux (AppImage / deb / rpm) builds are available on GitHub Releases. Free code signing provided by SignPath.io, certificate by SignPath Foundation.</p>
     </div>
   </div>
 </section>

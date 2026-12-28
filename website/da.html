@@ -6,20 +6,31 @@
 <title>Åben kildekode og gratis etikettedesign- og udskriftssoftware - LWLabel</title>
 <meta name="description" content="Træk-og-slip-layout, 28 stregkodetyper, batchudskrivning fra Excel eller databaser, indbygget ZPL/TSPL-output – alt i én app. Desktop og web deler samme motor og virker offline.">
 <meta name="keywords" content="etikettedesign software,etiketteprogram gratis,stregkodeprogram,ZPL,TSPL,batchudskrivning etiketter,AI etikettedesign">
+<meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1">
 <link rel="canonical" href="https://lwlabel.cn/da.html">
+<link rel="preload" as="image" href="assets/screenshot-light.png" fetchpriority="high">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="LWLabel">
 <meta property="og:locale" content="da">
 <meta property="og:title" content="Åben kildekode og gratis etikettedesign- og udskriftssoftware - LWLabel">
 <meta property="og:description" content="Træk-og-slip-layout, 28 stregkodetyper, batchudskrivning fra Excel eller databaser, indbygget ZPL/TSPL-output – alt i én app. Desktop og web deler samme motor og virker offline.">
 <meta property="og:url" content="https://lwlabel.cn/da.html">
-<meta property="og:image" content="https://lwlabel.cn/assets/screenshot-light.png">
+<meta property="og:image" content="https://lwlabel.cn/assets/og-cover.png">
+<meta property="og:image:secure_url" content="https://lwlabel.cn/assets/og-cover.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="LWLabel — open-source label design and printing software">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#4f46e5">
+<meta name="twitter:title" content="Åben kildekode og gratis etikettedesign- og udskriftssoftware - LWLabel">
+<meta name="twitter:description" content="Træk-og-slip-layout, 28 stregkodetyper, batchudskrivning fra Excel eller databaser, indbygget ZPL/TSPL-output – alt i én app. Desktop og web deler samme motor og virker offline.">
+<meta name="twitter:image" content="https://lwlabel.cn/assets/og-cover.png">
+<meta name="application-name" content="LWLabel">
+<meta name="theme-color" content="#07070f">
+<link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="assets/favicon.png">
 <link rel="apple-touch-icon" href="assets/logo.png">
 <link rel="stylesheet" href="assets/style.css">
-<script>document.documentElement.classList.add('js');</script>
 <link rel="alternate" hreflang="zh-CN" href="https://lwlabel.cn/">
 <link rel="alternate" hreflang="zh-Hant" href="https://lwlabel.cn/zh-hant.html">
 <link rel="alternate" hreflang="ko" href="https://lwlabel.cn/ko.html">
@@ -65,8 +76,8 @@
 
 <header class="hd" id="hd">
   <div class="wrap nav">
-    <a class="logo" href="da.html" aria-label="LWLabel"><img src="assets/logo.png" alt="LWLabel"><span>LWLabel</span></a>
-    <nav class="nav-links" aria-label="Funktioner">
+    <a class="logo" href="da.html" aria-label="LWLabel"><img src="assets/logo.png" alt="LWLabel Logo" width="32" height="32"><span>LWLabel</span></a>
+    <nav class="nav-links" id="navLinks" aria-label="Funktioner">
       <a href="#features">Funktioner</a>
       <a href="#ai">AI</a>
       <a href="#download">Hent</a>
@@ -75,6 +86,7 @@
     <div class="nav-cta">
       <a class="nav-gh" href="https://github.com/GuestXTC/LWLabel" target="_blank" rel="noopener">GitHub</a>
       <a class="btn btn-primary btn-sm" href="#download">Hent v1.0.1</a>
+      <button class="nav-burger" id="navBurger" type="button" aria-label="Menu" aria-expanded="false" aria-controls="navLinks"><span></span></button>
     </div>
   </div>
 </header>
@@ -104,14 +116,14 @@
     <div class="shot reveal">
       <div class="window">
         <div class="window-bar"><span class="dots"><i></i><i></i><i></i></span><span>LWLabel · 80 × 50 mm · 8 dpmm</span></div>
-        <img src="assets/screenshot-light.png" alt="LWLabel label designer interface" width="1600" height="1000" fetchpriority="high">
+        <img src="assets/screenshot-light.png" alt="LWLabel label designer interface" width="2624" height="1634" fetchpriority="high">
       </div>
     </div>
   </div>
 </section>
 
 <div class="stats reveal">
-  <div class="stats-in" style="grid-template-columns:repeat(4,1fr)">
+  <div class="stats-in cols4">
     <div class="stat"><b>28</b><span>Stregkodetyper</span></div>
     <div class="stat"><b>36</b><span>Grænsefladesprog</span></div>
     <div class="stat"><b>132<i>/225</i></b><span>ZPL-kommandoer</span></div>
@@ -210,6 +222,7 @@
           <a href="https://demo.lwlabel.cn" target="_blank" rel="noopener"><span>Web Demo<small>demo.lwlabel.cn</small></span><span class="arr">↗</span></a>
         </div>
       </div>
+      <p class="dl-fine">macOS (Apple Silicon / Intel dmg) and Linux (AppImage / deb / rpm) builds are available on GitHub Releases. Free code signing provided by SignPath.io, certificate by SignPath Foundation.</p>
     </div>
   </div>
 </section>

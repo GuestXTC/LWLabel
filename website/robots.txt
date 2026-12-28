@@ -1,4 +1,12 @@
 User-agent: *
 Allow: /
+Disallow: /404.html
+
+# AI crawlers are welcome to index the public documentation.
+User-agent: GPTBot
+Allow: /
+
+User-agent: Bytespider
+Allow: /
 
 Sitemap: https://lwlabel.cn/sitemap.xml

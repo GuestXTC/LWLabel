@@ -6,20 +6,31 @@
 <title>תוכנה חינמית בקוד פתוח לעיצוב והדפסת תוויות - LWLabel</title>
 <meta name="description" content="עיצוב בגרירה ושחרור, 28 סוגי ברקוד, הדפסה מרובה מ-Excel או מסדי נתונים ופלט ZPL/TSPL מקורי — הכול באפליקציה אחת. שולחן העבודה והאינטרנט חולקים אותו מנוע, וגם ללא אינטרנט.">
 <meta name="keywords" content="תוכנה לעיצוב והדפסת תוויות,תוכנת תוויות,הדפסת ברקודים,תוכנת ברקוד חינמית,ZPL,TSPL,הדפסת תוויות מרובה,עיצוב תוויות ב-AI">
+<meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1">
 <link rel="canonical" href="https://lwlabel.cn/he.html">
+<link rel="preload" as="image" href="assets/screenshot-light.png" fetchpriority="high">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="LWLabel">
 <meta property="og:locale" content="he">
 <meta property="og:title" content="תוכנה חינמית בקוד פתוח לעיצוב והדפסת תוויות - LWLabel">
 <meta property="og:description" content="עיצוב בגרירה ושחרור, 28 סוגי ברקוד, הדפסה מרובה מ-Excel או מסדי נתונים ופלט ZPL/TSPL מקורי — הכול באפליקציה אחת. שולחן העבודה והאינטרנט חולקים אותו מנוע, וגם ללא אינטרנט.">
 <meta property="og:url" content="https://lwlabel.cn/he.html">
-<meta property="og:image" content="https://lwlabel.cn/assets/screenshot-light.png">
+<meta property="og:image" content="https://lwlabel.cn/assets/og-cover.png">
+<meta property="og:image:secure_url" content="https://lwlabel.cn/assets/og-cover.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="LWLabel — open-source label design and printing software">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#4f46e5">
+<meta name="twitter:title" content="תוכנה חינמית בקוד פתוח לעיצוב והדפסת תוויות - LWLabel">
+<meta name="twitter:description" content="עיצוב בגרירה ושחרור, 28 סוגי ברקוד, הדפסה מרובה מ-Excel או מסדי נתונים ופלט ZPL/TSPL מקורי — הכול באפליקציה אחת. שולחן העבודה והאינטרנט חולקים אותו מנוע, וגם ללא אינטרנט.">
+<meta name="twitter:image" content="https://lwlabel.cn/assets/og-cover.png">
+<meta name="application-name" content="LWLabel">
+<meta name="theme-color" content="#07070f">
+<link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="assets/favicon.png">
 <link rel="apple-touch-icon" href="assets/logo.png">
 <link rel="stylesheet" href="assets/style.css">
-<script>document.documentElement.classList.add('js');</script>
 <link rel="alternate" hreflang="zh-CN" href="https://lwlabel.cn/">
 <link rel="alternate" hreflang="zh-Hant" href="https://lwlabel.cn/zh-hant.html">
 <link rel="alternate" hreflang="ko" href="https://lwlabel.cn/ko.html">
@@ -65,8 +76,8 @@
 
 <header class="hd" id="hd">
   <div class="wrap nav">
-    <a class="logo" href="he.html" aria-label="LWLabel"><img src="assets/logo.png" alt="LWLabel"><span>LWLabel</span></a>
-    <nav class="nav-links" aria-label="תכונות">
+    <a class="logo" href="he.html" aria-label="LWLabel"><img src="assets/logo.png" alt="LWLabel Logo" width="32" height="32"><span>LWLabel</span></a>
+    <nav class="nav-links" id="navLinks" aria-label="תכונות">
       <a href="#features">תכונות</a>
       <a href="#ai">AI</a>
       <a href="#download">הורדה</a>
@@ -75,6 +86,7 @@
     <div class="nav-cta">
       <a class="nav-gh" href="https://github.com/GuestXTC/LWLabel" target="_blank" rel="noopener">GitHub</a>
       <a class="btn btn-primary btn-sm" href="#download">הורדת v1.0.1</a>
+      <button class="nav-burger" id="navBurger" type="button" aria-label="Menu" aria-expanded="false" aria-controls="navLinks"><span></span></button>
     </div>
   </div>
 </header>
@@ -104,14 +116,14 @@
     <div class="shot reveal">
       <div class="window">
         <div class="window-bar"><span class="dots"><i></i><i></i><i></i></span><span>LWLabel · 80 × 50 mm · 8 dpmm</span></div>
-        <img src="assets/screenshot-light.png" alt="LWLabel label designer interface" width="1600" height="1000" fetchpriority="high">
+        <img src="assets/screenshot-light.png" alt="LWLabel label designer interface" width="2624" height="1634" fetchpriority="high">
       </div>
     </div>
   </div>
 </section>
 
 <div class="stats reveal">
-  <div class="stats-in" style="grid-template-columns:repeat(4,1fr)">
+  <div class="stats-in cols4">
     <div class="stat"><b>28</b><span>סוגי ברקוד</span></div>
     <div class="stat"><b>36</b><span>שפות ממשק</span></div>
     <div class="stat"><b>132<i>/225</i></b><span>פקודות ZPL</span></div>
@@ -210,6 +222,7 @@
           <a href="https://demo.lwlabel.cn" target="_blank" rel="noopener"><span>Web Demo<small>demo.lwlabel.cn</small></span><span class="arr">↗</span></a>
         </div>
       </div>
+      <p class="dl-fine">macOS (Apple Silicon / Intel dmg) and Linux (AppImage / deb / rpm) builds are available on GitHub Releases. Free code signing provided by SignPath.io, certificate by SignPath Foundation.</p>
     </div>
   </div>
 </section>
