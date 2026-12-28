@@ -325,6 +325,14 @@ export function contourToPath(points: readonly OutlinePoint[], f: (n: number) =>
 export interface TextOutlineOptions {
   /** Extra dots between lines (default 0 → line pitch is max(fontHeight, ascent-descent)). */
   lineGapDots?: number;
+  /** Extra TrueType faces tried per character when the primary face has no
+   *  glyph (for example the bundled CJK face for Chinese text set in a
+   *  Latin-only font). Advances and baselines come from the face that draws
+   *  each glyph. */
+  fallbackFonts?: readonly ParsedFont[];
+  /** ^A width in dots; when > 0 the glyphs stretch horizontally by
+   *  fontWidthDots / fontHeight (same ratio the canvas uses). */
+  fontWidthDots?: number;
 }
 
 export interface TextOutlineResult {
@@ -335,6 +343,8 @@ export interface TextOutlineResult {
   heightDots: number;
   glyphCount: number;
   missingGlyphs: number;
+  /** Distinct characters with no glyph in any face, in first-appearance order. */
+  missingChars: string[];
 }
 
 /** Lay `text` out line by line and emit one SVG path on the 24-grid. */
@@ -345,18 +355,31 @@ export function textToOutlinePath(
   opts: TextOutlineOptions = {},
 ): TextOutlineResult {
   const fontHeight = Math.max(1, Math.round(fontHeightDots));
-  const scale = fontHeight / font.unitsPerEm;
-  const ascent = font.ascender * scale;
-  const descent = Math.abs(font.descender) * scale;
+  const chain = [font, ...(opts.fallbackFonts ?? [])];
+  const scales = chain.map((f) => fontHeight / f.unitsPerEm);
+  // A fallback face can be taller than the primary (CJK ascenders usually
+  // are). Reserve the union so tall CJK glyphs never clip off the top grid.
+  let ascent = 0;
+  let descent = 0;
+  chain.forEach((f, i) => {
+    const s = scales[i] as number;
+    ascent = Math.max(ascent, f.ascender * s);
+    descent = Math.max(descent, Math.abs(f.descender) * s);
+  });
   const linePitch = Math.max(fontHeight, ascent + descent) + Math.max(0, opts.lineGapDots ?? 0);
+  const widthScale =
+    opts.fontWidthDots && opts.fontWidthDots > 0 ? opts.fontWidthDots / fontHeight : 1;
   const lines = text.replace(/\r/g, "").split("\n");
 
   interface Placed {
+    fontIndex: number;
     gid: number;
     penX: number;
     baselineY: number;
   }
   const placed: Placed[] = [];
+  const missingChars: string[] = [];
+  const missingSeen = new Set<string>();
   let maxWidth = 0;
   let glyphCount = 0;
   let missingGlyphs = 0;
@@ -364,12 +387,32 @@ export function textToOutlinePath(
     let penX = 0;
     for (const ch of line) {
       const cp = ch.codePointAt(0) ?? 0;
-      const gid = font.glyphIndex(cp);
-      if (gid === 0 && ch !== " " && ch !== "\t") missingGlyphs += 1;
-      const adv = font.advanceWidth(gid) * scale;
-      if (gid !== 0) {
-        placed.push({ gid, penX, baselineY: li * linePitch + ascent });
+      let fontIndex = -1;
+      let gid = 0;
+      for (let i = 0; i < chain.length; i++) {
+        const candidate = (chain[i] as ParsedFont).glyphIndex(cp);
+        if (candidate !== 0) {
+          fontIndex = i;
+          gid = candidate;
+          break;
+        }
+      }
+      const isBlank = ch === " " || ch === "\t";
+      // Whitespace missing from every cmap still moves the pen like the
+      // primary face's .notdef width (the historical behaviour).
+      const advanceFont = fontIndex >= 0 ? (chain[fontIndex] as ParsedFont) : font;
+      const advanceScale = fontIndex >= 0 ? (scales[fontIndex] as number) : (scales[0] as number);
+      const adv =
+        advanceFont.advanceWidth(fontIndex >= 0 ? gid : 0) * advanceScale * widthScale;
+      if (fontIndex >= 0) {
+        placed.push({ fontIndex, gid, penX, baselineY: li * linePitch + ascent });
         glyphCount += 1;
+      } else if (!isBlank) {
+        missingGlyphs += 1;
+        if (!missingSeen.has(ch)) {
+          missingSeen.add(ch);
+          missingChars.push(ch);
+        }
       }
       penX += adv;
     }
@@ -383,10 +426,11 @@ export function textToOutlinePath(
   const fmt = (v: number) => String(Number(v.toFixed(3)));
   let d = "";
   for (const item of placed) {
-    for (const contour of font.contours(item.gid)) {
+    const scale = scales[item.fontIndex] as number;
+    for (const contour of (chain[item.fontIndex] as ParsedFont).contours(item.gid)) {
       d += contourToPath(
         contour.points.map((pt) => ({
-          x: (item.penX + pt.x * scale) * gx,
+          x: (item.penX + pt.x * scale * widthScale) * gx,
           y: (item.baselineY - pt.y * scale) * gy,
           on: pt.on,
         })),
@@ -394,5 +438,5 @@ export function textToOutlinePath(
       );
     }
   }
-  return { d, widthDots, heightDots, glyphCount, missingGlyphs };
+  return { d, widthDots, heightDots, glyphCount, missingGlyphs, missingChars };
 }

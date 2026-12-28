@@ -9,6 +9,14 @@ const fontPath = path.resolve(
   "../../../../src/assets/fonts/PrintLabZPL-Bold.ttf",
 );
 const fontBytes = new Uint8Array(readFileSync(fontPath));
+const cjkFontBytes = new Uint8Array(
+  readFileSync(
+    path.resolve(
+      path.dirname(fileURLToPath(import.meta.url)),
+      "../../../../src-tauri/resources/fonts/NotoSansSC-Medium.ttf",
+    ),
+  ),
+);
 
 describe("parseTtf", () => {
   const font = parseTtf(fontBytes);
@@ -55,5 +63,46 @@ describe("textToOutlinePath", () => {
     const space = textToOutlinePath(font, "   ", 30);
     expect(space.missingGlyphs).toBe(0);
     expect(space.d).toBe("");
+  });
+
+  it("outlines the selected CJK face (Chinese + Latin) without dropping characters", () => {
+    const cjkFont = parseTtf(cjkFontBytes);
+    const res = textToOutlinePath(cjkFont, "中文标签ABC123", 60);
+    expect(res.glyphCount).toBe(10);
+    expect(res.missingGlyphs).toBe(0);
+    expect(res.missingChars).toEqual([]);
+    expect(res.d.length).toBeGreaterThan(1000);
+    const nums = (res.d.match(/-?\d+(\.\d+)?/g) ?? []).map(Number);
+    expect(nums.every((n) => n >= -0.001 && n <= 24.001)).toBe(true);
+  });
+
+  it("falls back per character for Chinese text set in a Latin-only face", () => {
+    const cjkFont = parseTtf(cjkFontBytes);
+    const plain = textToOutlinePath(font, "中文AB", 30);
+    expect(plain.glyphCount).toBe(2);
+    expect(plain.missingGlyphs).toBe(2);
+    expect(plain.missingChars).toEqual(["中", "文"]);
+    const mixed = textToOutlinePath(font, "中文AB", 30, { fallbackFonts: [cjkFont] });
+    expect(mixed.glyphCount).toBe(4);
+    expect(mixed.missingGlyphs).toBe(0);
+    expect(mixed.d.length).toBeGreaterThan(plain.d.length);
+    // The taller CJK fallback still lands inside the 24-grid.
+    const nums = (mixed.d.match(/-?\d+(\.\d+)?/g) ?? []).map(Number);
+    expect(nums.every((n) => n >= -0.001 && n <= 24.001)).toBe(true);
+  });
+
+  it("reports characters no face can draw instead of dropping them silently", () => {
+    const cjkFont = parseTtf(cjkFontBytes);
+    const res = textToOutlinePath(font, "A😀中", 30, { fallbackFonts: [cjkFont] });
+    expect(res.glyphCount).toBe(2);
+    expect(res.missingGlyphs).toBe(1);
+    expect(res.missingChars).toEqual(["😀"]);
+  });
+
+  it("honours the ^A width stretch when fontWidthDots is set", () => {
+    const natural = textToOutlinePath(font, "AB", 30);
+    const stretched = textToOutlinePath(font, "AB", 30, { fontWidthDots: 60 });
+    expect(stretched.widthDots).toBeGreaterThan(natural.widthDots * 1.8);
+    expect(stretched.heightDots).toBe(natural.heightDots);
   });
 });

@@ -37,28 +37,9 @@ import { CharMapDialog } from "../components/Properties/CharMapDialog";
 import { FontSubstitutionDialog } from "../components/Properties/FontSubstitutionDialog";
 import { TextFrameSection } from "../components/Properties/TextFrameSection";
 import { textToolsStrings } from "../locales/textToolsStrings";
-import fontOutlineUrl from "../assets/fonts/PrintLabZPL-Bold.ttf?url";
-import { parseTtf, textToOutlinePath, type ParsedFont } from "@lwlabel/core/lib/glyphOutline";
+import { FontParseError, textToOutlinePath } from "@lwlabel/core/lib/glyphOutline";
+import { loadOutlineFonts } from "../lib/outlineFonts";
 import type { LabelObject } from "@lwlabel/core/types/Group";
-
-/** Parsed outline font shared by every "convert to outlines" click; the TTF
- *  is a bundled asset so one fetch per session is enough. */
-let outlineFontPromise: Promise<ParsedFont> | null = null;
-function loadOutlineFont(): Promise<ParsedFont> {
-  if (!outlineFontPromise) {
-    outlineFontPromise = fetch(fontOutlineUrl)
-      .then((r) => {
-        if (!r.ok) throw new Error(`font fetch ${r.status}`);
-        return r.arrayBuffer();
-      })
-      .then((buf) => parseTtf(buf))
-      .catch((err) => {
-        outlineFontPromise = null;
-        throw err;
-      });
-  }
-  return outlineFontPromise;
-}
 
 export const textPanel: ObjectTypeUi<TextProps> = {
   PropertiesPanel: ({ obj, onChange }) => {
@@ -116,12 +97,33 @@ export const textPanel: ObjectTypeUi<TextProps> = {
       setOutlineBusy(true);
       setOutlineMsg("");
       try {
-        const font = await loadOutlineFont();
+        const fonts = await loadOutlineFonts(p, label);
+        const primary = fonts[0];
+        if (!primary) {
+          setOutlineMsg(tools.outlineNoGlyphs);
+          return;
+        }
         // ZPL escape sequences: \& is a literal ampersand, \n a forced break.
         const text = (p.content ?? "").replace(/\\&/g, "").replace(/\\n/g, "\n");
-        const res = textToOutlinePath(font, text, p.fontHeight);
+        const res = textToOutlinePath(primary, text, p.fontHeight, {
+          fallbackFonts: fonts.slice(1),
+          fontWidthDots: p.fontWidth,
+        });
         if (!res.d || res.glyphCount === 0) {
           setOutlineMsg(tools.outlineNoGlyphs);
+          return;
+        }
+        // Never trade a silent glyph loss for a converted object: hold the
+        // text as-is and name the characters the fonts could not draw.
+        if (res.missingGlyphs > 0) {
+          const sample =
+            res.missingChars.slice(0, 8).join(" ") +
+            (res.missingChars.length > 8 ? "…" : "");
+          setOutlineMsg(
+            tools.outlineMissingGlyphs
+              .replace("{n}", String(res.missingGlyphs))
+              .replace("{chars}", sample),
+          );
           return;
         }
         convertObjectType(obj.id, (o) =>
@@ -141,8 +143,12 @@ export const textPanel: ObjectTypeUi<TextProps> = {
             },
           }) as unknown as LabelObject,
         );
-      } catch {
-        setOutlineMsg(tools.outlineFailed);
+      } catch (err) {
+        setOutlineMsg(
+          err instanceof FontParseError && err.message === "cff-outlines-unsupported"
+            ? tools.outlineUnsupportedFont
+            : tools.outlineFailed,
+        );
       } finally {
         setOutlineBusy(false);
       }
