@@ -79,9 +79,14 @@ describe("TemplateCollaborationPanel", () => {
 
     expect(await screen.findByText(/审核中：通过或退回前/)).toBeTruthy();
     expect(screen.queryByRole("button", { name: "提交审核" })).toBeNull();
+    // The hint renders before the comments request resolves; wait for the comment row itself.
+    expect(await screen.findByText("左下角留白不够")).toBeTruthy();
 
-    fireEvent.click(screen.getByRole("button", { name: "标记已解决" }));
+    fireEvent.click(await screen.findByRole("button", { name: "标记已解决" }));
     await waitFor(() => expect(setTemplateCommentResolved).toHaveBeenCalledWith("t1", 1, true));
+    await waitFor(() =>
+      expect(screen.getByRole("button", { name: "退回修改" }).hasAttribute("disabled")).toBe(false),
+    );
 
     fireEvent.click(screen.getByRole("button", { name: "退回修改" }));
     await waitFor(() => expect(reviewTemplate).toHaveBeenCalledWith("t1", { action: "reject", note: undefined }));

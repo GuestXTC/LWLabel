@@ -1,10 +1,29 @@
 // The MSIX ships unsigned. The Store signs it on ingestion.
 import { execFileSync } from 'node:child_process';
-import { appendFileSync, copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import {
+  appendFileSync,
+  copyFileSync,
+  cpSync,
+  existsSync,
+  globSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs';
 import { createRequire } from 'node:module';
-import { basename, join } from 'node:path';
+import { basename, dirname, isAbsolute, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { manifestExecutable, packageVersion, readManifest, stampVersion, storeVersion } from './msix.mjs';
+import {
+  assertMsixOverlaySupported,
+  manifestExecutable,
+  packageVersion,
+  readManifest,
+  shippedResources,
+  stampVersion,
+  storeVersion,
+} from './msix.mjs';
 import { hasCertificateTable } from './sea/pe.mjs';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
@@ -45,23 +64,40 @@ function sdkTools() {
 }
 
 // Read from the config, so a new sidecar ships in the MSIX as in every Tauri bundle.
-function shippedExecutables() {
-  const readConf = (file) => JSON.parse(readFileSync(join(TAURI, file), 'utf8'));
-  const conf = readConf('tauri.conf.json');
-  const overlay = readConf('tauri.msix.conf.json');
-  if (overlay.mainBinaryName || overlay.bundle?.externalBin || overlay.bundle?.resources || conf.bundle.resources) {
-    throw new Error('build-msix packs only mainBinaryName and externalBin from tauri.conf.json');
-  }
+function shippedExecutables(conf, overlay) {
+  assertMsixOverlaySupported(overlay);
   return [conf.mainBinaryName, ...(conf.bundle.externalBin ?? []).map((bin) => basename(bin))].map((name) => `${name}.exe`);
 }
 
+// bundle.active is off in the MSIX overlay, so Tauri does not copy resources
+// into a bundle; place the same files beside the binaries itself.
+function copyResources(patterns, layout) {
+  for (const pattern of patterns) {
+    const matches = globSync(pattern, { cwd: TAURI });
+    if (matches.length === 0) throw new Error(`bundle.resources entry '${pattern}' matched no files`);
+    for (const match of matches) {
+      const src = resolve(TAURI, match);
+      const rel = relative(TAURI, src);
+      if (rel.startsWith('..') || isAbsolute(rel)) throw new Error(`bundle.resources entry '${pattern}' escapes src-tauri`);
+      const dest = join(layout, rel);
+      mkdirSync(dirname(dest), { recursive: true });
+      cpSync(src, dest, { recursive: true });
+    }
+  }
+}
+
 if (process.platform !== 'win32') throw new Error('build-msix runs on Windows only');
+
+const readConf = (file) => JSON.parse(readFileSync(join(TAURI, file), 'utf8'));
+const conf = readConf('tauri.conf.json');
+const overlay = readConf('tauri.msix.conf.json');
+const resources = shippedResources(conf, readConf('tauri.windows.conf.json'), overlay);
+const executables = shippedExecutables(conf, overlay);
 
 // Validated before the release compile, so a broken input fails in seconds.
 const { makeappx, makepri } = sdkTools();
 const version = storeVersion(JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8')).version);
 const manifest = stampVersion(readManifest(), packageVersion(version));
-const executables = shippedExecutables();
 if (manifestExecutable(manifest) !== executables[0]) throw new Error(`AppxManifest must launch ${executables[0]}`);
 // cargo, not a fixed path: CARGO_TARGET_DIR or a config target-dir moves it.
 const targetDir = JSON.parse(
@@ -97,6 +133,8 @@ for (const exe of executables) {
   if (hasCertificateTable(join(release, exe))) throw new Error(`${join(release, exe)} carries a certificate table, build:sea must strip it`);
   copyFileSync(join(release, exe), join(layout, exe));
 }
+// The preview handler is produced by beforeBuildCommand, so copy after the build.
+copyResources(resources, layout);
 run(makepri, ['new', '/pr', layout, '/cf', priconfig, '/mn', join(layout, 'AppxManifest.xml'), '/of', join(layout, 'resources.pri'), '/o']);
 
 const msix = join(out, `LWLabel_${version}_x64.msix`);

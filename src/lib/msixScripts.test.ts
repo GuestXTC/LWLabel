@@ -3,8 +3,17 @@ import { readFileSync } from "node:fs";
 import en from "../locales/en";
 import baseConfig from "../../src-tauri/tauri.conf.json";
 import msixConfig from "../../src-tauri/tauri.msix.conf.json";
+import windowsConfig from "../../src-tauri/tauri.windows.conf.json";
 import { LOCALE_CODES, type LocaleCode } from "../locales";
-import { manifestExecutable, manifestLanguages, packageVersion, readManifest, stampVersion, storeVersion } from "../../scripts/msix.mjs";
+import {
+  manifestExecutable,
+  manifestLanguages,
+  packageVersion,
+  readManifest,
+  shippedResources,
+  stampVersion,
+  storeVersion,
+} from "../../scripts/msix.mjs";
 
 // Locale codes whose Store language tag is spelled differently.
 const STORE_TAG: Partial<Record<LocaleCode, string>> = { en: "en-US", no: "nb", sr: "sr-Cyrl", "zh-hans": "zh-Hans", "zh-hant": "zh-Hant" };
@@ -51,6 +60,17 @@ describe("MSIX Tauri overlay", () => {
   it("drops the updater the GitHub build ships", () => {
     expect(baseConfig.plugins.updater).toBeDefined();
     expect(msixConfig.plugins.updater).toBeNull();
+  });
+
+  it("ships the Windows bundle resources beside the executable", () => {
+    expect(shippedResources(baseConfig, windowsConfig, msixConfig)).toEqual([
+      "resources/fonts/*",
+      "resources/lwlabel-preview.dll",
+    ]);
+  });
+
+  it("refuses resource overrides in the Store overlay", () => {
+    expect(() => shippedResources(baseConfig, windowsConfig, { bundle: { resources: ["x"] } })).toThrow();
   });
 });
 
