@@ -8,5 +8,5 @@ In hàng loạt từ CSV, Excel, SQLite, PostgreSQL và MySQL
 In qua mạng và qua hàng đợi in
 Xuất ra PDF hoặc hình ảnh
 Cài đặt máy in theo từng nhãn hoặc dạng tập lệnh thiết lập
-37 ngôn ngữ giao diện, giao diện sáng và tối
+36 ngôn ngữ giao diện, giao diện sáng và tối
 Máy chủ MCP cho trợ lý AI

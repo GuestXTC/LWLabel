@@ -10,9 +10,15 @@
 - **尺寸与行高**：按所有参与字体（主字体 + 中文字体回退）的 ascender/descender 取并集计算行高，较高的中文字形不会超出 24 网格顶部；同时支持 `^A` 字宽（`fontWidth`）的横向拉伸比例，转曲后的占位宽高与画布一致。
 - **界面文案**：更新「文字转曲线」tooltip，并新增缺字、CFF 字体的中文简体/繁体/英文提示。
 
+### 调整：移除日语界面
+
+- 应用语言列表、设置中的 Chrome 界面字典、命令目录摘要、Microsoft Store 语言资源（`ja` / `日本語`）以及 MSIX 清单中的日语声明已全部删除；打包与界面均不再提供日语选项，后续版本也不再支持日语。
+- 支持语言数量由 37 种调整为 36 种（README、Linux metainfo、Microsoft Store 功能说明同步）。
+
 ### 测试与门禁
 
 - `packages/core/src/lib/glyphOutline.test.ts` 新增：Noto Sans SC 中文+英文混合转曲、PrintLab 主字体 + 中文回退逐字补全、缺字报告（Emoji）、`fontWidthDots` 横向拉伸。
 - 新增 `src/lib/outlineFonts.test.ts`：默认内置字体 + 中文回退、缓存中的系统/内置中文字体、上传字体别名解析、缺失本地字体回退内置字体、CFF 字体报错。
 - `pnpm exec vitest run` 相关用例、`pnpm exec tsc -b --noEmit`、`pnpm typecheck:test`、`pnpm build`、`pnpm lint` 通过。
 - 版本号同步至 `package.json`、`packages/sdk/package.json`、`src-tauri/Cargo.toml`、`src-tauri/Cargo.lock`、`src-tauri/THIRD-PARTY-LICENSES-RUST.md`。
+- 移除日语后 `languageCount.test.ts`、`chrome.test.ts`、`catalogSummaries.test.ts`、`msixScripts.test.ts` 相关用例通过。

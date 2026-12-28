@@ -42,7 +42,6 @@ const loaders = {
   tr: () => import("./catalog/tr.json"),
   "zh-hans": () => import("./catalog/zh-hans.json"),
   "zh-hant": () => import("./catalog/zh-hant.json"),
-  ja: () => import("./catalog/ja.json"),
   ko: () => import("./catalog/ko.json"),
   ru: () => import("./catalog/ru.json"),
   hi: () => import("./catalog/hi.json"),
