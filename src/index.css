@@ -271,8 +271,6 @@ html, body {
    标签又松又长。界面语言是 CJK 时一律归零，其它语言保持原样。 */
 :lang(zh) .tracking-wider,
 :lang(zh) .tracking-widest,
-:lang(ja) .tracking-wider,
-:lang(ja) .tracking-widest,
 :lang(ko) .tracking-wider,
 :lang(ko) .tracking-widest {
   letter-spacing: normal;

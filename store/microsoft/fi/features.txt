@@ -8,5 +8,5 @@ Erätulostus CSV-, Excel-, SQLite-, PostgreSQL- ja MySQL-lähteistä
 Tulostus verkon ja tulostusjonon kautta
 Vienti PDF- tai kuvatiedostona
 Tulostinasetukset etikettikohtaisesti tai asennusskriptinä
-37 käyttöliittymäkieltä, vaalea ja tumma teema
+36 käyttöliittymäkieltä, vaalea ja tumma teema
 MCP-palvelin tekoälyavustajille
