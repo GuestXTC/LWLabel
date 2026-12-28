@@ -5021,7 +5021,7 @@ DEALINGS IN THE SOFTWARE.
 
 Used by:
 
-- [field-offset 0.3.6](https://github.com/Diggsey/rust-field-offset)
+- [field-offset 0.3.8](https://github.com/Diggsey/rust-field-offset)
 ````
 MIT License
 
