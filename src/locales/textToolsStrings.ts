@@ -85,12 +85,22 @@ const S = {
   // ---- Text to outlines (#82) ----
   outlineButton: { en: 'Convert to outlines', 'zh-hans': '文字转曲线', 'zh-hant': '文字轉曲線' },
   outlineHint: {
-    en: 'Turns this text object into a filled vector outline (no font needed at print time; the text becomes non-editable). Uses the built-in PrintLab ZPL glyph set.',
-    'zh-hans': '把此文本对象转成填充矢量轮廓（打印时不再依赖字体，文字不可再编辑）。使用内置 PrintLab ZPL 字形轮廓。',
-    'zh-hant': '把此文字物件轉成填充向量輪廓（列印時不再依賴字體，文字不可再編輯）。使用內建 PrintLab ZPL 字形輪廓。',
+    en: 'Turns this text object into a filled vector outline (no font needed at print time; the text becomes non-editable). Uses the selected font; missing Chinese characters fall back to the bundled Noto Sans SC.',
+    'zh-hans': '把此文本对象转成填充矢量轮廓（打印时不再依赖字体，文字不可再编辑）。使用当前所选字体；其中缺失的中文字符自动用内置 Noto Sans SC 补全。',
+    'zh-hant': '把此文字物件轉成填充向量輪廓（列印時不再依賴字體，文字不可再編輯）。使用目前所選字體；其中缺失的中文字元自動用內建 Noto Sans SC 補足。',
   },
   outlineNoGlyphs: { en: 'Nothing to outline.', 'zh-hans': '没有可转换的字符。', 'zh-hant': '沒有可轉換的字元。' },
   outlineFailed: { en: 'Could not load the outline font.', 'zh-hans': '无法加载轮廓字体。', 'zh-hant': '無法載入輪廓字體。' },
+  outlineUnsupportedFont: {
+    en: 'The selected font uses CFF/OpenType outlines, which cannot be converted to curves yet. Choose a TrueType (.ttf/.ttc) font such as Noto Sans SC.',
+    'zh-hans': '所选字体使用 CFF/OpenType 轮廓，暂不支持转曲。请改用 TrueType（.ttf/.ttc）字体，例如 Noto Sans SC。',
+    'zh-hant': '所選字體使用 CFF/OpenType 輪廓，暫不支援轉曲。請改用 TrueType（.ttf/.ttc）字體，例如 Noto Sans SC。',
+  },
+  outlineMissingGlyphs: {
+    en: '{n} character(s) have no glyph in the selected font or the Chinese fallback: {chars}. Nothing was converted — choose a font that covers them or remove them first.',
+    'zh-hans': '有 {n} 个字符在当前字体和中文字体回退中都没有字形：{chars}。已取消转曲，请更换字体或先删除这些字符。',
+    'zh-hant': '有 {n} 個字元在目前字體和中文字體回退中都沒有字形：{chars}。已取消轉曲，請更換字體或先刪除這些字元。',
+  },
   outlineDone: { en: 'Converted: {n} glyphs → outline', 'zh-hans': '已转换：{n} 个字形 → 轮廓对象', 'zh-hant': '已轉換：{n} 個字形 → 輪廓物件' },
 
   // ---- Text frame / vertical alignment / paragraph spacing ----
