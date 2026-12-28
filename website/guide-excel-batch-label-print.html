@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Excel 批量标签打印教程：可变数据、字段映射与 ZPL/TSPL 直发 - LWLabel</title>
+<meta name="description" content="手把手用 Excel 或 CSV 批量打印标签：准备数据表、设计模板、绑定变量、设置序列号与日期、打印预检，最后直发 ZPL/TSPL 或导出 PDF。">
+<meta name="keywords" content="Excel 批量标签打印,Excel 批量打印标签,CSV 批量打印,可变数据打印,批量标签打印教程,标签打印软件,条码标签批量打印,ZPL 批量打印,TSPL 批量打印,LWLabel">
+<meta name="author" content="LWLabel">
+<meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1">
+<link rel="canonical" href="https://lwlabel.cn/guide-excel-batch-label-print.html">
+<link rel="preload" as="image" href="assets/og-cover.png">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="LWLabel">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:title" content="Excel 批量标签打印教程：可变数据、字段映射与 ZPL/TSPL 直发 - LWLabel">
+<meta property="og:description" content="手把手用 Excel 或 CSV 批量打印标签：准备数据表、设计模板、绑定变量、设置序列号与日期、打印预检，最后直发 ZPL/TSPL 或导出 PDF。">
+<meta property="og:url" content="https://lwlabel.cn/guide-excel-batch-label-print.html">
+<meta property="og:image" content="https://lwlabel.cn/assets/og-cover.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Excel 批量标签打印教程：可变数据、字段映射与 ZPL/TSPL 直发 - LWLabel">
+<meta name="twitter:description" content="手把手用 Excel 或 CSV 批量打印标签：准备数据表、设计模板、绑定变量、设置序列号与日期、打印预检，最后直发 ZPL/TSPL 或导出 PDF。">
+<meta name="twitter:image" content="https://lwlabel.cn/assets/og-cover.png">
+<meta name="application-name" content="LWLabel">
+<meta name="theme-color" content="#07070f">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="assets/favicon.png">
+<link rel="apple-touch-icon" href="assets/logo.png">
+<link rel="stylesheet" href="assets/style.css">
+<link rel="alternate" hreflang="zh-Hans" href="https://lwlabel.cn/guide-excel-batch-label-print.html">
+<link rel="alternate" hreflang="x-default" href="https://lwlabel.cn/">
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "Article",
+   "@id": "https://lwlabel.cn/guide-excel-batch-label-print.html#article",
+   "headline": "Excel 批量标签打印教程：从字段映射到打印机直发",
+   "description": "手把手用 Excel 或 CSV 批量打印标签：准备数据表、设计模板、绑定变量、设置序列号与日期、打印预检，最后直发 ZPL/TSPL 或导出 PDF。",
+   "inLanguage": "zh-CN",
+   "datePublished": "2026-12-28",
+   "dateModified": "2026-12-28",
+   "mainEntityOfPage": {
+    "@type": "WebPage",
+    "@id": "https://lwlabel.cn/guide-excel-batch-label-print.html"
+   },
+   "image": "https://lwlabel.cn/assets/og-cover.png",
+   "author": {
+    "@type": "Organization",
+    "name": "LWLabel",
+    "url": "https://lwlabel.cn/"
+   },
+   "publisher": {
+    "@type": "Organization",
+    "name": "LWLabel",
+    "logo": {
+     "@type": "ImageObject",
+     "url": "https://lwlabel.cn/assets/logo.png"
+    }
+   }
+  },
+  {
+   "@type": "BreadcrumbList",
+   "itemListElement": [
+    {
+     "@type": "ListItem",
+     "position": 1,
+     "name": "首页",
+     "item": "https://lwlabel.cn/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 2,
+     "name": "标签知识库",
+     "item": "https://lwlabel.cn/#guides"
+    },
+    {
+     "@type": "ListItem",
+     "position": 3,
+     "name": "Excel 批量标签打印教程",
+     "item": "https://lwlabel.cn/guide-excel-batch-label-print.html"
+    }
+   ]
+  }
+ ]
+}
+</script>
+</head>
+<body>
+<a class="skip" href="#article">跳到主要内容</a>
+
+<header class="hd" id="hd">
+  <div class="wrap nav">
+    <a class="logo" href="index.html" aria-label="LWLabel 首页"><img src="assets/logo.png" alt="LWLabel Logo" width="32" height="32"><span>LWLabel</span></a>
+    <nav class="nav-links" id="navLinks" aria-label="主导航">
+      <a href="index.html#features">功能</a>
+      <a href="index.html#scenarios">场景</a>
+      <a href="index.html#compare">对比</a>
+      <a href="index.html#guides" aria-current="page">指南</a>
+      <a href="index.html#download">下载</a>
+      <a href="index.html#faq">常见问题</a>
+    </nav>
+    <div class="nav-cta">
+      <a class="nav-gh" href="https://github.com/GuestXTC/LWLabel" target="_blank" rel="noopener">GitHub</a>
+      <a class="btn btn-primary btn-sm" href="index.html#download">免费下载</a>
+      <button class="nav-burger" id="navBurger" type="button" aria-label="打开导航菜单" aria-expanded="false" aria-controls="navLinks"><span></span></button>
+    </div>
+  </div>
+</header>
+
+<main id="top">
+<section class="article-hero">
+  <div class="wrap">
+    <nav class="breadcrumb" aria-label="面包屑">
+      <a href="index.html">首页</a><span>/</span><a href="index.html#guides">标签知识库</a><span>/</span><span>Excel 批量标签打印教程</span>
+    </nav>
+    <h1>Excel 批量标签打印教程：从字段映射到打印机直发</h1>
+    <p class="article-lead">手里有一张 Excel 出货表或资产清单，怎样一次打印几百上千张标签？本文以出货标签为例，完整走一遍数据准备、模板设计、变量绑定、预检与批量打印。</p>
+    <div class="article-meta">
+      <span>更新于 2026-12-28</span>
+      <span>阅读约 9 分钟</span>
+      <span>LWLabel 标签知识库</span>
+    </div>
+  </div>
+</section>
+
+<div class="wrap article-wrap">
+  <article class="article" id="article">
+
+    <p>批量标签打印的核心不是“画一张漂亮的标签”，而是把<strong>表格里的每一行数据</strong>正确映射到<strong>模板里的每一个变量</strong>，再稳定地发送给打印机。LWLabel 内置数据源与运行时表单，下面以最常见的出货标签为例。</p>
+
+    <h2 id="data">一、准备 Excel / CSV 数据表</h2>
+    <p>数据表的第一行必须是字段名，每一行代表一张标签。一个可用的示例：</p>
+    <table>
+      <thead><tr><th>订单号</th><th>收件人</th><th>电话</th><th>地址</th><th>箱号</th><th>数量</th><th>发货日期</th></tr></thead>
+      <tbody>
+        <tr><td>SO-20261218</td><td>王五</td><td>138****0000</td><td>苏州市工业园区星湖街 88 号</td><td>1/3</td><td>24</td><td>2026-12-18</td></tr>
+        <tr><td>SO-20261219</td><td>李四</td><td>139****1111</td><td>上海市浦东新区张江路 66 号</td><td>1/2</td><td>12</td><td>2026-12-18</td></tr>
+      </tbody>
+    </table>
+    <ul>
+      <li>避免合并单元格与多行表头，否则字段识别会错位。</li>
+      <li>条码内容不要包含换行与不可见字符；数字型单号避免被 Excel 转成科学计数法。</li>
+      <li>日期建议使用标准日期格式（如 2026-12-18），必要时在模板中再做格式化。</li>
+    </ul>
+
+    <h2 id="template">二、设计标签模板并绑定变量</h2>
+    <ol>
+      <li><strong>设置标签</strong>：在属性面板输入标签宽高与打印分辨率（6 / 8 / 12 / 24 dpmm），或选择内置预设。</li>
+      <li><strong>拖拽排版</strong>：从左侧拖入文本、一维条码、二维码、表格与图片；双击对象可居中放置并编辑属性。</li>
+      <li><strong>接入数据</strong>：打开数据源面板，选择 Excel / CSV / SQLite / PostgreSQL / MySQL，导入文件或填写连接信息；先用“预览”确认行列解析正确。</li>
+      <li><strong>映射字段</strong>：把模板中的文本、条码、二维码内容替换为变量字段，例如收件人 → <code>{收件人}</code>、订单号 → <code>{订单号}</code>。数据导入向导可预览、诊断并逐步完成映射。</li>
+      <li><strong>检查长文本</strong>：为地址等长字段开启缩字适配或自动换行，避免越界裁切。</li>
+    </ol>
+
+    <h2 id="serial">三、序列号、日期与条件打印</h2>
+    <ul>
+      <li><strong>序列号</strong>：设置起始值、步长与位数，按行递增或按份递增，适合箱号、流水号与资产编号。</li>
+      <li><strong>日期 / 有效期</strong>：支持打印当天日期、偏移天数后的有效期，以及自定义格式（如 <code>YYYY-MM-DD</code>）。</li>
+      <li><strong>条件打印与对象可见性</strong>：按字段值显示或隐藏对象，例如数量为 0 时隐藏价格、特定客户增加“易碎”标识。</li>
+      <li><strong>打印份数</strong>：打印份数统一作用于所有打印机与输出通道，不会因机型不同而隐藏或重置。</li>
+    </ul>
+
+    <h2 id="preflight">四、打印预检与批量预览</h2>
+    <p>在批量打印前运行<strong>打印预检</strong>，LWLabel 会检查：</p>
+    <ul>
+      <li>对象越界、被裁切或超出可打印区域；</li>
+      <li>文本为空、变量未绑定、数据源行数不匹配；</li>
+      <li>条码内容非法、校验位错误、模块宽度过小；</li>
+      <li>字体缺失与中文字形回退情况。</li>
+    </ul>
+    <p>预检结果可以一键修复并回跳到对应对象；也可以逐条或按行预览，确认第一条和最后一条无误后再批量出纸。</p>
+
+    <h2 id="print">五、选择打印通道并批量出纸</h2>
+    <p>LWLabel 提供三条打印通道，会按机型能力自动判定：</p>
+    <ul>
+      <li><strong>原生指令直发</strong>：Zebra（ZPL）、TSC / 启锐 QR-588（TSPL）等直接发送指令，支持网络 9100、USB 直连与蓝牙 SPP。</li>
+      <li><strong>RAW 字节透传</strong>：将生成好的 ZPL / TSPL 原始字节送入系统打印队列。</li>
+      <li><strong>GDI 位图</strong>：通过系统驱动打印，适合只提供 Windows 驱动的机型。</li>
+    </ul>
+    <p>批量作业会进入作业队列，失败可诊断并重打；也可不经过打印机，直接导出 ZPL / PRN / PDF / PNG 交给同事或归档。</p>
+
+    <h2 id="forms">六、运行时表单与打印站</h2>
+    <p>如果不想每次改 Excel，可以使用<strong>运行时表单</strong>：设计时定义好模板结构与变量，打印时只填值注入。它适合仓库收货、产线换线、门店补打价签等场景——操作员扫码或输入几个字段，即可打印一张标签，无需打开设计器。</p>
+
+    <h2 id="pitfalls">七、常见坑</h2>
+    <ul>
+      <li><strong>数据表有空行</strong>：会多打印空白标签，导入后在预览中确认有效行数。</li>
+      <li><strong>Excel 数字格式</strong>：长单号被科学计数法截断，导入前设为文本格式。</li>
+      <li><strong>打印机分辨率不匹配</strong>：203 dpi 与 300 dpi 混用会导致条码密度与字号变化，模板建立时就要选对。</li>
+      <li><strong>中文缺字</strong>：使用文字转曲线或确认打印机中文字库，避免打印时字体被替换。</li>
+    </ul>
+    <p>延伸阅读：<a href="guide-zpl-label-design.html">ZPL 标签设计入门</a>、<a href="index.html#faq">LWLabel 常见问题</a>。</p>
+
+    <div class="article-cta">
+      <h3>现在就用 LWLabel 做一张标签</h3>
+      <p>MIT 开源免费，Windows 安装包直链下载；也可以先在浏览器里体验 Web 版。</p>
+      <a class="btn btn-white" href="https://github.com/GuestXTC/LWLabel/releases/download/v1.0.1/LWLabel_1.0.1_x64-setup.exe" target="_blank" rel="noopener">下载 Windows 安装包 v1.0.1</a>
+      <a class="btn btn-line" href="https://demo.lwlabel.cn" target="_blank" rel="noopener">在线体验 Web 版</a>
+      <a class="btn btn-line" href="https://github.com/GuestXTC/LWLabel" target="_blank" rel="noopener">GitHub 仓库</a>
+    </div>
+
+    <div class="related">
+      <h3>继续阅读</h3>
+      <div class="related-links">
+        <a href="guide-zpl-label-design.html"><span>ZPL 标签设计入门：从 ^XA 到可编辑的 ZPL 源码</span><span>→</span></a>
+        <a href="bartender-alternative.html"><span>BarTender 免费替代方案：迁移成本与能力清单</span><span>→</span></a>
+      </div>
+    </div>
+  </article>
+  <aside class="toc-side" aria-label="本文目录">
+    <h4>本文目录</h4>
+    <a href="#data">一、准备 Excel / CSV 数据表</a>
+    <a href="#template">二、设计标签模板并绑定变量</a>
+    <a href="#serial">三、序列号、日期与条件打印</a>
+    <a href="#preflight">四、打印预检与批量预览</a>
+    <a href="#print">五、选择打印通道并批量出纸</a>
+    <a href="#forms">六、运行时表单与打印站</a>
+    <a href="#pitfalls">七、常见坑</a>
+  </aside>
+</div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="ft-grid" style="grid-template-columns:1.6fr 1fr 1fr">
+      <div>
+        <div class="ft-brand"><img src="assets/logo.png" alt="LWLabel Logo" width="30" height="30" loading="lazy">LWLabel</div>
+        <p class="ft-desc">开源免费的标签设计打印软件。拖拽排版、条码二维码、批量数据与打印机直发，一条流水线完成。</p>
+        <p class="ft-seo">标签设计打印软件 · 标签设计软件 · 标签打印软件 · 条码标签打印软件 · 免费标签设计打印软件 · ZPL 标签设计 · TSPL 标签打印 · 批量打印标签 · 二维码标签制作</p>
+      </div>
+      <div>
+        <h5>导航</h5>
+        <ul>
+          <li><a href="index.html#features">功能特性</a></li>
+          <li><a href="index.html#scenarios">应用场景</a></li>
+          <li><a href="index.html#compare">选型对比</a></li>
+          <li><a href="index.html#download">下载</a></li>
+          <li><a href="index.html#guides">标签知识库</a></li>
+        </ul>
+      </div>
+      <div>
+        <h5>链接</h5>
+        <ul>
+          <li><a href="https://github.com/GuestXTC/LWLabel" target="_blank" rel="noopener">GitHub 仓库</a></li>
+          <li><a href="https://gitee.com/GuestXTC/LWLabel" target="_blank" rel="noopener">Gitee 镜像</a></li>
+          <li><a href="https://github.com/GuestXTC/LWLabel/releases/latest" target="_blank" rel="noopener">GitHub Releases</a></li>
+          <li><a href="https://demo.lwlabel.cn" target="_blank" rel="noopener">在线 Web 演示</a></li>
+          <li><a href="index.html#langs">支持的语言</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="ft-bottom">
+      <span>© 2026 LWLabel · MIT License · Tauri 2 / React / Rust</span>
+      <span>标签设计打印软件 · 开源免费 · 支持 36 种语言</span>
+    </div>
+  </div>
+</footer>
+
+<script src="assets/app.js" defer></script>
+</body>
+</html>

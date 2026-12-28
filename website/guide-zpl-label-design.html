@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ZPL 标签设计入门指南：ZPL II 核心命令与可视化编辑 - LWLabel</title>
+<meta name="description" content="详解 ZPL II 标签的基本结构、核心命令、坐标与分辨率换算、中文与字体处理，并演示如何在 LWLabel 中导入、预览与可视化编辑 ZPL 源码。">
+<meta name="keywords" content="ZPL 标签设计,ZPL 标签设计软件,ZPL II 教程,ZPL 标签打印,ZPL 编辑器,ZPL 可视化编辑,ZPL 坐标,203 dpi 300 dpi,标签设计打印软件,LWLabel">
+<meta name="author" content="LWLabel">
+<meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1">
+<link rel="canonical" href="https://lwlabel.cn/guide-zpl-label-design.html">
+<link rel="preload" as="image" href="assets/og-cover.png">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="LWLabel">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:title" content="ZPL 标签设计入门指南：ZPL II 核心命令与可视化编辑 - LWLabel">
+<meta property="og:description" content="详解 ZPL II 标签的基本结构、核心命令、坐标与分辨率换算、中文与字体处理，并演示如何在 LWLabel 中导入、预览与可视化编辑 ZPL 源码。">
+<meta property="og:url" content="https://lwlabel.cn/guide-zpl-label-design.html">
+<meta property="og:image" content="https://lwlabel.cn/assets/og-cover.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="ZPL 标签设计入门指南：ZPL II 核心命令与可视化编辑 - LWLabel">
+<meta name="twitter:description" content="详解 ZPL II 标签的基本结构、核心命令、坐标与分辨率换算、中文与字体处理，并演示如何在 LWLabel 中导入、预览与可视化编辑 ZPL 源码。">
+<meta name="twitter:image" content="https://lwlabel.cn/assets/og-cover.png">
+<meta name="application-name" content="LWLabel">
+<meta name="theme-color" content="#07070f">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="assets/favicon.png">
+<link rel="apple-touch-icon" href="assets/logo.png">
+<link rel="stylesheet" href="assets/style.css">
+<link rel="alternate" hreflang="zh-Hans" href="https://lwlabel.cn/guide-zpl-label-design.html">
+<link rel="alternate" hreflang="x-default" href="https://lwlabel.cn/">
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "Article",
+   "@id": "https://lwlabel.cn/guide-zpl-label-design.html#article",
+   "headline": "ZPL 标签设计入门：从 ^XA 到可编辑的 ZPL 源码",
+   "description": "详解 ZPL II 标签的基本结构、核心命令、坐标与分辨率换算、中文与字体处理，并演示如何在 LWLabel 中导入、预览与可视化编辑 ZPL 源码。",
+   "inLanguage": "zh-CN",
+   "datePublished": "2026-12-28",
+   "dateModified": "2026-12-28",
+   "mainEntityOfPage": {
+    "@type": "WebPage",
+    "@id": "https://lwlabel.cn/guide-zpl-label-design.html"
+   },
+   "image": "https://lwlabel.cn/assets/og-cover.png",
+   "author": {
+    "@type": "Organization",
+    "name": "LWLabel",
+    "url": "https://lwlabel.cn/"
+   },
+   "publisher": {
+    "@type": "Organization",
+    "name": "LWLabel",
+    "logo": {
+     "@type": "ImageObject",
+     "url": "https://lwlabel.cn/assets/logo.png"
+    }
+   }
+  },
+  {
+   "@type": "BreadcrumbList",
+   "itemListElement": [
+    {
+     "@type": "ListItem",
+     "position": 1,
+     "name": "首页",
+     "item": "https://lwlabel.cn/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 2,
+     "name": "标签知识库",
+     "item": "https://lwlabel.cn/#guides"
+    },
+    {
+     "@type": "ListItem",
+     "position": 3,
+     "name": "ZPL 标签设计入门",
+     "item": "https://lwlabel.cn/guide-zpl-label-design.html"
+    }
+   ]
+  }
+ ]
+}
+</script>
+</head>
+<body>
+<a class="skip" href="#article">跳到主要内容</a>
+
+<header class="hd" id="hd">
+  <div class="wrap nav">
+    <a class="logo" href="index.html" aria-label="LWLabel 首页"><img src="assets/logo.png" alt="LWLabel Logo" width="32" height="32"><span>LWLabel</span></a>
+    <nav class="nav-links" id="navLinks" aria-label="主导航">
+      <a href="index.html#features">功能</a>
+      <a href="index.html#scenarios">场景</a>
+      <a href="index.html#compare">对比</a>
+      <a href="index.html#guides" aria-current="page">指南</a>
+      <a href="index.html#download">下载</a>
+      <a href="index.html#faq">常见问题</a>
+    </nav>
+    <div class="nav-cta">
+      <a class="nav-gh" href="https://github.com/GuestXTC/LWLabel" target="_blank" rel="noopener">GitHub</a>
+      <a class="btn btn-primary btn-sm" href="index.html#download">免费下载</a>
+      <button class="nav-burger" id="navBurger" type="button" aria-label="打开导航菜单" aria-expanded="false" aria-controls="navLinks"><span></span></button>
+    </div>
+  </div>
+</header>
+
+<main id="top">
+<section class="article-hero">
+  <div class="wrap">
+    <nav class="breadcrumb" aria-label="面包屑">
+      <a href="index.html">首页</a><span>/</span><a href="index.html#guides">标签知识库</a><span>/</span><span>ZPL 标签设计入门</span>
+    </nav>
+    <h1>ZPL 标签设计入门：从 ^XA 到可编辑的 ZPL 源码</h1>
+    <p class="article-lead">ZPL 是热敏标签打印机最常见的指令语言。本文用一个真实尺寸的发件标签，讲清 ZPL II 的结构、常用命令与中文处理，并演示如何在 LWLabel 里把 ZPL 变成可编辑、可预览的标签模板。</p>
+    <div class="article-meta">
+      <span>更新于 2026-12-28</span>
+      <span>阅读约 8 分钟</span>
+      <span>LWLabel 标签知识库</span>
+    </div>
+  </div>
+</section>
+
+<div class="wrap article-wrap">
+  <article class="article" id="article">
+
+    <p><strong>ZPL（Zebra Programming Language）</strong>是 Zebra 及大量兼容热敏标签打印机使用的指令语言。它用纯文本描述一张标签：画布尺寸、每个对象的坐标、字体、条码类型与内容，最后以 <code>^XA</code> 开始、<code>^XZ</code> 结束。对使用标签设计打印软件的工程师来说，ZPL 既是打印机真正执行的“最终产物”，也是排查尺寸、偏移与条码问题的底层依据。</p>
+
+    <h2 id="what">一、什么时候需要 ZPL</h2>
+    <ul>
+      <li><strong>直接驱动热敏打印机</strong>：通过 ZPL 原生直发，绕开系统驱动的字体替换与缩放，203 dpi 与 300 dpi 机型结果一致。</li>
+      <li><strong>迁移旧标签</strong>：已有系统或旧模板导出的 ZPL，希望在可视化界面里继续修改，而不是重新画一遍。</li>
+      <li><strong>对接 ERP / MES / WMS</strong>：业务系统只保存变量与模板编号，由打印服务实时拼出 ZPL 并发送到打印机。</li>
+      <li><strong>排查打印问题</strong>：通过逐条命令与实时预览，定位是坐标越界、分辨率不符还是编码问题。</li>
+    </ul>
+
+    <h2 id="structure">二、一张 ZPL 标签的基本结构</h2>
+    <p>以 <strong>100 × 60 mm、203 dpi（8 点/毫米）</strong>的标签为例，画布像素为 800 × 480。下面是一张“收件信息”标签的完整 ZPL：</p>
+    <pre><code>^XA
+^PW800
+^LL480
+^CI28
+^FO40,40^A0N,44,44^FD收件信息^FS
+^FO40,104^GB720,3,3^FS
+^FO40,130^A0N,32,32^FD收件人：王五 138****0000^FS
+^FO40,176^A0N,32,32^FD地址：苏州市工业园区星湖街 88 号^FS
+^FO40,250^BY2^BCN,90,Y,N,N^FDSF1234567890^FS
+^FO40,380^A0N,30,30^FD订单：SO-20261218^FS
+^XZ</code></pre>
+    <p>逐行看：<code>^XA</code> 与 <code>^XZ</code> 包住整张标签；<code>^PW800</code> / <code>^LL480</code> 设定打印宽度与标签长度（单位是点）；<code>^CI28</code> 切换为 UTF-8 编码；每个字段以 <code>^FO</code> 定位、以字体或条码命令绘制、以 <code>^FS</code> 结束。</p>
+
+    <h2 id="commands">三、ZPL II 核心命令速查</h2>
+    <table>
+      <thead><tr><th>命令</th><th>作用</th><th>常用写法</th></tr></thead>
+      <tbody>
+        <tr><td>^XA / ^XZ</td><td>标签格式开始 / 结束</td><td>成对出现</td></tr>
+        <tr><td>^PW / ^LL</td><td>打印宽度 / 标签长度（点）</td><td>^PW800 ^LL480</td></tr>
+        <tr><td>^FO</td><td>字段原点（x, y 相对标签左上角）</td><td>^FO40,130</td></tr>
+        <tr><td>^A0N</td><td>字体 0，正常方向，字宽与字高</td><td>^A0N,32,32</td></tr>
+        <tr><td>^FD / ^FS</td><td>字段数据 / 字段分隔</td><td>^FDSF1234567890^FS</td></tr>
+        <tr><td>^BC</td><td>Code 128 一维条码</td><td>^BY2^BCN,90,Y,N,N</td></tr>
+        <tr><td>^BQ</td><td>QR Code 二维码</td><td>^BQN,2,8</td></tr>
+        <tr><td>^GB</td><td>线条 / 方框 / 圆角框</td><td>^GB720,3,3</td></tr>
+        <tr><td>^CI</td><td>字符编码，28 表示 UTF-8</td><td>^CI28</td></tr>
+        <tr><td>^FX</td><td>注释，不发送到打印机</td><td>^FX 备注</td></tr>
+      </tbody>
+    </table>
+    <p>LWLabel 对 ZPL II 的 225 条命令中的 132 条做了可视化建模，桌面端与服务端再补 15 条；对尚未建模的命令，保留可编辑源码与原始指令，不会被“拍平”成图片。</p>
+
+    <h2 id="chinese">四、中文、字体与编码</h2>
+    <p>ZPL 打印中文有两个前提：编码与字体。编码通常使用 <code>^CI28</code>（UTF-8）；字体则要求打印机内置中文字库，或由软件把文字转为曲线/图形再发送。不同打印机内置字体名不同（如 <code>SIMSUN.FNT</code>），直接写中文容易遇到缺字、乱码或方块。</p>
+    <p>LWLabel 的文字转曲线支持中文，内置 Noto Sans SC 回退字体，缺字时会明确列出而不会静默丢字；画布所见即打印所得，避免“预览正常、打印变字体”的问题。</p>
+
+    <h2 id="lwlabel">五、在 LWLabel 中导入与可视化编辑 ZPL</h2>
+    <ol>
+      <li><strong>粘贴或导入 ZPL</strong>：新建标签后打开 ZPL 面板，粘贴上面的示例，或直接打开 .zpl / .prn 文件。</li>
+      <li><strong>实时预览</strong>：预览按当前标签尺寸与打印分辨率渲染，修改任一命令即时更新画布。</li>
+      <li><strong>可视化编辑</strong>：已建模的命令可直接在画布上拖动、改字号、改条码内容和颜色；未建模的命令保留在源码里。</li>
+      <li><strong>预检并打印</strong>：运行打印预检，检查越界、裁切、空内容与条码校验，再选择 ZPL 原生直发或导出 PRN / PDF / PNG。</li>
+    </ol>
+    <blockquote>建议：先用与打印机一致的分辨率建立文档（203 dpi = 8 dpmm，300 dpi = 12 dpmm），再粘贴 ZPL，避免坐标看起来“整体偏移”。</blockquote>
+
+    <h2 id="pitfalls">六、常见坑</h2>
+    <ul>
+      <li><strong>分辨率换算</strong>：100 mm 在 203 dpi 下是 800 点，在 300 dpi 下是 1200 点；换机型后需要同步调整 <code>^PW</code>、<code>^LL</code> 与坐标。</li>
+      <li><strong>条码模块宽度</strong>：<code>^BY</code> 的第二个参数决定窄条宽度，过小会导致扫码失败，过大可能超出标签宽度。</li>
+      <li><strong>字段未闭合</strong>：每个 <code>^FO</code> 后的字段必须以 <code>^FS</code> 结束，否则后续内容会拼接错位。</li>
+      <li><strong>中文字体</strong>：优先使用文字转曲线或确认打印机字库，不要依赖系统字体自动替换。</li>
+    </ul>
+    <p>延伸阅读：<a href="guide-excel-batch-label-print.html">Excel 批量标签打印教程</a>、<a href="index.html#features">LWLabel 功能特性</a>。</p>
+
+    <div class="article-cta">
+      <h3>现在就用 LWLabel 做一张标签</h3>
+      <p>MIT 开源免费，Windows 安装包直链下载；也可以先在浏览器里体验 Web 版。</p>
+      <a class="btn btn-white" href="https://github.com/GuestXTC/LWLabel/releases/download/v1.0.1/LWLabel_1.0.1_x64-setup.exe" target="_blank" rel="noopener">下载 Windows 安装包 v1.0.1</a>
+      <a class="btn btn-line" href="https://demo.lwlabel.cn" target="_blank" rel="noopener">在线体验 Web 版</a>
+      <a class="btn btn-line" href="https://github.com/GuestXTC/LWLabel" target="_blank" rel="noopener">GitHub 仓库</a>
+    </div>
+
+    <div class="related">
+      <h3>继续阅读</h3>
+      <div class="related-links">
+        <a href="guide-excel-batch-label-print.html"><span>Excel 批量标签打印教程：从字段映射到打印机直发</span><span>→</span></a>
+        <a href="bartender-alternative.html"><span>BarTender 免费替代方案：迁移成本与能力清单</span><span>→</span></a>
+      </div>
+    </div>
+  </article>
+  <aside class="toc-side" aria-label="本文目录">
+    <h4>本文目录</h4>
+    <a href="#what">一、什么时候需要 ZPL</a>
+    <a href="#structure">二、一张 ZPL 标签的基本结构</a>
+    <a href="#commands">三、ZPL II 核心命令速查</a>
+    <a href="#chinese">四、中文、字体与编码</a>
+    <a href="#lwlabel">五、在 LWLabel 中导入与可视化编辑</a>
+    <a href="#pitfalls">六、常见坑</a>
+  </aside>
+</div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="ft-grid" style="grid-template-columns:1.6fr 1fr 1fr">
+      <div>
+        <div class="ft-brand"><img src="assets/logo.png" alt="LWLabel Logo" width="30" height="30" loading="lazy">LWLabel</div>
+        <p class="ft-desc">开源免费的标签设计打印软件。拖拽排版、条码二维码、批量数据与打印机直发，一条流水线完成。</p>
+        <p class="ft-seo">标签设计打印软件 · 标签设计软件 · 标签打印软件 · 条码标签打印软件 · 免费标签设计打印软件 · ZPL 标签设计 · TSPL 标签打印 · 批量打印标签 · 二维码标签制作</p>
+      </div>
+      <div>
+        <h5>导航</h5>
+        <ul>
+          <li><a href="index.html#features">功能特性</a></li>
+          <li><a href="index.html#scenarios">应用场景</a></li>
+          <li><a href="index.html#compare">选型对比</a></li>
+          <li><a href="index.html#download">下载</a></li>
+          <li><a href="index.html#guides">标签知识库</a></li>
+        </ul>
+      </div>
+      <div>
+        <h5>链接</h5>
+        <ul>
+          <li><a href="https://github.com/GuestXTC/LWLabel" target="_blank" rel="noopener">GitHub 仓库</a></li>
+          <li><a href="https://gitee.com/GuestXTC/LWLabel" target="_blank" rel="noopener">Gitee 镜像</a></li>
+          <li><a href="https://github.com/GuestXTC/LWLabel/releases/latest" target="_blank" rel="noopener">GitHub Releases</a></li>
+          <li><a href="https://demo.lwlabel.cn" target="_blank" rel="noopener">在线 Web 演示</a></li>
+          <li><a href="index.html#langs">支持的语言</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="ft-bottom">
+      <span>© 2026 LWLabel · MIT License · Tauri 2 / React / Rust</span>
+      <span>标签设计打印软件 · 开源免费 · 支持 36 种语言</span>
+    </div>
+  </div>
+</footer>
+
+<script src="assets/app.js" defer></script>
+</body>
+</html>

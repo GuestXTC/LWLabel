@@ -1,0 +1,15 @@
+{
+  "name": "LWLabel 标签设计打印软件",
+  "short_name": "LWLabel",
+  "description": "开源免费的标签设计打印软件：拖拽排版、28 种条码、批量打印、ZPL/TSPL 原生直发与 AI 助手。",
+  "lang": "zh-CN",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#07070f",
+  "theme_color": "#07070f",
+  "icons": [
+    { "src": "/assets/logo.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/assets/favicon.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
