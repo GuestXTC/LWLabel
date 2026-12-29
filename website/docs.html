@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>使用文档与帮助中心 - LWLabel 标签设计打印软件</title>
+<meta name="description" content="LWLabel 使用文档导航：快速入门、ZPL 与批量打印教程、功能大全、打印机兼容、AI 助手、Web 版、开发者 API / CLI / Docker 部署、合规模板与版本更新，一页找到所需资料。">
+<meta name="keywords" content="LWLabel 文档,LWLabel 教程,标签设计软件教程,标签打印软件使用说明,ZPL 教程,Excel 批量打印标签教程,标签软件 API 文档,LWLabel 帮助">
+<meta name="author" content="LWLabel">
+<meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1">
+<link rel="canonical" href="https://lwlabel.cn/docs.html">
+<link rel="preload" as="image" href="assets/og-cover.png">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="LWLabel">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:title" content="使用文档与帮助中心 - LWLabel 标签设计打印软件">
+<meta property="og:description" content="LWLabel 使用文档导航：快速入门、ZPL 与批量打印教程、功能大全、打印机兼容、AI 助手、Web 版、开发者 API / CLI / Docker 部署、合规模板与版本更新，一页找到所需资料。">
+<meta property="og:url" content="https://lwlabel.cn/docs.html">
+<meta property="og:image" content="https://lwlabel.cn/assets/og-cover.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="LWLabel 开源免费标签设计打印软件">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="使用文档与帮助中心 - LWLabel 标签设计打印软件">
+<meta name="twitter:description" content="LWLabel 使用文档导航：快速入门、ZPL 与批量打印教程、功能大全、打印机兼容、AI 助手、Web 版、开发者 API / CLI / Docker 部署、合规模板与版本更新，一页找到所需资料。">
+<meta name="twitter:image" content="https://lwlabel.cn/assets/og-cover.png">
+<meta name="application-name" content="LWLabel">
+<meta name="theme-color" content="#07070f">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="assets/favicon.png">
+<link rel="apple-touch-icon" href="assets/logo.png">
+<link rel="stylesheet" href="assets/style.css">
+<link rel="alternate" hreflang="zh-Hans" href="https://lwlabel.cn/docs.html">
+<link rel="alternate" hreflang="x-default" href="https://lwlabel.cn/">
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "CollectionPage",
+   "@id": "https://lwlabel.cn/docs.html#webpage",
+   "url": "https://lwlabel.cn/docs.html",
+   "name": "使用文档与帮助中心 - LWLabel 标签设计打印软件",
+   "description": "LWLabel 使用文档导航：快速入门、ZPL 与批量打印教程、功能大全、打印机兼容、AI 助手、Web 版、开发者 API / CLI / Docker 部署、合规模板与版本更新，一页找到所需资料。",
+   "inLanguage": "zh-CN",
+   "isPartOf": {
+    "@type": "WebSite",
+    "@id": "https://lwlabel.cn/#website",
+    "url": "https://lwlabel.cn/",
+    "name": "LWLabel"
+   },
+   "primaryImageOfPage": "https://lwlabel.cn/assets/og-cover.png",
+   "datePublished": "2026-12-29",
+   "dateModified": "2026-12-29"
+  },
+  {
+   "@type": "BreadcrumbList",
+   "@id": "https://lwlabel.cn/docs.html#breadcrumb",
+   "itemListElement": [
+    {
+     "@type": "ListItem",
+     "position": 1,
+     "name": "首页",
+     "item": "https://lwlabel.cn/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 2,
+     "name": "使用文档",
+     "item": "https://lwlabel.cn/docs.html"
+    }
+   ]
+  }
+ ]
+}
+</script>
+</head>
+<body>
+<a class="skip" href="#article">跳到主要内容</a>
+
+<header class="hd" id="hd">
+  <div class="wrap nav">
+    <a class="logo" href="index.html" aria-label="LWLabel 首页"><img src="assets/logo.png" alt="LWLabel Logo" width="32" height="32"><span>LWLabel</span></a>
+    <nav class="nav-links" id="navLinks" aria-label="主导航">
+      <a href="features.html">功能</a>
+      <a href="index.html#scenarios">场景</a>
+      <a href="bartender-alternative.html">对比</a>
+      <a href="ai-assistant.html">AI 助手</a>
+      <a href="printers.html">打印机</a>
+      <a href="docs.html" aria-current="page">文档</a>
+      <a href="changelog.html">更新</a>
+      <a href="download.html">下载</a>
+    </nav>
+    <div class="nav-cta">
+      <a class="nav-gh" href="https://github.com/GuestXTC/LWLabel" target="_blank" rel="noopener">GitHub</a>
+      <a class="btn btn-primary btn-sm" href="download.html">免费下载</a>
+      <button class="nav-burger" id="navBurger" type="button" aria-label="打开导航菜单" aria-expanded="false" aria-controls="navLinks"><span></span></button>
+    </div>
+  </div>
+</header>
+
+<main id="top">
+<section class="article-hero">
+  <div class="wrap">
+    <nav class="breadcrumb" aria-label="面包屑">
+      <a href="index.html">首页</a><span>/</span><span>使用文档</span>
+    </nav>
+    <h1>使用文档与帮助中心</h1>
+    <p class="article-lead">无论你是第一次安装，还是要接入 ERP、写脚本调用 API 或准备合规审计，都可以从下面找到对应的教程与参考。</p>
+    <div class="article-meta">
+      <span>更新于 2026-12-29</span>
+      <span>对应版本 v1.0.1</span>
+    </div>
+  </div>
+</section>
+
+<div class="wrap article-wrap">
+  <article class="article" id="article">
+
+    <h2 id="start">快速入门</h2>
+    <div class="doc-grid">
+      <a class="doc-card" href="download.html"><b>1. 下载与安装</b><span>Windows、macOS、Linux 安装包，系统要求，静默安装与更新机制。</span><em>查看下载中心 →</em></a>
+      <a class="doc-card" href="index.html#steps"><b>2. 四步上手</b><span>设置标签尺寸与分辨率 → 拖拽排版 → 绑定数据 → 预检并打印。</span><em>查看四步说明 →</em></a>
+      <a class="doc-card" href="features.html#canvas"><b>3. 画布与对象</b><span>对象类型、图层、对齐参考线、表格编辑、多页与行 × 列拼版。</span><em>查看功能大全 →</em></a>
+      <a class="doc-card" href="printers.html"><b>4. 连接打印机</b><span>选择原生 ZPL / TSPL、RAW 或系统队列通道，测试页、校准与诊断。</span><em>查看打印机兼容 →</em></a>
+    </div>
+
+    <h2 id="learn">教程与知识库</h2>
+    <div class="doc-grid">
+      <a class="doc-card" href="guide-zpl-label-design.html"><b>ZPL 标签设计入门</b><span>理解 ZPL II 坐标与核心命令，用发件标签示例演示导入、预览与可视化编辑。</span><em>阅读指南 →</em></a>
+      <a class="doc-card" href="guide-excel-batch-label-print.html"><b>Excel 批量标签打印教程</b><span>准备数据、映射字段、序列号与日期、打印预检，直发 ZPL / TSPL 或导出 PDF。</span><em>阅读教程 →</em></a>
+      <a class="doc-card" href="bartender-alternative.html"><b>BarTender 免费替代方案</b><span>对比授权、平台与打印能力，给出 ZPL、.ddl / .xtc 与 .btw 的迁移路径。</span><em>阅读对比 →</em></a>
+      <a class="doc-card" href="changelog.html"><b>更新日志</b><span>v1.0.1、v1.0.0 与历史每个版本的变更要点。</span><em>查看更新 →</em></a>
+    </div>
+
+    <h2 id="topics">功能专题</h2>
+    <div class="doc-grid">
+      <a class="doc-card" href="features.html"><b>功能大全</b><span>画布、文字排版、条码、数据批量、打印、ZPL 迁移、AI、自动化与合规模块逐一说明。</span><em>查看功能 →</em></a>
+      <a class="doc-card" href="ai-assistant.html"><b>AI 助手</b><span>在线模型与本地模型选型、受约束的输出管线、MCP 服务与配置步骤。</span><em>查看 AI 专题 →</em></a>
+      <a class="doc-card" href="printers.html"><b>打印机兼容</b><span>三条打印通道、30 款设备档案、兼容状态标注、预检与打印机医生。</span><em>查看打印机专题 →</em></a>
+      <a class="doc-card" href="web.html"><b>Web 版</b><span>在线体验 demo.lwlabel.cn、桌面版与 Web 版差异、Docker 自托管静态版与服务端。</span><em>查看 Web 版 →</em></a>
+    </div>
+
+    <h2 id="dev">开发者与部署</h2>
+    <p>下列文档位于源码仓库的 <code>docs/</code> 与 <code>packages/</code> 目录，提供 GitHub 链接；国内访问可使用 <a href="https://gitee.com/GuestXTC/LWLabel" target="_blank" rel="noopener">Gitee 镜像</a> 的对应路径。</p>
+    <div class="doc-grid">
+      <a class="doc-card" href="https://github.com/GuestXTC/LWLabel/blob/main/README.md" target="_blank" rel="noopener"><b>README（总览与构建）</b><span>功能亮点、各平台构建命令、测试门禁、ZPL 覆盖率、版权与署名。</span><em>GitHub →</em></a>
+      <a class="doc-card" href="https://github.com/GuestXTC/LWLabel/blob/main/docs/development.md" target="_blank" rel="noopener"><b>开发指南 docs/development.md</b><span>本地开发环境、代码结构、测试与提交流程。</span><em>GitHub →</em></a>
+      <a class="doc-card" href="https://github.com/GuestXTC/LWLabel/blob/main/docs/erp-device-integration.md" target="_blank" rel="noopener"><b>ERP 与设备集成</b><span>REST API、CLI、OpenAPI、ERP 适配器与设备触发规则。</span><em>GitHub →</em></a>
+      <a class="doc-card" href="https://github.com/GuestXTC/LWLabel/blob/main/docs/btxml-com.md" target="_blank" rel="noopener"><b>BTXML / COM 集成</b><span>与外部系统通过标签 XML 与自动化接口交换数据。</span><em>GitHub →</em></a>
+      <a class="doc-card" href="https://github.com/GuestXTC/LWLabel/blob/main/docs/wps-addin.md" target="_blank" rel="noopener"><b>WPS 加载项 docs/wps-addin.md</b><span>WPS 表格读取选区、本地桥 127.0.0.1:17878、安装与安全校验。</span><em>GitHub →</em></a>
+      <a class="doc-card" href="https://github.com/GuestXTC/LWLabel/blob/main/docs/printing-channels.md" target="_blank" rel="noopener"><b>打印通道 docs/printing-channels.md</b><span>ZPL / TSPL / RAW / GDI 通道、USB / 蓝牙 / 网络与队列行为。</span><em>GitHub →</em></a>
+      <a class="doc-card" href="https://github.com/GuestXTC/LWLabel/blob/main/docs/preflight-rules.md" target="_blank" rel="noopener"><b>预检规则 docs/preflight-rules.md</b><span>越界、裁切、变量、条码、字体与对比度等预检规则说明。</span><em>GitHub →</em></a>
+      <a class="doc-card" href="https://github.com/GuestXTC/LWLabel/blob/main/docs/cluster-ha.md" target="_blank" rel="noopener"><b>打印集群与高可用 docs/cluster-ha.md</b><span>服务端打印集群、监控与故障转移配置。</span><em>GitHub →</em></a>
+      <a class="doc-card" href="https://github.com/GuestXTC/LWLabel/blob/main/docs/rfid-gen2.md" target="_blank" rel="noopener"><b>RFID Gen2 docs/rfid-gen2.md</b><span>EPC 编解码、ZPL RFID 指令编排、天线位置向导与验证说明。</span><em>GitHub →</em></a>
+      <a class="doc-card" href="https://github.com/GuestXTC/LWLabel/blob/main/packages/server/README.md" target="_blank" rel="noopener"><b>服务端 packages/server/README.md</b><span>环境变量、LWLABEL_TOKEN、只读令牌、打印机、SSO 与数据卷。</span><em>GitHub →</em></a>
+      <a class="doc-card" href="https://github.com/GuestXTC/LWLabel/blob/main/docker/compose.example.yml" target="_blank" rel="noopener"><b>Docker Compose 示例</b><span>一键启动服务端完整版、数据卷与令牌配置。</span><em>GitHub →</em></a>
+      <a class="doc-card" href="https://github.com/GuestXTC/LWLabel/blob/main/docs/zpl-coverage.md" target="_blank" rel="noopener"><b>ZPL 命令覆盖 docs/zpl-coverage.md</b><span>225 条 ZPL II 命令的建模状态与分类统计。</span><em>GitHub →</em></a>
+    </div>
+
+    <h2 id="compliance">合规、模板与版本</h2>
+    <div class="doc-grid">
+      <a class="doc-card" href="https://github.com/GuestXTC/LWLabel/blob/main/docs/compliance/ghs-label-template.md" target="_blank" rel="noopener"><b>GHS 化学品标签模板</b><span>推荐尺寸、字段绑定表、制作步骤与法规要素核对清单。</span><em>GitHub →</em></a>
+      <a class="doc-card" href="https://github.com/GuestXTC/LWLabel/blob/main/docs/compliance/part11-evidence-pack.md" target="_blank" rel="noopener"><b>21 CFR Part 11 证据包</b><span>版本与哈希、电子记录控制、IQ/OQ/PQ 清单与签署页模板。</span><em>GitHub →</em></a>
+      <a class="doc-card" href="https://github.com/GuestXTC/LWLabel/blob/main/docs/templates.md" target="_blank" rel="noopener"><b>模板说明 docs/templates.md</b><span>标签模板结构、变量与导入导出约定。</span><em>GitHub →</em></a>
+      <a class="doc-card" href="https://github.com/GuestXTC/LWLabel/blob/main/docs/release-notes-v1.0.1.md" target="_blank" rel="noopener"><b>v1.0.1 发布说明</b><span>文字转曲线按实际字体解析、中文回退与移除日语界面。</span><em>GitHub →</em></a>
+      <a class="doc-card" href="https://github.com/GuestXTC/LWLabel/blob/main/VERSIONS.md" target="_blank" rel="noopener"><b>版本索引 VERSIONS.md</b><span>历史版本与主要变更摘要。</span><em>GitHub →</em></a>
+      <a class="doc-card" href="https://github.com/GuestXTC/LWLabel/blob/main/PRIVACY.md" target="_blank" rel="noopener"><b>隐私政策 PRIVACY.md</b><span>程序的数据处理与联网行为说明。</span><em>GitHub →</em></a>
+      <a class="doc-card" href="https://github.com/GuestXTC/LWLabel/blob/main/LICENSE" target="_blank" rel="noopener"><b>许可证 LICENSE</b><span>MIT 许可证与上游 ZPLab 版权声明。</span><em>GitHub →</em></a>
+      <a class="doc-card" href="https://github.com/GuestXTC/LWLabel/blob/main/NOTICE.md" target="_blank" rel="noopener"><b>署名与修改声明 NOTICE.md</b><span>上游项目署名、本版本修改范围与分发要求。</span><em>GitHub →</em></a>
+    </div>
+
+    <h2 id="help">获取帮助</h2>
+    <ul>
+      <li>常见问题：<a href="index.html#faq">官网 FAQ</a>（是否免费、支持打印机、旧模板导入、Excel 批量、AI 离线、Web 版、macOS / Linux、BarTender 迁移）。</li>
+      <li>问题反馈与功能建议：<a href="https://github.com/GuestXTC/LWLabel/issues" target="_blank" rel="noopener">GitHub Issues</a>。</li>
+      <li>用户 QQ 群：69909136。</li>
+      <li>源码与发布：<a href="https://github.com/GuestXTC/LWLabel" target="_blank" rel="noopener">GitHub</a> · <a href="https://gitee.com/GuestXTC/LWLabel" target="_blank" rel="noopener">Gitee 镜像</a>。</li>
+    </ul>
+    <div class="article-cta">
+      <h3>现在就用 LWLabel 做一张标签</h3>
+      <p>MIT 开源免费，Windows 安装包直链下载；也可以先在浏览器里体验 Web 版。</p>
+      <a class="btn btn-white" href="https://github.com/GuestXTC/LWLabel/releases/download/v1.0.1/LWLabel_1.0.1_x64-setup.exe" target="_blank" rel="noopener">下载 Windows 安装包 v1.0.1</a>
+      <a class="btn btn-line" href="https://demo.lwlabel.cn" target="_blank" rel="noopener">在线体验 Web 版</a>
+      <a class="btn btn-line" href="download.html">查看全部下载</a>
+    </div>
+    <div class="related">
+      <h3>继续阅读</h3>
+      <div class="related-links">
+        <a href="changelog.html"><span>更新日志：每个版本改了什么</span><span>→</span></a>
+        <a href="features.html"><span>功能大全：LWLabel 能做什么</span><span>→</span></a>
+        <a href="sitemap.html"><span>网站地图：全部页面索引</span><span>→</span></a>
+      </div>
+    </div>
+  </article>
+  <aside class="toc-side" aria-label="本文目录">
+    <h4>本文目录</h4>
+        <a href="#start">快速入门</a>
+        <a href="#learn">教程与知识库</a>
+        <a href="#topics">功能专题</a>
+        <a href="#dev">开发者与部署</a>
+        <a href="#compliance">合规、模板与版本</a>
+        <a href="#help">获取帮助</a>
+  </aside>
+</div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="ft-grid">
+      <div>
+        <div class="ft-brand"><img src="assets/logo.png" alt="LWLabel Logo" width="30" height="30" loading="lazy">LWLabel</div>
+        <p class="ft-desc">开源免费的标签设计打印软件。拖拽排版、条码二维码、批量数据与打印机直发，一条流水线完成。</p>
+        <p class="ft-seo">标签设计打印软件 · 标签设计软件 · 标签打印软件 · 条码标签打印软件 · 免费标签设计打印软件 · 开源标签打印软件 · ZPL 标签设计 · TSPL 标签打印 · 批量打印标签 · Excel 批量标签打印 · 二维码标签制作 · GS1-128 标签 · 仓储库位标签 · BarTender 免费替代</p>
+      </div>
+      <div>
+        <h5>产品</h5>
+        <ul>
+          <li><a href="features.html">功能大全</a></li>
+          <li><a href="index.html#scenarios">应用场景</a></li>
+          <li><a href="bartender-alternative.html">选型对比</a></li>
+          <li><a href="ai-assistant.html">AI 助手</a></li>
+          <li><a href="printers.html">打印机兼容</a></li>
+          <li><a href="web.html">Web 版</a></li>
+          <li><a href="changelog.html">更新日志</a></li>
+          <li><a href="download.html">下载中心</a></li>
+        </ul>
+      </div>
+      <div>
+        <h5>资源</h5>
+        <ul>
+          <li><a href="docs.html">使用文档</a></li>
+          <li><a href="guide-zpl-label-design.html">ZPL 标签设计指南</a></li>
+          <li><a href="guide-excel-batch-label-print.html">Excel 批量打印教程</a></li>
+          <li><a href="bartender-alternative.html">BarTender 替代方案</a></li>
+          <li><a href="sitemap.html">网站地图</a></li>
+          <li><a href="https://github.com/GuestXTC/LWLabel" target="_blank" rel="noopener">GitHub 仓库</a></li>
+          <li><a href="https://gitee.com/GuestXTC/LWLabel" target="_blank" rel="noopener">Gitee 镜像</a></li>
+          <li><a href="https://github.com/GuestXTC/LWLabel/releases/latest" target="_blank" rel="noopener">GitHub Releases</a></li>
+        </ul>
+      </div>
+      <div>
+        <h5>更多</h5>
+        <ul>
+          <li><a href="about.html">关于 LWLabel</a></li>
+          <li><a href="index.html#faq">常见问题</a></li>
+          <li><a href="index.html#langs">支持的语言</a></li>
+          <li><a href="https://demo.lwlabel.cn" target="_blank" rel="noopener">在线 Web 演示</a></li>
+          <li><a href="https://github.com/GuestXTC/LWLabel/releases/download/v1.0.1/LWLabel_1.0.1_x64-setup.exe" target="_blank" rel="noopener">Windows 安装包 v1.0.1</a></li>
+          <li><a href="https://github.com/GuestXTC/LWLabel/blob/main/LICENSE" target="_blank" rel="noopener">MIT 许可证</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="ft-bottom">
+      <span>© 2026 LWLabel · MIT License · Tauri 2 / React / Rust</span>
+      <span>标签设计打印软件 · 开源免费 · 支持 36 种语言</span>
+    </div>
+  </div>
+</footer>
+
+<script src="assets/app.js" defer></script>
+</body>
+</html>

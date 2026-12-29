@@ -7,12 +7,24 @@ from langs_data import ALL_LANGS
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SITE = "https://lwlabel.cn/"
-LASTMOD = "2026-12-28"
+LASTMOD = "2026-12-29"
 
 GUIDES = [
     ("guide-zpl-label-design.html", "ZPL 标签设计入门指南：ZPL II 核心命令与可视化编辑"),
     ("guide-excel-batch-label-print.html", "Excel 批量标签打印教程：可变数据、字段映射与 ZPL/TSPL 直发"),
     ("bartender-alternative.html", "BarTender 免费替代方案：能力对比与迁移指南"),
+]
+
+PAGES = [
+    ("features.html", "0.9", "weekly", "功能大全：LWLabel 标签设计打印软件能力全景"),
+    ("download.html", "0.9", "weekly", "下载 LWLabel v1.0.1（Windows / macOS / Linux / Web）"),
+    ("changelog.html", "0.8", "weekly", "更新日志：LWLabel 版本历史与发布说明"),
+    ("ai-assistant.html", "0.8", "monthly", "AI 助手：在线模型、本地模型与 MCP"),
+    ("printers.html", "0.8", "monthly", "打印机兼容：ZPL / TSPL 直发与 30 款设备档案"),
+    ("docs.html", "0.8", "monthly", "使用文档与帮助中心"),
+    ("web.html", "0.7", "monthly", "Web 版：浏览器里直接设计和打印标签"),
+    ("about.html", "0.5", "monthly", "关于 LWLabel：开源免费的标签设计打印软件"),
+    ("sitemap.html", "0.3", "monthly", "网站地图"),
 ]
 
 def esc(s):
@@ -49,6 +61,8 @@ for code, file_, html_lang, native, _ in ALL_LANGS:
     blocks.append(url_block(SITE + file_, "0.6", "monthly", alternates=True))
 for slug, title in GUIDES:
     blocks.append(url_block(SITE + slug, "0.7", "monthly", image=SITE + "assets/og-cover.png", title=title))
+for slug, prio, freq, title in PAGES:
+    blocks.append(url_block(SITE + slug, prio, freq, image=SITE + "assets/og-cover.png", title=title))
 
 xml = ('<?xml version="1.0" encoding="UTF-8"?>\n'
        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"\n'

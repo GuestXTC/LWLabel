@@ -475,6 +475,7 @@ footer a:hover{color:#fff}
 .article-meta{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:22px;font-size:13px;color:#8d8fb3}
 .article-meta span{display:inline-flex;align-items:center;gap:7px}
 .article-wrap{display:grid;grid-template-columns:minmax(0,1fr) 260px;gap:44px;align-items:start;padding:56px 0 80px}
+.article-wrap.single{grid-template-columns:minmax(0,1fr);max-width:980px}
 .article{
   background:#fff;border:1px solid var(--line);border-radius:20px;padding:clamp(24px,4vw,52px);
   box-shadow:var(--shadow-sm);font-size:15.8px;line-height:1.85;color:var(--ink-2);
@@ -521,6 +522,46 @@ footer a:hover{color:#fff}
 .related-links{display:grid;gap:10px}
 .related-links a{display:flex;justify-content:space-between;gap:12px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 18px;font-weight:650;color:var(--ink);font-size:14.5px;text-decoration:none}
 .related-links a:hover{border-color:#cfc9f5;color:#4f46e5}
+
+/* ---------- Changelog, docs hub, download & misc pages ---------- */
+.rel{display:grid;gap:16px;margin:22px 0 8px}
+.rel-item{background:#fbfbff;border:1px solid var(--line);border-radius:16px;padding:22px 24px;scroll-margin-top:88px}
+.rel-item.is-major{border-color:#d6d0f8;background:linear-gradient(180deg,#faf9ff,#fff);box-shadow:0 18px 40px -32px rgba(67,56,202,.45)}
+.rel-head{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
+.rel-ver{font-family:var(--mono);font-weight:700;color:#fff;background:linear-gradient(135deg,#4338ca,#7c3aed);padding:3px 12px;border-radius:999px;font-size:13px;letter-spacing:.01em}
+.rel-date{font-size:13px;color:var(--ink-3)}
+.rel-latest{background:#e9f9f1;color:#177a4c;font-size:11.5px;font-weight:750;padding:2px 9px;border-radius:999px}
+.rel-src{margin-inline-start:auto;font-size:12.5px;color:#5b50f0;font-weight:600;text-decoration:none}
+.rel-src:hover{text-decoration:underline}
+.article .rel-item h3{font-size:18px;margin:10px 0 8px;color:var(--ink);line-height:1.45}
+.article .rel-item ul{margin:0 0 2px;padding-inline-start:20px;gap:6px}
+.article .rel-item li{font-size:14.6px;line-height:1.75}
+.rel-foot{margin-top:26px;padding:16px 20px;border-radius:12px;background:#f6f5ff;border:1px solid #e3dffb;font-size:14px;color:#46427a}
+.ver-table td:first-child{white-space:nowrap;font-family:var(--mono);font-weight:700;color:#4338ca;width:76px}
+.ver-table td:last-child{font-size:13.6px;line-height:1.7}
+.ver-table td{vertical-align:top}
+.doc-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:20px 0 8px}
+.doc-card{display:block;background:#fbfbff;border:1px solid var(--line);border-radius:14px;padding:18px 20px;text-decoration:none!important;transition:border-color .2s,transform .2s,box-shadow .2s}
+.doc-card:hover{border-color:#cfc9f5;transform:translateY(-2px);box-shadow:var(--shadow-sm)}
+.doc-card b{display:block;font-size:15.5px;color:var(--ink);font-weight:750;margin-bottom:5px}
+.doc-card span{display:block;font-size:13.4px;color:var(--ink-2);line-height:1.65}
+.doc-card em{display:inline-block;margin-top:9px;font-style:normal;font-size:12.5px;font-weight:650;color:#5b50f0}
+.pill-row{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 20px}
+.pill-row span{font-size:12.8px;font-weight:600;color:#4338ca;background:#efedff;border:1px solid #e0dcfb;padding:4px 12px;border-radius:999px}
+.dl-table td:first-child{white-space:nowrap;font-weight:700;color:var(--ink)}
+.dl-table a{word-break:break-all}
+.callout{margin:20px 0;padding:16px 20px;border-radius:12px;background:#f7f6ff;border:1px solid #e6e2fb;font-size:14.4px;color:#413d72;line-height:1.75}
+.callout strong{color:#2f2a6b}
+.site-map-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:18px 0 8px}
+.site-map-grid a{display:flex;justify-content:space-between;gap:10px;background:#fbfbff;border:1px solid var(--line);border-radius:12px;padding:13px 16px;text-decoration:none!important;font-weight:650;color:var(--ink);font-size:14.5px}
+.site-map-grid a:hover{border-color:#cfc9f5;color:#4f46e5}
+.site-map-grid a small{font-weight:500;color:var(--ink-3);font-size:12.5px}
+.sec-note{font-size:13px;color:var(--ink-3);margin-top:10px}
+@media (max-width:720px){
+  .doc-grid,.site-map-grid{grid-template-columns:1fr}
+  .rel-item{padding:18px 16px}
+  .rel-src{margin-inline-start:0;width:100%}
+}
 
 /* ---------- Responsive ---------- */
 html,body{overflow-x:clip}

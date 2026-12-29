@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Web 版 LWLabel - 浏览器里直接设计和打印标签 | demo.lwlabel.cn</title>
+<meta name="description" content="打开 demo.lwlabel.cn 即可在浏览器中使用 LWLabel 标签设计打印软件 v1.0.1：拖拽排版、条码二维码、表格、打印预检、导出 PDF/PNG、系统打印与 WebUSB / Web Bluetooth 直连；也支持 Docker 自托管静态版与服务端完整版。">
+<meta name="keywords" content="Web 标签设计,在线标签设计,在线标签打印,浏览器标签打印,免费在线标签制作,Web 标签设计软件,标签设计 Web 版,WebUSB 标签打印,Web Bluetooth 打印,LWLabel Web">
+<meta name="author" content="LWLabel">
+<meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1">
+<link rel="canonical" href="https://lwlabel.cn/web.html">
+<link rel="preload" as="image" href="assets/og-cover.png">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="LWLabel">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:title" content="Web 版 LWLabel - 浏览器里直接设计和打印标签 | demo.lwlabel.cn">
+<meta property="og:description" content="打开 demo.lwlabel.cn 即可在浏览器中使用 LWLabel 标签设计打印软件 v1.0.1：拖拽排版、条码二维码、表格、打印预检、导出 PDF/PNG、系统打印与 WebUSB / Web Bluetooth 直连；也支持 Docker 自托管静态版与服务端完整版。">
+<meta property="og:url" content="https://lwlabel.cn/web.html">
+<meta property="og:image" content="https://lwlabel.cn/assets/og-cover.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="LWLabel 开源免费标签设计打印软件">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Web 版 LWLabel - 浏览器里直接设计和打印标签 | demo.lwlabel.cn">
+<meta name="twitter:description" content="打开 demo.lwlabel.cn 即可在浏览器中使用 LWLabel 标签设计打印软件 v1.0.1：拖拽排版、条码二维码、表格、打印预检、导出 PDF/PNG、系统打印与 WebUSB / Web Bluetooth 直连；也支持 Docker 自托管静态版与服务端完整版。">
+<meta name="twitter:image" content="https://lwlabel.cn/assets/og-cover.png">
+<meta name="application-name" content="LWLabel">
+<meta name="theme-color" content="#07070f">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="assets/favicon.png">
+<link rel="apple-touch-icon" href="assets/logo.png">
+<link rel="stylesheet" href="assets/style.css">
+<link rel="alternate" hreflang="zh-Hans" href="https://lwlabel.cn/web.html">
+<link rel="alternate" hreflang="x-default" href="https://lwlabel.cn/">
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "WebPage",
+   "@id": "https://lwlabel.cn/web.html#webpage",
+   "url": "https://lwlabel.cn/web.html",
+   "name": "Web 版 LWLabel - 浏览器里直接设计和打印标签 | demo.lwlabel.cn",
+   "description": "打开 demo.lwlabel.cn 即可在浏览器中使用 LWLabel 标签设计打印软件 v1.0.1：拖拽排版、条码二维码、表格、打印预检、导出 PDF/PNG、系统打印与 WebUSB / Web Bluetooth 直连；也支持 Docker 自托管静态版与服务端完整版。",
+   "inLanguage": "zh-CN",
+   "isPartOf": {
+    "@type": "WebSite",
+    "@id": "https://lwlabel.cn/#website",
+    "url": "https://lwlabel.cn/",
+    "name": "LWLabel"
+   },
+   "primaryImageOfPage": "https://lwlabel.cn/assets/og-cover.png",
+   "datePublished": "2026-12-29",
+   "dateModified": "2026-12-29"
+  },
+  {
+   "@type": "BreadcrumbList",
+   "@id": "https://lwlabel.cn/web.html#breadcrumb",
+   "itemListElement": [
+    {
+     "@type": "ListItem",
+     "position": 1,
+     "name": "首页",
+     "item": "https://lwlabel.cn/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 2,
+     "name": "Web 版",
+     "item": "https://lwlabel.cn/web.html"
+    }
+   ]
+  }
+ ]
+}
+</script>
+</head>
+<body>
+<a class="skip" href="#article">跳到主要内容</a>
+
+<header class="hd" id="hd">
+  <div class="wrap nav">
+    <a class="logo" href="index.html" aria-label="LWLabel 首页"><img src="assets/logo.png" alt="LWLabel Logo" width="32" height="32"><span>LWLabel</span></a>
+    <nav class="nav-links" id="navLinks" aria-label="主导航">
+      <a href="features.html">功能</a>
+      <a href="index.html#scenarios">场景</a>
+      <a href="bartender-alternative.html">对比</a>
+      <a href="ai-assistant.html">AI 助手</a>
+      <a href="printers.html">打印机</a>
+      <a href="docs.html">文档</a>
+      <a href="changelog.html">更新</a>
+      <a href="download.html">下载</a>
+    </nav>
+    <div class="nav-cta">
+      <a class="nav-gh" href="https://github.com/GuestXTC/LWLabel" target="_blank" rel="noopener">GitHub</a>
+      <a class="btn btn-primary btn-sm" href="download.html">免费下载</a>
+      <button class="nav-burger" id="navBurger" type="button" aria-label="打开导航菜单" aria-expanded="false" aria-controls="navLinks"><span></span></button>
+    </div>
+  </div>
+</header>
+
+<main id="top">
+<section class="article-hero">
+  <div class="wrap">
+    <nav class="breadcrumb" aria-label="面包屑">
+      <a href="index.html">首页</a><span>/</span><span>Web 版</span>
+    </nav>
+    <h1>Web 版 LWLabel：打开浏览器就能设计标签</h1>
+    <p class="article-lead">无需安装，打开 demo.lwlabel.cn 即可使用与桌面端同源的标签设计器：拖拽排版、条码二维码、富文本、表格、打印预检与导出都在浏览器本地完成；需要局域网打印机或 REST API 时，可部署服务端完整版。</p>
+    <div class="article-meta">
+      <span>更新于 2026-12-29</span>
+      <span>在线版本 v1.0.1</span>
+      <span>约 5 分钟阅读</span>
+    </div>
+  </div>
+</section>
+
+<div class="wrap article-wrap">
+  <article class="article" id="article">
+
+    <div class="article-cta" style="margin-top:0">
+      <h3>在线体验 LWLabel Web 版</h3>
+      <p>demo.lwlabel.cn · 当前部署 v1.0.1 服务端完整版 · 打开即用</p>
+      <a class="btn btn-white" href="https://demo.lwlabel.cn" target="_blank" rel="noopener">打开 Web 版 →</a>
+      <a class="btn btn-line" href="download.html">下载桌面版</a>
+    </div>
+
+    <h2 id="try">一、在线体验</h2>
+    <ol>
+      <li>打开 <a href="https://demo.lwlabel.cn" target="_blank" rel="noopener">https://demo.lwlabel.cn</a>。</li>
+      <li>从新建标签向导选择常用规格或自定义宽高、分辨率，也可以从内置模板开始。</li>
+      <li>从左侧拖入文本、条码、二维码、表格与图片，在右侧属性面板编辑内容与样式。</li>
+      <li>运行打印预检，选择系统打印、浏览器直连设备或导出 PDF / PNG / ZPL。</li>
+    </ol>
+
+    <h2 id="what">二、Web 版能做什么</h2>
+    <ul>
+      <li><strong>同源设计器</strong>：与桌面版共用同一套画布、对象模型、条码引擎与 DPI 引擎，模板可在桌面与 Web 间互通。</li>
+      <li><strong>完整排版能力</strong>：文本盒与富文本、表格对象（拖内线调列宽行高、合并拆分单元格）、28 种条码与二维码、矢量图标、多页标签与行 × 列拼版。</li>
+      <li><strong>数据与模板</strong>：导入 CSV / Excel、绑定变量与序列号、批量打印；云端模板库与本地模板文件夹（Chrome / Edge 支持本地文件夹授权）。</li>
+      <li><strong>打印预检与导出</strong>：越界、裁切、变量未绑定、条码校验与一键修复；导出 PDF、PNG、ZPL / PRN。</li>
+      <li><strong>打印输出</strong>：走浏览器「系统打印」对话框（由操作系统驱动输出），或通过 WebUSB / Web Bluetooth 在浏览器里直连支持的打印机。</li>
+      <li><strong>移动端可用</strong>：手机与平板浏览器自适应，触屏平移缩放、卡片化组件库与打印三步向导。</li>
+    </ul>
+
+    <h2 id="diff">三、桌面版与 Web 版区别</h2>
+    <table>
+      <thead><tr><th>能力</th><th>桌面版（Windows / macOS / Linux）</th><th>Web 版</th></tr></thead>
+      <tbody>
+        <tr><td>运行方式</td><td>本地安装，完全离线运行</td><td>浏览器访问（官方演示站或自托管）</td></tr>
+        <tr><td>原生 ZPL / TSPL 直发</td><td>支持网络 9100、USB 直连、蓝牙 SPP、系统队列</td><td>系统打印队列；Chromium 下支持 WebUSB / Web Bluetooth 直连</td></tr>
+        <tr><td>服务端打印</td><td>可连接到自建服务端队列</td><td>演示站（服务端版）可由服务器转发到局域网 ZPL 打印机</td></tr>
+        <tr><td>AI 助手</td><td>在线模型 + LM Studio / Ollama 本地模型 + 内置 MCP 服务</td><td>由浏览器网络环境与所配置的模型接口决定</td></tr>
+        <tr><td>文件关联与系统预览</td><td>支持 .lw / .prn / .xtc 打开，资源管理器 / Quick Look / 缩略图预览</td><td>通过浏览器打开、下载设计文件</td></tr>
+        <tr><td>本地模板文件夹</td><td>原生目录选择，递归读取 .lw / .json</td><td>Chrome / Edge 通过本地文件夹权限访问</td></tr>
+        <tr><td>移动端触控</td><td>—</td><td>针对手机 / 平板优化</td></tr>
+      </tbody>
+    </table>
+
+    <h2 id="selfhost">四、自托管：静态版与服务端</h2>
+    <table>
+      <thead><tr><th>形态</th><th>镜像</th><th>说明</th></tr></thead>
+      <tbody>
+        <tr><td>静态 Web 设计器</td><td><code>ghcr.io/guestxtc/lwlabel</code></td><td>Nginx 8080 端口，纯客户端运行，无后端与数据存储</td></tr>
+        <tr><td>服务端完整版</td><td><code>ghcr.io/guestxtc/lwlabel-server</code></td><td>8787 端口：设计器 + REST API + CLI + SQLite 数据卷 <code>/app/data</code>，可访问局域网 ZPL 网络打印机；<code>/api/v1/health</code> 返回当前版本</td></tr>
+      </tbody>
+    </table>
+    <pre><code>export LWLABEL_TOKEN=change-me
+docker compose -f docker/compose.example.yml up -d</code></pre>
+    <p>服务端使用 Bearer Token 鉴权（<code>LWLABEL_TOKEN</code> 管理员令牌，可选 <code>LWLABEL_READONLY_TOKEN</code> 只读令牌），并支持打印集群、SSO（OIDC / LDAP）、RBAC、审计与模板治理。令牌以明文传输，请务必部署在 Caddy / Nginx 等 TLS 反向代理之后。部署细节见 <a href="docs.html">使用文档</a> 与仓库内 <code>docker/compose.example.yml</code>。</p>
+
+    <h2 id="browser">五、浏览器与打印说明</h2>
+    <ul>
+      <li>推荐使用较新版本的 <strong>Chrome / Edge</strong>；Firefox 与 Safari 可使用设计与系统打印，但 WebUSB / Web Bluetooth 直连依赖浏览器支持。</li>
+      <li>首次使用 WebUSB / Web Bluetooth 打印时，浏览器会弹出设备授权窗口，由用户手动选择打印机。</li>
+      <li>如果浏览器无法直连打印机，选择「系统打印」，在系统打印对话框中完成输出即可。</li>
+      <li>Web 版不会在未经你操作的情况下上传设计文件；使用在线 AI 服务或云模板时会按对应功能发送所需数据。</li>
+    </ul>
+    <div class="article-cta">
+      <h3>想要离线、原生直发与 AI 本地模型？下载桌面版</h3>
+      <p>桌面版完全离线运行，支持原生 ZPL / TSPL / RAW 通道、打印机校准与内置 MCP 服务。</p>
+      <a class="btn btn-white" href="https://github.com/GuestXTC/LWLabel/releases/download/v1.0.1/LWLabel_1.0.1_x64-setup.exe" target="_blank" rel="noopener">下载 Windows 安装包 v1.0.1</a>
+      <a class="btn btn-line" href="https://demo.lwlabel.cn" target="_blank" rel="noopener">在线体验 Web 版</a>
+      <a class="btn btn-line" href="download.html">查看全部下载</a>
+    </div>
+    <div class="related">
+      <h3>继续阅读</h3>
+      <div class="related-links">
+        <a href="printers.html"><span>支持哪些标签打印机：通道、机型与校准</span><span>→</span></a>
+        <a href="ai-assistant.html"><span>AI 助手：在线模型、本地模型与 MCP</span><span>→</span></a>
+        <a href="download.html"><span>下载 LWLabel v1.0.1</span><span>→</span></a>
+      </div>
+    </div>
+  </article>
+  <aside class="toc-side" aria-label="本文目录">
+    <h4>本文目录</h4>
+        <a href="#try">一、在线体验</a>
+        <a href="#what">二、Web 版能做什么</a>
+        <a href="#diff">三、桌面版与 Web 版区别</a>
+        <a href="#selfhost">四、自托管：静态版与服务端</a>
+        <a href="#browser">五、浏览器与打印说明</a>
+  </aside>
+</div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="ft-grid">
+      <div>
+        <div class="ft-brand"><img src="assets/logo.png" alt="LWLabel Logo" width="30" height="30" loading="lazy">LWLabel</div>
+        <p class="ft-desc">开源免费的标签设计打印软件。拖拽排版、条码二维码、批量数据与打印机直发，一条流水线完成。</p>
+        <p class="ft-seo">标签设计打印软件 · 标签设计软件 · 标签打印软件 · 条码标签打印软件 · 免费标签设计打印软件 · 开源标签打印软件 · ZPL 标签设计 · TSPL 标签打印 · 批量打印标签 · Excel 批量标签打印 · 二维码标签制作 · GS1-128 标签 · 仓储库位标签 · BarTender 免费替代</p>
+      </div>
+      <div>
+        <h5>产品</h5>
+        <ul>
+          <li><a href="features.html">功能大全</a></li>
+          <li><a href="index.html#scenarios">应用场景</a></li>
+          <li><a href="bartender-alternative.html">选型对比</a></li>
+          <li><a href="ai-assistant.html">AI 助手</a></li>
+          <li><a href="printers.html">打印机兼容</a></li>
+          <li><a href="web.html">Web 版</a></li>
+          <li><a href="changelog.html">更新日志</a></li>
+          <li><a href="download.html">下载中心</a></li>
+        </ul>
+      </div>
+      <div>
+        <h5>资源</h5>
+        <ul>
+          <li><a href="docs.html">使用文档</a></li>
+          <li><a href="guide-zpl-label-design.html">ZPL 标签设计指南</a></li>
+          <li><a href="guide-excel-batch-label-print.html">Excel 批量打印教程</a></li>
+          <li><a href="bartender-alternative.html">BarTender 替代方案</a></li>
+          <li><a href="sitemap.html">网站地图</a></li>
+          <li><a href="https://github.com/GuestXTC/LWLabel" target="_blank" rel="noopener">GitHub 仓库</a></li>
+          <li><a href="https://gitee.com/GuestXTC/LWLabel" target="_blank" rel="noopener">Gitee 镜像</a></li>
+          <li><a href="https://github.com/GuestXTC/LWLabel/releases/latest" target="_blank" rel="noopener">GitHub Releases</a></li>
+        </ul>
+      </div>
+      <div>
+        <h5>更多</h5>
+        <ul>
+          <li><a href="about.html">关于 LWLabel</a></li>
+          <li><a href="index.html#faq">常见问题</a></li>
+          <li><a href="index.html#langs">支持的语言</a></li>
+          <li><a href="https://demo.lwlabel.cn" target="_blank" rel="noopener">在线 Web 演示</a></li>
+          <li><a href="https://github.com/GuestXTC/LWLabel/releases/download/v1.0.1/LWLabel_1.0.1_x64-setup.exe" target="_blank" rel="noopener">Windows 安装包 v1.0.1</a></li>
+          <li><a href="https://github.com/GuestXTC/LWLabel/blob/main/LICENSE" target="_blank" rel="noopener">MIT 许可证</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="ft-bottom">
+      <span>© 2026 LWLabel · MIT License · Tauri 2 / React / Rust</span>
+      <span>标签设计打印软件 · 开源免费 · 支持 36 种语言</span>
+    </div>
+  </div>
+</footer>
+
+<script src="assets/app.js" defer></script>
+</body>
+</html>

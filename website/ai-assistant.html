@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI 助手 - 用一句话生成和修改标签的标签设计打印软件 | LWLabel</title>
+<meta name="description" content="LWLabel 内置 AI 助手：支持 DeepSeek、通义千问、Kimi、OpenAI 等在线模型与 LM Studio、Ollama 本地模型，受约束输出模板 JSON、结构化编辑与字段映射，经 schema、越界与重叠校验后才落到画布；桌面端内置 MCP 服务。">
+<meta name="keywords" content="AI 标签设计,AI 生成标签,AI 标签设计软件,AI 标签打印,本地大模型标签设计,LM Studio 标签,Ollama 标签,MCP 标签打印,DeepSeek 标签设计,智能标签排版">
+<meta name="author" content="LWLabel">
+<meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1">
+<link rel="canonical" href="https://lwlabel.cn/ai-assistant.html">
+<link rel="preload" as="image" href="assets/og-cover.png">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="LWLabel">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:title" content="AI 助手 - 用一句话生成和修改标签的标签设计打印软件 | LWLabel">
+<meta property="og:description" content="LWLabel 内置 AI 助手：支持 DeepSeek、通义千问、Kimi、OpenAI 等在线模型与 LM Studio、Ollama 本地模型，受约束输出模板 JSON、结构化编辑与字段映射，经 schema、越界与重叠校验后才落到画布；桌面端内置 MCP 服务。">
+<meta property="og:url" content="https://lwlabel.cn/ai-assistant.html">
+<meta property="og:image" content="https://lwlabel.cn/assets/og-cover.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="LWLabel 开源免费标签设计打印软件">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="AI 助手 - 用一句话生成和修改标签的标签设计打印软件 | LWLabel">
+<meta name="twitter:description" content="LWLabel 内置 AI 助手：支持 DeepSeek、通义千问、Kimi、OpenAI 等在线模型与 LM Studio、Ollama 本地模型，受约束输出模板 JSON、结构化编辑与字段映射，经 schema、越界与重叠校验后才落到画布；桌面端内置 MCP 服务。">
+<meta name="twitter:image" content="https://lwlabel.cn/assets/og-cover.png">
+<meta name="application-name" content="LWLabel">
+<meta name="theme-color" content="#07070f">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="assets/favicon.png">
+<link rel="apple-touch-icon" href="assets/logo.png">
+<link rel="stylesheet" href="assets/style.css">
+<link rel="alternate" hreflang="zh-Hans" href="https://lwlabel.cn/ai-assistant.html">
+<link rel="alternate" hreflang="x-default" href="https://lwlabel.cn/">
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "Article",
+   "@id": "https://lwlabel.cn/ai-assistant.html#article",
+   "headline": "AI 助手：说一句话，把标签排好",
+   "description": "LWLabel 内置 AI 助手：支持 DeepSeek、通义千问、Kimi、OpenAI 等在线模型与 LM Studio、Ollama 本地模型，受约束输出模板 JSON、结构化编辑与字段映射，经 schema、越界与重叠校验后才落到画布；桌面端内置 MCP 服务。",
+   "inLanguage": "zh-CN",
+   "datePublished": "2026-12-29",
+   "dateModified": "2026-12-29",
+   "mainEntityOfPage": {
+    "@type": "WebPage",
+    "@id": "https://lwlabel.cn/ai-assistant.html"
+   },
+   "image": [
+    "https://lwlabel.cn/assets/og-cover.png",
+    "https://lwlabel.cn/assets/screenshot-light.png"
+   ],
+   "author": {
+    "@type": "Organization",
+    "name": "LWLabel",
+    "url": "https://lwlabel.cn/"
+   },
+   "publisher": {
+    "@type": "Organization",
+    "name": "LWLabel",
+    "logo": {
+     "@type": "ImageObject",
+     "url": "https://lwlabel.cn/assets/logo.png"
+    }
+   }
+  },
+  {
+   "@type": "BreadcrumbList",
+   "@id": "https://lwlabel.cn/ai-assistant.html#breadcrumb",
+   "itemListElement": [
+    {
+     "@type": "ListItem",
+     "position": 1,
+     "name": "首页",
+     "item": "https://lwlabel.cn/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 2,
+     "name": "AI 助手",
+     "item": "https://lwlabel.cn/ai-assistant.html"
+    }
+   ]
+  },
+  {
+   "@type": "FAQPage",
+   "mainEntity": [
+    {
+     "@type": "Question",
+     "name": "LWLabel 的 AI 助手必须联网吗？",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "不必须。既可以配置 DeepSeek、通义千问、Kimi、OpenAI 等在线模型，也可以连接 LM Studio、Ollama 等本地模型，数据不出本机或内网。"
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "AI 生成的标签会直接改动画布吗？",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "模型只输出受约束的模板 JSON、结构化编辑或字段映射，必须经过 schema、越界与重叠检查，以及序列化与 ZPL 渲染校验后才会应用到画布，每次编辑支持一步撤销。"
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "API Key 存在哪里？",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "API Key 保存在操作系统凭据库中，不写入设计文件。"
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "可以接入自己的 AI 助手或本地工具吗？",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "可以。桌面端内置 MCP 服务，向本地 AI 助手提供标签设计、校验、补丁、导入导出与打印工具。"
+     }
+    }
+   ]
+  }
+ ]
+}
+</script>
+</head>
+<body>
+<a class="skip" href="#article">跳到主要内容</a>
+
+<header class="hd" id="hd">
+  <div class="wrap nav">
+    <a class="logo" href="index.html" aria-label="LWLabel 首页"><img src="assets/logo.png" alt="LWLabel Logo" width="32" height="32"><span>LWLabel</span></a>
+    <nav class="nav-links" id="navLinks" aria-label="主导航">
+      <a href="features.html">功能</a>
+      <a href="index.html#scenarios">场景</a>
+      <a href="bartender-alternative.html">对比</a>
+      <a href="ai-assistant.html" aria-current="page">AI 助手</a>
+      <a href="printers.html">打印机</a>
+      <a href="docs.html">文档</a>
+      <a href="changelog.html">更新</a>
+      <a href="download.html">下载</a>
+    </nav>
+    <div class="nav-cta">
+      <a class="nav-gh" href="https://github.com/GuestXTC/LWLabel" target="_blank" rel="noopener">GitHub</a>
+      <a class="btn btn-primary btn-sm" href="download.html">免费下载</a>
+      <button class="nav-burger" id="navBurger" type="button" aria-label="打开导航菜单" aria-expanded="false" aria-controls="navLinks"><span></span></button>
+    </div>
+  </div>
+</header>
+
+<main id="top">
+<section class="article-hero">
+  <div class="wrap">
+    <nav class="breadcrumb" aria-label="面包屑">
+      <a href="index.html">首页</a><span>/</span><span>AI 助手</span>
+    </nav>
+    <h1>AI 助手：说一句话，把标签排好</h1>
+    <p class="article-lead">LWLabel 把大模型放进标签设计流程，但不让它直接乱动画布：模型只输出受约束的模板 JSON、结构化编辑操作或字段映射，经 schema、越界与重叠检查后才落到画布，并且每次编辑都能一步撤销。</p>
+    <div class="article-meta">
+      <span>更新于 2026-12-29</span>
+      <span>在线模型 + 本地模型</span>
+      <span>约 6 分钟阅读</span>
+    </div>
+  </div>
+</section>
+
+<div class="wrap article-wrap">
+  <article class="article" id="article">
+
+    <h2 id="what">一、AI 助手能做什么</h2>
+    <ul>
+      <li><strong>生成标签初稿</strong>：用自然语言描述标签尺寸、内容与用途（如「做一张 50×40 的仓库库位标签，含库位码二维码」），模型输出受约束的模板 JSON，校验后生成可编辑标签。</li>
+      <li><strong>按指令局部修改</strong>：调整文字、位置、样式、字号或增删对象，模型输出<strong>结构化编辑操作</strong>，而不是重写整张标签。</li>
+      <li><strong>字段映射</strong>：导入 Excel / CSV 后，让模型把模板变量对应到数据列，生成字段映射建议。</li>
+      <li><strong>与手动编辑共存</strong>：AI 只是另一种编辑入口；所有对象仍是原生可编辑对象，可以继续手动拖拽、改属性、跑预检与导出 ZPL。</li>
+    </ul>
+
+    <h2 id="providers">二、支持哪些模型</h2>
+    <table>
+      <thead><tr><th>类别</th><th>服务商 / 运行时</th><th>接入方式</th></tr></thead>
+      <tbody>
+        <tr><td>在线模型</td><td>DeepSeek、通义千问（Qwen，DashScope 兼容模式）、SiliconFlow、OpenRouter、Kimi、智谱、OpenAI 等</td><td>选择服务商，填写 API Key 与模型名</td></tr>
+        <tr><td>任意兼容接口</td><td>任何提供 OpenAI 兼容 <code>/v1</code> 接口的服务</td><td>填写 Base URL、API Key 与模型名</td></tr>
+        <tr><td>本地运行时</td><td>LM Studio、Ollama</td><td>启动本地服务，把 Base URL 指向本机地址</td></tr>
+        <tr><td>向量模型（可选）</td><td>独立配置的嵌入 / 向量模型</td><td>与对话模型分开配置</td></tr>
+      </tbody>
+    </table>
+    <p>支持流式输出、自动回退供应商、token 用量估算，便于在多个模型间切换或控制成本。</p>
+
+    <h2 id="local">三、本地模型与数据隐私</h2>
+    <ul>
+      <li><strong>数据不出本机</strong>：使用 LM Studio 或 Ollama 时，标签内容与提示词只在本机或内网服务之间传递，无需把设计数据发给云端。</li>
+      <li><strong>凭据安全</strong>：API Key 存入操作系统凭据库，不随 <code>.lw</code> 设计文件保存或传播。</li>
+      <li><strong>按需启用</strong>：不配置 AI 服务时，软件完全离线可用，不会主动向任何 AI 服务发送数据。</li>
+      <li><strong>选型建议</strong>：本地 7B–14B 级别模型即可胜任模板生成与字段映射；需要复杂排版推理时可换在线大模型，再回到本地继续编辑。</li>
+    </ul>
+
+    <h2 id="safety">四、受约束的输出管线</h2>
+    <p>标签是打印到纸上的生产文件，AI 输出必须可校验、可回退。LWLabel 的处理流程是：</p>
+    <ol>
+      <li><strong>受限输出</strong>：系统提示与工具 schema 限定模型只能输出模板 JSON、结构化编辑操作或字段映射。</li>
+      <li><strong>Schema 校验</strong>：检查对象类型、字段、尺寸、密度与必需属性。</li>
+      <li><strong>越界与重叠检查</strong>：检查对象是否超出标签边界、是否相互遮挡。</li>
+      <li><strong>序列化与 ZPL 渲染校验</strong>：确认设计可以正常生成 ZPL / TSPL 指令。</li>
+      <li><strong>应用到画布</strong>：全部通过后才写入画布；每次 AI 编辑都可一步撤销，未通过校验的改动不会进入设计。</li>
+    </ol>
+
+    <h2 id="mcp">五、内置 MCP 服务</h2>
+    <p>桌面端内置 <strong>MCP（Model Context Protocol）服务</strong>，把以下能力以工具形式暴露给本地 AI 助手或支持 MCP 的客户端：</p>
+    <ul>
+      <li>标签设计读取与修改（结构化补丁）、标签校验与预检；</li>
+      <li>导入 / 导出（ZPL、PDF、PNG 等）与模板信息查询；</li>
+      <li>调用本机打印机与打印队列发起打印。</li>
+    </ul>
+    <p>这样你可以继续使用自己习惯的 AI 客户端，由它调用 LWLabel 完成标签设计与打印，而不是被锁在某个聊天窗口里。</p>
+
+    <h2 id="setup">六、配置步骤</h2>
+    <ol>
+      <li>打开 LWLabel，进入<strong>设置 → AI 助手</strong>。</li>
+      <li>选择服务商预设，或选择「OpenAI 兼容」自定义 <strong>Base URL</strong>（LM Studio 默认形如 <code>http://localhost:1234/v1</code>，Ollama 形如 <code>http://localhost:11434/v1</code>）。</li>
+      <li>填写 <strong>API Key</strong>（本地模型可留空）与<strong>模型名称</strong>。</li>
+      <li>按需单独配置向量模型；点击测试连接，确认可用。</li>
+      <li>回到画布打开 AI 助手面板，用自然语言描述需求；检查生成结果并继续手动微调。</li>
+    </ol>
+    <div class="callout"><strong>提示：</strong>AI 生成后仍建议运行打印预检并做首件校验，尤其是含 GS1 / UDI、条码校验位或极小字号的标签。</div>
+
+    <h2 id="faq">七、常见问题</h2>
+    <h3>AI 助手必须联网吗？</h3>
+    <p>不必须。在线模型需要网络；连接 LM Studio / Ollama 等本地模型时完全离线，数据不出本机。</p>
+    <h3>AI 会直接改坏我的标签吗？</h3>
+    <p>模型输出必须通过 schema、越界与重叠检查以及 ZPL 渲染校验才会写入画布，且每次编辑可一步撤销。</p>
+    <h3>API Key 会被写进设计文件吗？</h3>
+    <p>不会。API Key 存在系统凭据库中，<code>.lw</code> 设计文件只保存标签内容与编辑设置。</p>
+    <h3>支持哪些本地模型？</h3>
+    <p>任何能在 LM Studio 或 Ollama 中提供 OpenAI 兼容 <code>/v1</code> 接口的模型都可以接入，例如 Qwen 等通用与代码模型。</p>
+    <div class="article-cta">
+      <h3>试试让 AI 帮你排第一张标签</h3>
+      <p>先在 Web 版体验设计器，或下载桌面版接入在线 / 本地模型与 MCP。</p>
+      <a class="btn btn-white" href="https://github.com/GuestXTC/LWLabel/releases/download/v1.0.1/LWLabel_1.0.1_x64-setup.exe" target="_blank" rel="noopener">下载 Windows 安装包 v1.0.1</a>
+      <a class="btn btn-line" href="https://demo.lwlabel.cn" target="_blank" rel="noopener">在线体验 Web 版</a>
+      <a class="btn btn-line" href="download.html">查看全部下载</a>
+    </div>
+    <div class="related">
+      <h3>继续阅读</h3>
+      <div class="related-links">
+        <a href="features.html"><span>功能大全：LWLabel 能做什么</span><span>→</span></a>
+        <a href="guide-zpl-label-design.html"><span>ZPL 标签设计入门：从 ^XA 到可编辑的 ZPL 源码</span><span>→</span></a>
+        <a href="docs.html"><span>使用文档与帮助中心</span><span>→</span></a>
+      </div>
+    </div>
+  </article>
+  <aside class="toc-side" aria-label="本文目录">
+    <h4>本文目录</h4>
+        <a href="#what">一、AI 助手能做什么</a>
+        <a href="#providers">二、支持哪些模型</a>
+        <a href="#local">三、本地模型与数据隐私</a>
+        <a href="#safety">四、受约束的输出管线</a>
+        <a href="#mcp">五、内置 MCP 服务</a>
+        <a href="#setup">六、配置步骤</a>
+        <a href="#faq">七、常见问题</a>
+  </aside>
+</div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="ft-grid">
+      <div>
+        <div class="ft-brand"><img src="assets/logo.png" alt="LWLabel Logo" width="30" height="30" loading="lazy">LWLabel</div>
+        <p class="ft-desc">开源免费的标签设计打印软件。拖拽排版、条码二维码、批量数据与打印机直发，一条流水线完成。</p>
+        <p class="ft-seo">标签设计打印软件 · 标签设计软件 · 标签打印软件 · 条码标签打印软件 · 免费标签设计打印软件 · 开源标签打印软件 · ZPL 标签设计 · TSPL 标签打印 · 批量打印标签 · Excel 批量标签打印 · 二维码标签制作 · GS1-128 标签 · 仓储库位标签 · BarTender 免费替代</p>
+      </div>
+      <div>
+        <h5>产品</h5>
+        <ul>
+          <li><a href="features.html">功能大全</a></li>
+          <li><a href="index.html#scenarios">应用场景</a></li>
+          <li><a href="bartender-alternative.html">选型对比</a></li>
+          <li><a href="ai-assistant.html">AI 助手</a></li>
+          <li><a href="printers.html">打印机兼容</a></li>
+          <li><a href="web.html">Web 版</a></li>
+          <li><a href="changelog.html">更新日志</a></li>
+          <li><a href="download.html">下载中心</a></li>
+        </ul>
+      </div>
+      <div>
+        <h5>资源</h5>
+        <ul>
+          <li><a href="docs.html">使用文档</a></li>
+          <li><a href="guide-zpl-label-design.html">ZPL 标签设计指南</a></li>
+          <li><a href="guide-excel-batch-label-print.html">Excel 批量打印教程</a></li>
+          <li><a href="bartender-alternative.html">BarTender 替代方案</a></li>
+          <li><a href="sitemap.html">网站地图</a></li>
+          <li><a href="https://github.com/GuestXTC/LWLabel" target="_blank" rel="noopener">GitHub 仓库</a></li>
+          <li><a href="https://gitee.com/GuestXTC/LWLabel" target="_blank" rel="noopener">Gitee 镜像</a></li>
+          <li><a href="https://github.com/GuestXTC/LWLabel/releases/latest" target="_blank" rel="noopener">GitHub Releases</a></li>
+        </ul>
+      </div>
+      <div>
+        <h5>更多</h5>
+        <ul>
+          <li><a href="about.html">关于 LWLabel</a></li>
+          <li><a href="index.html#faq">常见问题</a></li>
+          <li><a href="index.html#langs">支持的语言</a></li>
+          <li><a href="https://demo.lwlabel.cn" target="_blank" rel="noopener">在线 Web 演示</a></li>
+          <li><a href="https://github.com/GuestXTC/LWLabel/releases/download/v1.0.1/LWLabel_1.0.1_x64-setup.exe" target="_blank" rel="noopener">Windows 安装包 v1.0.1</a></li>
+          <li><a href="https://github.com/GuestXTC/LWLabel/blob/main/LICENSE" target="_blank" rel="noopener">MIT 许可证</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="ft-bottom">
+      <span>© 2026 LWLabel · MIT License · Tauri 2 / React / Rust</span>
+      <span>标签设计打印软件 · 开源免费 · 支持 36 种语言</span>
+    </div>
+  </div>
+</footer>
+
+<script src="assets/app.js" defer></script>
+</body>
+</html>

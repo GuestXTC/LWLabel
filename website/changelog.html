@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>更新日志 - LWLabel 版本历史与发布说明（v1.0.1）</title>
+<meta name="description" content="LWLabel 更新日志：v1.0.1 修复文字转曲线中文、按实际字体解析轮廓并移除日语；v1.0.0 文本盒、富文本、RTF 导入与字体排版；以及 0.0.96 打印机档案、0.0.94 ERP 适配器、0.0.93 RFID、0.0.77 审计签名等全部版本变更。">
+<meta name="keywords" content="LWLabel 更新日志,LWLabel 版本历史,标签设计打印软件更新,标签软件 release notes,v1.0.1 更新,LWLabel 新功能">
+<meta name="author" content="LWLabel">
+<meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1">
+<link rel="canonical" href="https://lwlabel.cn/changelog.html">
+<link rel="preload" as="image" href="assets/og-cover.png">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="LWLabel">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:title" content="更新日志 - LWLabel 版本历史与发布说明（v1.0.1）">
+<meta property="og:description" content="LWLabel 更新日志：v1.0.1 修复文字转曲线中文、按实际字体解析轮廓并移除日语；v1.0.0 文本盒、富文本、RTF 导入与字体排版；以及 0.0.96 打印机档案、0.0.94 ERP 适配器、0.0.93 RFID、0.0.77 审计签名等全部版本变更。">
+<meta property="og:url" content="https://lwlabel.cn/changelog.html">
+<meta property="og:image" content="https://lwlabel.cn/assets/og-cover.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="LWLabel 开源免费标签设计打印软件">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="更新日志 - LWLabel 版本历史与发布说明（v1.0.1）">
+<meta name="twitter:description" content="LWLabel 更新日志：v1.0.1 修复文字转曲线中文、按实际字体解析轮廓并移除日语；v1.0.0 文本盒、富文本、RTF 导入与字体排版；以及 0.0.96 打印机档案、0.0.94 ERP 适配器、0.0.93 RFID、0.0.77 审计签名等全部版本变更。">
+<meta name="twitter:image" content="https://lwlabel.cn/assets/og-cover.png">
+<meta name="application-name" content="LWLabel">
+<meta name="theme-color" content="#07070f">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="assets/favicon.png">
+<link rel="apple-touch-icon" href="assets/logo.png">
+<link rel="stylesheet" href="assets/style.css">
+<link rel="alternate" hreflang="zh-Hans" href="https://lwlabel.cn/changelog.html">
+<link rel="alternate" hreflang="x-default" href="https://lwlabel.cn/">
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "CollectionPage",
+   "@id": "https://lwlabel.cn/changelog.html#webpage",
+   "url": "https://lwlabel.cn/changelog.html",
+   "name": "更新日志 - LWLabel 版本历史与发布说明（v1.0.1）",
+   "description": "LWLabel 更新日志：v1.0.1 修复文字转曲线中文、按实际字体解析轮廓并移除日语；v1.0.0 文本盒、富文本、RTF 导入与字体排版；以及 0.0.96 打印机档案、0.0.94 ERP 适配器、0.0.93 RFID、0.0.77 审计签名等全部版本变更。",
+   "inLanguage": "zh-CN",
+   "isPartOf": {
+    "@type": "WebSite",
+    "@id": "https://lwlabel.cn/#website",
+    "url": "https://lwlabel.cn/",
+    "name": "LWLabel"
+   },
+   "primaryImageOfPage": "https://lwlabel.cn/assets/og-cover.png",
+   "datePublished": "2026-12-29",
+   "dateModified": "2026-12-29"
+  },
+  {
+   "@type": "BreadcrumbList",
+   "@id": "https://lwlabel.cn/changelog.html#breadcrumb",
+   "itemListElement": [
+    {
+     "@type": "ListItem",
+     "position": 1,
+     "name": "首页",
+     "item": "https://lwlabel.cn/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 2,
+     "name": "更新日志",
+     "item": "https://lwlabel.cn/changelog.html"
+    }
+   ]
+  },
+  {
+   "@type": "ItemList",
+   "name": "LWLabel 版本更新列表",
+   "itemListElement": [
+    {
+     "@type": "ListItem",
+     "position": 1,
+     "name": "v1.0.1 2026-12-28",
+     "url": "https://lwlabel.cn/changelog.html#v1-0-1"
+    },
+    {
+     "@type": "ListItem",
+     "position": 2,
+     "name": "v1.0.0 2026-12-28",
+     "url": "https://lwlabel.cn/changelog.html#v1-0-0"
+    },
+    {
+     "@type": "ListItem",
+     "position": 3,
+     "name": "v0.0.96 2026-12-27",
+     "url": "https://lwlabel.cn/changelog.html#v0-0-96"
+    },
+    {
+     "@type": "ListItem",
+     "position": 4,
+     "name": "v0.0.95 2026-12-27",
+     "url": "https://lwlabel.cn/changelog.html#v0-0-95"
+    },
+    {
+     "@type": "ListItem",
+     "position": 5,
+     "name": "v0.0.94 2026-12-27",
+     "url": "https://lwlabel.cn/changelog.html#v0-0-94"
+    },
+    {
+     "@type": "ListItem",
+     "position": 6,
+     "name": "v0.0.93 2026-12-27",
+     "url": "https://lwlabel.cn/changelog.html#v0-0-93"
+    },
+    {
+     "@type": "ListItem",
+     "position": 7,
+     "name": "v0.0.92 2026-12-27",
+     "url": "https://lwlabel.cn/changelog.html#v0-0-92"
+    },
+    {
+     "@type": "ListItem",
+     "position": 8,
+     "name": "v0.0.91 2026-12-27",
+     "url": "https://lwlabel.cn/changelog.html#v0-0-91"
+    },
+    {
+     "@type": "ListItem",
+     "position": 9,
+     "name": "v0.0.90 2026-12-27",
+     "url": "https://lwlabel.cn/changelog.html#v0-0-90"
+    },
+    {
+     "@type": "ListItem",
+     "position": 10,
+     "name": "v0.0.89 2026-12-27",
+     "url": "https://lwlabel.cn/changelog.html#v0-0-89"
+    },
+    {
+     "@type": "ListItem",
+     "position": 11,
+     "name": "v0.0.88 2026-12-27",
+     "url": "https://lwlabel.cn/changelog.html#v0-0-88"
+    },
+    {
+     "@type": "ListItem",
+     "position": 12,
+     "name": "v0.0.87 2026-12-27",
+     "url": "https://lwlabel.cn/changelog.html#v0-0-87"
+    }
+   ]
+  }
+ ]
+}
+</script>
+</head>
+<body>
+<a class="skip" href="#article">跳到主要内容</a>
+
+<header class="hd" id="hd">
+  <div class="wrap nav">
+    <a class="logo" href="index.html" aria-label="LWLabel 首页"><img src="assets/logo.png" alt="LWLabel Logo" width="32" height="32"><span>LWLabel</span></a>
+    <nav class="nav-links" id="navLinks" aria-label="主导航">
+      <a href="features.html">功能</a>
+      <a href="index.html#scenarios">场景</a>
+      <a href="bartender-alternative.html">对比</a>
+      <a href="ai-assistant.html">AI 助手</a>
+      <a href="printers.html">打印机</a>
+      <a href="docs.html">文档</a>
+      <a href="changelog.html" aria-current="page">更新</a>
+      <a href="download.html">下载</a>
+    </nav>
+    <div class="nav-cta">
+      <a class="nav-gh" href="https://github.com/GuestXTC/LWLabel" target="_blank" rel="noopener">GitHub</a>
+      <a class="btn btn-primary btn-sm" href="download.html">免费下载</a>
+      <button class="nav-burger" id="navBurger" type="button" aria-label="打开导航菜单" aria-expanded="false" aria-controls="navLinks"><span></span></button>
+    </div>
+  </div>
+</header>
+
+<main id="top">
+<section class="article-hero">
+  <div class="wrap">
+    <nav class="breadcrumb" aria-label="面包屑">
+      <a href="index.html">首页</a><span>/</span><span>更新日志</span>
+    </nav>
+    <h1>更新日志：每个版本改了什么</h1>
+    <p class="article-lead">从 v1.0.1 的字体排版与文字转曲线修复，到 30 款打印机档案、ERP 适配器、RFID Gen2、RBAC 与审计——按版本记录 LWLabel 的每一次更新。</p>
+    <div class="article-meta">
+      <span>更新于 2026-12-29</span>
+      <span>当前版本 v1.0.1（2026-12-28）</span>
+      <span>持续更新</span>
+    </div>
+  </div>
+</section>
+
+<div class="wrap article-wrap">
+  <article class="article" id="article">
+
+    <p>LWLabel 当前版本为 <strong>v1.0.1（2026-12-28）</strong>。本页按时间倒序整理 v0.0.68 以来每个版本的更新要点，并附 0.0.67 及更早版本的变更索引；每个版本的完整发布说明保存在仓库 <code>docs/release-notes-v*.md</code> 与 GitHub Releases。</p>
+    <div class="pill-row"><span>v1.0.1 最新</span><span>v1.0.0 文本排版</span><span>30 款打印机档案</span><span>ERP 适配器</span><span>RFID Gen2</span><span>RBAC 与审计</span></div>
+    <div class="callout"><strong>版本号规则：</strong>每次提交 / 发版补丁号加 1（<code>1.0.0 → 1.0.1 → … → 1.0.9 → 1.1.0</code>，不出现 <code>1.0.10</code>），并同步更新 <code>package.json</code>、<code>Cargo.toml</code>、<code>Cargo.lock</code>、<code>THIRD-PARTY-LICENSES-RUST.md</code> 与对应的 release notes。</div>
+    <div class="rel">
+    <div class="rel-item is-major" id="v1-0-1">
+      <div class="rel-head"><span class="rel-ver">v1.0.1</span><span class="rel-date">2026-12-28</span><span class="rel-latest">最新版本</span><a class="rel-src" href="https://github.com/GuestXTC/LWLabel/releases/tag/v1.0.1" target="_blank" rel="noopener">GitHub Release ↗</a></div>
+      <h3>修复文字转曲线中文丢字；按实际字体解析轮廓；移除日语界面</h3>
+      <ul>
+        <li><strong>按实际字体转曲</strong>：文字转曲线不再固定读取内置 PrintLab ZPL 字形，而是按画布所用字体解析 TrueType 轮廓——已上传的自定义字体、本机 / 内置系统字体、内置设备字体 A–H 与默认 PrintLab ZPL 均支持；中文、日文、韩文与全角标点都能取到正确字形。</li>
+        <li><strong>逐字回退中文字体</strong>：主字体缺字时逐字符回退到随包内置的 <strong>Noto Sans SC Medium</strong>（离线可用），英文 / 默认字体下的中英混排也能把中文转成真实轮廓。</li>
+        <li><strong>不再静默丢字</strong>：转换前检查缺字，若主字体与中文回退都找不到字形（如 Emoji、极生僻字）则取消本次转曲并在面板列出缺字；CFF / OpenType-PS 字体给出改用 TrueType 的提示。</li>
+        <li><strong>尺寸与行高</strong>：按参与字体的 ascender / descender 并集计算行高，支持 <code>^A</code> 字宽（fontWidth）横向拉伸比例，转曲后的占位宽高与画布一致。</li>
+        <li><strong>移除日语界面</strong>：应用语言列表、设置字典、命令目录摘要、Microsoft Store 语言资源与 MSIX 声明中的日语全部删除；支持语言由 37 种调整为 36 种，后续不再支持日语。</li>
+      </ul>
+    </div>
+    <div class="rel-item is-major" id="v1-0-0">
+      <div class="rel-head"><span class="rel-ver">v1.0.0</span><span class="rel-date">2026-12-28</span><span class="rel-latest" style="background:#efedff;color:#4338ca">里程碑</span><a class="rel-src" href="https://github.com/GuestXTC/LWLabel/releases/tag/v1.0.0" target="_blank" rel="noopener">GitHub Release ↗</a></div>
+      <h3>文本对象与字体排版域收口：文本盒、富文本、RTF 导入、字体替换与文字转曲线</h3>
+      <ul>
+        <li><strong>文本盒与外框</strong>：文本对象新增内边距、边框线宽、圆角 0–8、纯色填充、黑白反转与高度随内容伸缩；<code>^FB</code> / <code>^TB</code> 文本块支持顶 / 中 / 底垂直对齐、行距倍数、段后间距，多段内容按段发射 <code>^FB</code>；未启用外框时输出与旧版逐字节一致。</li>
+        <li><strong>块文本面板</strong>：新增「行距倍数」（1.0–4.0 倍）、「段后间距」与「缩字适配最大行数」一键按钮。</li>
+        <li><strong>富文本</strong>：新增斜体、基线偏移（dots）、两端对齐（J）与分散对齐（D）、片段级字体覆盖；修复换行后首字丢失与连续换行不产生空行的问题。</li>
+        <li><strong>字符工具</strong>：新增 12 类字符映射表弹窗（单位、数学、货币、希腊字母、箭头、制表符、几何图形、带圈数字、危险品标识等）与不可见字符可视化。</li>
+        <li><strong>RTF 导入</strong>：支持粘贴 RTF 源码或选择 <code>.rtf</code> 文件，解析粗体、斜体、下划线、字号、颜色表、上下标、换行与制表符后创建富文本片段。</li>
+        <li><strong>字体替换表</strong>：扫描整张标签所有字体引用并按使用次数列出，选择替代字体后一键批量改写全部匹配对象（可一步撤销，锁定对象保持不动）。</li>
+        <li><strong>文字转曲线</strong>：新增 TrueType 轮廓解析器，将文本原位替换为填充矢量对象，打印不再依赖字体（1.0.1 进一步支持中文与按实际字体解析）。</li>
+        <li><strong>质量门禁</strong>：本地 <code>tsc</code>、<code>vitest</code>（630 个测试文件 / 8774 项通过）、<code>lint</code> 与 22 项金样全部通过。</li>
+      </ul>
+    </div>
+    <div class="rel-item is-major" id="v0-0-96">
+      <div class="rel-head"><span class="rel-ver">v0.0.96</span><span class="rel-date">2026-12-27</span><span class="rel-latest" style="background:#efedff;color:#4338ca">里程碑</span><a class="rel-src" href="https://github.com/GuestXTC/LWLabel/releases/tag/v0.0.96" target="_blank" rel="noopener">GitHub Release ↗</a></div>
+      <h3>真机兼容实验室：30 款打印机档案、兼容矩阵与设备兼容表</h3>
+      <ul>
+        <li>打印机档案从 10 款扩充到 <strong>30 款</strong>，新增 Zebra、TSC、Godex、Honeywell、芯烨、佳博、汉印、得力等 20 款机型（含 DPI、最大宽度、指令集、切刀 / 剥离、RFID 与匹配模式）。</li>
+        <li>新增兼容矩阵：按 203 / 300 / 406 / 600 DPI × 原生 / RAW / GDI 三通道生成；只有「固定样张出纸 + 条码扫码 + 定位偏差」三项真实记录全部通过才标记「已验证」，目前仅启锐 QR-588 有 50×40 / 100×70 部分出纸记录，其余如实显示「待真机验证」。</li>
+        <li>打印机医生新增设备兼容表对话框：支持搜索、按厂商筛选、键盘选择与选中机型矩阵。</li>
+        <li>同时包含 v0.0.95 的档案扩充与 P4-5 合规包、色彩专项收口。</li>
+      </ul>
+    </div>
+    <div class="rel-item" id="v0-0-95">
+      <div class="rel-head"><span class="rel-ver">v0.0.95</span><span class="rel-date">2026-12-27</span><a class="rel-src" href="https://github.com/GuestXTC/LWLabel/releases/tag/v0.0.95" target="_blank" rel="noopener">GitHub Release ↗</a></div>
+      <h3>打印机档案扩充到 30 款</h3>
+      <ul>
+        <li>新增 Zebra ZD421 / ZT231 / ZT421 / GK420T、TSC TA210 / TE310 / TTP-345 / ML-241、Godex G530 / RT730i / EZ2250i、Honeywell PC42d / PM45a、芯烨 XP-470B / XP-460B / XP-420B、佳博 GP-1324D、汉印 SL42 / N41、得力 DL-888D 等档案。</li>
+        <li>新增兼容性实验室核心逻辑与真实记录库 <code>docs/compatibility-lab/records.json</code>，不虚标兼容。</li>
+      </ul>
+    </div>
+    <div class="rel-item" id="v0-0-94">
+      <div class="rel-head"><span class="rel-ver">v0.0.94</span><span class="rel-date">2026-12-27</span><a class="rel-src" href="https://github.com/GuestXTC/LWLabel/releases/tag/v0.0.94" target="_blank" rel="noopener">GitHub Release ↗</a></div>
+      <h3>ERP / MES 适配器与设备触发规则</h3>
+      <ul>
+        <li>新增金蝶云星空、用友 U8 / NC / YonBIP、SAP IDoc / OData、Oracle EBS / Fusion、Microsoft Dynamics 365 与通用 JSON / XML / CSV 六类适配器，自动归一化单号、料号、品名、数量、批次、序列号等字段并保留原始字段。</li>
+        <li>新增 ERP 路由：查询适配器、解析载荷、导入渲染；可入集群打印队列或仅试算预览，并写入审计 <code>integration.erp.import</code>。</li>
+        <li>新增设备触发规则（<code>device_rules</code> / <code>device_events</code>）：支持 any / regex / equals / threshold / range / stable-scale 条件、设备与协议通配、字段映射，命中后渲染并入队打印。</li>
+      </ul>
+    </div>
+    <div class="rel-item" id="v0-0-93">
+      <div class="rel-head"><span class="rel-ver">v0.0.93</span><span class="rel-date">2026-12-27</span><a class="rel-src" href="https://github.com/GuestXTC/LWLabel/releases/tag/v0.0.93" target="_blank" rel="noopener">GitHub Release ↗</a></div>
+      <h3>RFID Gen2 全流程与打印集群、高可用监控</h3>
+      <ul>
+        <li>新增 GS1 EPC 编解码：SGTIN-96 / SGTIN-64 / SSCC-96 / SGLN-96 / GRAI-96 / GIAI-96 分区表、校验位、Tag URI / Pure Identity URI 生成与反解。</li>
+        <li>新增 ZPL RFID 指令编排：支持先写后印 / 先印后写 / 写-验-印，输出 <code>^RB</code>、<code>^RFW</code>、<code>^RLB</code>、TID 回读 <code>^RFR</code> + <code>^HV</code> 等，支持 EPC 变量解析与 TID 令牌。</li>
+        <li>新增天线位置向导：按标签尺寸与边距推荐 <code>^RS</code> 参数，提示允许窗口与越界。</li>
+        <li>打印集群、高可用与监控能力落地（节点、任务与状态接口）。RFID 硬件行为待真机验证。</li>
+      </ul>
+    </div>
+    <div class="rel-item" id="v0-0-92">
+      <div class="rel-head"><span class="rel-ver">v0.0.92</span><span class="rel-date">2026-12-27</span><a class="rel-src" href="https://github.com/GuestXTC/LWLabel/releases/tag/v0.0.92" target="_blank" rel="noopener">GitHub Release ↗</a></div>
+      <h3>依赖安全修复（包含 0.0.91）</h3>
+      <ul>
+        <li>升级 <code>zbus</code> 5.17 → 5.18，修复 <code>RUSTSEC-2026-0724</code>（D-Bus 未知头部字段可导致连接中断）。</li>
+        <li>0.0.91 因安全门禁未生成正式 Release；本版本包含 0.0.91 的外部模板迁移增强并重新走完整发布链路。</li>
+      </ul>
+    </div>
+    <div class="rel-item" id="v0-0-91">
+      <div class="rel-head"><span class="rel-ver">v0.0.91</span><span class="rel-date">2026-12-27</span><a class="rel-src" href="https://github.com/GuestXTC/LWLabel/releases/tag/v0.0.91" target="_blank" rel="noopener">GitHub Release ↗</a></div>
+      <h3>外部模板迁移增强：BarTender 外部 XML 常用子集</h3>
+      <ul>
+        <li>新增零依赖 XML 解析器，支持 <code>&lt;BarTenderDocument&gt;&lt;Format&gt;</code> 的 mm / cm / inch 单位、Dpmm / Dpi 分辨率与宽高。</li>
+        <li>转换 Text / Textbox 与 Code 128、Code 39、EAN-13、QR、DataMatrix 对象，按 Format 单位换算坐标与高度，旋转映射为 ZPL 方向。</li>
+        <li>字段数据经 <code>^FH_</code> 十六进制转义，可原样读回；不直接解析 <code>.btw</code> 二进制模板。</li>
+      </ul>
+    </div>
+    <div class="rel-item" id="v0-0-90">
+      <div class="rel-head"><span class="rel-ver">v0.0.90</span><span class="rel-date">2026-12-27</span><a class="rel-src" href="https://github.com/GuestXTC/LWLabel/releases/tag/v0.0.90" target="_blank" rel="noopener">GitHub Release ↗</a></div>
+      <h3>打印表单增强：签名、图片、扫码自动流转与全局序列号计数器</h3>
+      <ul>
+        <li>新增手写签名控件（鼠标 / 手指 / 手写笔），签名以 PNG 存入本次打印答案并进入标签图片对象动态字段。</li>
+        <li>新增图片上传控件（上限 2 MB），显示缩略图并可移除，超限或非图片给出提示。</li>
+        <li>扫码字段回车后自动聚焦下一个字段，最后一步全部有效时自动提交表单；新增多步表单。</li>
+        <li>新增全局序列号计数器管理与重置。</li>
+      </ul>
+    </div>
+    <div class="rel-item" id="v0-0-89">
+      <div class="rel-head"><span class="rel-ver">v0.0.89</span><span class="rel-date">2026-12-27</span><a class="rel-src" href="https://github.com/GuestXTC/LWLabel/releases/tag/v0.0.89" target="_blank" rel="noopener">GitHub Release ↗</a></div>
+      <h3>重印全通道收口与重印审计</h3>
+      <ul>
+        <li>本机打印历史不再只保存 ZPL：TSPL 位图流、GDI 驱动位图与原始字节作业均保留逐字节一致的快照。</li>
+        <li>重印时可按原格式重发：TSPL / 原始字节可重新入队、网络通道重发或 USB 重发；GDI 使用保存的 DIB 位图重新走本地打印。</li>
+      </ul>
+    </div>
+    <div class="rel-item" id="v0-0-88">
+      <div class="rel-head"><span class="rel-ver">v0.0.88</span><span class="rel-date">2026-12-27</span><a class="rel-src" href="https://github.com/GuestXTC/LWLabel/releases/tag/v0.0.88" target="_blank" rel="noopener">GitHub Release ↗</a></div>
+      <h3>多页文档软件序号展开</h3>
+      <ul>
+        <li>单标签的多页文档现在也会执行软件序号调度：每个物理份数按文档顺序输出全部页面，不再退回固件序号或丢失无序号页面。</li>
+        <li>多页多个序号字段按页内顺序对应各自调度计划，同一份副本内各页序号一致；条件模板页只为实际打印的页面生成序号计划。</li>
+      </ul>
+    </div>
+    <div class="rel-item" id="v0-0-87">
+      <div class="rel-head"><span class="rel-ver">v0.0.87</span><span class="rel-date">2026-12-27</span><a class="rel-src" href="https://github.com/GuestXTC/LWLabel/releases/tag/v0.0.87" target="_blank" rel="noopener">GitHub Release ↗</a></div>
+      <h3>软件序号计数器管理</h3>
+      <ul>
+        <li>开启「按模板保存并续打」后，属性面板显示上次打印的序号，可一键重置计数器，下次打印从种子序号重新开始。</li>
+        <li>新增 <code>resetSerialCounter(fieldId)</code>，只清除指定序列字段的计数，不影响其他字段。</li>
+      </ul>
+    </div>
+    <div class="rel-item" id="v0-0-86">
+      <div class="rel-head"><span class="rel-ver">v0.0.86</span><span class="rel-date">2026-12-27</span><a class="rel-src" href="https://github.com/GuestXTC/LWLabel/releases/tag/v0.0.86" target="_blank" rel="noopener">GitHub Release ↗</a></div>
+      <h3>数据批量打印收口（第一批）</h3>
+      <ul>
+        <li>数据浏览弹窗新增记录区间（起始行 / 结束行）、跳过前 N 行、去重列，筛选 / 去重 / 排序 / 区间 / 跳过按固定顺序生效并保留原始行号。</li>
+        <li>新增每记录份数：可选择数据列作为每条记录的打印份数（非数字 / 0 回退为 1，上限 999），批量打印与导出按份数展开。</li>
+        <li>新增已存筛选：把搜索词、排序、区间、跳过数、去重列保存为命名视图，可一键载入或删除。</li>
+      </ul>
+    </div>
+    <div class="rel-item" id="v0-0-85">
+      <div class="rel-head"><span class="rel-ver">v0.0.85</span><span class="rel-date">2026-12-27</span><a class="rel-src" href="https://github.com/GuestXTC/LWLabel/releases/tag/v0.0.85" target="_blank" rel="noopener">GitHub Release ↗</a></div>
+      <h3>CI 修复</h3>
+      <ul>
+        <li>修复 <code>src-tauri/src/excel.rs</code> 中 <code>map_or(true, ...)</code> 在较新 Clippy 下的报错，改为等价的 <code>is_none_or(...)</code>，行为不变。</li>
+        <li>修复 GitHub Actions <code>rust.yml</code> 的 clippy-test 因 <code>-D warnings</code> 失败的问题。</li>
+      </ul>
+    </div>
+    <div class="rel-item" id="v0-0-84">
+      <div class="rel-head"><span class="rel-ver">v0.0.84</span><span class="rel-date">2026-12-27</span><a class="rel-src" href="https://github.com/GuestXTC/LWLabel/releases/tag/v0.0.84" target="_blank" rel="noopener">GitHub Release ↗</a></div>
+      <h3>合规包模板（文档部分）</h3>
+      <ul>
+        <li>新增 <code>docs/compliance/part11-evidence-pack.md</code>：21 CFR Part 11 合规证据包模板，覆盖系统版本与安装包哈希、电子记录控制、IQ/OQ/PQ 验证清单、变更记录与签署页。</li>
+        <li>新增 <code>docs/compliance/ghs-label-template.md</code>：GHS 化学品标签推荐尺寸、字段绑定表、制作步骤与法规要素核对清单。</li>
+      </ul>
+    </div>
+    <div class="rel-item" id="v0-0-83">
+      <div class="rel-head"><span class="rel-ver">v0.0.83</span><span class="rel-date">2026-12-27</span><a class="rel-src" href="https://github.com/GuestXTC/LWLabel/releases/tag/v0.0.83" target="_blank" rel="noopener">GitHub Release ↗</a></div>
+      <h3>EPL / EPL2 文本模板迁移</h3>
+      <ul>
+        <li>识别 EPL <code>N … E</code> 结构，映射标签宽度（<code>q</code>）、长度（<code>Q</code>）、文本（<code>A</code>）、内联数据（<code>b</code>）、Code 128（<code>B3</code>）、Code 39（<code>B1</code>）与方框（<code>LO</code>）到 ZPL。</li>
+        <li>不支持的 EPL 指令明确列出，不猜测、不静默丢弃；打开文件时按内容自动识别 EPL 文本。</li>
+      </ul>
+    </div>
+    <div class="rel-item" id="v0-0-82">
+      <div class="rel-head"><span class="rel-ver">v0.0.82</span><span class="rel-date">2026-12-27</span><a class="rel-src" href="https://github.com/GuestXTC/LWLabel/releases/tag/v0.0.82" target="_blank" rel="noopener">GitHub Release ↗</a></div>
+      <h3>打印机原生能力与驻留资源</h3>
+      <ul>
+        <li>新增 <code>^CW</code> 字体别名：配置字体后可让 <code>^A&lt;alias&gt;</code> 直接调用已下载的 TrueType 字体。</li>
+        <li>新增位图压缩（<code>:Z64:</code>）开关：发送前把内联十六进制 <code>^GFA</code> 转为 Zebra zlib + base64 并附 CRC-16/XMODEM 校验；保存的 ZPL 与预览仍保持可读十六进制。</li>
+        <li>新增打印机档案能力解析：切刀、剥离器、RFID 未声明的档案会显示说明并禁用对应控件，预检新增剥离模式与 RFID 缺能力警告。</li>
+      </ul>
+    </div>
+    <div class="rel-item" id="v0-0-81">
+      <div class="rel-head"><span class="rel-ver">v0.0.81</span><span class="rel-date">2026-12-27</span><a class="rel-src" href="https://github.com/GuestXTC/LWLabel/releases/tag/v0.0.81" target="_blank" rel="noopener">GitHub Release ↗</a></div>
+      <h3>图形与图像增强</h3>
+      <ul>
+        <li>图像新增亮度（±100）、对比度（±100）与 Gamma（0.1–5）滑杆，作用于阈值 / 抖动前，预览与 <code>^GFA</code> 共用同一条管线。</li>
+        <li>抖动算法新增 Atkinson 与 Jarvis–Judice–Ninke 误差扩散；透明背景新增「按白 / 按黑」策略。</li>
+      </ul>
+    </div>
+    <div class="rel-item" id="v0-0-80">
+      <div class="rel-head"><span class="rel-ver">v0.0.80</span><span class="rel-date">2026-12-27</span><a class="rel-src" href="https://github.com/GuestXTC/LWLabel/releases/tag/v0.0.80" target="_blank" rel="noopener">GitHub Release ↗</a></div>
+      <h3>长尾条码：14 种光栅编码与画布 / 打印同源</h3>
+      <ul>
+        <li>新增 Telepen、Telepen Numeric、Code 16K、Pharmacode、Pharmacode 2、Deutsche Post Identcode、Leitcode、USPS Intelligent Mail（IMb）、Royal Mail RM4SCC、Australia Post、Japan Post、Micro QR、Han Xin、DotCode 共 14 种长尾码制。</li>
+        <li>全部由 bwip-js 在对象精确点阵尺寸内编码为 1-bit 光栅，画布最近邻预览与 ZPL <code>^GFA</code> 输出共用同一矩阵；放不下一个点时直接报错，不裁剪失真。</li>
+      </ul>
+    </div>
+    <div class="rel-item" id="v0-0-79">
+      <div class="rel-head"><span class="rel-ver">v0.0.79</span><span class="rel-date">2026-12-27</span><a class="rel-src" href="https://github.com/GuestXTC/LWLabel/releases/tag/v0.0.79" target="_blank" rel="noopener">GitHub Release ↗</a></div>
+      <h3>企业 SSO（OIDC / LDAP）与会话凭据</h3>
+      <ul>
+        <li>新增 OIDC 单点登录：授权码 + PKCE，自动读取 <code>.well-known/openid-configuration</code>，校验 id_token 的 RS256 / HS256 签名、<code>iss</code>、<code>aud</code>、<code>exp</code> 与 <code>nonce</code>，一次性 <code>state</code> 10 分钟过期。</li>
+        <li>新增 LDAP / Active Directory 登录：纯 Node BER 编解码，支持 <code>ldap://</code> 与 <code>ldaps://</code>，支持服务账号绑定或 <code>userDnTemplate</code>，空口令直接拒绝。</li>
+        <li>支持组 → 角色映射：按 OIDC 组声明或 LDAP <code>memberOf</code> 匹配，命中多个组取最高权限角色，未命中回落默认角色。</li>
+      </ul>
+    </div>
+    <div class="rel-item" id="v0-0-78">
+      <div class="rel-head"><span class="rel-ver">v0.0.78</span><span class="rel-date">2026-12-27</span><a class="rel-src" href="https://github.com/GuestXTC/LWLabel/releases/tag/v0.0.78" target="_blank" rel="noopener">GitHub Release ↗</a></div>
+      <h3>GS1 与行业编码包</h3>
+      <ul>
+        <li>新增「行业编码包」窗口，提供 7 类行业码模板的实时预览、字段校验、CSV / JSON 载荷展示与一键套用。</li>
+        <li>覆盖 GS1 Composite（线性部分 + 2D 组合部分）、HIBC LIC / HIBC PAS（主数据、批号 / 有效期次数据与 mod-43 校验符）等。</li>
+      </ul>
+    </div>
+    <div class="rel-item" id="v0-0-77">
+      <div class="rel-head"><span class="rel-ver">v0.0.77</span><span class="rel-date">2026-12-27</span><a class="rel-src" href="https://github.com/GuestXTC/LWLabel/releases/tag/v0.0.77" target="_blank" rel="noopener">GitHub Release ↗</a></div>
+      <h3>审计、电子签名与合规证据</h3>
+      <ul>
+        <li>防篡改审计哈希链：审计日志新增 <code>prev_hash</code> / <code>hash</code>，以 SHA-256 串联前一条记录；数据库触发器禁止更新审计行，提供审计链一键校验接口并定位被篡改记录。</li>
+        <li>审计留存与清理锚点：可按天数设置审计、打印记录、电子签名留存策略，预演清理只统计不删除，清理后写入锚点哈希且审计链仍可校验。</li>
+        <li>电子签名接口：记录签署人、角色、含义、原因、目标内容哈希并写入审计链，签名需二次确认（重新输入令牌或签名密码）。</li>
+      </ul>
+    </div>
+    <div class="rel-item" id="v0-0-76">
+      <div class="rel-head"><span class="rel-ver">v0.0.76</span><span class="rel-date">2026-12-27</span><a class="rel-src" href="https://github.com/GuestXTC/LWLabel/releases/tag/v0.0.76" target="_blank" rel="noopener">GitHub Release ↗</a></div>
+      <h3>模板治理与 RBAC</h3>
+      <ul>
+        <li>六角色权限体系：admin、designer、reviewer、operator、auditor、viewer，服务端模板、打印、审计路由按权限矩阵守卫，越权返回 403。</li>
+        <li>模板签入 / 签出：签出锁定期间其他账号修改、新增版本、回滚会被拒绝（409），签入或管理员强制释放后恢复编辑。</li>
+        <li>双人复核发布：非管理员发布必须存在另一位审核人的通过记录，审核事件独立落库形成审批轨迹。</li>
+      </ul>
+    </div>
+    <div class="rel-item" id="v0-0-75">
+      <div class="rel-head"><span class="rel-ver">v0.0.75</span><span class="rel-date">2026-12-27</span><a class="rel-src" href="https://github.com/GuestXTC/LWLabel/releases/tag/v0.0.75" target="_blank" rel="noopener">GitHub Release ↗</a></div>
+      <h3>数据源扩展（第二批）</h3>
+      <ul>
+        <li>多文件合并导入：「连接数据」与「导入 CSV 数据」支持一次选择多个 CSV / TSV / TXT 文件，按选择顺序把行合并为一份数据集（按列名 Union）。</li>
+      </ul>
+    </div>
+    <div class="rel-item" id="v0-0-74">
+      <div class="rel-head"><span class="rel-ver">v0.0.74</span><span class="rel-date">2026-12-27</span><a class="rel-src" href="https://github.com/GuestXTC/LWLabel/releases/tag/v0.0.74" target="_blank" rel="noopener">GitHub Release ↗</a></div>
+      <h3>数据源扩展（第一批）</h3>
+      <ul>
+        <li>支持 Excel 命名区域（Named Ranges）与按区域取数，支持 <code>Sheet1!$A$2:$D$20</code>、带空格的表名与单引号转义。</li>
+      </ul>
+    </div>
+    <div class="rel-item" id="v0-0-73">
+      <div class="rel-head"><span class="rel-ver">v0.0.73</span><span class="rel-date">2026-12-27</span><a class="rel-src" href="https://github.com/GuestXTC/LWLabel/releases/tag/v0.0.73" target="_blank" rel="noopener">GitHub Release ↗</a></div>
+      <h3>变换 / 公式与安全脚本</h3>
+      <ul>
+        <li>变换流水线扩展至 18 种步骤：新增正则替换（支持 <code>i/m/s/u</code> 标志、<code>$1</code> 反向引用、仅替换首个 / 替换全部）等。</li>
+      </ul>
+    </div>
+    <div class="rel-item" id="v0-0-72">
+      <div class="rel-head"><span class="rel-ver">v0.0.72</span><span class="rel-date">2026-12-27</span><a class="rel-src" href="https://github.com/GuestXTC/LWLabel/releases/tag/v0.0.72" target="_blank" rel="noopener">GitHub Release ↗</a></div>
+      <h3>模板几何与画布：行 × 列纸张与条件模板页</h3>
+      <ul>
+        <li>新增行 × 列纸张：行数、行间距、四向页边距与数据顺序（先横后竖 / 先竖后横），单张最多 100 格；画布按整张纸铺底并逐格绘制标签与参考线。</li>
+        <li>新增条件模板页：页面可设置 <code>printCondition</code>，随 <code>.lw</code> 保存 / 读取，导出 PDF / PNG 联动只输出命中的页面。</li>
+      </ul>
+    </div>
+    <div class="rel-item" id="v0-0-71">
+      <div class="rel-head"><span class="rel-ver">v0.0.71</span><span class="rel-date">2026-12-27</span><a class="rel-src" href="https://github.com/GuestXTC/LWLabel/releases/tag/v0.0.71" target="_blank" rel="noopener">GitHub Release ↗</a></div>
+      <h3>P0 第一批：输入、文本与条码规范化</h3>
+      <ul>
+        <li>数值输入支持算式：X/Y、尺寸与标尺参考线输入框支持 <code>+ - * /</code>、括号与小数，不使用 <code>eval</code>，非法表达式保持原值。</li>
+        <li>文本属性面板新增可折叠符号 / 字符映射面板；完成一批文本排版与条码规范化基础缺口。</li>
+      </ul>
+    </div>
+    <div class="rel-item" id="v0-0-70">
+      <div class="rel-head"><span class="rel-ver">v0.0.70</span><span class="rel-date">2026-12-27</span><a class="rel-src" href="https://github.com/GuestXTC/LWLabel/releases/tag/v0.0.70" target="_blank" rel="noopener">GitHub Release ↗</a></div>
+      <h3>条码 X 维单位与反白对比度预检</h3>
+      <ul>
+        <li>条码 X 维专用界面：1D 与 2D 条码支持 dots / mm / mil 分段切换，内部仍以整数 dots 存储并按当前 dpmm 换算。</li>
+        <li>预检新增反白 / 深色背景条码对比度警告，并在条码属性面板内联提示。</li>
+      </ul>
+    </div>
+    <div class="rel-item" id="v0-0-69">
+      <div class="rel-head"><span class="rel-ver">v0.0.69</span><span class="rel-date">2026-12-27</span><a class="rel-src" href="https://github.com/GuestXTC/LWLabel/releases/tag/v0.0.69" target="_blank" rel="noopener">GitHub Release ↗</a></div>
+      <h3>组合模板界面与变量输入方式</h3>
+      <ul>
+        <li>变量面板新增「组合」入口：可编辑固定文本 / 变量片段、上下移动并为每段配置变换流水线，实时预览并随 <code>.lw</code> 保存。</li>
+        <li>变量支持常量 / 手动 / 数据库三种输入方式，切换时保留变量 ID、名称、变换与校验规则。</li>
+      </ul>
+    </div>
+    <div class="rel-item" id="v0-0-68">
+      <div class="rel-head"><span class="rel-ver">v0.0.68</span><span class="rel-date">2026-12-27</span><a class="rel-src" href="https://github.com/GuestXTC/LWLabel/releases/tag/v0.0.68" target="_blank" rel="noopener">GitHub Release ↗</a></div>
+      <h3>多子串组合模板与字段校验规则</h3>
+      <ul>
+        <li>新增多子串组合模板：固定文本与变量分段拼接，每段独立变换，可编译为公式并参与导出与 ZPL 变量取值。</li>
+        <li>变量可声明长度（按 Unicode 码点）、数值范围、正则与掩码校验规则；错误级阻断打印，警告级不阻断。</li>
+      </ul>
+    </div>
+    </div>
+    <h2 id="archive">更早版本（0.0.1 – 0.0.67）</h2>
+    <p>以下版本摘要来自仓库 <code>VERSIONS.md</code>，按版本倒序排列。更详细的发布说明可在 <a href="https://github.com/GuestXTC/LWLabel/tree/main/docs" target="_blank" rel="noopener">GitHub docs/</a> 或 <a href="https://github.com/GuestXTC/LWLabel/releases" target="_blank" rel="noopener">GitHub Releases</a> 查看。</p>
+    <table class="ver-table">
+      <thead><tr><th>版本</th><th>主要变更</th></tr></thead>
+      <tbody>
+        <tr><td>v0.0.67</td><td>修复双击 / 文件关联打开 .lw 后点「保存」仍弹出另存为并提示覆盖：设计文件原位保存改走 Rust 命令直接写盘，不再受 Tauri fs 作用域限制；首次保存与「另存为」仍正常弹出保存对话框</td></tr>
+        <tr><td>v0.0.66</td><td>应用内更新改为后台自动下载：启动或手动检查发现新版本后自动在后台下载安装包，下载完成后弹出安装确认（同时保留顶部提示条与设置页「安装并重启」入口），确认前不会安装或重启</td></tr>
+        <tr><td>v0.0.65</td><td>设置里新增「打开文件时的默认缩放」四套方案：260%（默认）、300%、100%、自适应画布（受限边占可用区域 90%）；每次打开设计文件按所选方案设置起始缩放，选择结果持久保存，新建空白标签仍自动适应窗口；手动「适应窗口」与新建空白标签统一按 90% 受限边计算</td></tr>
+        <tr><td>v0.0.64</td><td>撤销 0.0.63 的 .zpl 移除：恢复 .zpl 打开与保存支持（主打开对话框、系统文件关联/命令行、模板上传、导出默认 label.zpl / label-batch.zpl，保存类型同时保留 .zpl 与 .prn，设计文件保存/另存也恢复 .zpl）；撤销打开文件自动适应画布，打开文件默认固定缩放 260%（新建空白标签仍自动适应窗口）</td></tr>
+        <tr><td>v0.0.63</td><td>打开与保存不再提供 .zpl 格式（导出 ZPL 指令统一保存为 .prn，导入 ZPL 仍支持 .zpl/.prn）；打开文件不再固定 300%，按当前画布自动适应，受限边占可用画布 97% 并居中（.zpl 支持与打开缩放策略已在 0.0.64 调整）</td></tr>
+        <tr><td>v0.0.62</td><td>打开文件支持一次多选同时打开多个标签页（桌面原生对话框与浏览器文件输入均支持），每次打开文件默认缩放 300%（新建空白标签仍自动适应窗口）</td></tr>
+        <tr><td>v0.0.60</td><td>修复 .xtc/.ddl 导入：表格对象放到最底层（不再压住文字），保留文本与表格单元格的字体族/字重并映射到本机系统字体（微软雅黑、宋体等），修正导入文字垂直位置偏上；同时包含 0.0.59 的白色/反白图形预览修复</td></tr>
+        <tr><td>v0.0.59</td><td>修复跨平台 .lw 预览中白色与反白图形不可见：color:&quot;W&quot; 图形按画布浅灰 #cccccc 显示，reverse:true 图形以白色叠加 mix-blend-mode:difference 还原反白/镂空效果，覆盖矩形、椭圆、形状、矢量图标与线条；Windows 资源管理器、macOS Quick Look、Linux 缩略图同步生效</td></tr>
+        <tr><td>v0.0.58</td><td>跨平台 .lw 预览：macOS DMG 内嵌 Finder Quick Look 扩展（LWLabelPreview.appex，空白键预览首屏）；Linux .deb/.rpm 安装 freedesktop 缩略图生成器 lwlabel-thumbnailer、MIME XML 与 .thumbnailer 注册（GNOME Files / Dolphin / Thunar 等显示缩略图）；三端共用同一 Rust SVG→PNG 渲染器与内置字体回退，补充中文字体跨平台匹配</td></tr>
+        <tr><td>v0.0.57</td><td>Windows 资源管理器预览窗格支持 .lw 标签设计：安装时注册轻量 COM 预览处理器（不启动主程序），直接解析 .lw 并绘制文字、图形、表格（含列宽/行高/合并单元格）、条码、二维码等，文本变量使用默认值；卸载时自动清理注册表</td></tr>
+        <tr><td>v0.0.56</td><td>修复画布双击文字的就地编辑框宽度：改用实际字体测量文本真实宽度并移除 520px 固定上限，长中文/宽字符备注编辑时编辑框完整展开，不再把后半段文字露在框外；同步处理字符间距</td></tr>
+        <tr><td>v0.0.55</td><td>优化输出对话框与打印站左侧「打印机连接方式」：五段按钮改为等宽图标按钮（网络、本地、USB / 蓝牙、服务器、系统打印），不再挤出竖排换行；鼠标悬停或键盘聚焦时以提示显示连接方式名称和说明，保留无障碍名称与现有测试选择方式</td></tr>
+        <tr><td>v0.0.54</td><td>新增 WPS 表格加载项（wps-addin/）：WPS 功能区增加「LWLabel」选项卡，读取选区（首行表头）→ 选择本地模板 → 自动/手动字段对应 → 选择打印机与份数 → 调用本机 LWLabel 批量打印；桌面端新增仅监听 127.0.0.1:17878 的本地桥（health / printers / templates / print，Origin 白名单 + X-LWLabel-Bridge 头校验），打印复用现有 ZPL / TSPL / GDI 通道与打印队列，结束后关闭临时标签页并恢复原文档。修复打印份数：所有打印机共用份数，输出对话框与打印站始终显示份数输入，ZPL / TSPL / GDI / 系统打印 / 本地其它打印机 / WPS 桥接全通道按输入份数输出，空值与非法值归一为 1</td></tr>
+        <tr><td>v0.0.53</td><td>修复 Rust 格式检查失败；云端模板上传改为核心规范化：按对象注册表白名单重建，剥离未知字段/未知对象属性/可再生的 _gfaCache，校验 rawGf 负载，拒绝二进制/NUL、重复 ID 与未知对象类型，上限 4 MB；服务端创建模板与追加版本入库前同样规范化，三地语言提示同步更新</td></tr>
+        <tr><td>v0.0.52</td><td>收紧本地模板上传校验：必须是 .lw / .json 的完整 LWLabel 标签设计（有效 schema、正的宽高与密度、至少一个页面、通过页面/对象规模检查），拒绝任意 JSON、裸 ZPL 和旧版 .ddl / .xtc 内容；服务端新增创建模板和追加版本的标签设计校验</td></tr>
+        <tr><td>v0.0.51</td><td>模板库新增「本地模板上传到云端模板」：本地模板面板选中 .lw / .json 模板后一键上传到云端模板库，保留名称与目录并生成首个草稿版本；成功、非法文件和服务器不可用均有明确提示，不影响当前画布与云端关联</td></tr>
+        <tr><td>v0.0.50</td><td>修复桌面端无法连接公网服务器：Tauri CSP 的 connect-src 放开 http: / https:，设置页填写 https://lwlabel.cn 后可正常探测与同步；补充 CSP 回归测试</td></tr>
+        <tr><td>v0.0.49</td><td>手机端体验重做（P0–P2）：释放画布并收敛为缩放胶囊与精简工具条，组件库改为半屏三列大卡片抽屉，属性抽屉固定「完成」；选中迷你属性条、长按对象菜单、单指平移/双指缩放/双击适应、标尺默认收起；横屏/平板分栏，打印三步向导，变量、模板库、行业模板与菜单（含 JSON 设计文件）卡片化；PC 三栏布局与快捷键保持不变</td></tr>
+        <tr><td>v0.0.48</td><td>P1 + P2 产品体验对标：模板迁移三栏对照、服务端只读令牌/审计日志与设置页查看、打印失败分类诊断与打印机医生入口、版本作者显示；条件打印表达式脚本（函数/正则/实时默认值校验）；模板团队评审流转与评论（提交审核/通过发布/退回修改、评论解决与审计）；空工作区/新建向导/欢迎页 AI 入口与快速起步预设、应用前校验提示</td></tr>
+        <tr><td>v0.0.47</td><td>P0 新建标签向导：空工作区选择常用规格或自定义宽高、交换方向、6/8/12/24 dpmm 分辨率与实时点阵预览，支持可选标签名称并可直接浏览现成模板；保留原有直接新建空白标签入口</td></tr>
+        <tr><td>v0.0.46</td><td>合规收尾与品牌清理：彻底移除未来荧黑（Glow Sans SC）字体；删除 v0.0.3–v0.0.26 旧标签；迁移 @lwlabel/* 包名、lwlabel-mcp、lwlabel-server、LWLABEL_* 环境变量（兼容旧 ZPLAB_* 与旧库）；ZPL 元数据前缀改为 LWLabel:（兼容读取旧前缀）</td></tr>
+        <tr><td>v0.0.45</td><td>合规修复：替换旧品牌截图与 OCRA 字体为公共领域版本；迁移 Tauri/MSIX 标识、Rust 包名、Linux udev 规则并兼容旧配置目录/凭据；给 v0.0.2 Release 补齐字体许可附件；刷新 Rust 第三方许可清单</td></tr>
+        <tr><td>v0.0.43</td><td>修复 v0.0.42 逻辑缺陷：拼版空标签统计、GS1 有效期误判 (11)/(13)、首件防重码同值误报、批量数据子集当前行错位、热文件夹兄弟目录前缀互删、RFID 批量 «变量» 按行解析、TSPL 直发偏移换算；均补测试</td></tr>
+        <tr><td>v0.0.42</td><td>P0–P2 路线图落地：数据源中心与批量打印、CLI/HTTP API/热文件夹、独立打印站表单、中文字体与 DPI 引擎；旧标签图片/PDF 智能还原、首件校验与防重码、GS1/UDI 合规包、模板版本与协作；PDF 多标签拼版；打印设备运维（耗材/成本/打印头寿命、远程状态与队列）；RFID ^RF 写入及切刀、剥离控制，并补齐导入还原与测试</td></tr>
+        <tr><td>v0.0.41</td><td>补齐未安装驱动通道：Windows 通过 USB Printer Class（usbprint）枚举并 RAW 直连 USB 打印机，无需厂商驱动或打印队列；自动识别已配对蓝牙 SPP 虚拟 COM 口并支持 ZPL 状态回读；移动端浏览器新增 WebUSB / Web Bluetooth 直连与配对按钮（BLE 大分块失败自动降级）；USB / 蓝牙入口三语同步</td></tr>
+        <tr><td>v0.0.40</td><td>打印机档案库、测试页、一键校准与打印诊断：10 个内置设备档案升级到 v2（默认参数、原生校准指令、状态查询、quirks）；按目标 DPI 输出整数点阵测试页并生成 SVG 预览；支持原生 ZPL/TSPL 传感器校准、手动测量回填、按设备保存软件偏移并应用到本地与网络打印；打印诊断覆盖队列、网络连通性、设备档案、通道、校准状态、偏移和协议状态解析；补齐网络 TSPL 测试页（RAW TCP 二进制发送）</td></tr>
+        <tr><td>v0.0.39</td><td>修复打开文件后保存目录不对：保存/另存为对话框默认定位到当前打开文件所在目录；打开 .ddl、.json、裸 ZPL 等不可原位覆盖格式时也会记住来源目录，首次保存默认落在原目录并命名为 .lw；补充路径处理与目录回退测试</td></tr>
+        <tr><td>v0.0.38</td><td>移除 Labelary 在线服务：预览选项只保留「已连接的打印机」与内置画布，默认使用内置；删除在线渲染请求、API 地址与密钥设置、同意弹窗、凭据存储及相关 Rust 命令，清理 37 种语言文案与隐私说明；旧会话自动迁移并清理遗留配置</td></tr>
+        <tr><td>v0.0.37</td><td>模板库新增「本地模板」：选择一个本地文件夹即可递归读取目录中的 .lw / .json 设计作为模板，支持按名称/目录搜索、打开模板；「用当前设计新建模板」与「保存当前设计到此模板」会把 .lw 文件直接保存回该目录，子目录自动创建；记住上次目录，桌面端原生选目录并做授权与路径安全校验，Chrome/Edge 网页版走本地文件夹权限</td></tr>
+        <tr><td>v0.0.35</td><td>修复「文本当变量」6 项逻辑问题：重命名文本变量联动引用与公式、多标行按所在标签解析、overlay 回放页文本源变更失效、循环/超深依赖缓存顺序、首个同名文本源误报重复；文本源展开贯通导出/预检/打印提问/旋转二维码/尺寸与边界计算，预览与多页导出的日期时间统一取同一时刻</td></tr>
+        <tr><td>v0.0.34</td><td>文本对象可当变量用：给文本/条码命名后，其他对象可用 «名称» 引用，也可在 fx 公式里直接写名称套函数（如 upper(品名)、left(品名, 8)）；文本递归引用带环保护；导出 ZPL 时内联文本引用并按行计算 fx 公式变量，单值/批量一致；属性面板新增名称提示与校验，插入变量菜单列出文本变量</td></tr>
+        <tr><td>v0.0.33</td><td>更换全新品牌 logo（深灰蓝圆角方形「标签 + LW」标识）：Windows 安装/卸载程序图标与窗口任务栏图标、macOS 图标、MSIX 磁贴、桌面标题栏标识、网页 favicon 与 README logo 全部同步替换</td></tr>
+        <tr><td>v0.0.32</td><td>新增绿色与蓝色两套主题：设置 → 外观可选浅色/深色/绿色/蓝色，绿色为淡绿灰底 + 墨绿主色（#127a4a），蓝色为淡蓝灰底 + 正蓝主色（#1d5fd0），画布、标尺、选择框与状态色同步换色，37 种语言文案补齐</td></tr>
+        <tr><td>v0.0.31</td><td>修复输入打印数量时右侧预览重新适配：预览只在画面对象、当前行数据、变量、标签尺寸或密度变化时重新截图，^PQ 数量不再触发重拍，缩放倍数保持不动；父级重渲染不再重拍画布，预览自适应倍数不再先跳到 800%</td></tr>
+        <tr><td>v0.0.30</td><td>修复空白标签不显示「系统打印」入口：只要是可打印的标签文档，即使画布为空也保留「系统打印」并默认选中，网页版打开输出对话框即可调起系统打印对话框；文件导出仍要求有对象</td></tr>
+        <tr><td>v0.0.29</td><td>网页版移除 Zebra Browser Print 专用代理入口，改用「系统打印」并设为默认：通过操作系统打印对话框按驱动输出，任何已安装驱动的打印机均可使用；旧的 Browser Print 选择自动回落为系统打印，无需安装任何 Zebra 代理；同步 37 种语言标签</td></tr>
+        <tr><td>v0.0.28</td><td>内置模板扩充为 7 个分类共 56 个（每类 8 个，新增 42 个，覆盖通用、物流仓储、零售商超、食品饮料、制造资产、化工合规、医疗医药），补齐三语文案；修复「从模板新建」卡片预览空白，按真实模板对象渲染文字、图形、条码与二维码缩略图</td></tr>
+        <tr><td>v0.0.27</td><td>精简内置字体：移除思源黑体 Thin/Light/DemiLight/Regular、未来荧黑 Light/Regular、得意黑、霞鹜文楷；其余内置字体展示名统一改为英文族名（Noto Sans SC / Noto Serif SC / Glow Sans SC / Sarasa Mono SC / Resource Han Rounded CN / LXGW Neo XiHei / Zhuque Fangsong / ZCOOL QingKe HuangYou）</td></tr>
+        <tr><td>v0.0.26</td><td>内置字体新增 4 款开源字形：资源圆体 Regular/Bold、霞鹜新晰黑 Regular、朱雀仿宋 Regular、站酷庆科黄油体；随包附带完整 OFL 与 IPA 授权文本</td></tr>
+        <tr><td>v0.0.25</td><td>修复安装版内置字体目录定位：优先读取 resources/fonts（兼容 fonts/），字体下拉重新显示随包分发的 OFL 开源字体，不再误回退到 5 个 Windows 系统字体</td></tr>
+        <tr><td>v0.0.24</td><td>放在标签外的对象不再提示也不再阻止打印；打印按标签边界裁切，打印预览与图片导出同样裁剪到标签纸张内，不再显示外面的内容</td></tr>
+        <tr><td>v0.0.23</td><td>修复打印前校验误判：缩窄/拉扁后的条码按画布实际渲染尺寸判断越界与一键修复，不再套用 300×120 默认包围盒；桌面本地校验与服务端 /preflight 均支持传入实测足迹</td></tr>
+        <tr><td>v0.0.22</td><td>安装包注册 .xtc 文件关联，双击 .xtc 直接由 LWLabel 打开；修复文件对话框打开 .lw/.prn/.xtc 后未记住路径导致 Ctrl+S 不能原位保存、另存为默认名重复后缀（.xtc.lw）、启动瞬间双击文件路径可能丢失、Base URL 粘贴 /models 端点未规整</td></tr>
+        <tr><td>v0.0.21</td><td>修复 AI 助手 5 项问题：模型输出 JSON 解析忽略说明文字中的花括号、切换任务清理旧结果与人工编辑面板并按原任务校验、备用方案 ID 完整去重、删除方案时保存配置后才删 Key、Base URL 含 /embeddings 时正确拼接各端点</td></tr>
+        <tr><td>v0.0.20</td><td>修复 AI 助手剩余 6 项问题：校验重试保留 schema 规则与上次输出、上下文截断保持合法 JSON、切换设置页保留未保存编辑并同步 Key 状态、字段映射拒绝重复映射、处理 SSE 错误帧、AI 新建设计不再继承旧覆盖项</td></tr>
+        <tr><td>v0.0.19</td><td>包含 0.0.18 的全部 7 项 AI 助手修复；因 0.0.16/0.0.17 的 updater 私钥无法取回，重新生成签名密钥并替换 updater 公钥（0.0.17 及更早版本需手动安装本版，之后可继续自动更新）</td></tr>
+        <tr><td>v0.0.18</td><td>修复 AI 助手 7 项高优先级问题：SSE 中文分片乱码、停止未取消后端流与旧流污染、AI Key 禁止经通用凭据 IPC 读写、已有重叠不再阻断修改且实心背景框可垫在文字下、新建设计时保留数据源并校验字段映射列、修改后不再残留未声明变量标记、对话连接测试改为真实探测模型</td></tr>
+        <tr><td>v0.0.17</td><td>新增内置 AI 助手：在线/本地 OpenAI 兼容方案、统一模板 JSON Schema 与结构化变更操作、越界/重叠/渲染校验与自动重试、人工编辑降级、字段映射、流式输出、自动回退、系统凭据库存 Key、独立向量方案与 token 估算</td></tr>
+        <tr><td>v0.0.16</td><td>程序内 GitHub 链接、桌面端外部链接白名单与安装包主页地址全部改为 github.com/GuestXTC/LWLabel；因本机缺少原 updater 私钥，重新生成签名密钥并替换 updater 公钥（0.0.15 及更早版本需手动下载安装本版，之后可继续自动更新）</td></tr>
+        <tr><td>v0.0.15</td><td>补齐 core:window:allow-start-dragging 权限，修复 0.0.14 标题栏按住左键仍无法拖动窗口的问题</td></tr>
+        <tr><td>v0.0.14</td><td>自绘标题栏空白处可按住左键拖动窗口（整行启用 Tauri deep 拖动区，按钮/标签点击不受影响），双击空白处最大化/还原</td></tr>
+        <tr><td>v0.0.13</td><td>新增「文件 → 另存为…」（Ctrl+Shift+S）：总是弹出保存对话框保存一份副本，当前标签仍指向原文件；同时补上 Ctrl+S 保存快捷键；37 种语言同步</td></tr>
+        <tr><td>v0.0.12</td><td>.lw 保存所选打印机连接；打开时自动恢复，网络/服务器/浏览器打印直连恢复，本机系统队列与 USB 先校验，找不到则保留当前选择并弹出黄色提示；多文档标签页各记各的打印机</td></tr>
+        <tr><td>v0.0.11</td><td>双击标签上的文字直接就地编辑（回车/失焦提交，Esc 取消，多行 Ctrl+回车提交）；非文字对象仍打开右侧属性面板</td></tr>
+        <tr><td>v0.0.10</td><td>去掉顶部右上角打印预览按钮与版本号徽章；启动静默查更新，有新版本只显示「有更新」文字，点击到 GitHub Releases 下载</td></tr>
+        <tr><td>v0.0.9</td><td>修复 CI fmt 检查失败（gdi.rs 按 rustfmt 排版）；属性面板把「背景」「默认图形样式」移到最底部</td></tr>
+        <tr><td>v0.0.8</td><td>修复打印内容相对标签纸偏小、右侧底部留白：抓取标签位图时误把白纸投影宽度算进像素比（TSPL 直发 / GDI / 系统打印位图同修）</td></tr>
+        <tr><td>v0.0.7</td><td>修复「系统字体」下拉选中本机字体无效；常用系统字体（微软雅黑/黑体/宋体/等线/楷体/仿宋/Arial 等）置顶；重启后自动重新载入设计引用的系统字体</td></tr>
+        <tr><td>v0.0.6</td><td>修复 TSPL 直发 PRINT 1,n 份数参数顺序错误导致的「打多张只出一张」；GDI 通道按份数循环出页；ZPL ^PQ 不变</td></tr>
+        <tr><td>v0.0.5</td><td>Release 附带 latest.json + .sig，应用内自动更新打通；因旧私钥缺失，生成新密钥对并替换 updater 公钥</td></tr>
+        <tr><td>v0.0.4</td><td>仅构建流水线：Docker 镜像改到 ghcr.io/guestxtc/*，修复 release 时推送上游命名空间被拒；应用行为与 0.0.3 相同</td></tr>
+        <tr><td>v0.0.3</td><td>设计文件默认保存格式改为 .lw；.prn 作为可选的同内容另存；打开仍支持 .ddl / .xtc / .zpl / .prn；安装包注册 .lw 关联</td></tr>
+        <tr><td>v0.0.2</td><td>版本标签支持 0.02 起的递增（0.0.N → 0.NN）；沿用 0.0.1 的闪退修复与全部打印/导入能力</td></tr>
+        <tr><td>v0.0.1</td><td>全新品牌 LWLabel；版本重置；37 种界面语言同步改名；保留 0.12.46 的全部打印与导入修复；修复重复启动时第二实例闪退（0xC0000409）</td></tr>
+      </tbody>
+    </table>
+    <div class="rel-foot">想第一时间收到新版本？在桌面端设置中开启更新检查，应用会在后台自动下载带签名的安装包并提示确认安装。安装包见 <a href="download.html">下载中心</a>。</div>
+
+  </article>
+  <aside class="toc-side" aria-label="本文目录">
+    <h4>本文目录</h4>
+        <a href="#v1-0-1">v1.0.1（最新）</a>
+        <a href="#v1-0-0">v1.0.0 文本排版</a>
+        <a href="#v0-0-96">v0.0.96 打印机档案</a>
+        <a href="#v0-0-94">v0.0.94 ERP 适配器</a>
+        <a href="#v0-0-93">v0.0.93 RFID / 集群</a>
+        <a href="#v0-0-90">v0.0.90 打印表单</a>
+        <a href="#v0-0-86">v0.0.86 批量数据</a>
+        <a href="#v0-0-80">v0.0.80 长尾条码</a>
+        <a href="#v0-0-76">v0.0.76 RBAC 治理</a>
+        <a href="#archive">更早版本 0.0.1–0.0.67</a>
+  </aside>
+</div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="ft-grid">
+      <div>
+        <div class="ft-brand"><img src="assets/logo.png" alt="LWLabel Logo" width="30" height="30" loading="lazy">LWLabel</div>
+        <p class="ft-desc">开源免费的标签设计打印软件。拖拽排版、条码二维码、批量数据与打印机直发，一条流水线完成。</p>
+        <p class="ft-seo">标签设计打印软件 · 标签设计软件 · 标签打印软件 · 条码标签打印软件 · 免费标签设计打印软件 · 开源标签打印软件 · ZPL 标签设计 · TSPL 标签打印 · 批量打印标签 · Excel 批量标签打印 · 二维码标签制作 · GS1-128 标签 · 仓储库位标签 · BarTender 免费替代</p>
+      </div>
+      <div>
+        <h5>产品</h5>
+        <ul>
+          <li><a href="features.html">功能大全</a></li>
+          <li><a href="index.html#scenarios">应用场景</a></li>
+          <li><a href="bartender-alternative.html">选型对比</a></li>
+          <li><a href="ai-assistant.html">AI 助手</a></li>
+          <li><a href="printers.html">打印机兼容</a></li>
+          <li><a href="web.html">Web 版</a></li>
+          <li><a href="changelog.html">更新日志</a></li>
+          <li><a href="download.html">下载中心</a></li>
+        </ul>
+      </div>
+      <div>
+        <h5>资源</h5>
+        <ul>
+          <li><a href="docs.html">使用文档</a></li>
+          <li><a href="guide-zpl-label-design.html">ZPL 标签设计指南</a></li>
+          <li><a href="guide-excel-batch-label-print.html">Excel 批量打印教程</a></li>
+          <li><a href="bartender-alternative.html">BarTender 替代方案</a></li>
+          <li><a href="sitemap.html">网站地图</a></li>
+          <li><a href="https://github.com/GuestXTC/LWLabel" target="_blank" rel="noopener">GitHub 仓库</a></li>
+          <li><a href="https://gitee.com/GuestXTC/LWLabel" target="_blank" rel="noopener">Gitee 镜像</a></li>
+          <li><a href="https://github.com/GuestXTC/LWLabel/releases/latest" target="_blank" rel="noopener">GitHub Releases</a></li>
+        </ul>
+      </div>
+      <div>
+        <h5>更多</h5>
+        <ul>
+          <li><a href="about.html">关于 LWLabel</a></li>
+          <li><a href="index.html#faq">常见问题</a></li>
+          <li><a href="index.html#langs">支持的语言</a></li>
+          <li><a href="https://demo.lwlabel.cn" target="_blank" rel="noopener">在线 Web 演示</a></li>
+          <li><a href="https://github.com/GuestXTC/LWLabel/releases/download/v1.0.1/LWLabel_1.0.1_x64-setup.exe" target="_blank" rel="noopener">Windows 安装包 v1.0.1</a></li>
+          <li><a href="https://github.com/GuestXTC/LWLabel/blob/main/LICENSE" target="_blank" rel="noopener">MIT 许可证</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="ft-bottom">
+      <span>© 2026 LWLabel · MIT License · Tauri 2 / React / Rust</span>
+      <span>标签设计打印软件 · 开源免费 · 支持 36 种语言</span>
+    </div>
+  </div>
+</footer>
+
+<script src="assets/app.js" defer></script>
+</body>
+</html>

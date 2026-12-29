@@ -282,6 +282,8 @@ def build_page(entry):
           <li><a href="{REPO_GE}" target="_blank" rel="noopener">Gitee</a></li>
           <li><a href="{REL_LATEST}" target="_blank" rel="noopener">Releases</a></li>
           <li><a href="{DEMO}" target="_blank" rel="noopener">Web Demo</a></li>
+          <li><a href="download.html">Downloads</a></li>
+          <li><a href="changelog.html">Changelog</a></li>
           <li><a href="index.html">简体中文</a></li>
         </ul>
       </div>

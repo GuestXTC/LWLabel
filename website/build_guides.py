@@ -54,14 +54,15 @@ $ld
     <nav class="nav-links" id="navLinks" aria-label="主导航">
       <a href="index.html#features">功能</a>
       <a href="index.html#scenarios">场景</a>
-      <a href="index.html#compare">对比</a>
+      <a href="bartender-alternative.html">对比</a>
       <a href="index.html#guides" aria-current="page">指南</a>
-      <a href="index.html#download">下载</a>
+      <a href="changelog.html">更新</a>
+      <a href="download.html">下载</a>
       <a href="index.html#faq">常见问题</a>
     </nav>
     <div class="nav-cta">
       <a class="nav-gh" href="https://github.com/GuestXTC/LWLabel" target="_blank" rel="noopener">GitHub</a>
-      <a class="btn btn-primary btn-sm" href="index.html#download">免费下载</a>
+      <a class="btn btn-primary btn-sm" href="download.html">免费下载</a>
       <button class="nav-burger" id="navBurger" type="button" aria-label="打开导航菜单" aria-expanded="false" aria-controls="navLinks"><span></span></button>
     </div>
   </div>
@@ -106,15 +107,20 @@ $toc
         <h5>导航</h5>
         <ul>
           <li><a href="index.html#features">功能特性</a></li>
+          <li><a href="features.html">功能大全</a></li>
           <li><a href="index.html#scenarios">应用场景</a></li>
-          <li><a href="index.html#compare">选型对比</a></li>
-          <li><a href="index.html#download">下载</a></li>
+          <li><a href="bartender-alternative.html">选型对比</a></li>
+          <li><a href="changelog.html">更新日志</a></li>
+          <li><a href="download.html">下载中心</a></li>
+          <li><a href="docs.html">使用文档</a></li>
           <li><a href="index.html#guides">标签知识库</a></li>
         </ul>
       </div>
       <div>
         <h5>链接</h5>
         <ul>
+          <li><a href="about.html">关于 LWLabel</a></li>
+          <li><a href="sitemap.html">网站地图</a></li>
           <li><a href="https://github.com/GuestXTC/LWLabel" target="_blank" rel="noopener">GitHub 仓库</a></li>
           <li><a href="https://gitee.com/GuestXTC/LWLabel" target="_blank" rel="noopener">Gitee 镜像</a></li>
           <li><a href="https://github.com/GuestXTC/LWLabel/releases/latest" target="_blank" rel="noopener">GitHub Releases</a></li>
