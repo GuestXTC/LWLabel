@@ -7,7 +7,7 @@ GH = "https://github.com/GuestXTC/LWLabel"
 
 RELEASES = [
     ("1.0.1", "2026-12-28", True, "修复文字转曲线中文丢字；按实际字体解析轮廓；移除日语界面", [
-        "<strong>按实际字体转曲</strong>：文字转曲线不再固定读取内置 PrintLab ZPL 字形，而是按画布所用字体解析 TrueType 轮廓——已上传的自定义字体、本机 / 内置系统字体、内置设备字体 A–H 与默认 PrintLab ZPL 均支持；中文、日文、韩文与全角标点都能取到正确字形。",
+        "<strong>按实际字体转曲</strong>：文字转曲线不再固定读取内置 PrintLab ZPL 字形，而是按画布所用字体解析 TrueType 轮廓——已上传的自定义字体、本机 / 内置系统字体、内置设备字体 A–H 与默认 PrintLab ZPL 均支持；中文、韩文与全角标点都能取到正确字形。",
         "<strong>逐字回退中文字体</strong>：主字体缺字时逐字符回退到随包内置的 <strong>Noto Sans SC Medium</strong>（离线可用），英文 / 默认字体下的中英混排也能把中文转成真实轮廓。",
         "<strong>不再静默丢字</strong>：转换前检查缺字，若主字体与中文回退都找不到字形（如 Emoji、极生僻字）则取消本次转曲并在面板列出缺字；CFF / OpenType-PS 字体给出改用 TrueType 的提示。",
         "<strong>尺寸与行高</strong>：按参与字体的 ascender / descender 并集计算行高，支持 <code>^A</code> 字宽（fontWidth）横向拉伸比例，转曲后的占位宽高与画布一致。",
