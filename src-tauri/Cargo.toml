@@ -12,64 +12,64 @@ name = "lwlabel_lib"
 crate-type = ["staticlib", "cdylib", "rlib"]
 
 [build-dependencies]
-tauri-build = { version = "2.7.4", features = [] }
+tauri-build = { version = "2.8.1", features = [] }
 
 [dependencies]
-tauri = { version = "2.12.5", features = [] }
+tauri = { version = "2.13.1", features = [] }
 # generate_context! expands plugin config (plugins.updater) via serde_json.
-serde_json = "1"
-serde = { version = "1", features = ["derive"] }
-tokio = { version = "1.54.1", features = ["net", "time", "io-util", "rt"] }
+serde_json = "1.0.157"
+serde = { version = "1.0.230", features = ["derive"] }
+tokio = { version = "1.55.1", features = ["net", "time", "io-util", "rt"] }
 # Preview proxy and AI provider bridge; rustls to match sqlx.
-reqwest = { version = "0.12", default-features = false, features = ["rustls-tls", "stream", "json"] }
+reqwest = { version = "0.13.5", default-features = false, features = ["rustls", "stream", "json"] }
 # AI SSE stream parsing (reqwest bytes_stream).
-futures-util = "0.3"
-base64 = "0.23"
+futures-util = "0.3.34"
+base64 = "0.23.1"
 # Stream a query's rows (db.rs) instead of fetch_all so a huge result is bounded
 # by a byte budget and errors instead of OOMing. Already transitive via sqlx;
 # tokio-stream keeps us in the tokio ecosystem we already depend on directly.
-tokio-stream = { version = "0.1", default-features = false }
+tokio-stream = { version = "0.1.19", default-features = false }
 # OS-native raw printing: winspool RAW on Windows, libcups on macOS/Linux.
 # Sole transitive dep is libc. Linux CI needs libcups2-dev to link.
 printers = "2.3.0"
 # OS credential store for API keys: Windows Credential Manager, macOS
 # Keychain, Linux DBus Secret Service. Linux CI needs libdbus-1-dev.
-keyring = { version = "3", features = ["windows-native", "apple-native", "sync-secret-service"] }
+keyring = "4.2.0"
 # Read-only dataset connector (db.rs). Bundled SQLite, no system lib to link;
 # rustls-ring for pg/mysql TLS (aws-lc would drag cmake/nasm into every build).
 sqlx = { version = "0.9", default-features = false, features = ["runtime-tokio", "sqlite", "postgres", "mysql", "tls-rustls-ring"] }
 # Read-only SQL Server (MSSQL) connector (db.rs). Direct TDS wire protocol, so
 # no ODBC driver-manager install is required; rustls matches sqlx.
-tiberius = { version = "0.13", default-features = false, features = ["rustls", "tds80"] }
+tiberius = { version = "0.13.0", default-features = false, features = ["rustls", "tds80"] }
 # Compat adapter: tiberius speaks futures-util AsyncRead/AsyncWrite, while tokio
 # TcpStream uses the tokio::io traits.
-tokio-util = { version = "0.7", features = ["compat"] }
+tokio-util = { version = "0.7.20", features = ["compat"] }
 # Excel as a plain file reader (excel.rs): ZebraDesigner-parity without the
 # ODBC driver-manager tax.
-calamine = "0.39"
+calamine = "0.41.0"
 # Already transitive via calamine; used directly in excel.rs to bound a
 # workbook's DECLARED uncompressed size before calamine materializes it, so a
 # decompression bomb can't defeat the compressed-only file-size cap.
-zip = { version = "9", default-features = false, features = ["deflate"] }
+zip = { version = "9.10.1", default-features = false, features = ["deflate"] }
 # Typed errors inside the db/excel connector (stringified only at the IPC edge).
 # Already transitive via sqlx.
-thiserror = "2"
+thiserror = "2.0.27"
 # Canonicalize without the \\?\ prefix (scope.rs): stored grants must match
 # user-visible paths or revoke's literal fallback can't find them.
-dunce = "1"
+dunce = "1.0.5"
 
 [target.'cfg(unix)'.dependencies]
 # Linux: O_NONBLOCK for the usblp read-back fd (AsyncFd needs a non-blocking
 # fd). All unix: killpg to SIGKILL the MCP child's process group. Already
 # transitive via printers, so this pins no new code.
-libc = "0.2"
+libc = "0.2.192"
 
 [target.'cfg(windows)'.dependencies]
 # Kill-on-close Job Object so the MCP child's cmd/pnpm/node tree dies with the
 # app, including on crash. The OS closes the handle on process exit.
 # Win32_Storage_Packaging_Appx reads the package identity that marks a packaged install.
 # Win32_System_Threading gates the job limit struct, not only JobObjects.
-windows-sys = { version = "0.61", features = [
+windows-sys = { version = "0.101.0", features = [
   "Win32_Foundation",
   "Win32_Devices_Communication",
   "Win32_Devices_DeviceAndDriverInstallation",
@@ -86,13 +86,13 @@ windows-sys = { version = "0.61", features = [
 # Direct USB printer IO: macOS has no usblp equivalent, so list/send/query go
 # through IOKit via this pure-Rust stack (no libusb to link). The tokio feature
 # gives the endpoints AsyncRead/AsyncWrite, reusing the transport.rs reply loop.
-nusb = { version = "0.2", features = ["tokio"] }
+nusb = { version = "0.2.11", features = ["tokio"] }
 
 [dev-dependencies]
 # rt for hand-built runtimes, test-util for the paused clock in the reply-loop
 # tests; the macros feature would pull tokio-macros, which lags tokio releases
 # on crates.io, so tests build their runtime by hand instead.
-tokio = { version = "1", features = ["rt", "test-util"] }
+tokio = { version = "1.55.1", features = ["rt", "test-util"] }
 
 [[test]]
 name = "pg_env"
@@ -100,16 +100,16 @@ name = "pg_env"
 harness = false
 
 [target.'cfg(any(target_os = "macos", windows, target_os = "linux"))'.dependencies]
-tauri-plugin-window-state = "2"
-tauri-plugin-updater = "2"
-tauri-plugin-process = "2"
+tauri-plugin-window-state = "2.5.1"
+tauri-plugin-updater = "2.14.1"
+tauri-plugin-process = "2.4.0"
 # External links (GitHub) via the system browser; window.open does not leave
 # the webview sandbox without it.
-tauri-plugin-opener = "2"
+tauri-plugin-opener = "2.7.3"
 # Native open/save dialogs plus scoped file IO for the File menu; DOM file
 # inputs need transient user activation that native menu callbacks may lack.
-tauri-plugin-dialog = "2"
-tauri-plugin-fs = "2"
+tauri-plugin-dialog = "2.9.0"
+tauri-plugin-fs = "2.8.0"
 # 双击 .zpl 时若程序已在运行，把路径转发给已有窗口，而不是再开一个实例。
 # 本地补丁：第二实例不再调用 cleanup_before_exit（Windows 上会 panic=abort）。
 # 见 vendor/tauri-plugin-single-instance/src/platform_impl/windows.rs。
