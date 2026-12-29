@@ -4913,7 +4913,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### hono 4.13.19, 4.13.28
+### hono 4.13.28, 5.0.6
 
 - License: MIT
 - Author: Yusuke Wada
