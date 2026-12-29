@@ -3,6 +3,7 @@ import type { Context } from "hono";
 import { bodyLimit } from "hono/body-limit";
 import { cors } from "hono/cors";
 import { HTTPException } from "hono/http-exception";
+import { routePath } from "hono/route";
 import { stream } from "hono/streaming";
 import {
   canonicalCloudTemplateDesign,
@@ -1335,7 +1336,7 @@ export function createApp({
   app.use("*", async (c, next) => {
     const started = Date.now();
     await next();
-    recordHttp(metrics, c.res.status, Date.now() - started, c.req.routePath || c.req.path);
+    recordHttp(metrics, c.res.status, Date.now() - started, routePath(c, -1) || c.req.path);
   });
 
   // Before the token gate, so a preflight (which carries no Authorization)
