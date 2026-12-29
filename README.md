@@ -1,5 +1,14 @@
 # LWLabel
 
+[![GitHub release](https://img.shields.io/github/v/release/GuestXTC/LWLabel?style=flat-square&logo=github)](https://github.com/GuestXTC/LWLabel/releases/latest)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue?style=flat-square)](LICENSE)
+[![CI gates](https://github.com/GuestXTC/LWLabel/actions/workflows/gates.yml/badge.svg?branch=main)](https://github.com/GuestXTC/LWLabel/actions/workflows/gates.yml)
+[![GitHub stars](https://img.shields.io/github/stars/GuestXTC/LWLabel?style=flat-square&logo=github)](https://github.com/GuestXTC/LWLabel/stargazers)
+[![GitHub forks](https://img.shields.io/github/forks/GuestXTC/LWLabel?style=flat-square&logo=github)](https://github.com/GuestXTC/LWLabel/forks)
+[![Contributors](https://img.shields.io/github/contributors/GuestXTC/LWLabel?style=flat-square)](https://github.com/GuestXTC/LWLabel/graphs/contributors)
+[![Last commit](https://img.shields.io/github/last-commit/GuestXTC/LWLabel?style=flat-square)](https://github.com/GuestXTC/LWLabel/commits/main)
+[![Website](https://img.shields.io/badge/website-lwlabel.cn-6d5efc?style=flat-square)](https://lwlabel.cn/)
+
 <img src="docs/logo.png" alt="LWLabel logo" width="96" align="right" />
 
 LWLabel is an open-source visual label designer, ZPL editor, and print platform. It runs as a desktop app for Windows, macOS and Linux (Tauri 2 + React + Rust), as a static web app, and as a self-hosted server edition with a REST API, CLI, batch data and print queues.
@@ -11,6 +20,9 @@ This project is built on the open-source **ZPLab** project (MIT, by u8array). In
 - Official website (Simplified Chinese homepage + 35 language pages + guides): <https://lwlabel.cn/>
 - Online demo (server edition, v1.0.1): <https://demo.lwlabel.cn/>
 - Source code: [GitHub](https://github.com/GuestXTC/LWLabel) · [Gitee mirror](https://gitee.com/GuestXTC/LWLabel)
+- Community: [GitHub Discussions](https://github.com/GuestXTC/LWLabel/discussions) · [Issues](https://github.com/GuestXTC/LWLabel/issues) · [Contributing](CONTRIBUTING.md) · [Changelog](https://lwlabel.cn/changelog.html) · QQ group 69909136
+
+> If LWLabel saves you time, please **star** and **share** the repository — stars, real user reports and contributions are what help an open-source project get found and keep improving.
 
 ---
 
@@ -29,6 +41,19 @@ This project is built on the open-source **ZPLab** project (MIT, by u8array). In
 - 36 interface languages (Japanese is not supported), light / dark themes.
 - Built-in MCP server on desktop for connecting local AI assistants.
 - **Built-in AI assistant**: supports online providers (DeepSeek, Qwen DashScope-compatible mode, SiliconFlow, OpenRouter, Kimi, Zhipu, OpenAI, etc.) and local runtimes (LM Studio, Ollama; OpenAI-compatible `/v1`, just change the Base URL). The model only outputs constrained template JSON / structured edit operations / field mappings, which are validated by LWLabel's schema, out-of-bounds and overlap checks, serialization, and ZPL rendering before touching the canvas; edits can be undone in one step. Supports streaming output, automatic fallback providers, API keys stored in the system credential store, a separately configured vector model, and token usage estimation.
+
+## Community and contributing
+
+LWLabel is maintained in the open. Releases, commit history, issues and roadmap discussions are public.
+
+- **Star / fork**: [Star the repository](https://github.com/GuestXTC/LWLabel) if it is useful; fork it to build your own edition.
+- **Questions and feedback**: [GitHub Discussions](https://github.com/GuestXTC/LWLabel/discussions) — introduce yourself, share a label design or ask a usage question.
+- **Bug reports**: [Issues](https://github.com/GuestXTC/LWLabel/issues) with a version, platform and a minimal sample file when possible.
+- **Good first contributions**: improve translations (36 languages), fix docs, report printer compatibility with photos of printed labels, or pick an issue labeled [`good first issue`](https://github.com/GuestXTC/LWLabel/labels/good%20first%20issue).
+- **Printer compatibility reports**: use the "Printer compatibility report" issue template. Real test results are added to the [printer compatibility list](https://lwlabel.cn/printers.html).
+- **Chinese community**: QQ group 69909136; Gitee mirror <https://gitee.com/GuestXTC/LWLabel>.
+- **Contributing guide**: [CONTRIBUTING.md](CONTRIBUTING.md) · **Security**: [SECURITY.md](SECURITY.md).
+- **Website**: <https://lwlabel.cn/> · contribute page <https://lwlabel.cn/contribute.html>.
 
 ## Downloads
 

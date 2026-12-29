@@ -1,0 +1,63 @@
+name: Bug report / 问题反馈
+description: Something is broken, or a ZPL / label file imports incorrectly.
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting! Please attach a minimal `.lw`, `.zpl`, `.txt` or `.ddl` sample when the problem involves import/rendering/printing.
+        For general questions, use [Discussions](https://github.com/GuestXTC/LWLabel/discussions) instead.
+  - type: input
+    id: version
+    attributes:
+      label: LWLabel version
+      placeholder: "1.0.1"
+    validations:
+      required: true
+  - type: dropdown
+    id: platform
+    attributes:
+      label: Platform
+      options:
+        - Windows 10/11
+        - macOS (Apple Silicon)
+        - macOS (Intel)
+        - Linux (AppImage)
+        - Linux (deb)
+        - Linux (rpm)
+        - Web / server edition
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open ...
+        2. Add ...
+        3. Export / print ...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected result
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual result
+    validations:
+      required: true
+  - type: textarea
+    id: printer
+    attributes:
+      label: Printer and connection (if printing-related)
+      placeholder: "Model, command set (ZPL / TSPL / GDI), USB / network / driver, label size"
+  - type: textarea
+    id: logs
+    attributes:
+      label: Screenshots, sample files or logs
+      description: Drag files here (`.lw`, `.zpl`, `.ddl`, `.xtc`, screenshots).

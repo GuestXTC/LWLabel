@@ -1665,6 +1665,16 @@
     </image:image>
   </url>
   <url>
+    <loc>https://lwlabel.cn/contribute.html</loc>
+    <lastmod>2026-12-29</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.4</priority>
+    <image:image>
+      <image:loc>https://lwlabel.cn/assets/og-cover.png</image:loc>
+      <image:title>参与贡献：LWLabel 开源社区、代码、翻译与打印机回报</image:title>
+    </image:image>
+  </url>
+  <url>
     <loc>https://lwlabel.cn/sitemap.html</loc>
     <lastmod>2026-12-29</lastmod>
     <changefreq>monthly</changefreq>

@@ -24,6 +24,7 @@ PAGES = [
     ("docs.html", "0.8", "monthly", "使用文档与帮助中心"),
     ("web.html", "0.7", "monthly", "Web 版：浏览器里直接设计和打印标签"),
     ("about.html", "0.5", "monthly", "关于 LWLabel：开源免费的标签设计打印软件"),
+    ("contribute.html", "0.4", "monthly", "参与贡献：LWLabel 开源社区、代码、翻译与打印机回报"),
     ("sitemap.html", "0.3", "monthly", "网站地图"),
 ]
 

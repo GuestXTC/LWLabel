@@ -796,6 +796,118 @@ for _code, _file, _hl, _native, _dir in ALL_LANGS:
         continue
     _lang_links += '\n      <a href="%s"><span>%s</span><em>%s</em></a>' % (_file, _native, _code)
 
+CONTRIBUTE = {
+    "slug": "contribute.html",
+    "crumb": "参与贡献",
+    "h1_short": "参与贡献",
+    "title": "参与贡献 - LWLabel 开源标签设计打印软件社区",
+    "desc": "如何参与 LWLabel 开源社区：Star、Fork、提交 Issue 与 PR、打印机兼容性回报、36 种语言翻译、文档与教程分享。MIT 许可，欢迎个人与团队加入。",
+    "keywords": "LWLabel 参与贡献,LWLabel 开源社区,标签设计软件开源,贡献代码,打印机兼容回报,开源项目 GitHub,LWLabel Discussions",
+    "h1": "参与 LWLabel 开源社区",
+    "lead": "LWLabel 以 MIT 许可开源，成长靠的是真实用户的使用反馈与社区贡献。不需要会写代码，也能用几分钟帮到项目：点一个 Star、回报一台打印机的测试结果、纠正一句翻译，或者把使用经验写出来。",
+    "meta": ["更新于 2026-12-29", "MIT License", "当前版本 v1.0.1"],
+    "crumbs": [("参与贡献", "contribute.html")],
+    "schema_type": "WebPage",
+    "extra_ld": [{
+        "@type": "FAQPage",
+        "@id": "https://lwlabel.cn/contribute.html#faq",
+        "mainEntity": [
+            {"@type": "Question", "name": "完全不会编程，可以参与 LWLabel 吗？", "acceptedAnswer": {"@type": "Answer", "text": "可以。回报打印机实测结果、反馈 Bug 时附带样本文件、纠正翻译或文档、在 Discussions 里回答问题、把使用经验写成文章，都是项目需要的贡献。"}},
+            {"@type": "Question", "name": "提交打印机兼容性报告需要提供什么？", "acceptedAnswer": {"@type": "Answer", "text": "请提供打印机品牌型号、打印头分辨率、标签尺寸与介质类型、使用的打印通道，以及打印结果照片或样例 ZPL/TSPL。正常工作与打印失败的机型都欢迎回报。"}},
+            {"@type": "Question", "name": "代码贡献该如何开始？", "acceptedAnswer": {"@type": "Answer", "text": "先阅读 CONTRIBUTING.md，按 Node 24+、pnpm 10.30.3 与 Rust stable 准备环境，运行 pnpm install --frozen-lockfile 后即可开发。小修复可以直接提 Pull Request，较大的功能建议先开 Issue 对齐范围。"}},
+            {"@type": "Question", "name": "LWLabel 使用什么许可证，可以商用吗？", "acceptedAnswer": {"@type": "Answer", "text": "LWLabel 使用 MIT 许可证，个人与企业均可免费使用、修改、自建与商用，再分发时请保留 LICENSE 与上游 ZPLab 的版权声明。"}}
+        ]
+    }],
+    "toc": [
+        ("ways", "一、参与方式一览"),
+        ("star", "二、Star、Fork 与分享"),
+        ("reports", "三、反馈问题与打印机回报"),
+        ("no-code", "四、不会写代码也能贡献"),
+        ("code", "五、代码与文档贡献"),
+        ("community", "六、社区入口"),
+        ("faq", "七、常见问题"),
+    ],
+    "body": '''
+    <h2 id="ways">一、参与方式一览</h2>
+    <p>LWLabel 是一个年轻的 MIT 开源项目（当前 v1.0.1），每个版本的更新都直接来自真实标签制作场景。以下每一种参与方式，都会留下公开可查的记录，帮助更多工厂、仓库、ERP 开发者和开源用户找到它：</p>
+    <div class="site-map-grid">
+      <a href="https://github.com/GuestXTC/LWLabel/stargazers" target="_blank" rel="noopener"><span>Star 仓库</span><small>让项目被更多人发现</small></a>
+      <a href="https://github.com/GuestXTC/LWLabel/fork" target="_blank" rel="noopener"><span>Fork 与二开</span><small>MIT 许可，自由修改商用</small></a>
+      <a href="https://github.com/GuestXTC/LWLabel/issues/new/choose" target="_blank" rel="noopener"><span>提交 Issue</span><small>Bug、功能建议、打印机回报</small></a>
+      <a href="https://github.com/GuestXTC/LWLabel/pulls" target="_blank" rel="noopener"><span>提交 Pull Request</span><small>代码、翻译、文档修正</small></a>
+      <a href="https://github.com/GuestXTC/LWLabel/discussions" target="_blank" rel="noopener"><span>Discussions</span><small>提问、展示标签、交流用法</small></a>
+      <a href="about.html"><span>了解项目</span><small>许可、署名与路线</small></a>
+    </div>
+
+    <h2 id="star">二、Star、Fork 与分享</h2>
+    <p>Star 不是虚荣指标：对开源软件来说，Star 与 Fork 是外部用户判断项目是否可信、是否活跃的第一批公开信号。如果你用 LWLabel 做成了标签，欢迎：</p>
+    <ul>
+      <li>在 GitHub 仓库右上角点 <strong>Star</strong>：<a href="https://github.com/GuestXTC/LWLabel" target="_blank" rel="noopener">github.com/GuestXTC/LWLabel</a>。</li>
+      <li>需要改代码、做企业定制或二次分发时点 <strong>Fork</strong>，按 MIT 许可保留 LICENSE 与 NOTICE 即可。</li>
+      <li>把项目分享给正在找 BarTender / NiceLabel 免费替代方案的同事、仓库管理员或 ERP 集成商。</li>
+      <li>国内访问可同时关注 <a href="https://gitee.com/GuestXTC/LWLabel" target="_blank" rel="noopener">Gitee 镜像</a>，加入 QQ 群 69909136 交流。</li>
+    </ul>
+
+    <h2 id="reports">三、反馈问题与打印机回报</h2>
+    <p>一份信息完整的问题报告，通常比十句“用不了”更快推动修复。请尽量附上：</p>
+    <ul>
+      <li><strong>版本与平台</strong>：例如 v1.0.1 / Windows 11 x64 或 Ubuntu 24.04。</li>
+      <li><strong>最小样本</strong>：能复现问题的 <code>.lw</code>、<code>.zpl</code>、<code>.ddl</code>、<code>.xtc</code> 或 CSV 文件（请去掉客户隐私数据）。</li>
+      <li><strong>期望结果与实际结果</strong>，以及截图或日志。</li>
+      <li><strong>打印相关</strong>：打印机型号、分辨率（203 / 300 dpi）、标签尺寸、连接方式（网络 / USB / 驱动 / WebUSB）和打印出来的标签照片。</li>
+    </ul>
+    <p>仓库已提供「问题反馈」「功能建议」「打印机兼容性回报」三类 Issue 模板，直达：<a href="https://github.com/GuestXTC/LWLabel/issues/new/choose" target="_blank" rel="noopener">新建 Issue</a>。经过验证的打印机结果会更新到官网 <a href="printers.html">打印机兼容列表</a>。</p>
+
+    <h2 id="no-code">四、不会写代码也能贡献</h2>
+    <ul>
+      <li><strong>回报打印机实测</strong>：启锐、斑马、TSC、佳博、得力、立象等热敏标签机都可以测试，能打印和不能打印的结果同样有价值。</li>
+      <li><strong>翻译与校对</strong>：LWLabel 支持 36 种界面语言（含阿拉伯语、希伯来语、波斯语 RTL 排版，不提供日语），发现生硬或错误译文可以直接提 PR 或在 Issue 中指出。</li>
+      <li><strong>写教程与使用经验</strong>：Excel 批量打印、二维码标签、仓储库位标签、ZPL 导入迁移、WPS / ERP 集成等主题都可以写成图文教程。发布后欢迎在 Discussions 或 QQ 群告诉我们链接，官网会收录优秀文章。</li>
+      <li><strong>在社区答疑</strong>：在 <a href="https://github.com/GuestXTC/LWLabel/discussions" target="_blank" rel="noopener">GitHub Discussions</a> 或 QQ 群帮助其他用户解决问题。</li>
+      <li><strong>推荐给机构</strong>：学校实验室、创客空间、仓储物流企业、开源社区与 ERP 服务商如果适合使用，欢迎推荐给相关负责人。</li>
+    </ul>
+
+    <h2 id="code">五、代码与文档贡献</h2>
+    <p>LWLabel 基于 Tauri 2 + React + Rust 构建，完整源码在 <a href="https://github.com/GuestXTC/LWLabel" target="_blank" rel="noopener">GitHub</a>，开发说明见 <a href="https://github.com/GuestXTC/LWLabel#readme" target="_blank" rel="noopener">README</a>。准备环境：</p>
+    <ul>
+      <li>Node <strong>24+</strong>、pnpm <strong>10.30.3</strong>（可用 <code>corepack enable</code>）、Rust stable（含 rustfmt 与 clippy）。</li>
+      <li>拉取代码后运行 <code>pnpm install --frozen-lockfile</code>，再运行 <code>pnpm dev</code> 启动本地开发。</li>
+      <li>提交前请运行类型检查、lint、单元测试与 Rust 检查；CI 会在 Linux、Windows、macOS 上执行同样的门禁。</li>
+    </ul>
+    <ol>
+      <li>先阅读 <a href="https://github.com/GuestXTC/LWLabel/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener">CONTRIBUTING.md</a>，了解分支、提交信息格式与测试要求。</li>
+      <li>从带 <code>good first issue</code> 标签的问题开始，或挑选文档、翻译、小 Bug 修复。</li>
+      <li>较大的功能建议先开 Issue 对齐范围，再提交 Pull Request；Bug 修复请附带能复现的回归测试。</li>
+      <li>安全问题请不要公开提交 Issue，按 <a href="https://github.com/GuestXTC/LWLabel/blob/main/SECURITY.md" target="_blank" rel="noopener">SECURITY.md</a> 私下报告。</li>
+    </ol>
+
+    <h2 id="community">六、社区入口</h2>
+    <ul>
+      <li><strong>GitHub 仓库</strong>：<a href="https://github.com/GuestXTC/LWLabel" target="_blank" rel="noopener">github.com/GuestXTC/LWLabel</a>（源码、Releases、Discussions、Issues）</li>
+      <li><strong>GitHub Discussions</strong>：<a href="https://github.com/GuestXTC/LWLabel/discussions" target="_blank" rel="noopener">提问、展示标签、分享打印机配置</a></li>
+      <li><strong>Gitee 镜像</strong>：<a href="https://gitee.com/GuestXTC/LWLabel" target="_blank" rel="noopener">gitee.com/GuestXTC/LWLabel</a></li>
+      <li><strong>QQ 交流群</strong>：69909136</li>
+      <li><strong>官网</strong>：<a href="index.html">lwlabel.cn</a> · <a href="changelog.html">更新日志</a> · <a href="docs.html">使用文档</a> · <a href="about.html">关于 LWLabel</a></li>
+      <li><strong>在线体验</strong>：<a href="https://demo.lwlabel.cn" target="_blank" rel="noopener">demo.lwlabel.cn</a>（标签 Web 版，v1.0.1）</li>
+    </ul>
+
+    <h2 id="faq">七、常见问题</h2>
+    <h3>完全不会编程，可以参与 LWLabel 吗？</h3>
+    <p>可以。回报打印机实测结果、反馈 Bug 时附带样本文件、纠正翻译或文档、在 Discussions 里回答问题、把使用经验写成文章，都是项目需要的贡献。</p>
+    <h3>提交打印机兼容性报告需要提供什么？</h3>
+    <p>请提供打印机品牌型号、打印头分辨率、标签尺寸与介质类型、使用的打印通道，以及打印结果照片或样例 ZPL/TSPL。正常工作与打印失败的机型都欢迎回报。</p>
+    <h3>代码贡献该如何开始？</h3>
+    <p>先阅读 CONTRIBUTING.md，按 Node 24+、pnpm 10.30.3 与 Rust stable 准备环境，运行 <code>pnpm install --frozen-lockfile</code> 后即可开发。小修复可以直接提 Pull Request，较大的功能建议先开 Issue 对齐范围。</p>
+    <h3>LWLabel 使用什么许可证，可以商用吗？</h3>
+    <p>LWLabel 使用 MIT 许可证，个人与企业均可免费使用、修改、自建与商用，再分发时请保留 LICENSE 与上游 ZPLab 的版权声明。</p>
+''' + cta("加入 LWLabel 开源社区", "点一个 Star、提一份打印机实测报告，或者在 GitHub 上提交你的第一个 Pull Request。") + '\n' + related([
+        ("about.html", "关于 LWLabel：许可、署名与代码签名"),
+        ("changelog.html", "更新日志：每个版本改了什么"),
+        ("printers.html", "打印机兼容列表与实测回报"),
+        ("docs.html", "使用文档与帮助中心"),
+    ]),
+}
+
 SITEMAP = {
     "slug": "sitemap.html",
     "crumb": "网站地图",
@@ -824,6 +936,7 @@ SITEMAP = {
       <a href="changelog.html"><span>更新日志</span><small>全部版本</small></a>
       <a href="docs.html"><span>使用文档</span><small>教程与参考</small></a>
       <a href="about.html"><span>关于 LWLabel</span><small>许可与签名</small></a>
+      <a href="contribute.html"><span>参与贡献</span><small>Star · PR · 打印机回报</small></a>
       <a href="sitemap.xml"><span>XML 网站地图</span><small>sitemap.xml</small></a>
     </div>
 
@@ -866,4 +979,4 @@ SITEMAP = {
     ]),
 }
 
-PAGES = [FEATURES, DOWNLOAD, AI, PRINTERS, WEB, DOCS, ABOUT, SITEMAP]
+PAGES = [FEATURES, DOWNLOAD, AI, PRINTERS, WEB, DOCS, ABOUT, CONTRIBUTE, SITEMAP]

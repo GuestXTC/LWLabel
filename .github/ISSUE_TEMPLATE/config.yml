@@ -1,0 +1,14 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Question or usage help / 使用问题与交流
+    url: https://github.com/GuestXTC/LWLabel/discussions
+    about: Ask questions, share label designs, printer setups and feedback in GitHub Discussions.
+  - name: Documentation / 使用文档
+    url: https://lwlabel.cn/docs.html
+    about: Guides, tutorials, printer compatibility and release notes.
+  - name: Online demo / 在线体验
+    url: https://demo.lwlabel.cn/
+    about: Try LWLabel in the browser before installing.
+  - name: Security report / 安全漏洞
+    url: https://github.com/GuestXTC/LWLabel/security/advisories/new
+    about: Report vulnerabilities privately (see SECURITY.md).

@@ -1,0 +1,69 @@
+name: Printer compatibility report / 打印机兼容性回报
+description: Share whether LWLabel prints correctly on your label printer (helps build the compatibility list).
+title: "[Printer] <brand> <model> — works / partial / fails"
+labels: ["printer-report"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Reports for both working and non-working printers are valuable. Only reports with real test results are added to the compatibility list.
+  - type: input
+    id: model
+    attributes:
+      label: Printer brand and model
+      placeholder: "e.g. Gprinter GP-1324D, Zebra ZD220, TSC TE200"
+    validations:
+      required: true
+  - type: dropdown
+    id: dpi
+    attributes:
+      label: Print head resolution
+      options:
+        - "203 dpi (8 dots/mm)"
+        - "300 dpi (12 dots/mm)"
+        - "600 dpi"
+        - Unknown
+    validations:
+      required: true
+  - type: textarea
+    id: label_size
+    attributes:
+      label: Label size and media type
+      placeholder: "e.g. 50 × 40 mm gap label, 100 × 70 mm, gap / black mark / continuous"
+  - type: dropdown
+    id: channel
+    attributes:
+      label: Printing channel used
+      options:
+        - ZPL native (network)
+        - ZPL native (USB / RAW)
+        - TSPL direct (USB)
+        - System print queue / GDI driver
+        - WebUSB / Web Bluetooth
+        - Server / API / Docker
+    validations:
+      required: true
+  - type: dropdown
+    id: result
+    attributes:
+      label: Result
+      options:
+        - Works — prints correctly
+        - Partial — prints but with issues
+        - Fails — no output or garbled output
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: Details
+      description: What worked, what did not, workarounds, photo of the printed label, sample ZPL/TSPL.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: LWLabel version
+      placeholder: "1.0.1"
+    validations:
+      required: true
