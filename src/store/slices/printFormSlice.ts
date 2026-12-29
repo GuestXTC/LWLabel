@@ -18,9 +18,13 @@ export interface PrintFormSlice {
    * persisted or undoable: cleared when the dialog closes.
    */
   runtimeAnswers: FormAnswers | null;
+  /** Session-only start serial entered in a print form; null = use template state. */
+  runtimeStartSerial: number | null;
 
   /** Add a field feeding the given variable. Returns the field id, or null. */
   addFormField: (variableId: string) => string | null;
+  /** Add a built-in print control (quantity / start serial / printer) once. */
+  addBuiltinFormField: (type: 'quantity' | 'startSerial' | 'printer') => string | null;
   /** Patch a form field. */
   updateFormField: (id: string, patch: Partial<Omit<PrintFormField, 'id'>>) => void;
   /** Remove a field; the form becomes null when it was the last one. */
@@ -29,11 +33,14 @@ export interface PrintFormSlice {
   moveFormField: (id: string, direction: 'up' | 'down') => void;
   /** Set/clear the runtime answers consumed by the output dialog. */
   setRuntimeAnswers: (answers: FormAnswers | null) => void;
+  /** Set/clear the one-off start serial for the current print. */
+  setRuntimeStartSerial: (startSerial: number | null) => void;
 }
 
 export const createPrintFormSlice: StateCreator<LabelState, [], [], PrintFormSlice> = (set, get) => ({
   printForm: null,
   runtimeAnswers: null,
+  runtimeStartSerial: null,
 
   addFormField: (variableId) => {
     const state = get();
@@ -45,6 +52,23 @@ export const createPrintFormSlice: StateCreator<LabelState, [], [], PrintFormSli
       variableId,
       type: 'text',
       required: false,
+      options: [],
+    };
+    set((s) => ({
+      printForm: { fields: [...(s.printForm?.fields ?? []), field] },
+    }));
+    return field.id;
+  },
+
+  addBuiltinFormField: (type) => {
+    const state = get();
+    if (selectEditorFrozen(state)) return null;
+    if (state.printForm?.fields.some((f) => f.type === type)) return null;
+    const field: PrintFormField = {
+      id: newId(),
+      variableId: '',
+      type,
+      required: type === 'quantity',
       options: [],
     };
     set((s) => ({
@@ -86,6 +110,7 @@ export const createPrintFormSlice: StateCreator<LabelState, [], [], PrintFormSli
     }),
 
   setRuntimeAnswers: (runtimeAnswers) => set({ runtimeAnswers }),
+  setRuntimeStartSerial: (runtimeStartSerial) => set({ runtimeStartSerial }),
 });
 
 /** Re-exported for slices that need to prune fields after variable removal. */

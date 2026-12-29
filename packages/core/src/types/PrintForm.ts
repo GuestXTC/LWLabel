@@ -9,6 +9,10 @@
  */
 import { z } from "zod";
 
+/** Built-in print controls not bound to a variable. */
+export const PRINT_FORM_BUILTIN_TYPES = ["quantity", "startSerial", "printer"] as const;
+export type PrintFormBuiltinType = (typeof PRINT_FORM_BUILTIN_TYPES)[number];
+
 /** Control types the runtime form can render. */
 export const PRINT_FORM_FIELD_TYPES = [
   "text",
@@ -19,13 +23,18 @@ export const PRINT_FORM_FIELD_TYPES = [
   "scanner",
   "signature",
   "image",
+  ...PRINT_FORM_BUILTIN_TYPES,
 ] as const;
 
 export type PrintFormFieldType = (typeof PRINT_FORM_FIELD_TYPES)[number];
 
+export function isBuiltinFormFieldType(type: string): type is PrintFormBuiltinType {
+  return (PRINT_FORM_BUILTIN_TYPES as readonly string[]).includes(type);
+}
+
 export const printFormFieldSchema = z.object({
   id: z.string(),
-  /** Id of the variable this field feeds. */
+  /** Id of the variable this field feeds; empty for built-in controls. */
   variableId: z.string(),
   type: z.enum(PRINT_FORM_FIELD_TYPES),
   /** Must be answered (or checked) before the print continues. */

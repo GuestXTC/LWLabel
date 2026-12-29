@@ -35,6 +35,13 @@ export interface SerialScheduleOptions {
   skipSuffixes?: readonly number[];
   /** Last serial printed in a previous job; planning resumes after it. */
   resumeFrom?: number;
+  /** Explicit first serial for this job (operator start-serial override).
+   *  Takes precedence over resumeFrom/start when set. */
+  startOverride?: number;
+  /** Reset the sequence back to its seed after this many printed labels. */
+  resetAfter?: number;
+  /** Labels already printed in the current count-reset cycle. */
+  labelsSinceReset?: number;
 }
 
 export interface SerialEntry {
@@ -55,6 +62,8 @@ export interface SerialPlan {
   lastSerial: number | null;
   /** Next serial after this plan (useful as the next run's resumeFrom). */
   nextSerial: number;
+  /** Labels printed in the current count-reset cycle after this plan. */
+  labelsSinceReset?: number;
 }
 
 const hasSkippedSuffix = (value: number, suffixes: readonly number[] | undefined): boolean => {
@@ -91,9 +100,11 @@ export function firstSerial(options: SerialScheduleOptions): number | null {
   const lo = options.min ?? options.start;
   const hi = options.max;
   let candidate =
-    options.resumeFrom !== undefined
-      ? (advanceSerial(options.resumeFrom, options) ?? options.start)
-      : options.start;
+    options.startOverride !== undefined
+      ? options.startOverride
+      : options.resumeFrom !== undefined
+        ? (advanceSerial(options.resumeFrom, options) ?? options.start)
+        : options.start;
   if (hi !== undefined) {
     if (candidate > hi) candidate = lo;
     if (candidate < lo) candidate = lo;
@@ -115,30 +126,63 @@ export function planSerialSchedule(options: SerialScheduleOptions): SerialPlan {
   const mode = options.copiesMode ?? "perSerial";
   const entries: SerialEntry[] = [];
   const serials: number[] = [];
+  const resetAfter =
+    options.resetAfter !== undefined && options.resetAfter > 0 ? Math.floor(options.resetAfter) : undefined;
   if (count === 0) {
-    return { entries, serials, lastSerial: null, nextSerial: options.resumeFrom ?? options.start };
+    return {
+      entries,
+      serials,
+      lastSerial: null,
+      nextSerial: options.resumeFrom ?? options.start,
+      ...(resetAfter !== undefined ? { labelsSinceReset: options.labelsSinceReset ?? 0 } : {}),
+    };
   }
-  let serial = firstSerial(options);
+  const resetOptions: SerialScheduleOptions = { ...options, resumeFrom: undefined, startOverride: undefined };
+  const resetBase = resetAfter !== undefined ? firstSerial(resetOptions) : null;
+  let printed = Math.max(0, Math.floor(options.labelsSinceReset ?? 0));
+  const startsAtBoundary = resetAfter !== undefined && printed >= resetAfter;
+  if (startsAtBoundary) printed = 0;
+  let serial =
+    startsAtBoundary && resetBase !== null
+      ? resetBase
+      : firstSerial(options);
   if (serial === null) {
-    return { entries, serials, lastSerial: null, nextSerial: options.resumeFrom ?? options.start };
+    return {
+      entries,
+      serials,
+      lastSerial: null,
+      nextSerial: options.resumeFrom ?? options.start,
+      ...(resetAfter !== undefined ? { labelsSinceReset: printed } : {}),
+    };
   }
   const totalLabels = count * copies;
   if (mode === "perCopy") {
     for (let i = 0; i < totalLabels; i++) {
       if (i > 0) {
-        const next = advanceSerial(serial, options);
-        if (next === null) break;
-        serial = next;
+        if (resetAfter !== undefined && resetBase !== null && printed >= resetAfter) {
+          serial = resetBase;
+          printed = 0;
+        } else {
+          const next = advanceSerial(serial, options);
+          if (next === null) break;
+          serial = next;
+        }
       }
       serials.push(serial);
       entries.push({ serial, copyIndex: 0, serialIndex: i, labelIndex: i });
+      printed++;
     }
   } else {
     for (let i = 0; i < count; i++) {
       if (i > 0) {
-        const next = advanceSerial(serial, options);
-        if (next === null) break;
-        serial = next;
+        if (resetAfter !== undefined && resetBase !== null && printed >= resetAfter) {
+          serial = resetBase;
+          printed = 0;
+        } else {
+          const next = advanceSerial(serial, options);
+          if (next === null) break;
+          serial = next;
+        }
       }
       serials.push(serial);
       for (let copy = 0; copy < copies; copy++) {
@@ -148,13 +192,43 @@ export function planSerialSchedule(options: SerialScheduleOptions): SerialPlan {
           serialIndex: i,
           labelIndex: i * copies + copy,
         });
+        printed++;
       }
     }
   }
   const lastSerial = entries.length > 0 ? (entries[entries.length - 1]?.serial ?? null) : null;
   const nextSerial =
     lastSerial === null ? (options.resumeFrom ?? options.start) : (advanceSerial(lastSerial, options) ?? lastSerial);
-  return { entries, serials, lastSerial, nextSerial };
+  return {
+    entries,
+    serials,
+    lastSerial,
+    nextSerial,
+    ...(resetAfter !== undefined ? { labelsSinceReset: printed } : {}),
+  };
+}
+
+/** Local calendar day key (`YYYY-MM-DD`) used for daily/monthly serial resets. */
+export function serialDayKey(date: Date): string {
+  const y = date.getFullYear();
+  const m = String(date.getMonth() + 1).padStart(2, "0");
+  const d = String(date.getDate()).padStart(2, "0");
+  return `${y}-${m}-${d}`;
+}
+
+/** Whether saved serial state may resume for the given reset policy/date.
+ *  Daily and monthly policies restart on the first print of a new period;
+ *  count resets are handled by planSerialSchedule. */
+export function resetPeriodAllowsResume(
+  reset: { mode: "none" } | { mode: "count" | "daily" | "monthly"; count?: number } | undefined,
+  state: { day?: string } | undefined,
+  now: Date,
+): boolean {
+  if (!reset || reset.mode === "none" || reset.mode === "count") return true;
+  const today = serialDayKey(now);
+  if (!state?.day) return false;
+  if (reset.mode === "daily") return state.day === today;
+  return state.day.slice(0, 7) === today.slice(0, 7);
 }
 
 /** Formats a numeric serial for display on a label (`prefix + padded + suffix`). */

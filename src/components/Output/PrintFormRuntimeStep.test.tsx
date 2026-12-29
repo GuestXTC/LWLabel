@@ -112,6 +112,44 @@ describe("PrintFormRuntimeStep", () => {
     expect(onConfirmed).toHaveBeenCalledTimes(1);
   });
 
+  it("renders built-in print controls and applies them on confirm", () => {
+    const onConfirmed = vi.fn();
+    const t = printFormStrings("zh-hans");
+    const s = useLabelStore.getState();
+    useLabelStore.setState({
+      label: { ...s.label, printQuantity: 2 },
+      printTarget: { ...s.printTarget, transport: "network", localPrinter: "" },
+      outputChoice: { ...s.outputChoice, printWay: null },
+      runtimeStartSerial: null,
+    });
+    const builtins: PrintFormDefinition = {
+      fields: [
+        { id: "q1", variableId: "", type: "quantity", required: true, options: [] },
+        { id: "s1", variableId: "", type: "startSerial", required: false, options: [] },
+        { id: "p1", variableId: "", type: "printer", required: false, options: [] },
+      ],
+    };
+    const { getByLabelText, getByRole } = render(
+      <PrintFormRuntimeStep
+        printForm={builtins}
+        variables={variables}
+        printerOptions={[{ value: "local:Zebra A", label: "Local · Zebra A" }]}
+        onConfirmed={onConfirmed}
+      />,
+    );
+    expect((getByLabelText(t.typeQuantity) as HTMLInputElement).value).toBe("2");
+    fireEvent.change(getByLabelText(t.typeQuantity), { target: { value: "5" } });
+    fireEvent.change(getByLabelText(t.typeStartSerial), { target: { value: "120" } });
+    fireEvent.change(getByLabelText(t.typePrinter), { target: { value: "local:Zebra A" } });
+    fireEvent.click(getByRole("button", { name: t.continue }));
+    const state = useLabelStore.getState();
+    expect(state.label.printQuantity).toBe(5);
+    expect(state.runtimeStartSerial).toBe(120);
+    expect(state.printTarget.localPrinter).toBe("Zebra A");
+    expect(state.printTarget.transport).toBe("local");
+    expect(onConfirmed).toHaveBeenCalledTimes(1);
+  });
+
   it("renders a signature pad and enforces the required rule", () => {
     const onConfirmed = vi.fn();
     const t = printFormStrings("zh-hans");

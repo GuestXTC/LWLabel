@@ -4,7 +4,7 @@ import { scriptedRowCells } from '@lwlabel/core/lib/variableBinding';
 import { useLabelStore, selectBatchInputs } from '../store/labelStore';
 import { printCopiesOf } from './printCopies';
 import { serialFieldsForSend } from './sendZpl';
-import { plannedSerialCounters } from './serialPrint';
+import { plannedSerialUpdates } from './serialPrint';
 import { recordPrintJob, type PrintHistoryBitmap, type PrintHistoryEntry, type PrintHistoryFormat } from './reprintHistory';
 import { bytesToBase64 } from './localBitmap';
 
@@ -25,12 +25,16 @@ export function notePrintSuccess(input: {
   if (fields.length > 0) {
     const batch = selectBatchInputs(state);
     const count = batch?.dataset.rows.length ?? 1;
-    const updates = plannedSerialCounters(fields, {
+    const updates = plannedSerialUpdates(fields, {
       count,
       copies: printCopiesOf(state.label),
       counters: state.label.serialCounters,
+      resetStates: state.label.serialResetState,
+      startSerial: state.runtimeStartSerial,
+      now: new Date(),
     });
-    if (Object.keys(updates).length > 0) state.commitSerialCounters(updates);
+    if (Object.keys(updates.counters).length > 0) state.commitSerialCounters(updates.counters);
+    if (Object.keys(updates.resetStates).length > 0) state.commitSerialResetStates(updates.resetStates);
   }
   runPostPrintHook(state, input);
   // Server jobs are kept locally too so the reprint dialog can replay them

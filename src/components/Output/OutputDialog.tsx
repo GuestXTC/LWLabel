@@ -43,6 +43,8 @@ import type { PreflightReport } from "../../lib/preflightApi";
 import { applyAutoFixes, autoFixableIssues } from "../../lib/preflightFix";
 import type { LocalChannel } from "../../lib/printChannel";
 import { PrintFormRuntimeStep } from "./PrintFormRuntimeStep";
+import { printFormStrings } from "../../locales/printFormStrings";
+import { buildPrinterChoices } from "../../lib/printFormBuiltins";
 import { RuntimeDataFileStep } from "./RuntimeDataFileStep";
 import { planImpositionRun, type ImpositionRequest } from "@lwlabel/core/lib/imposition";
 import { impositionStrings } from "../../locales/impositionStrings";
@@ -103,6 +105,7 @@ export function OutputDialog({ zpl, source, facts, onClose, onPrintImage, onPrin
   const labelHeightMm = useLabelStore((s) => s.label.heightMm);
   const pageCount = useLabelStore((s) => s.pages.length);
   const imp = useMemo(() => impositionStrings(locale), [locale]);
+  const pf = printFormStrings(locale);
   const [impose, setImpose] = useState(false);
   /** 手机打印三步：0 选打印方式 → 1 预览 → 2 份数与发送。桌面不读这个状态。 */
   const [mobileStep, setMobileStep] = useState<0 | 1 | 2>(0);
@@ -120,6 +123,7 @@ export function OutputDialog({ zpl, source, facts, onClose, onPrintImage, onPrin
   const [impRotate, setImpRotate] = useState(true);
   const [impOptimize, setImpOptimize] = useState(true);
   const setRuntimeAnswers = useLabelStore((s) => s.setRuntimeAnswers);
+  const setRuntimeStartSerial = useLabelStore((s) => s.setRuntimeStartSerial);
   // A print form is a label-document feature; setup scripts skip the step.
   const needsFormStep = source === "label" && !!printForm && printForm.fields.length > 0;
   const [formConfirmed, setFormConfirmed] = useState(!needsFormStep);
@@ -129,6 +133,7 @@ export function OutputDialog({ zpl, source, facts, onClose, onPrintImage, onPrin
   const [fileConfirmed, setFileConfirmed] = useState(!needsFileStep);
   const close = () => {
     setRuntimeAnswers(null);
+    setRuntimeStartSerial(null);
     onClose();
   };
 
@@ -154,6 +159,11 @@ export function OutputDialog({ zpl, source, facts, onClose, onPrintImage, onPrin
   };
 
   const ways = usePrintWays(source, facts);
+  const printerOptions = buildPrinterChoices(ways.devices, {
+    local: pf.printerLocal,
+    usb: pf.printerUsb,
+    server: pf.printerServer,
+  });
   // 打印取值表单看的是这条路由：Zebra 通道按整份文档取，系统打印/PNG/批量只取当前页。
   const route: OutputRoute = kind === "print" ? { kind, way: ways.way } : { kind, format: choice.fileFormat, scope };
   // 焦点陷阱先抓关闭按钮，所以取值表单的聚焦排在它后面。
@@ -369,6 +379,7 @@ export function OutputDialog({ zpl, source, facts, onClose, onPrintImage, onPrin
           <PrintFormRuntimeStep
             printForm={printForm}
             variables={variables}
+            printerOptions={printerOptions}
             onConfirmed={() => setFormConfirmed(true)}
           />
         ) : mobilePrint ? (

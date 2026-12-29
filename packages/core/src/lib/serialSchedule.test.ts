@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { advanceSerial, firstSerial, formatSerial, planSerialSchedule } from "./serialSchedule";
+import { advanceSerial, firstSerial, formatSerial, planSerialSchedule, resetPeriodAllowsResume, serialDayKey } from "./serialSchedule";
 
 describe("serial schedule", () => {
   it("repeats each serial for its copies (copies decoupled from serial)", () => {
@@ -55,5 +55,44 @@ describe("serial schedule", () => {
     expect(plan.entries).toEqual([]);
     expect(plan.lastSerial).toBeNull();
     expect(plan.nextSerial).toBe(10);
+  });
+
+  it("resets after a printed-label count across jobs", () => {
+    const first = planSerialSchedule({
+      start: 1,
+      resumeFrom: 1,
+      count: 3,
+      copies: 1,
+      resetAfter: 4,
+      labelsSinceReset: 2,
+    });
+    expect(first.serials).toEqual([2, 3, 1]);
+    expect(first.labelsSinceReset).toBe(1);
+    const next = planSerialSchedule({
+      start: 1,
+      resumeFrom: first.lastSerial ?? undefined,
+      count: 4,
+      copies: 1,
+      resetAfter: 4,
+      labelsSinceReset: first.labelsSinceReset,
+    });
+    expect(next.serials).toEqual([2, 3, 4, 1]);
+    expect(next.labelsSinceReset).toBe(1);
+  });
+
+  it("supports an explicit per-job start serial override", () => {
+    expect(firstSerial({ start: 1, resumeFrom: 9, max: 20, startOverride: 5 })).toBe(5);
+    const plan = planSerialSchedule({ start: 1, resumeFrom: 9, count: 2, startOverride: 5 });
+    expect(plan.serials).toEqual([5, 6]);
+  });
+
+  it("restarts daily and monthly schedules on a new period", () => {
+    const now = new Date(2026, 11, 29, 8, 0, 0);
+    expect(serialDayKey(now)).toBe("2026-12-29");
+    expect(resetPeriodAllowsResume({ mode: "daily" }, { day: "2026-12-29" }, now)).toBe(true);
+    expect(resetPeriodAllowsResume({ mode: "daily" }, { day: "2026-12-28" }, now)).toBe(false);
+    expect(resetPeriodAllowsResume({ mode: "monthly" }, { day: "2026-12-01" }, now)).toBe(true);
+    expect(resetPeriodAllowsResume({ mode: "monthly" }, { day: "2026-11-30" }, now)).toBe(false);
+    expect(resetPeriodAllowsResume({ mode: "daily" }, undefined, now)).toBe(false);
   });
 });

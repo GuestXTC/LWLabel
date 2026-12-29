@@ -30,6 +30,8 @@ export interface LabelConfigSlice {
   /** Record last printed serial values per serial field (persisted in the
    *  template's `serialCounters`). Called after a successful print job. */
   commitSerialCounters: (updates: Record<string, number>) => void;
+  /** Record reset-cycle bookkeeping per serial field after a successful print. */
+  commitSerialResetStates: (updates: Record<string, { count?: number; day?: string }>) => void;
   /** Forget the persisted resume counter for one serial field (counter reset). */
   resetSerialCounter: (fieldId: string) => void;
   /** Forget the persisted counters for several serial fields in one undo step. */
@@ -102,15 +104,32 @@ export const createLabelConfigSlice: StateCreator<LabelState, [], [], LabelConfi
           },
     ),
 
+  commitSerialResetStates: (updates) =>
+    set((state) =>
+      Object.keys(updates).length === 0
+        ? {}
+        : {
+            label: {
+              ...state.label,
+              serialResetState: { ...(state.label.serialResetState ?? {}), ...updates },
+            },
+          },
+    ),
+
   resetSerialCounter: (fieldId) =>
     set((state) => {
       const counters = state.label.serialCounters;
-      if (!counters || !(fieldId in counters)) return {};
-      const { [fieldId]: _removed, ...rest } = counters;
+      const resetStates = state.label.serialResetState;
+      if (!counters?.[fieldId] && !resetStates?.[fieldId]) return {};
+      const { [fieldId]: _removed, ...nextCounters } = counters ?? {};
+      const { [fieldId]: _removedReset, ...nextReset } = resetStates ?? {};
+      void _removed;
+      void _removedReset;
       return {
         label: {
           ...state.label,
-          serialCounters: Object.keys(rest).length > 0 ? rest : undefined,
+          serialCounters: Object.keys(nextCounters).length > 0 ? nextCounters : undefined,
+          serialResetState: Object.keys(nextReset).length > 0 ? nextReset : undefined,
         },
       };
     }),
@@ -118,19 +137,26 @@ export const createLabelConfigSlice: StateCreator<LabelState, [], [], LabelConfi
   resetSerialCounters: (fieldIds) =>
     set((state) => {
       const counters = state.label.serialCounters;
-      if (!counters) return {};
+      const resetStates = state.label.serialResetState;
+      if (!counters && !resetStates) return {};
       const drop = new Set(fieldIds);
       let changed = false;
       const next: Record<string, number> = {};
-      for (const [id, value] of Object.entries(counters)) {
+      for (const [id, value] of Object.entries(counters ?? {})) {
         if (drop.has(id)) changed = true;
         else next[id] = value;
+      }
+      const nextReset: Record<string, { count?: number; day?: string }> = {};
+      for (const [id, value] of Object.entries(resetStates ?? {})) {
+        if (drop.has(id)) changed = true;
+        else nextReset[id] = value;
       }
       if (!changed) return {};
       return {
         label: {
           ...state.label,
           serialCounters: Object.keys(next).length > 0 ? next : undefined,
+          serialResetState: Object.keys(nextReset).length > 0 ? nextReset : undefined,
         },
       };
     }),
@@ -178,6 +204,7 @@ export const createLabelConfigSlice: StateCreator<LabelState, [], [], LabelConfi
       printForm: printForm ?? null,
       printerNotice: null,
       runtimeAnswers: null,
+      runtimeStartSerial: null,
       // Replacing the document supersedes any in-flight dataset fetch.
       datasetFetchToken: get().datasetFetchToken + 1,
       ...resetDocumentUi(),

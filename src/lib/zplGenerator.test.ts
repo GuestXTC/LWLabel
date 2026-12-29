@@ -18,7 +18,7 @@ describe('NON_EMITTING_CONFIG_KEYS tripwire', () => {
   // A config key wrongly listed as non-emitting would skip the overlay drop and
   // export stale config. Lock the membership and prove each member is invariant.
   it('lists exactly safeAreaMm, labelsAcross, defaultStyles and serialCounters', () => {
-    expect([...NON_EMITTING_CONFIG_KEYS].sort()).toEqual(['clockHolidays', 'clockRefreshPerLabel', 'clockRollWorkday', 'defaultStyles', 'labelsAcross', 'rfidAntenna', 'rfidKillAfterWrite', 'safeAreaMm', 'scripts', 'serialCounters']);
+    expect([...NON_EMITTING_CONFIG_KEYS].sort()).toEqual(['clockHolidays', 'clockRefreshPerLabel', 'clockRollWorkday', 'defaultStyles', 'labelsAcross', 'rfidAntenna', 'rfidKillAfterWrite', 'safeAreaMm', 'scripts', 'serialCounters', 'serialResetState']);
   });
 
   it('changing safeAreaMm does not change generated ZPL', () => {

@@ -37,6 +37,7 @@ export function SerialCounterDialog({ onClose }: { onClose: () => void }) {
   const locale = useLabelStore((s) => s.locale);
   const pages = useLabelStore((s) => s.pages);
   const counters = useLabelStore((s) => s.label.serialCounters);
+  const resetStates = useLabelStore((s) => s.label.serialResetState);
   const commitSerialCounters = useLabelStore((s) => s.commitSerialCounters);
   const resetSerialCounter = useLabelStore((s) => s.resetSerialCounter);
   const resetSerialCounters = useLabelStore((s) => s.resetSerialCounters);
@@ -60,11 +61,13 @@ export function SerialCounterDialog({ onClose }: { onClose: () => void }) {
     }
   });
 
-  const activeIds = rows.filter((r) => counters && r.id in counters).map((r) => r.id);
+  const activeIds = rows
+    .filter((r) => (counters && r.id in counters) || (resetStates && r.id in resetStates))
+    .map((r) => r.id);
 
   const nextValueOf = (row: CounterRow): string => {
     if (row.serial.schedule?.enabled === true) {
-      return nextSerialPreviews([{ id: row.id, seed: row.seed, serial: row.serial }], counters)[0]?.next ?? '';
+      return nextSerialPreviews([{ id: row.id, seed: row.seed, serial: row.serial }], counters, resetStates)[0]?.next ?? '';
     }
     return row.seed;
   };
@@ -207,7 +210,7 @@ export function SerialCounterDialog({ onClose }: { onClose: () => void }) {
                       {t.set}
                     </button>
                     <div className="flex-1" />
-                    {current !== undefined && (
+                    {(current !== undefined || resetStates?.[row.id] !== undefined) && (
                       <button
                         type="button"
                         onClick={() => resetOne(row)}

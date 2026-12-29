@@ -1,8 +1,14 @@
 import type { LabelObject } from '@lwlabel/core/types/Group';
-import type { SerialMode, SerialScheduleConfig } from '@lwlabel/core/registry/serialField';
+import type {
+  SerialMode,
+  SerialResetState,
+  SerialScheduleConfig,
+} from '@lwlabel/core/registry/serialField';
 import {
   formatSerial,
   planSerialSchedule,
+  resetPeriodAllowsResume,
+  serialDayKey,
   type SerialPlan,
 } from '@lwlabel/core/lib/serialSchedule';
 
@@ -56,41 +62,90 @@ export function serialFieldsOfObjects(objects: readonly LabelObject[]): SerialFi
   return out;
 }
 
-export function scheduledSerialFields(fields: readonly SerialFieldInfo[]): SerialFieldInfo[] {
-  return fields.filter((f) => f.serial.schedule?.enabled === true && parseSerialSeed(f.seed) !== null);
+export function scheduledSerialFields(
+  fields: readonly SerialFieldInfo[],
+  forceNumeric = false,
+): SerialFieldInfo[] {
+  return fields.filter(
+    (f) =>
+      parseSerialSeed(f.seed) !== null &&
+      (f.serial.schedule?.enabled === true || forceNumeric),
+  );
 }
 
-export function hasSerialSchedule(fields: readonly SerialFieldInfo[]): boolean {
-  return scheduledSerialFields(fields).length > 0;
+export function hasSerialSchedule(
+  fields: readonly SerialFieldInfo[],
+  startSerial?: number | null,
+): boolean {
+  return scheduledSerialFields(fields, startSerial !== undefined && startSerial !== null).length > 0;
 }
 
 interface FieldPlan {
   field: SerialFieldInfo;
   plan: SerialPlan;
+  resetState?: SerialResetState;
+}
+
+export interface SerialPlanningContext {
+  counters?: Record<string, number>;
+  resetStates?: Record<string, SerialResetState>;
+  /** Operator-entered start serial for this print only. */
+  startSerial?: number | null;
+  now?: Date;
 }
 
 function planForField(
   field: SerialFieldInfo,
   count: number,
   copies: number,
-  counters: Record<string, number | undefined>,
+  context: SerialPlanningContext,
 ): FieldPlan | null {
   const seed = parseSerialSeed(field.seed);
   if (!seed) return null;
   const schedule: SerialScheduleConfig | undefined = field.serial.schedule;
-  const start = schedule?.enabled ? seed.start : seed.start;
+  const startOverride =
+    context.startSerial !== undefined && context.startSerial !== null
+      ? context.startSerial
+      : undefined;
+  const force = startOverride !== undefined;
+  const enabled = schedule?.enabled === true || force;
+  if (!enabled) return null;
+  const now = context.now ?? new Date();
+  const reset = schedule?.reset;
+  const savedState = (context.resetStates ?? {})[field.id];
+  const periodOk = resetPeriodAllowsResume(reset, savedState, now);
+  const resetAfter =
+    reset?.mode === 'count' && reset.count !== undefined && reset.count > 0
+      ? Math.floor(reset.count)
+      : undefined;
+  const labelsSinceReset =
+    force ? 0 : resetAfter !== undefined && periodOk ? (savedState?.count ?? 0) : undefined;
+  const resumeEnabled =
+    schedule?.resume === true || (reset !== undefined && reset.mode !== 'none');
+  const resumeFrom =
+    !force && resumeEnabled && periodOk ? (context.counters ?? {})[field.id] : undefined;
   const plan = planSerialSchedule({
-    start,
+    start: seed.start,
     count,
     copies,
     increment: field.serial.increment || 1,
-    copiesMode: schedule?.enabled ? schedule.copiesMode : 'perCopy',
+    copiesMode: enabled && schedule ? schedule.copiesMode : 'perCopy',
     min: seed.start,
     max: schedule?.enabled ? schedule.max : undefined,
     skipSuffixes: schedule?.enabled ? schedule.skipSuffixes : undefined,
-    resumeFrom: schedule?.enabled && schedule.resume ? counters[field.id] : undefined,
+    resumeFrom,
+    startOverride,
+    resetAfter: schedule?.enabled ? resetAfter : undefined,
+    labelsSinceReset,
   });
-  return { field, plan };
+  let resetState: SerialResetState | undefined;
+  if (schedule?.enabled && reset && reset.mode !== 'none') {
+    resetState =
+      reset.mode === 'count'
+        ? { count: plan.labelsSinceReset ?? 0, day: serialDayKey(now) }
+        : { day: serialDayKey(now) };
+  }
+  return { field, plan, resetState };
 }
 
 export interface ExpandSerialResult {
@@ -98,6 +153,8 @@ export interface ExpandSerialResult {
   expanded: boolean;
   /** Last printed serial per scheduled field, to persist in the template. */
   counters: Record<string, number>;
+  /** Updated reset-cycle bookkeeping per field. */
+  resetStates: Record<string, SerialResetState>;
   error?: string;
 }
 
@@ -105,6 +162,11 @@ export interface ExpandSerialOptions {
   count: number;
   copies: number;
   counters?: Record<string, number>;
+  resetStates?: Record<string, SerialResetState>;
+  /** One-off start serial entered in a print form. */
+  startSerial?: number | null;
+  /** Local time used by daily/monthly resets; defaults to now. */
+  now?: Date;
   /** The source ZPL is one document of several pages (one ^XA…^XZ block per
    *  page). Every repetition keeps all pages in order instead of duplicating
    *  a single serial-bearing frame. */
@@ -123,20 +185,28 @@ export function expandSerialScheduleZpl(
   fields: readonly SerialFieldInfo[],
   options: ExpandSerialOptions,
 ): ExpandSerialResult {
-  const scheduled = scheduledSerialFields(fields);
-  if (scheduled.length === 0) return { zpl, expanded: false, counters: {} };
+  const hasStartOverride = options.startSerial !== undefined && options.startSerial !== null;
+  const scheduled = scheduledSerialFields(fields, hasStartOverride);
+  if (scheduled.length === 0) return { zpl, expanded: false, counters: {}, resetStates: {} };
   if (scheduled.some((f) => f.serial.schedule?.resume && parseSerialSeed(f.seed) === null)) {
-    return { zpl, expanded: false, counters: {}, error: '种子内容必须包含数字才能启用软件序号调度' };
+    return { zpl, expanded: false, counters: {}, resetStates: {}, error: '种子内容必须包含数字才能启用软件序号调度' };
   }
   const count = Math.max(1, Math.floor(options.count));
   const copies = Math.max(1, Math.floor(options.copies));
-  const counterMap = options.counters ?? {};
+  const context: SerialPlanningContext = {
+    counters: options.counters ?? {},
+    resetStates: options.resetStates,
+    startSerial: options.startSerial,
+    now: options.now,
+  };
   const allPlans = fields
-    .map((field) => planForField(field, count, copies, counterMap))
+    .map((field) => planForField(field, count, copies, context))
     .filter((p): p is FieldPlan => p !== null && p.plan.entries.length > 0);
-  if (allPlans.length === 0) return { zpl, expanded: false, counters: {} };
-  const plannedScheduled = allPlans.filter((p) => p.field.serial.schedule?.enabled);
-  if (plannedScheduled.length === 0) return { zpl, expanded: false, counters: {} };
+  if (allPlans.length === 0) return { zpl, expanded: false, counters: {}, resetStates: {} };
+  const plannedScheduled = allPlans.filter(
+    (p) => p.field.serial.schedule?.enabled || hasStartOverride,
+  );
+  if (plannedScheduled.length === 0) return { zpl, expanded: false, counters: {}, resetStates: {} };
   const totalEntries = Math.min(...plannedScheduled.map((p) => p.plan.entries.length));
 
   const frames = zpl.match(FRAME_RE) ?? [zpl];
@@ -144,7 +214,7 @@ export function expandSerialScheduleZpl(
     SERIAL_FIELD_RE.lastIndex = 0;
     return SERIAL_FIELD_RE.test(frame);
   });
-  if (serialFrames.length === 0) return { zpl, expanded: false, counters: {} };
+  if (serialFrames.length === 0) return { zpl, expanded: false, counters: {}, resetStates: {} };
 
   const parts: string[] = [];
   const substitute = (frame: string, entryIndex: number, matchIndex: { value: number }): string => {
@@ -181,40 +251,90 @@ export function expandSerialScheduleZpl(
   }
 
   const counters: Record<string, number> = {};
+  const resetStates: Record<string, SerialResetState> = {};
   for (const info of plannedScheduled) {
     if (info.plan.lastSerial !== null) counters[info.field.id] = info.plan.lastSerial;
+    if (info.resetState) resetStates[info.field.id] = info.resetState;
   }
-  return { zpl: parts.join(''), expanded: true, counters };
+  return { zpl: parts.join(''), expanded: true, counters, resetStates };
+}
+
+export interface PlannedSerialUpdates {
+  counters: Record<string, number>;
+  resetStates: Record<string, SerialResetState>;
+}
+
+/** Computes the last serial and reset-cycle state each scheduled field will
+ *  reach for a job, without generating ZPL. Used after a successful send. */
+export function plannedSerialUpdates(
+  fields: readonly SerialFieldInfo[],
+  options: {
+    count: number;
+    copies: number;
+    counters?: Record<string, number>;
+    resetStates?: Record<string, SerialResetState>;
+    startSerial?: number | null;
+    now?: Date;
+  },
+): PlannedSerialUpdates {
+  const hasStartOverride = options.startSerial !== undefined && options.startSerial !== null;
+  const scheduled = scheduledSerialFields(fields, hasStartOverride);
+  const counters: Record<string, number> = {};
+  const resetStates: Record<string, SerialResetState> = {};
+  if (scheduled.length === 0) return { counters, resetStates };
+  const count = Math.max(1, Math.floor(options.count));
+  const copies = Math.max(1, Math.floor(options.copies));
+  const context: SerialPlanningContext = {
+    counters: options.counters ?? {},
+    resetStates: options.resetStates,
+    startSerial: options.startSerial,
+    now: options.now,
+  };
+  for (const field of scheduled) {
+    const info = planForField(field, count, copies, context);
+    if (!info) continue;
+    if (info.plan.lastSerial != null) counters[field.id] = info.plan.lastSerial;
+    if (info.resetState) resetStates[field.id] = info.resetState;
+  }
+  return { counters, resetStates };
 }
 
 /** Computes the last serial each scheduled field will print for a job, without
  *  generating ZPL. Used after a successful send to persist resume state. */
 export function plannedSerialCounters(
   fields: readonly SerialFieldInfo[],
-  options: { count: number; copies: number; counters?: Record<string, number> },
+  options: {
+    count: number;
+    copies: number;
+    counters?: Record<string, number>;
+    resetStates?: Record<string, SerialResetState>;
+    startSerial?: number | null;
+    now?: Date;
+  },
 ): Record<string, number> {
-  const scheduled = scheduledSerialFields(fields);
-  if (scheduled.length === 0) return {};
-  const count = Math.max(1, Math.floor(options.count));
-  const copies = Math.max(1, Math.floor(options.copies));
-  const updates: Record<string, number> = {};
-  for (const field of scheduled) {
-    const info = planForField(field, count, copies, options.counters ?? {});
-    if (info?.plan.lastSerial != null) updates[field.id] = info.plan.lastSerial;
-  }
-  return updates;
+  return plannedSerialUpdates(fields, options).counters;
 }
 
 /** Preview of the first serial the next job would print for each scheduled field. */
 export function nextSerialPreviews(
   fields: readonly SerialFieldInfo[],
   counters: Record<string, number> | undefined,
+  resetStates?: Record<string, SerialResetState>,
+  now: Date = new Date(),
 ): { id: string; next: string }[] {
   const result: { id: string; next: string }[] = [];
   for (const field of scheduledSerialFields(fields)) {
     const parts = parseSerialSeed(field.seed);
     if (!parts) continue;
     const schedule = field.serial.schedule;
+    const reset = schedule?.reset;
+    const state = resetStates?.[field.id];
+    const periodOk = resetPeriodAllowsResume(reset, state, now);
+    const countReset = reset?.mode === 'count' && periodOk && (state?.count ?? 0) >= (reset.count ?? Infinity);
+    const resumeEnabled =
+      schedule?.resume === true || (reset !== undefined && reset.mode !== 'none');
+    const resumeFrom =
+      !countReset && resumeEnabled && periodOk ? (counters ?? {})[field.id] : undefined;
     const probe = planSerialSchedule({
       start: parts.start,
       count: 1,
@@ -224,7 +344,7 @@ export function nextSerialPreviews(
       min: parts.start,
       max: schedule?.max,
       skipSuffixes: schedule?.skipSuffixes,
-      resumeFrom: schedule?.resume ? (counters ?? {})[field.id] : undefined,
+      resumeFrom,
     });
     const first = probe.entries[0]?.serial ?? parts.start;
     result.push({ id: field.id, next: formatScheduledSerial(field.seed, first) ?? String(first) });

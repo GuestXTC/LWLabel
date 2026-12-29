@@ -9,6 +9,14 @@ import {
   validateFormAnswers,
 } from "./printForm";
 
+const builtinsForm = (): PrintFormDefinition => ({
+  fields: [
+    { id: "q1", variableId: "", type: "quantity", required: true, options: [] },
+    { id: "s1", variableId: "", type: "startSerial", required: false, options: [] },
+    { id: "p1", variableId: "", type: "printer", required: false, options: [] },
+  ],
+});
+
 const variable = (id: string, defaultValue = ""): Variable => ({
   id,
   name: id,
@@ -31,6 +39,14 @@ describe("initialFormAnswers", () => {
   it("uses an empty string for a missing variable", () => {
     const def = form({ id: "f1", variableId: "gone", type: "text", required: false, options: [] });
     expect(initialFormAnswers(def, [variable("v1")])).toEqual({ f1: "" });
+  });
+
+  it("seeds built-in controls from the supplied initial values", () => {
+    expect(initialFormAnswers(builtinsForm(), [], { quantity: "3" })).toEqual({
+      q1: "3",
+      s1: "",
+      p1: "",
+    });
   });
 });
 
@@ -61,6 +77,15 @@ describe("validateFormAnswers", () => {
     );
     expect(validateFormAnswers(def, { f1: "", f2: "a" })).toEqual({});
   });
+
+  it("validates built-in quantity and start serial controls", () => {
+    expect(validateFormAnswers(builtinsForm(), { q1: "3", s1: "00120", p1: "" })).toEqual({});
+    expect(validateFormAnswers(builtinsForm(), { q1: "0", s1: "-1", p1: "" })).toEqual({
+      q1: "invalidNumber",
+      s1: "invalidNumber",
+    });
+    expect(validateFormAnswers(builtinsForm(), { q1: "", s1: "", p1: "" })).toEqual({ q1: "required" });
+  });
 });
 
 describe("applyFormAnswers", () => {
@@ -80,6 +105,18 @@ describe("applyFormAnswers", () => {
     const def: PrintFormDefinition = { fields: [] };
     expect(applyFormAnswers(vars, def, { f9: "x" })[0]?.defaultValue).toBe("old");
   });
+
+  it("does not write built-in answers onto variables", () => {
+    const vars = [variable("v1", "old")];
+    const def: PrintFormDefinition = {
+      fields: [
+        ...builtinsForm().fields,
+        { id: "f1", variableId: "v1", type: "text", required: false, options: [] },
+      ],
+    };
+    const next = applyFormAnswers(vars, def, { q1: "3", s1: "5", p1: "local:a", f1: "new" });
+    expect(next[0]?.defaultValue).toBe("new");
+  });
 });
 
 describe("sanitisePrintForm", () => {
@@ -97,6 +134,10 @@ describe("sanitisePrintForm", () => {
     const def = form({ id: "f1", variableId: "gone", type: "text", required: false, options: [] });
     expect(sanitisePrintForm(def, [variable("v1")])).toBeNull();
     expect(sanitisePrintForm(null, [variable("v1")])).toBeNull();
+  });
+
+  it("keeps built-in controls even when no variable remains", () => {
+    expect(sanitisePrintForm(builtinsForm(), [])).toEqual(builtinsForm());
   });
 });
 

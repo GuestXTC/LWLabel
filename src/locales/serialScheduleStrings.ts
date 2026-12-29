@@ -32,6 +32,23 @@ const S = {
   nextPreview: { en: 'Next job starts at', 'zh-hans': '下次起始序号', 'zh-hant': '下次起始序號' },
   lastUsed: { en: 'Last printed serial', 'zh-hans': '上次打印序号', 'zh-hant': '上次列印序號' },
   counterNone: { en: 'not printed yet', 'zh-hans': '尚未打印', 'zh-hant': '尚未列印' },
+  resetCycle: { en: 'Reset cycle', 'zh-hans': '重置周期', 'zh-hant': '重置週期' },
+  resetNever: { en: 'Never reset', 'zh-hans': '不自动重置', 'zh-hant': '不自動重置' },
+  resetCount: { en: 'Every N printed labels', 'zh-hans': '按打印张数', 'zh-hant': '按列印張數' },
+  resetDaily: { en: 'Daily (first print of the day)', 'zh-hans': '每天第一卷', 'zh-hant': '每天第一卷' },
+  resetMonthly: { en: 'Monthly (1st of the month)', 'zh-hans': '每月 1 号', 'zh-hant': '每月 1 號' },
+  resetCountLabel: { en: 'Labels per cycle', 'zh-hans': '每周期张数', 'zh-hant': '每週期張數' },
+  resetCountPlaceholder: { en: 'e.g. 100', 'zh-hans': '如 100', 'zh-hant': '如 100' },
+  resetHint: {
+    en: 'Resets back to the seed serial; count mode counts printed labels across jobs.',
+    'zh-hans': '达到周期后自动回到种子序号重新开始；按张数模式跨次打印累计张数。',
+    'zh-hant': '達到週期後自動回到種子序號重新開始；按張數模式跨次列印累計張數。',
+  },
+  resetCountState: {
+    en: '{count} / {limit} labels in this cycle',
+    'zh-hans': '本周期已打印 {count} / {limit} 张',
+    'zh-hant': '本週期已列印 {count} / {limit} 張',
+  },
   resetCounter: { en: 'Reset counter', 'zh-hans': '重置计数器', 'zh-hant': '重設計數器' },
   resetCounterHint: {
     en: 'Clears the saved counter so the next job restarts from the seed.',

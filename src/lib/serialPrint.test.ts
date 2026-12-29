@@ -5,6 +5,7 @@ import {
   nextSerialPreviews,
   parseSerialSeed,
   plannedSerialCounters,
+  plannedSerialUpdates,
   type SerialFieldInfo,
 } from './serialPrint';
 
@@ -94,5 +95,93 @@ describe('serialPrint scheduling', () => {
     });
     const preview = nextSerialPreviews([field(cfg, '0008')], { f1: 8 });
     expect(preview[0]?.next).toBe('0009');
+  });
+
+  it('resets after a configured label count across print jobs', () => {
+    const cfg: SerialMode = {
+      increment: 1,
+      zplMode: 'SN',
+      schedule: {
+        enabled: true,
+        copiesMode: 'perCopy',
+        resume: true,
+        reset: { mode: 'count', count: 5 },
+      },
+    };
+    const fields = [field(cfg, '0001')];
+    const first = expandSerialScheduleZpl(base(), fields, {
+      count: 5,
+      copies: 1,
+      resetStates: { f1: { count: 0 } },
+    });
+    expect(first.zpl.match(/\^FD(\d+)\^FS/g)).toEqual([
+      '^FD0001^FS', '^FD0002^FS', '^FD0003^FS', '^FD0004^FS', '^FD0005^FS',
+    ]);
+    expect(first.resetStates.f1?.count).toBe(5);
+    const second = expandSerialScheduleZpl(base(), fields, {
+      count: 2,
+      copies: 1,
+      counters: first.counters,
+      resetStates: first.resetStates,
+    });
+    expect(second.zpl.match(/\^FD(\d+)\^FS/g)).toEqual(['^FD0001^FS', '^FD0002^FS']);
+    expect(second.resetStates.f1?.count).toBe(2);
+  });
+
+  it('resets daily and monthly schedules when the stored day is stale', () => {
+    const daily: SerialMode = {
+      increment: 1,
+      zplMode: 'SN',
+      schedule: { enabled: true, copiesMode: 'perCopy', resume: true, reset: { mode: 'daily' } },
+    };
+    const now = new Date(2026, 11, 29, 9, 0, 0);
+    const sameDay = expandSerialScheduleZpl(base('0005'), [field(daily, '0005')], {
+      count: 2,
+      copies: 1,
+      counters: { f1: 5 },
+      resetStates: { f1: { day: '2026-12-29' } },
+      now,
+    });
+    expect(sameDay.zpl.match(/\^FD(\d+)\^FS/g)).toEqual(['^FD0006^FS', '^FD0007^FS']);
+    const nextDay = expandSerialScheduleZpl(base('0005'), [field(daily, '0005')], {
+      count: 2,
+      copies: 1,
+      counters: { f1: 5 },
+      resetStates: { f1: { day: '2026-12-28' } },
+      now,
+    });
+    expect(nextDay.zpl.match(/\^FD(\d+)\^FS/g)).toEqual(['^FD0005^FS', '^FD0006^FS']);
+  });
+
+  it('produces reset state updates for persistence', () => {
+    const cfg: SerialMode = {
+      increment: 1,
+      zplMode: 'SN',
+      schedule: { enabled: true, copiesMode: 'perCopy', reset: { mode: 'count', count: 10 } },
+    };
+    const now = new Date(2026, 11, 29, 9, 0, 0);
+    const updates = plannedSerialUpdates([field(cfg)], {
+      count: 3,
+      copies: 1,
+      counters: { f1: 8 },
+      resetStates: { f1: { count: 8, day: '2026-12-29' } },
+      now,
+    });
+    expect(updates.counters).toEqual({ f1: 1 });
+    expect(updates.resetStates).toEqual({ f1: { count: 1, day: '2026-12-29' } });
+    expect(nextSerialPreviews([field(cfg)], { f1: 9 }, { f1: { count: 10 } }, now)[0]?.next).toBe('0001');
+  });
+
+  it('honors a print-form start serial even when software schedule is off', () => {
+    const firmwareOnly = field({ schedule: undefined }, '0001');
+    const result = expandSerialScheduleZpl(base(), [firmwareOnly], {
+      count: 3,
+      copies: 1,
+      startSerial: 120,
+      counters: { f1: 50 },
+    });
+    expect(result.expanded).toBe(true);
+    expect(result.zpl.match(/\^FD(\d+)\^FS/g)).toEqual(['^FD0120^FS', '^FD0121^FS', '^FD0122^FS']);
+    expect(result.counters).toEqual({ f1: 122 });
   });
 });

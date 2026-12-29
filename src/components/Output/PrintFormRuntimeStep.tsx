@@ -1,5 +1,9 @@
 import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent, type ChangeEvent } from 'react';
-import type { PrintFormDefinition, PrintFormField } from '@lwlabel/core/types/PrintForm';
+import {
+  isBuiltinFormFieldType,
+  type PrintFormDefinition,
+  type PrintFormField,
+} from '@lwlabel/core/types/PrintForm';
 import {
   answersAfterPrint,
   fieldOptions,
@@ -14,6 +18,11 @@ import type { Variable } from '@lwlabel/core/types/Variable';
 import { inputCls, primaryButtonCls } from '../ui/formStyles';
 import { printFormStrings } from '../../locales/printFormStrings';
 import { useLabelStore } from '../../store/labelStore';
+import {
+  applyFormBuiltins,
+  initialBuiltinFormAnswers,
+  type PrinterChoice,
+} from '../../lib/printFormBuiltins';
 
 /** Largest image data URL accepted by the runtime form; matches the core inline-image cap. */
 const MAX_FORM_IMAGE_CHARS = 2_000_000;
@@ -21,6 +30,8 @@ const MAX_FORM_IMAGE_CHARS = 2_000_000;
 interface Props {
   printForm: PrintFormDefinition;
   variables: Variable[];
+  /** Device choices for a built-in printer picker field. */
+  printerOptions?: PrinterChoice[];
   onConfirmed: () => void;
 }
 
@@ -31,12 +42,12 @@ interface Props {
  * land in the session-only `runtimeAnswers`, and the existing print pipeline
  * consumes them through the variables' in-memory default override.
  */
-export function PrintFormRuntimeStep({ printForm, variables, onConfirmed }: Props) {
+export function PrintFormRuntimeStep({ printForm, variables, printerOptions, onConfirmed }: Props) {
   const locale = useLabelStore((s) => s.locale);
   const setRuntimeAnswers = useLabelStore((s) => s.setRuntimeAnswers);
   const t = printFormStrings(locale);
-  const memoryKey = `lwlabel.printForm.${printForm.fields.map((f) => `${f.id}:${f.variableId}`).join('|')}`;
-  const seedAnswers = initialFormAnswers(printForm, variables);
+  const memoryKey = `lwlabel.printForm.${printForm.fields.map((f) => `${f.id}:${f.type}:${f.variableId}`).join('|')}`;
+  const seedAnswers = initialFormAnswers(printForm, variables, initialBuiltinFormAnswers(useLabelStore.getState().label));
   const [answers, setAnswers] = useState<FormAnswers>(() => {
     try {
       const raw = window.sessionStorage.getItem(memoryKey);
@@ -52,6 +63,14 @@ export function PrintFormRuntimeStep({ printForm, variables, onConfirmed }: Prop
   const rootRef = useRef<HTMLDivElement | null>(null);
 
   const nameById = new Map(variables.map((v) => [v.id, v.name]));
+  const labelOf = (field: PrintFormField): string =>
+    isBuiltinFormFieldType(field.type)
+      ? field.type === 'quantity'
+        ? t.typeQuantity
+        : field.type === 'startSerial'
+          ? t.typeStartSerial
+          : t.typePrinter
+      : (nameById.get(field.variableId) ?? '?');
   const steps = formSteps(printForm, answers);
   const safeIndex = Math.min(stepIndex, Math.max(0, steps.length - 1));
   const currentStep = steps[safeIndex];
@@ -96,6 +115,7 @@ export function PrintFormRuntimeStep({ printForm, variables, onConfirmed }: Prop
       }
       return;
     }
+    applyFormBuiltins(printForm, candidate);
     setRuntimeAnswers(candidate);
     try {
       // Fields marked clearAfterPrint return to their default on the next open;
@@ -195,16 +215,19 @@ export function PrintFormRuntimeStep({ printForm, variables, onConfirmed }: Prop
             <RuntimeField
               key={field.id}
               field={field}
-              label={nameById.get(field.variableId) ?? '?'}
+              label={labelOf(field)}
               value={answers[field.id] ?? ''}
               error={
                 errors[field.id]
                   ? errors[field.id] === 'invalid'
                     ? t.invalidImageError
-                    : t.requiredError
+                    : errors[field.id] === 'invalidNumber'
+                      ? t.invalidNumberError
+                      : t.requiredError
                   : undefined
               }
               options={fieldOptions(field, answers)}
+              printerOptions={printerOptions}
               t={t}
               onChange={(value) => setAnswer(field.id, value)}
               onScanComplete={(value) => handleScanComplete(field, value)}
@@ -242,13 +265,25 @@ export interface FieldProps {
   error?: string;
   /** Overrides `field.options` when a dependent select supplies linked values. */
   options?: string[];
+  /** Device choices for built-in printer fields. */
+  printerOptions?: PrinterChoice[];
   t: ReturnType<typeof printFormStrings>;
   onChange: (value: string) => void;
   /** Scanner fields only: Enter was pressed after scanning. */
   onScanComplete?: (value: string) => void;
 }
 
-export function RuntimeField({ field, label, value, error, options, t, onChange, onScanComplete }: FieldProps) {
+export function RuntimeField({
+  field,
+  label,
+  value,
+  error,
+  options,
+  printerOptions,
+  t,
+  onChange,
+  onScanComplete,
+}: FieldProps) {
   if (field.type === 'checkbox') {
     return (
       <div className="flex flex-col gap-1" data-form-field={field.id}>
@@ -278,6 +313,45 @@ export function RuntimeField({ field, label, value, error, options, t, onChange,
             </option>
           ))}
         </select>
+        {error && <p className="text-[11px] text-amber-500">{error}</p>}
+      </label>
+    );
+  }
+
+  if (field.type === 'printer') {
+    return (
+      <label className="flex flex-col gap-1" data-form-field={field.id}>
+        <span className="text-[11px] font-medium text-text">{label}</span>
+        <select className={inputCls} value={value} onChange={(e) => onChange(e.target.value)}>
+          <option value="">{t.keepCurrentPrinter}</option>
+          {(printerOptions ?? []).map((option) => (
+            <option key={option.value} value={option.value}>
+              {option.label}
+            </option>
+          ))}
+        </select>
+        {error && <p className="text-[11px] text-amber-500">{error}</p>}
+      </label>
+    );
+  }
+
+  if (field.type === 'quantity' || field.type === 'startSerial') {
+    return (
+      <label className="flex flex-col gap-1" data-form-field={field.id}>
+        <span className="text-[11px] font-medium text-text">{label}</span>
+        <input
+          type="number"
+          min={field.type === 'quantity' ? 1 : 0}
+          max={field.type === 'quantity' ? 99_999_999 : undefined}
+          step={1}
+          inputMode="numeric"
+          className={inputCls}
+          value={value}
+          placeholder={
+            field.placeholder ?? (field.type === 'startSerial' ? t.startSerialPlaceholder : undefined)
+          }
+          onChange={(e) => onChange(e.target.value)}
+        />
         {error && <p className="text-[11px] text-amber-500">{error}</p>}
       </label>
     );

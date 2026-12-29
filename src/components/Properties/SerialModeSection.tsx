@@ -63,6 +63,7 @@ export function SerialParts({ obj, onChange }: Props) {
   const t = useT();
   const locale = useLabelStore((s) => s.locale);
   const serialCounters = useLabelStore((s) => s.label.serialCounters);
+  const serialResetState = useLabelStore((s) => s.label.serialResetState);
   const resetSerialCounter = useLabelStore((s) => s.resetSerialCounter);
   const sd = serialScheduleStrings(locale);
   const seedRef = useRef<HTMLInputElement>(null);
@@ -83,8 +84,10 @@ export function SerialParts({ obj, onChange }: Props) {
   const seed = obj.props.content ?? "";
   const seedParts = parseSerialSeed(seed);
   const scheduleEnabled = schedule?.enabled === true;
+  const resetMode = schedule?.reset?.mode ?? "none";
+  const resetState = serialResetState?.[obj.id];
   const nextPreview = scheduleEnabled
-    ? nextSerialPreviews([{ id: obj.id, seed, serial }], serialCounters)[0]?.next
+    ? nextSerialPreviews([{ id: obj.id, seed, serial }], serialCounters, serialResetState)[0]?.next
     : undefined;
   const patchSchedule = (patch: Partial<NonNullable<SerialMode["schedule"]>>) =>
     onChange({
@@ -187,6 +190,63 @@ export function SerialParts({ obj, onChange }: Props) {
                 />
               </label>
             </div>
+            <div className="flex flex-col gap-1">
+              <span className={labelCls}>{sd.resetCycle}</span>
+              <select
+                className={inputCls}
+                aria-label={sd.resetCycle}
+                value={resetMode}
+                onChange={(e) => {
+                  const mode = e.target.value as "none" | "count" | "daily" | "monthly";
+                  patchSchedule({
+                    ...(mode !== "none" ? { resume: true } : {}),
+                    reset:
+                      mode === "none"
+                        ? undefined
+                        : mode === "count"
+                          ? { mode, count: schedule?.reset?.mode === "count" ? (schedule.reset.count ?? 100) : 100 }
+                          : { mode },
+                  });
+                }}
+              >
+                <option value="none">{sd.resetNever}</option>
+                <option value="count">{sd.resetCount}</option>
+                <option value="daily">{sd.resetDaily}</option>
+                <option value="monthly">{sd.resetMonthly}</option>
+              </select>
+            </div>
+            {resetMode === "count" && (
+              <label className="flex flex-col gap-1">
+                <span className={labelCls}>{sd.resetCountLabel}</span>
+                <input
+                  type="number"
+                  min={1}
+                  className={inputCls}
+                  placeholder={sd.resetCountPlaceholder}
+                  value={schedule?.reset?.mode === "count" ? (schedule.reset.count ?? "") : ""}
+                  onChange={(e) => {
+                    const raw = e.target.value;
+                    const n = Number(raw);
+                    patchSchedule({
+                      reset: {
+                        mode: "count",
+                        count: raw !== "" && Number.isFinite(n) && n > 0 ? Math.trunc(n) : undefined,
+                      },
+                    });
+                  }}
+                />
+                {resetState?.count !== undefined && schedule?.reset?.mode === "count" && schedule.reset.count ? (
+                  <span className="text-[10px] text-muted">
+                    {sd.resetCountState
+                      .replace("{count}", String(resetState.count))
+                      .replace("{limit}", String(schedule.reset.count))}
+                  </span>
+                ) : null}
+              </label>
+            )}
+            {resetMode !== "none" && (
+              <p className="text-[10px] leading-snug text-muted">{sd.resetHint}</p>
+            )}
             <label className="flex items-start gap-1.5">
               <input
                 type="checkbox"

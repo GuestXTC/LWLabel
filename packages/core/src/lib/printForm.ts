@@ -7,14 +7,20 @@
  * downstream channel (ZPL ^FN, canvas capture, TSPL/GDI, preview) consumes
  * the answer through its existing default-value path without new branches.
  */
-import type { PrintFormDefinition, PrintFormField } from "../types/PrintForm";
+import {
+  isBuiltinFormFieldType,
+  type PrintFormDefinition,
+  type PrintFormField,
+  type PrintFormFieldType,
+} from "../types/PrintForm";
 import type { Variable } from "../types/Variable";
 
 /** Field id -> raw string answer. Checkboxes use "1" / "". */
 export type FormAnswers = Record<string, string>;
 
-const TEXTUAL_TYPES = new Set(["text", "number", "date", "select", "scanner"]);
+const TEXTUAL_TYPES = new Set(["text", "number", "date", "select", "scanner", "printer"]);
 const IMAGE_TYPES = new Set(["signature", "image"]);
+const BUILTIN_TYPES = new Set(["quantity", "startSerial", "printer"]);
 const IMAGE_DATA_URL = /^data:image\/(?:png|jpe?g|webp|gif|bmp|svg\+xml);base64,/i;
 
 /** Visible fields grouped into ordered wizard steps (1-based `step`, default 1). */
@@ -36,11 +42,20 @@ export function formSteps(form: PrintFormDefinition, answers: FormAnswers): Form
     .map(([step, fields]) => ({ step, fields }));
 }
 
-/** Answers seeded with each bound variable's current default. */
-export function initialFormAnswers(form: PrintFormDefinition, variables: readonly Variable[]): FormAnswers {
+/** Answers seeded with each bound variable's current default (and optional
+ *  initial values for built-in quantity/start serial/printer controls). */
+export function initialFormAnswers(
+  form: PrintFormDefinition,
+  variables: readonly Variable[],
+  builtinInitial: Partial<Record<PrintFormFieldType, string>> = {},
+): FormAnswers {
   const byId = new Map(variables.map((v) => [v.id, v]));
   const answers: FormAnswers = {};
   for (const field of form.fields) {
+    if (isBuiltinFormFieldType(field.type)) {
+      answers[field.id] = builtinInitial[field.type] ?? "";
+      continue;
+    }
     const variable = byId.get(field.variableId);
     answers[field.id] = variable?.defaultValue ?? "";
   }
@@ -139,6 +154,20 @@ export function validateFieldAnswers(
       }
       continue;
     }
+    if (field.type === "quantity" || field.type === "startSerial") {
+      const trimmed = value.trim();
+      if (trimmed === "") {
+        if (field.required) errors[field.id] = "required";
+      } else {
+        const parsed = Number(trimmed);
+        const min = field.type === "quantity" ? 1 : 0;
+        const max = field.type === "quantity" ? 99_999_999 : Number.MAX_SAFE_INTEGER;
+        if (!Number.isInteger(parsed) || parsed < min || parsed > max) {
+          errors[field.id] = "invalidNumber";
+        }
+      }
+      continue;
+    }
     if (field.required && TEXTUAL_TYPES.has(field.type) && value.trim() === "") {
       errors[field.id] = "required";
     }
@@ -167,6 +196,7 @@ export function applyFormAnswers(
 ): Variable[] {
   const answerByVariable = new Map<string, string>();
   for (const field of visibleFormFields(form, answers)) {
+    if (BUILTIN_TYPES.has(field.type) || isBuiltinFormFieldType(field.type)) continue;
     if (!Object.prototype.hasOwnProperty.call(answers, field.id)) continue;
     answerByVariable.set(field.variableId, answers[field.id] ?? "");
   }
@@ -183,7 +213,9 @@ export function sanitisePrintForm(
 ): PrintFormDefinition | null {
   if (!form) return null;
   const liveIds = new Set(variables.map((v) => v.id));
-  const fields = form.fields.filter((f) => liveIds.has(f.variableId));
+  const fields = form.fields.filter(
+    (f) => isBuiltinFormFieldType(f.type) || liveIds.has(f.variableId),
+  );
   if (fields.length === 0) return null;
   return fields.length === form.fields.length ? form : { fields };
 }
@@ -193,6 +225,10 @@ export function availableVariablesForForm(
   variables: readonly Variable[],
   form: PrintFormDefinition | null,
 ): Variable[] {
-  const used = new Set((form?.fields ?? []).map((f: PrintFormField) => f.variableId));
+  const used = new Set(
+    (form?.fields ?? [])
+      .filter((f) => !isBuiltinFormFieldType(f.type))
+      .map((f: PrintFormField) => f.variableId),
+  );
   return variables.filter((v) => !used.has(v.id));
 }

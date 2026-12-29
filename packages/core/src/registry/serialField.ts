@@ -12,9 +12,18 @@ export function serialSeed(raw: string, spec?: ContentSpec): string {
   return filterContent(filterContent(raw, serialSpec), spec);
 }
 
+/** When a software-scheduled serial starts over from its seed. */
+export interface SerialResetConfig {
+  /** `count` resets after a number of printed labels; `daily` restarts on the
+   *  first print of a new local day; `monthly` on the first print of a new month. */
+  mode: "count" | "daily" | "monthly";
+  /** Printed labels per cycle; required for `count`. */
+  count?: number;
+}
+
 /** Optional software serial scheduler attached to a serial field. When
  *  enabled, label export expands the job in software so rollover, skipped
- *  suffixes and resume state work regardless of printer firmware. */
+ *  suffixes, reset periods and resume state work regardless of printer firmware. */
 export interface SerialScheduleConfig {
   enabled: boolean;
   copiesMode: "perSerial" | "perCopy";
@@ -24,6 +33,16 @@ export interface SerialScheduleConfig {
   skipSuffixes?: number[];
   /** Continue from the last serial stored on this template. */
   resume?: boolean;
+  /** Automatic reset cycle; absent/`{ mode: "never" }` keeps counting. */
+  reset?: { mode: "none" } | SerialResetConfig;
+}
+
+/** Per-field persisted state for reset cycles (count labels / last day). */
+export interface SerialResetState {
+  /** Labels printed since the last count reset boundary. */
+  count?: number;
+  /** Local calendar day (`YYYY-MM-DD`) of the last printed label. */
+  day?: string;
 }
 
 /** Per-field firmware counter. Present on a field's props = serial mode:

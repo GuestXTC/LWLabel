@@ -57,4 +57,24 @@ describe("print form designer actions", () => {
     useLabelStore.getState().setRuntimeAnswers(null);
     expect(useLabelStore.getState().runtimeAnswers).toBeNull();
   });
+
+  it("adds each built-in print control once", () => {
+    const id = useLabelStore.getState().addBuiltinFormField("quantity");
+    expect(id).not.toBeNull();
+    expect(useLabelStore.getState().addBuiltinFormField("quantity")).toBeNull();
+    expect(useLabelStore.getState().addBuiltinFormField("startSerial")).not.toBeNull();
+    expect(useLabelStore.getState().addBuiltinFormField("printer")).not.toBeNull();
+    expect(useLabelStore.getState().printForm?.fields.map((f) => f.type)).toEqual([
+      "quantity",
+      "startSerial",
+      "printer",
+    ]);
+  });
+
+  it("clears runtime start serial independently", () => {
+    useLabelStore.getState().setRuntimeStartSerial(120);
+    expect(useLabelStore.getState().runtimeStartSerial).toBe(120);
+    useLabelStore.getState().setRuntimeStartSerial(null);
+    expect(useLabelStore.getState().runtimeStartSerial).toBeNull();
+  });
 });

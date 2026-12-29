@@ -40,7 +40,7 @@ const hasConditionalPages = (pages: readonly Page[]): boolean => pages.some((pag
  *  a non-conditional template. A conditional multi-page batch switches page
  *  sets per record, so firmware owns its serials there. */
 export function serialSoftwareExpansionActive(s: LabelState): boolean {
-  if (!hasSerialSchedule(serialFieldsForSend(s))) return false;
+  if (!hasSerialSchedule(serialFieldsForSend(s), s.runtimeStartSerial)) return false;
   const batch = selectBatchInputs(s);
   return !(batch !== null && s.pages.length > 1 && hasConditionalPages(s.pages));
 }
@@ -57,6 +57,9 @@ function applySerialJob(s: LabelState, raw: string, sampleRows?: number): { zpl:
     count,
     copies: printCopiesOf(s.label),
     counters: s.label.serialCounters,
+    resetStates: s.label.serialResetState,
+    startSerial: s.runtimeStartSerial,
+    now: new Date(),
     multiPage: batch === null && s.pages.length > 1,
   });
   return { zpl: result.zpl, expanded: result.expanded };

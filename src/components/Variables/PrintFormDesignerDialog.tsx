@@ -6,8 +6,11 @@ import {
   XMarkIcon,
 } from '@heroicons/react/16/solid';
 import {
+  isBuiltinFormFieldType,
+  type PrintFormBuiltinType,
   type PrintFormField,
   type PrintFormFieldType,
+  PRINT_FORM_BUILTIN_TYPES,
   PRINT_FORM_FIELD_TYPES,
 } from '@lwlabel/core/types/PrintForm';
 import { availableVariablesForForm } from '@lwlabel/core/lib/printForm';
@@ -25,7 +28,15 @@ const TYPE_LABEL_KEYS: Record<PrintFormFieldType, keyof ReturnType<typeof printF
   scanner: 'typeScanner',
   signature: 'typeSignature',
   image: 'typeImage',
+  quantity: 'typeQuantity',
+  startSerial: 'typeStartSerial',
+  printer: 'typePrinter',
 };
+
+function fieldLabel(field: PrintFormField, t: ReturnType<typeof printFormStrings>, variableName: Map<string, string>): string {
+  if (isBuiltinFormFieldType(field.type)) return t[TYPE_LABEL_KEYS[field.type]];
+  return variableName.get(field.variableId) ?? '?';
+}
 
 function parseLinkedOptions(text: string): Record<string, string[]> | undefined {
   const out: Record<string, string[]> = {};
@@ -51,6 +62,7 @@ export function PrintFormDesignerDialog({ onClose }: { onClose: () => void }) {
   const variables = useLabelStore((s) => s.variables);
   const printForm = useLabelStore((s) => s.printForm);
   const addFormField = useLabelStore((s) => s.addFormField);
+  const addBuiltinFormField = useLabelStore((s) => s.addBuiltinFormField);
   const updateFormField = useLabelStore((s) => s.updateFormField);
   const removeFormField = useLabelStore((s) => s.removeFormField);
   const moveFormField = useLabelStore((s) => s.moveFormField);
@@ -60,6 +72,8 @@ export function PrintFormDesignerDialog({ onClose }: { onClose: () => void }) {
 
   const fields = printForm?.fields ?? [];
   const variableName = new Map(variables.map((v) => [v.id, v.name]));
+  const labelsById = new Map(fields.map((f) => [f.id, fieldLabel(f, t, variableName)]));
+  const builtinTypes = PRINT_FORM_BUILTIN_TYPES.filter((type) => fields.some((f) => f.type === type));
 
   const handleAdd = () => {
     if (!pickedVariable) return;
@@ -105,10 +119,10 @@ export function PrintFormDesignerDialog({ onClose }: { onClose: () => void }) {
           <FieldCard
             key={field.id}
             field={field}
-            variableName={variableName.get(field.variableId) ?? '?'}
+            label={labelsById.get(field.id) ?? '?'}
             otherFields={fields
               .filter((f) => f.id !== field.id)
-              .map((f) => ({ id: f.id, label: variableName.get(f.variableId) ?? '?' }))}
+              .map((f) => ({ id: f.id, label: labelsById.get(f.id) ?? '?' }))}
             t={t}
             isFirst={index === 0}
             isLast={index === fields.length - 1}
@@ -117,6 +131,27 @@ export function PrintFormDesignerDialog({ onClose }: { onClose: () => void }) {
             onMove={(direction) => moveFormField(field.id, direction)}
           />
         ))}
+
+        <div className="rounded-lg border border-border p-3 flex flex-col gap-2">
+          <span className="text-[10px] uppercase tracking-wider text-muted">{t.builtinHeading}</span>
+          <p className="text-[10px] leading-snug text-muted">{t.builtinHint}</p>
+          <div className="flex flex-wrap gap-2">
+            {PRINT_FORM_BUILTIN_TYPES.map((type) => (
+              <button
+                key={type}
+                type="button"
+                disabled={builtinTypes.includes(type)}
+                onClick={() => addBuiltinFormField(type as PrintFormBuiltinType)}
+                className="rounded border border-border px-2.5 py-1.5 text-[11px] text-text hover:bg-surface-2 disabled:opacity-40 disabled:cursor-not-allowed"
+              >
+                + {t[TYPE_LABEL_KEYS[type]]}
+              </button>
+            ))}
+          </div>
+          {builtinTypes.length === 0 && (
+            <p className="text-[10px] text-muted">{t.builtinNone}</p>
+          )}
+        </div>
 
         {variables.length > 0 && (
           <div className="rounded-lg border border-border p-3 flex flex-col gap-2">
@@ -158,7 +193,7 @@ export function PrintFormDesignerDialog({ onClose }: { onClose: () => void }) {
 
 interface CardProps {
   field: PrintFormField;
-  variableName: string;
+  label: string;
   otherFields: { id: string; label: string }[];
   t: ReturnType<typeof printFormStrings>;
   isFirst: boolean;
@@ -168,12 +203,13 @@ interface CardProps {
   onMove: (direction: 'up' | 'down') => void;
 }
 
-function FieldCard({ field, variableName, otherFields, t, isFirst, isLast, onPatch, onRemove, onMove }: CardProps) {
+function FieldCard({ field, label, otherFields, t, isFirst, isLast, onPatch, onRemove, onMove }: CardProps) {
   const optionsText = field.options.join('\n');
+  const builtin = isBuiltinFormFieldType(field.type);
   return (
     <div className="rounded-lg border border-border p-3 flex flex-col gap-2">
       <div className="flex items-center gap-2">
-        <span className="flex-1 min-w-0 truncate text-sm font-medium text-indigo">{variableName}</span>
+        <span className="flex-1 min-w-0 truncate text-sm font-medium text-indigo">{label}</span>
         <button
           type="button"
           onClick={() => onMove('up')}
@@ -205,17 +241,23 @@ function FieldCard({ field, variableName, otherFields, t, isFirst, isLast, onPat
       <div className="grid grid-cols-2 gap-2">
         <label className="flex flex-col gap-1">
           <span className="text-[10px] uppercase tracking-wider text-muted">{t.fieldType}</span>
-          <select
-            className={inputCls}
-            value={field.type}
-            onChange={(e) => onPatch({ type: e.target.value as PrintFormFieldType })}
-          >
-            {PRINT_FORM_FIELD_TYPES.map((type) => (
-              <option key={type} value={type}>
-                {t[TYPE_LABEL_KEYS[type]]}
-              </option>
-            ))}
-          </select>
+          {builtin ? (
+            <span className="rounded border border-border bg-surface-2 px-2 py-1.5 text-xs text-text">
+              {t[TYPE_LABEL_KEYS[field.type]]}
+            </span>
+          ) : (
+            <select
+              className={inputCls}
+              value={field.type}
+              onChange={(e) => onPatch({ type: e.target.value as PrintFormFieldType })}
+            >
+              {PRINT_FORM_FIELD_TYPES.filter((type) => !isBuiltinFormFieldType(type)).map((type) => (
+                <option key={type} value={type}>
+                  {t[TYPE_LABEL_KEYS[type]]}
+                </option>
+              ))}
+            </select>
+          )}
         </label>
         <label className="flex items-end gap-1.5 pb-1.5">
           <input
@@ -229,7 +271,7 @@ function FieldCard({ field, variableName, otherFields, t, isFirst, isLast, onPat
         </label>
       </div>
 
-      {field.type !== 'checkbox' && (
+      {field.type !== 'checkbox' && !builtin && (
         <input
           aria-label={t.placeholder}
           className={inputCls}

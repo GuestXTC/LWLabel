@@ -32,6 +32,12 @@ import { SystemPrintBody } from "../Output/SystemPrintBody";
 import { ZebraWayPanel } from "../Output/ZebraWayPanel";
 import { RuntimeField } from "../Output/PrintFormRuntimeStep";
 import { PRINT_FORM_ID } from "../Output/printFormSubmit";
+import { isBuiltinFormFieldType, type PrintFormField } from "@lwlabel/core/types/PrintForm";
+import {
+  applyFormBuiltins,
+  buildPrinterChoices,
+  initialBuiltinFormAnswers,
+} from "../../lib/printFormBuiltins";
 
 interface Props {
   zpl: () => string;
@@ -59,16 +65,27 @@ function Station({ zpl, facts, onPrintImage, onPrintTspl, onPrintChannel, captur
   const printForm = useLabelStore((s) => s.printForm);
   const variables = useLabelStore((s) => s.variables);
   const setRuntimeAnswers = useLabelStore((s) => s.setRuntimeAnswers);
+  const setRuntimeStartSerial = useLabelStore((s) => s.setRuntimeStartSerial);
   const effectiveForm = printForm && printForm.fields.length > 0 ? printForm : null;
   const pf = printFormStrings(locale);
 
   const [answers, setAnswers] = useState<FormAnswers>(() =>
-    effectiveForm ? initialFormAnswers(effectiveForm, variables) : {},
+    effectiveForm
+      ? initialFormAnswers(effectiveForm, variables, initialBuiltinFormAnswers(useLabelStore.getState().label))
+      : {},
   );
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [formMessage, setFormMessage] = useState("");
 
   const nameById = new Map(variables.map((v) => [v.id, v.name]));
+  const fieldLabel = (field: PrintFormField): string =>
+    isBuiltinFormFieldType(field.type)
+      ? field.type === 'quantity'
+        ? pf.typeQuantity
+        : field.type === 'startSerial'
+          ? pf.typeStartSerial
+          : pf.typePrinter
+      : (nameById.get(field.variableId) ?? '?');
 
   // Live preview: typing a field updates the same runtime answers the print
   // engine reads, and closing clears them so defaults return.
@@ -78,6 +95,7 @@ function Station({ zpl, facts, onPrintImage, onPrintTspl, onPrintChannel, captur
   useEffect(() => {
     return () => {
       useLabelStore.getState().setRuntimeAnswers(null);
+      useLabelStore.getState().setRuntimeStartSerial(null);
     };
   }, []);
 
@@ -104,16 +122,23 @@ function Station({ zpl, facts, onPrintImage, onPrintTspl, onPrintChannel, captur
     }
     setErrors({});
     setFormMessage("");
+    applyFormBuiltins(effectiveForm, answers);
     setRuntimeAnswers(answers);
     return true;
   }, [answers, effectiveForm, ps.fillRequired, setRuntimeAnswers]);
 
   const close = () => {
     setRuntimeAnswers(null);
+    setRuntimeStartSerial(null);
     setPrintStationOpen(false);
   };
 
   const ways = usePrintWays("label", facts);
+  const printerOptions = buildPrinterChoices(ways.devices, {
+    local: pf.printerLocal,
+    usb: pf.printerUsb,
+    server: pf.printerServer,
+  });
   const { query } = useDocumentQuery("label", zpl);
   const renderer = useLabelStore(selectEffectivePreviewProvider);
   const checking = useLabelStore(selectPrinterReading);
@@ -241,9 +266,16 @@ function Station({ zpl, facts, onPrintImage, onPrintTspl, onPrintChannel, captur
                     <RuntimeField
                       key={field.id}
                       field={field}
-                      label={nameById.get(field.variableId) ?? "?"}
+                      label={fieldLabel(field)}
                       value={answers[field.id] ?? ""}
-                      error={errors[field.id] ? pf.requiredError : undefined}
+                      error={
+                        errors[field.id]
+                          ? errors[field.id] === "invalidNumber"
+                            ? pf.invalidNumberError
+                            : pf.requiredError
+                          : undefined
+                      }
+                      printerOptions={printerOptions}
                       t={pf}
                       onChange={(value) => setAnswer(field.id, value)}
                     />

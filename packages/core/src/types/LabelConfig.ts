@@ -305,6 +305,17 @@ export const labelConfigSchema = z.object({
   /** Last printed numeric serial per serial-field id, persisted with the
    *  template so software serial schedules resume where they stopped. */
   serialCounters: z.record(z.string(), z.number()).optional(),
+  /** Per-field reset-cycle bookkeeping (labels printed in the current cycle and
+   *  the local day of the last print), persisted alongside serialCounters. */
+  serialResetState: z
+    .record(
+      z.string(),
+      z.object({
+        count: z.number().int().min(0).optional(),
+        day: z.string().optional(),
+      }),
+    )
+    .optional(),
   /** Document-level sandbox hooks: onRecord / onProcess mutate record fields
    *  before rendering; onPostPrint observes a completed print job. */
   scripts: documentScriptsSchema.optional(),
@@ -633,6 +644,7 @@ export const LABEL_CONFIG_FIELDS = {
   rfidAntenna: { scope: 'perLabel', emits: false, scales: 'never' },
   // Persisted serial resume state (per serial field id); never emitted to ZPL.
   serialCounters: { scope: 'design', emits: false, scales: 'never' },
+  serialResetState: { scope: 'design', emits: false, scales: 'never' },
   // Sandboxed document scripts (onRecord/onProcess/onPostPrint): data hooks, never ZPL bytes.
   scripts: { scope: 'design', emits: false, scales: 'never' },
 } as const satisfies { [K in keyof LabelConfig]-?: SpecFor<K> };
