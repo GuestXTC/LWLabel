@@ -4,7 +4,7 @@ import { PER_LABEL_ZPL_FIELDS, DEFAULT_DPMM, type JmDensity, type LabelConfig, t
 import { recallWayIssue } from '@lwlabel/core/lib/storedFormat';
 import type { Page } from '@lwlabel/core/types/Group';
 import type { Variable, ColumnMapping } from '@lwlabel/core/types/Variable';
-import type { DbSourceRef } from '@lwlabel/core/types/DataSource';
+import type { DataSourceRef } from '@lwlabel/core/types/DataSource';
 import type { PrintFormDefinition } from '@lwlabel/core/types/PrintForm';
 import { forgetImport } from '../../lib/csvImport';
 import { dropLegacyFontBindings } from '@lwlabel/core/lib/customFonts';
@@ -49,7 +49,7 @@ export interface LabelConfigSlice {
     pages: Page[],
     variables?: Variable[],
     columnMapping?: ColumnMapping | null,
-    dataSource?: DbSourceRef | null,
+    dataSource?: DataSourceRef | null,
     printForm?: PrintFormDefinition | null,
   ) => void;
   /** Parse serialized design-file text and load it, routing a parse failure to

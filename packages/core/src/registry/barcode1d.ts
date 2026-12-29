@@ -70,22 +70,23 @@ export interface Barcode1DCoreConfig<P extends Barcode1DProps = Barcode1DProps> 
   /** See {@link HriBehavior}. */
   hri?: HriBehavior;
   /** See {@link ObjectTypeCore.firmwareData}. */
-  firmwareData?: (content: string) => string;
+  firmwareData?: (content: string, props?: P) => string;
   /** See {@link ObjectTypeCore.valuePreflight}. */
   valuePreflight?: ObjectTypeCore<P>['valuePreflight'];
   /** See {@link ObjectTypeCore.quietZoneModules}. */
   quietZoneModules?: number;
   /** Transform stored content into the ^FD payload (e.g. UPC-E prepends
    *  the number-system digit the spec requires). Default: identity. */
-  fdContent?: (content: string) => string;
+  fdContent?: (content: string, props?: P) => string;
   /** Default true. EAN/UPC set false: their fixed-length check digit (which our
    *  content may already include) would be corrupted by ^SN/^SF incrementing. */
   serialisable?: boolean;
   /** Symbology offers a GS1 mode (Code 128 → GS1-128); `zplCommand` must emit
    *  the mode flag when `props.gs1` is set. */
   gs1Capable?: boolean;
-  /** See {@link ObjectTypeCore.contentSpec}; static half, GS1 mode is derived. */
-  contentSpec?: ContentSpec;
+  /** See {@link ObjectTypeCore.contentSpec}; static or props-dependent rule,
+   *  with GS1 mode derived on top. */
+  contentSpec?: ContentSpec | ((props: P) => ContentSpec | undefined);
   /** See {@link ObjectTypeCore.controlChars}. */
   controlChars?: boolean;
   /** Encode a resolved literal payload that carries control bytes into the
@@ -120,6 +121,7 @@ export function createBarcode1DCore<P extends Barcode1DProps = Barcode1DProps>(
   config: Barcode1DCoreConfig<P>,
 ): ObjectTypeCore<P> {
   const gs1On = (p: object) => isGs1Active(config, p);
+  const fdContent = config.fdContent;
   const defaultProps = {
     content: '',
     height: 100,
@@ -147,7 +149,13 @@ export function createBarcode1DCore<P extends Barcode1DProps = Barcode1DProps>(
                 ? resolveControlMarkers(obj.props.content)
                 : obj.props.content,
             ) && !isLoneMarker(obj.props.content);
-          const base = isTemplate ? undefined : gs1 ? gs1ModeDFd : config.fdContent;
+          const base = isTemplate
+            ? undefined
+            : gs1
+              ? gs1ModeDFd
+              : fdContent
+                ? (s: string) => fdContent(s, obj.props)
+                : undefined;
           // The plain grammar encodes a control byte in its invocation form. Any other m leaves it to ^FH,
           // and so does a template, as ^FE tokens cannot survive inside the invocation form.
           const wire = !isTemplate && config.controlChars === true && !gs1 && escape && config.ctrlFdEncode
@@ -163,12 +171,26 @@ export function createBarcode1DCore<P extends Barcode1DProps = Barcode1DProps>(
   // mask) and a template seed skips the base transform too.
   const serialSeedOf = (p: P): string | undefined => {
     if (!p.serial || gs1On(p)) return undefined;
-    const base = hasTemplateMarkers(p.content) && !isLoneMarker(p.content) ? undefined : config.fdContent;
+    const base = hasTemplateMarkers(p.content) && !isLoneMarker(p.content)
+      ? undefined
+      : fdContent
+        ? (s: string) => fdContent(s, p)
+        : undefined;
     return serialSeed(base?.(p.content) ?? p.content);
   };
 
   // Single source for the palette command icon: derive the `^Bx` prefix from
   // the same zplCommand the generator uses, so there's no second literal.
+  const baseContentSpec = (props: object): ContentSpec | undefined => {
+    const spec = config.contentSpec;
+    return typeof spec === 'function' ? (spec as (p: object) => ContentSpec | undefined)(props) : spec;
+  };
+  const contentSpec =
+    config.gs1Capable
+      ? (props: object) => (isGs1Active(config, props) ? GS1_CONTENT_SPEC : baseContentSpec(props))
+      : typeof config.contentSpec === 'function'
+        ? baseContentSpec
+        : config.contentSpec;
   const zplCmd = config.zplCommand(defaultProps).match(/^\^[A-Z0-9]{2}/)?.[0];
   return {
     label: config.label,
@@ -188,11 +210,9 @@ export function createBarcode1DCore<P extends Barcode1DProps = Barcode1DProps>(
     interpretationLocked: config.interpretationLocked,
     hri: config.hri,
     firmwareData: config.firmwareData,
-    // GS1 mode swaps in the shared GS1 element-string spec; the static half
-    // stays the symbology's own rule.
-    contentSpec: config.gs1Capable
-      ? (props) => (gs1On(props) ? GS1_CONTENT_SPEC : config.contentSpec)
-      : config.contentSpec,
+    // GS1 mode swaps in the shared GS1 element-string spec; the base rule
+    // stays the symbology's own (static or props-dependent) rule.
+    contentSpec,
     gs1Capable: config.gs1Capable,
     controlChars: config.controlChars,
     ctrlNeedsOwnEscape: config.ctrlFdEncode !== undefined,

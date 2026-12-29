@@ -1,12 +1,14 @@
 import { useState } from 'react';
 import { ArrowLeftIcon, CircleStackIcon } from '@heroicons/react/16/solid';
 import { useT } from '../../hooks/useT';
+import { useLabelStore } from '../../store/labelStore';
+import { dbQueryStrings } from '../../locales/dbQueryStrings';
 import { useServerDbConnectActions } from '../../hooks/useServerDbConnectActions';
 import { formatTemplate } from '../../lib/formatTemplate';
 import { inputCls } from '../Properties/styles';
 import { Select } from '../ui/Select';
 import { NetworkDbFields } from '../db/NetworkDbFields';
-import type { DbQuery, NetworkDbDriver, NetworkDbProfile } from '../../lib/db';
+import { dbTestQuery, type DbQuery, type NetworkDbDriver, type NetworkDbProfile } from '../../lib/db';
 import { QueryFields } from '../db/QueryFields';
 import { EMPTY_QUERY, queryOf, type QueryDraft } from '../db/queryDraft';
 
@@ -22,6 +24,8 @@ interface Props {
  *  pick one, Load. All connect/persist policy lives in the hook. */
 export function ServerDbStep({ driver, onBack, onLoad }: Props) {
   const t = useT();
+  const locale = useLabelStore((s) => s.locale);
+  const qs = dbQueryStrings(locale);
   const tv = t.variables;
   const tc = t.connectData;
   const {
@@ -35,6 +39,7 @@ export function ServerDbStep({ driver, onBack, onLoad }: Props) {
     busy,
     connect,
     loadTable,
+    buildProfile,
   } = useServerDbConnectActions(driver);
   const [table, setTable] = useState('');
   const [draft, setDraft] = useState<QueryDraft>(EMPTY_QUERY);
@@ -76,7 +81,11 @@ export function ServerDbStep({ driver, onBack, onLoad }: Props) {
               onChange={setTable}
               groups={[{ options: tables.map((name) => ({ value: name, label: name })) }]}
             />
-            <QueryFields value={draft} onChange={setDraft} />
+            <QueryFields
+              value={draft}
+              onChange={setDraft}
+              onTestSql={(sql) => dbTestQuery(buildProfile(), sql)}
+            />
           </div>
         )}
       </div>
@@ -100,12 +109,21 @@ export function ServerDbStep({ driver, onBack, onLoad }: Props) {
           </button>
         ) : (
           <button
-            onClick={() => chosen !== '' && loadTable(chosen, queryOf(draft), onLoad)}
-            disabled={chosen === '' || busy}
+            onClick={() => {
+              if (draft.rawMode) {
+                if (draft.rawSql.trim() !== '') loadTable(chosen || tables?.[0] || '', queryOf(draft), onLoad);
+              } else if (chosen !== '') {
+                loadTable(chosen, queryOf(draft), onLoad);
+              }
+            }}
+            disabled={
+              busy ||
+              (draft.rawMode ? draft.rawSql.trim() === '' : chosen === '')
+            }
             className="flex items-center gap-1.5 px-3 py-1.5 rounded text-xs font-mono bg-accent text-bg hover:opacity-90 disabled:opacity-40 disabled:cursor-not-allowed transition-opacity"
           >
             <CircleStackIcon className="w-3.5 h-3.5" />
-            {tv.dbLoad}
+            {draft.rawMode && draft.rawSql.trim() !== '' ? qs.rawLoad : tv.dbLoad}
           </button>
         )}
       </div>

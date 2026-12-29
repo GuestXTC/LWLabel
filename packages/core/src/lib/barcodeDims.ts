@@ -335,7 +335,7 @@ export function buildBwipOptions(
     case "codabar": {
       const p = obj.props;
       const scale = bwipScale1D(p.moduleWidth, renderScale, renderDpmm);
-      const text = firmwareData(obj.type, p.content || "0");
+      const text = firmwareData(obj.type, p.content || "0", p);
       // ^B3/^B2 e encode Mod 43 / Mod 10 into the bars (ZD230-measured: +1
       // char / +1 digit pair). Codabar's e-slot is a spec-fixed N and the
       // 2of5 pair has no check param.

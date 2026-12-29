@@ -46,6 +46,7 @@ import { selectEditorFrozen, selectPreviewLocksEditor, selectRenderPages, clampP
 import type { LabelState } from '../labelStore';
 
 import { newId } from "@lwlabel/core/lib/ids";
+import { carriedHriTextObject } from '../../lib/symbologyHriCarry';
 import { decoupledRepeats, toggledRepeat } from "@lwlabel/core/lib/repeatCopies";
 import { lineWidthKeysFor } from "@lwlabel/core/lib/lineWidthKeys";
 export interface ObjectSlice {
@@ -305,7 +306,14 @@ export const createObjectSlice: StateCreator<LabelState, [], [], ObjectSlice> = 
         const mapped = mapper(o);
         return mapped === o ? o : anchorRepin(o, { props: {} }, mapped);
       });
-      return updateCurrentObjects(state, () => next);
+      // Switching a 1D barcode carrying HRI to a 2D symbol must not silently
+      // lose the interpretation line: keep it as an editable text object.
+      const source = findObjectById(objs, id);
+      const mapped = findObjectById(next, id);
+      const carried = source && mapped && source !== mapped
+        ? carriedHriTextObject(source, mapped)
+        : null;
+      return updateCurrentObjects(state, () => (carried ? [...next, carried] : next));
     }),
 
   updateObjects: (updates) =>

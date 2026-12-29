@@ -43,6 +43,7 @@ import type { PreflightReport } from "../../lib/preflightApi";
 import { applyAutoFixes, autoFixableIssues } from "../../lib/preflightFix";
 import type { LocalChannel } from "../../lib/printChannel";
 import { PrintFormRuntimeStep } from "./PrintFormRuntimeStep";
+import { RuntimeDataFileStep } from "./RuntimeDataFileStep";
 import { planImpositionRun, type ImpositionRequest } from "@lwlabel/core/lib/imposition";
 import { impositionStrings } from "../../locales/impositionStrings";
 import { ReprintDialog } from "./ReprintDialog";
@@ -95,6 +96,7 @@ export function OutputDialog({ zpl, source, facts, onClose, onPrintImage, onPrin
   const choice = useLabelStore((s) => s.outputChoice);
   const setOutputChoice = useLabelStore((s) => s.setOutputChoice);
   const printForm = useLabelStore((s) => s.printForm);
+  const dataSourceRef = useLabelStore((s) => s.dataSourceRef);
   const variables = useLabelStore((s) => s.variables);
   const locale = useLabelStore((s) => s.locale);
   const labelWidthMm = useLabelStore((s) => s.label.widthMm);
@@ -121,6 +123,10 @@ export function OutputDialog({ zpl, source, facts, onClose, onPrintImage, onPrin
   // A print form is a label-document feature; setup scripts skip the step.
   const needsFormStep = source === "label" && !!printForm && printForm.fields.length > 0;
   const [formConfirmed, setFormConfirmed] = useState(!needsFormStep);
+  // #239: a design saved on CSV/Excel asks for the day's file before printing.
+  const fileRef = dataSourceRef?.kind === "file" ? dataSourceRef : null;
+  const needsFileStep = source === "label" && !!fileRef && isDesktopShell;
+  const [fileConfirmed, setFileConfirmed] = useState(!needsFileStep);
   const close = () => {
     setRuntimeAnswers(null);
     onClose();
@@ -357,7 +363,9 @@ export function OutputDialog({ zpl, source, facts, onClose, onPrintImage, onPrin
           </ol>
         )}
 
-        {printForm && !formConfirmed ? (
+        {needsFileStep && fileRef && !fileConfirmed ? (
+          <RuntimeDataFileStep sourceRef={fileRef} onConfirmed={() => setFileConfirmed(true)} />
+        ) : printForm && !formConfirmed ? (
           <PrintFormRuntimeStep
             printForm={printForm}
             variables={variables}

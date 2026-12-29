@@ -38,7 +38,7 @@ export function VariableCsvPanel({
     onLeave();
     // A db-linked design without loaded rows dead-ends in the mapping
     // modal's CSV shell; route to the reconnect surface instead.
-    if (!dataset && dataSourceRef && isDesktopShell) setPrinterSettingsTab('dataSources');
+    if (!dataset && dataSourceRef?.kind === 'db' && isDesktopShell) setPrinterSettingsTab('dataSources');
     else openMappingModal();
   };
 

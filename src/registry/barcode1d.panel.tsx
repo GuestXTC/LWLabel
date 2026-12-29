@@ -39,6 +39,8 @@ export interface SymbologyRowsContext<P extends Barcode1DProps> {
   obj: LabelObjectBase & { props: P };
   onChange: (props: Partial<P>) => void;
   t: Translations;
+  /** UI locale for the tri-lingual helper string bundles. */
+  locale: string;
   /** The field carries a chip, so a builder writing a literal is off. */
   bound: boolean;
 }
@@ -108,7 +110,7 @@ export function createBarcode1DPanel<P extends Barcode1DProps = Barcode1DProps>(
               <div className="flex flex-col gap-1">
                 <FieldLabel cmd="^FD">{loc.content}</FieldLabel>
                 <ContentEditorButton obj={obj} />
-                {config.contentRows?.({ obj, onChange, t, bound })}
+                {config.contentRows?.({ obj, onChange, t, locale, bound })}
                 {validate && !config.eanValidation && !hasValidLength(validationContent, specForObject(obj)) && loc.placeholder && (
                   <p className="font-mono text-[10px] text-warning">{loc.placeholder}</p>
                 )}
@@ -121,7 +123,7 @@ export function createBarcode1DPanel<P extends Barcode1DProps = Barcode1DProps>(
 
           <SectionCard id={`${obj.type}-settings`} title={t.properties.settingsSection}>
             <SerialModeCheckbox obj={obj} onChange={set} />
-            {config.settingsRows?.({ obj, onChange, t, bound })}
+            {config.settingsRows?.({ obj, onChange, t, locale, bound })}
 
             <UnitNumberInput
               label={loc.height}

@@ -53,6 +53,8 @@ export interface HriFormatProps {
   /** Code 128 ^BC m: under A every byte is literal. */
   mode?: 'A';
   checkDigit?: boolean;
+  /** Code 39 Extended (Full ASCII): HRI keeps the human-readable text. */
+  fullAscii?: boolean;
   msiCheckMode?: "C" | "D";
   msiHriCheck?: boolean;
   /** Standalone HRI options (see Barcode1DProps): raw vs encoded, check digit. */

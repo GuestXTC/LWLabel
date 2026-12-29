@@ -27,6 +27,34 @@ const S = {
     'zh-hans': '列名会按实际表头校验，值以参数绑定传入，不会拼进 SQL。',
     'zh-hant': '欄名會按實際表頭校驗，值以參數綁定傳入，不會拼進 SQL。',
   },
+  modeVisual: { en: 'Visual', 'zh-hans': '可视化', 'zh-hant': '視覺化' },
+  modeRaw: { en: 'SQL', 'zh-hans': '手写 SQL', 'zh-hant': '手寫 SQL' },
+  rawPlaceholder: {
+    en: 'SELECT sku, qty FROM items WHERE qty > 0 ORDER BY sku',
+    'zh-hans': 'SELECT sku, qty FROM items WHERE qty > 0 ORDER BY sku',
+    'zh-hant': 'SELECT sku, qty FROM items WHERE qty > 0 ORDER BY sku',
+  },
+  rawHint: {
+    en: 'One read-only SELECT/WITH statement. JOINs, subqueries and aggregates are supported; writes and multiple statements are rejected.',
+    'zh-hans': '仅支持单条只读 SELECT/WITH 语句，可使用 JOIN、子查询与聚合；写操作和多条语句会被拒绝。',
+    'zh-hant': '僅支援單條唯讀 SELECT/WITH 語句，可使用 JOIN、子查詢與彙總；寫入操作與多條語句會被拒絕。',
+  },
+  testSql: { en: 'Test & extract fields', 'zh-hans': '测试语法并提取字段', 'zh-hant': '測試語法並擷取欄位' },
+  testing: { en: 'Testing…', 'zh-hans': '测试中…', 'zh-hant': '測試中…' },
+  fieldsFound: { en: 'Fields', 'zh-hans': '提取到字段', 'zh-hant': '擷取到欄位' },
+  rawRequired: {
+    en: 'Enter a SQL statement first.',
+    'zh-hans': '请先输入 SQL 语句。',
+    'zh-hant': '請先輸入 SQL 語句。',
+  },
+  rawLoad: { en: 'Run SQL & load', 'zh-hans': '执行 SQL 并载入', 'zh-hant': '執行 SQL 並載入' },
+  offlineLabel: { en: 'When database is unreachable', 'zh-hans': '数据库断连时', 'zh-hant': '資料庫斷線時' },
+  offlineAbort: { en: 'Abort and show an error', 'zh-hans': '立即中止并提示', 'zh-hant': '立即中止並提示' },
+  offlineCache: {
+    en: 'Continue with last cached result',
+    'zh-hans': '使用上次缓存继续',
+    'zh-hant': '使用上次快取繼續',
+  },
 } satisfies Record<string, Tri>;
 
 export type DbQueryStrings = Record<keyof typeof S, string>;

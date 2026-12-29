@@ -1,7 +1,7 @@
 import type { StateCreator } from 'zustand';
 import { forgetImport } from '../../lib/csvImport';
 import { normalizeRowCopies, normalizeRowSelection } from '../../lib/datasetQuery';
-import type { DatasetInput, DatasetSource, DbSourceRef } from '@lwlabel/core/types/DataSource';
+import type { DataSourceRef, DatasetInput, DatasetSource } from '@lwlabel/core/types/DataSource';
 import {
   validateVariablesUnique,
   type ColumnMapping,
@@ -12,12 +12,35 @@ import { rewriteTemplateMarkersMap } from '../labelStore.internals';
 import { typedEntry, type TypedValues } from '@lwlabel/core/lib/printValues';
 import type { LabelState } from '../labelStore';
 
-/** The persisted pointer a dataset implies: db sources round-trip through the
- *  design file, file-based sources don't (the file path is machine-local). */
-function refOf(source: DatasetSource): DbSourceRef | null {
-  if (source.kind !== 'db') return null;
-  const { profileId, profileName, table } = source;
-  return { kind: 'db', profileId, profileName, table };
+/** The persisted pointer a dataset implies: db links and CSV/Excel sources
+ *  round-trip through the design file so a saved design can reconnect or ask
+ *  for the day's file at print time; file paths stay machine-local. */
+function refOf(source: DatasetSource): DataSourceRef | null {
+  if (source.kind === 'db') {
+    const { profileId, profileName, table, rawSql, offlineFallback } = source;
+    return {
+      kind: 'db',
+      profileId,
+      profileName,
+      table,
+      ...(rawSql ? { rawSql } : {}),
+      ...(offlineFallback ? { offlineFallback } : {}),
+    };
+  }
+  if (source.kind === 'csv') {
+    return { kind: 'file', format: 'csv', filename: source.filename };
+  }
+  if (source.kind === 'excel') {
+    return {
+      kind: 'file',
+      format: 'excel',
+      filename: source.filename,
+      sheet: source.sheet,
+      ...(source.range ? { range: source.range } : {}),
+      ...(source.regionName ? { regionName: source.regionName } : {}),
+    };
+  }
+  return null;
 }
 
 /** Snapshot of loaded rows plus the row the canvas is currently
@@ -34,7 +57,7 @@ export interface DataSlice {
   /** Pointer to the database behind `dataset` (or behind the design file's
    *  saved link before any fetch happened). Derived from every dataset load
    *  so it can't drift; null for file-based sources. */
-  dataSourceRef: DbSourceRef | null;
+  dataSourceRef: DataSourceRef | null;
   /** Session-only subset of dataset row indexes used by batch print/export.
    *  null = all rows; [] = no rows (batch unavailable until reset). */
   datasetRowSelection: number[] | null;
@@ -99,6 +122,9 @@ export interface DataSlice {
   setPendingDatasetReplace: (
     payload: { oldName: string; newName: string; token: number } | null,
   ) => void;
+  /** Choose what a reconnect/print-time fetch does when the database is
+   *  unreachable: reuse the last cached result or abort with an error. */
+  setDataSourceOfflineFallback: (policy: 'cache' | 'abort') => void;
   /** Put the data context back to a captured state (wizard abort): dataset,
    *  design link and mapping together, bumping the epoch like any load. */
   restoreDataSnapshot: (snap: DataSnapshot) => void;
@@ -108,7 +134,7 @@ export interface DataSlice {
 
 export interface DataSnapshot {
   dataset: LabelState['dataset'];
-  dataSourceRef: DbSourceRef | null;
+  dataSourceRef: DataSourceRef | null;
   columnMapping: ColumnMapping | null;
 }
 
@@ -271,6 +297,16 @@ export const createDataSlice: StateCreator<LabelState, [], [], DataSlice> = (set
   },
   closeConnectWizard: () => set({ connectWizardOpen: false, mappingModalOpen: false }),
   setPendingDatasetReplace: (payload) => set({ pendingDatasetReplace: payload }),
+  setDataSourceOfflineFallback: (policy) => {
+    const ref = get().dataSourceRef;
+    if (!ref || ref.kind !== 'db') return;
+    const ds = get().dataset;
+    const nextDs =
+      ds && ds.source.kind === 'db'
+        ? { ...ds, source: { ...ds.source, offlineFallback: policy } }
+        : ds;
+    set({ dataSourceRef: { ...ref, offlineFallback: policy }, ...(nextDs ? { dataset: nextDs } : {}) });
+  },
   restoreDataSnapshot: (snap) => {
     if (selectSourceEditing(get())) return;
     get().exitPreviewMode();

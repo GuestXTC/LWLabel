@@ -17,6 +17,33 @@ export type DateUnit = "day" | "month" | "year" | "hour" | "minute" | "second";
 const pad2 = (n: number): string => String(n).padStart(2, "0");
 const pad3 = (n: number): string => String(n).padStart(3, "0");
 
+/** Upper-case Chinese financial numerals 0-9 (壹贰叁肆伍陆柒捌玖拾). */
+const CN_UPPER_DIGITS = "零壹贰叁肆伍陆柒捌玖";
+
+/** Year read digit by digit (2026 -> 贰零贰陆); 0 is 零. */
+function chineseUpperYear(year: number): string {
+  return String(Math.max(0, Math.trunc(year)))
+    .split("")
+    .map((d) => CN_UPPER_DIGITS[Number(d)] ?? "")
+    .join("");
+}
+
+/** 1-99 in upper-case Chinese numerals: 10 -> 拾, 12 -> 拾贰, 21 -> 贰拾壹. */
+function chineseUpperNumber(n: number): string {
+  const value = Math.max(0, Math.trunc(n));
+  if (value <= 9) return CN_UPPER_DIGITS[value] ?? "";
+  if (value < 100) {
+    const tens = Math.floor(value / 10);
+    const ones = value % 10;
+    return `${tens === 1 ? "" : CN_UPPER_DIGITS[tens]}拾${ones === 0 ? "" : CN_UPPER_DIGITS[ones]}`;
+  }
+  return [...String(value)].map((d) => CN_UPPER_DIGITS[Number(d)] ?? "").join("");
+}
+
+/** A-L (12 letters) and the same table skipping I/O (A-H, J-L, M). */
+const MONTH_LETTERS = "ABCDEFGHIJKL";
+const MONTH_LETTERS_SKIP_IO = "ABCDEFGHJKLM";
+
 /** Parse a date string against an explicit pattern built from the supported
  *  format tokens (yyyy, MM, dd, HH, mm, ss and separators). Returns null
  *  when the value does not match the pattern. */
@@ -160,14 +187,23 @@ export function weekdayNumber(date: Date): number {
 
 /** Format a date with the numeric token set, including the engine tokens
  *  DDD (day of year), ww (ISO week) and e (weekday 1-7). Longer tokens are
- *  matched first so `dd` never shadows `DDD`. */
+ *  matched first so `dd` never shadows `DDD`.
+ *
+ *  Chinese date support: 年/月/日 are ordinary literals, so the everyday
+ *  `yyyy年MM月dd日` and `yyyy年M月d日` patterns already work. Uppercase Chinese
+ *  numerals use `YYYY` (full year, digit by digit), `YY` (two-digit year),
+ *  `LL` (month 壹..拾贰) and `DD` (day 壹..叁拾壹).
+ *
+ *  Month letters use `ML` (A-L) and `MX` (A-L, skipping I and O). */
 export function formatDateValue(date: Date, fmt: string): string {
   const order = [
-    "yyyy", "yy", "DDD", "MM", "M", "dd", "d", "ww", "HH", "H", "mm", "m", "ss", "s", "e",
+    "yyyy", "YYYY", "yy", "YY", "DDD", "DD", "dd", "d", "LL", "MM", "ML", "MX", "M",
+    "ww", "HH", "H", "mm", "m", "ss", "s", "e",
   ];
   const values: string[] = [];
   let rest = fmt;
   let guard = 0;
+  const month = date.getMonth() + 1;
   while (rest.length > 0 && guard++ < 500) {
     const token = order.find((o) => rest.startsWith(o));
     if (!token) {
@@ -177,12 +213,18 @@ export function formatDateValue(date: Date, fmt: string): string {
     }
     values.push(
       token === "yyyy" ? String(date.getFullYear())
+      : token === "YYYY" ? chineseUpperYear(date.getFullYear())
       : token === "yy" ? pad2(date.getFullYear() % 100)
+      : token === "YY" ? chineseUpperYear(date.getFullYear() % 100).padStart(2, "零")
       : token === "DDD" ? pad3(dayOfYear(date))
-      : token === "MM" ? pad2(date.getMonth() + 1)
-      : token === "M" ? String(date.getMonth() + 1)
+      : token === "DD" ? chineseUpperNumber(date.getDate())
       : token === "dd" ? pad2(date.getDate())
       : token === "d" ? String(date.getDate())
+      : token === "LL" ? chineseUpperNumber(month)
+      : token === "MM" ? pad2(month)
+      : token === "M" ? String(month)
+      : token === "ML" ? (MONTH_LETTERS[month - 1] ?? "")
+      : token === "MX" ? (MONTH_LETTERS_SKIP_IO[month - 1] ?? "")
       : token === "ww" ? pad2(isoWeek(date))
       : token === "HH" ? pad2(date.getHours())
       : token === "H" ? String(date.getHours())

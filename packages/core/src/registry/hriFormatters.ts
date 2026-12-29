@@ -1,5 +1,6 @@
 import { mod10CheckDigit } from "../lib/gs1";
 import { fixedDigits, supplementData, upceData6FromFd, upperAZ } from "./firmwareRules";
+import { encodeCode39FullAscii } from "../lib/code39FullAscii";
 import type { HriFormatProps } from "../types/ZplEmit";
 import { code11CheckDigits, msiCheckDigits, eanCheckDigit, upceCheckDigit } from '../lib/barcodeCheckDigits';
 import { code128FdToDisplayText } from '../lib/code128Subset';
@@ -50,6 +51,19 @@ const MOD43_CHARSET = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ-. $/+%";
 
 /** ^B3 e=Y encodes and prints the Mod-43 check char (Labelary: ^FD1234 -> *1234A*). */
 export function formatCode39Hri(content: string, props?: HriFormatProps): string {
+  if (props?.fullAscii) {
+    // Full ASCII prints the human-readable source text, while Mod 43 is
+    // computed over the Extended Code 39 pairs the bars actually carry.
+    if (!props.checkDigit) return content;
+    const data = encodeCode39FullAscii(content);
+    let sum = 0;
+    for (const ch of data) {
+      const v = MOD43_CHARSET.indexOf(ch);
+      if (v < 0) return content;
+      sum += v;
+    }
+    return content + MOD43_CHARSET[sum % 43];
+  }
   const data = upperAZ(content);
   if (!props?.checkDigit) return data;
   let sum = 0;

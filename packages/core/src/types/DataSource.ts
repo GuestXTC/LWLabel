@@ -8,8 +8,30 @@ export const dbSourceRefSchema = z.object({
   /** Snapshot of the profile name for display when the profile is gone. */
   profileName: z.string(),
   table: z.string(),
+  /** Hand-written SQL when the source was loaded in advanced SQL mode. */
+  rawSql: z.string().optional(),
+  /** What to do when the server is unreachable at fetch/print time:
+   *  "cache" reuses the last successful query result, "abort" reports an error. */
+  offlineFallback: z.enum(["cache", "abort"]).optional(),
 });
 export type DbSourceRef = z.infer<typeof dbSourceRefSchema>;
+
+/** Persisted pointer to a CSV/Excel data source so a saved design can prompt
+ *  for a fresh file of the same shape at print time (#239). File paths are
+ *  machine-local and never persisted; the user picks the day's file. */
+export const fileSourceRefSchema = z.object({
+  kind: z.literal("file"),
+  format: z.enum(["csv", "excel"]),
+  filename: z.string(),
+  /** Excel target saved with the design so a matching sheet/range is preselected. */
+  sheet: z.string().optional(),
+  range: z.string().optional(),
+  regionName: z.string().optional(),
+});
+export type FileSourceRef = z.infer<typeof fileSourceRefSchema>;
+
+export const dataSourceRefSchema = z.discriminatedUnion("kind", [dbSourceRefSchema, fileSourceRefSchema]);
+export type DataSourceRef = DbSourceRef | FileSourceRef;
 
 export interface CsvDatasetSource {
   kind: "csv";
@@ -80,7 +102,7 @@ export interface DatasetInput {
 /** Display string for a db link, shared by loaded db sources and the
  *  design-file reconnect pointer (which has no session fetch metadata). */
 export function dbRefDisplayName(ref: DbSourceRef): string {
-  return `${ref.profileName} · ${ref.table}`;
+  return ref.rawSql?.trim() ? `${ref.profileName} · SQL` : `${ref.profileName} · ${ref.table}`;
 }
 
 /** One display string per source for badges and confirm dialogs. */

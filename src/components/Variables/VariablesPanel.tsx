@@ -102,7 +102,7 @@ export function VariablesPanel({ mobile = false }: { mobile?: boolean } = {}) {
   // A db-linked design with no rows this session offers one-click reconnect
   // (desktop only, the connector is native). The saved-mapping hint is the
   // mutually-exclusive fallback, so both gate on this one rule.
-  const canReconnect = !dataset && !!dataSourceRef && isDesktopShell;
+  const canReconnect = !dataset && dataSourceRef?.kind === 'db' && isDesktopShell;
 
   // Mapping completeness for the badge's secondary line. Reuse the core
   // "is this variable live-bound" rule (getVariableSource) so this count can't
@@ -273,7 +273,7 @@ export function VariablesPanel({ mobile = false }: { mobile?: boolean } = {}) {
         </div>
       )}
 
-      {canReconnect && dataSourceRef && (
+      {canReconnect && dataSourceRef?.kind === 'db' && (
         /* Design carries a database link but no rows in this session;
            one click re-fetches (or falls back to the connect dialog when
            the saved profile is gone on this machine). */

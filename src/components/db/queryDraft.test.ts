@@ -36,4 +36,22 @@ describe('queryOf', () => {
   it('carries the descending flag through', () => {
     expect(queryOf(draft({ orderBy: 'qty', descending: true }))).toEqual({ orderBy: 'qty', descending: true });
   });
+
+  it('maps raw SQL mode to a rawSql query and drops visual filters', () => {
+    expect(
+      queryOf(
+        draft({
+          rawMode: true,
+          rawSql: '  SELECT sku FROM items  ',
+          limit: '10',
+          orderBy: 'sku',
+          filters: [{ column: 'qty', op: 'eq', value: '1' }],
+        }),
+      ),
+    ).toEqual({ rawSql: 'SELECT sku FROM items', limit: 10 });
+  });
+
+  it('returns undefined when raw mode has no statement', () => {
+    expect(queryOf(draft({ rawMode: true, rawSql: '   ' }))).toBeUndefined();
+  });
 });

@@ -122,6 +122,18 @@ export function useServerDbConnectActions(driver: NetworkDbDriver) {
     });
   };
 
-  return { fields, editFields, passwordDraft, editPassword, ready, tables, listError, busy, connect, loadTable };
+  return {
+    fields,
+    editFields,
+    passwordDraft,
+    editPassword,
+    ready,
+    tables,
+    listError,
+    busy,
+    connect,
+    loadTable,
+    buildProfile: profile,
+  };
 }
 

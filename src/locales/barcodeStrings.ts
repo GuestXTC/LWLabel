@@ -32,6 +32,12 @@ const S = {
     'zh-hant': '請輸入 8/12/13/14 位數字後再規範。',
   },
   itf14Valid: { en: 'Valid ITF-14', 'zh-hans': 'ITF-14 有效', 'zh-hant': 'ITF-14 有效' },
+  code39FullAscii: { en: 'Extended Code 39 (Full ASCII)', 'zh-hans': 'Code 39 扩展模式（Full ASCII）', 'zh-hant': 'Code 39 擴充模式（Full ASCII）' },
+  code39FullAsciiHint: {
+    en: 'Encodes ASCII 0-127 automatically (lower-case, punctuation and control characters use Code 39 escape pairs). HRI still shows the readable text.',
+    'zh-hans': '自动把 ASCII 0-127 转义为 Code 39 双字符组合（小写、标点和控制字符均可编码），HRI 仍显示可读原文。',
+    'zh-hant': '自動把 ASCII 0-127 轉義為 Code 39 雙字元組合（小寫、標點與控制字元皆可編碼），HRI 仍顯示可讀原文。',
+  },
 } satisfies Record<string, Tri>;
 
 export type BarcodeStrings = Record<keyof typeof S, string>;

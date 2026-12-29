@@ -300,6 +300,37 @@ describe('convertObjectType', () => {
     expect(getAllLeaves(objs()).find((l) => l.id === leafId)?.type).toBe('box');
   });
 
+  it('carries the HRI line as an editable text object when a 1D barcode with HRI switches to QR', () => {
+    state().addObject('code128', { x: 20, y: 40 }, { content: 'SKU-001', printInterpretation: true });
+    const id = defined(objs()[0]).id;
+    state().selectObject(id);
+    useLabelStore.temporal.getState().clear();
+    state().convertObjectType(id, (o) => ({
+      ...o,
+      type: 'qrcode',
+      props: { content: 'SKU-001' },
+    }) as unknown as LabelObject);
+    expect(objs().length).toBe(2);
+    const text = objs().find((o) => o.type === 'text');
+    expect(text).toBeDefined();
+    expect(text?.type === 'text' ? text.props.content : null).toBe('SKU-001');
+    expect(text?.x).toBe(20);
+    expect(text?.y).toBe(16);
+    // The conversion and the carried text are one undo step.
+    expect(useLabelStore.temporal.getState().pastStates.length).toBe(1);
+  });
+
+  it('does not duplicate HRI when the target still renders its own interpretation line', () => {
+    state().addObject('code128', { x: 20, y: 40 }, { content: 'SKU-001', printInterpretation: true });
+    const id = defined(objs()[0]).id;
+    state().convertObjectType(id, (o) => ({
+      ...o,
+      type: 'code39',
+      props: { content: 'SKU-001', printInterpretation: true },
+    }) as unknown as LabelObject);
+    expect(objs().filter((o) => o.type === 'text')).toHaveLength(0);
+  });
+
   it('is a single undo entry and keeps the selection', () => {
     state().addObject('line', { x: 0, y: 0 });
     const id = defined(objs()[0]).id;
@@ -2427,10 +2458,10 @@ describe('dataset', () => {
     });
   });
 
-  it('loadDataset clears dataSourceRef when a file source replaces db data', () => {
+  it('loadDataset replaces a db ref with a file ref when CSV data replaces db data', () => {
     state().loadDataset(dbResult);
     state().loadDataset(sampleResult);
-    expect(state().dataSourceRef).toBeNull();
+    expect(state().dataSourceRef).toEqual({ kind: 'file', format: 'csv', filename: 'test.csv' });
   });
 
   it('clearDataset keeps dataSourceRef so the reconnect link survives a discard', () => {
@@ -2451,7 +2482,9 @@ describe('dataset', () => {
       null,
       { kind: 'db', profileId: 'p9', profileName: 'X', table: 't' },
     );
-    expect(state().dataSourceRef?.profileId).toBe('p9');
+    const ref = state().dataSourceRef;
+    expect(ref?.kind).toBe('db');
+    expect(ref?.kind === 'db' ? ref.profileId : null).toBe('p9');
   });
 
   it('applyMappingDraft keeps the ref for db datasets', () => {
@@ -2462,7 +2495,9 @@ describe('dataset', () => {
       mapping: { bindings: { [varId]: 'sku' }, headerSnapshot: ['sku'] },
       activeRowIndex: 0,
     });
-    expect(state().dataSourceRef?.table).toBe('items');
+    const ref = state().dataSourceRef;
+    expect(ref?.kind).toBe('db');
+    expect(ref?.kind === 'db' ? ref.table : null).toBe('items');
   });
 
   it('selectBatchInputs requires at least one live binding, not just any entry', () => {

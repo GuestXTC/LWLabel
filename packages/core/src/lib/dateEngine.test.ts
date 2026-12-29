@@ -56,3 +56,26 @@ describe("calendar parts", () => {
     expect(toCanonical(new Date(2026, 0, 5, 1, 2, 3))).toBe("2026-01-05 01:02:03");
   });
 });
+
+describe("Chinese date formats and month letter codes", () => {
+  it("formats Chinese literal dates with and without zero padding", () => {
+    expect(formatDateValue(new Date(2026, 0, 5), "yyyy年MM月dd日")).toBe("2026年01月05日");
+    expect(formatDateValue(new Date(2026, 0, 5), "yyyy年M月d日")).toBe("2026年1月5日");
+    expect(formatDateValue(new Date(2026, 11, 31), "yyyy年M月d日")).toBe("2026年12月31日");
+  });
+
+  it("formats uppercase Chinese numerals for year, month and day", () => {
+    expect(formatDateValue(new Date(2026, 0, 5), "YYYY年LL月DD日")).toBe("贰零贰陆年壹月伍日");
+    expect(formatDateValue(new Date(2026, 9, 10), "YYYY年LL月DD日")).toBe("贰零贰陆年拾月拾日");
+    expect(formatDateValue(new Date(2026, 11, 31), "YYYY年LL月DD日")).toBe("贰零贰陆年拾贰月叁拾壹日");
+    expect(formatDateValue(new Date(2026, 10, 21), "YY年LL月DD日")).toBe("贰陆年拾壹月贰拾壹日");
+  });
+
+  it("formats A-L and I/O-skipped month letter codes", () => {
+    expect(formatDateValue(new Date(2026, 0, 1), "ML")).toBe("A");
+    expect(formatDateValue(new Date(2026, 8, 1), "ML")).toBe("I");
+    expect(formatDateValue(new Date(2026, 11, 1), "ML")).toBe("L");
+    expect(formatDateValue(new Date(2026, 8, 1), "MX")).toBe("J");
+    expect(formatDateValue(new Date(2026, 11, 1), "MX")).toBe("M");
+  });
+});

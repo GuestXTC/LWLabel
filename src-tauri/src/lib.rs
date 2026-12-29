@@ -69,6 +69,7 @@ pub fn run(_: PgEnvCleared) {
       system_fonts::read_system_font,
       db::db_list_tables,
       db::db_fetch,
+      db::db_test_query,
       db::db_set_password,
       excel::excel_list_sheets,
       excel::excel_list_regions,

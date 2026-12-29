@@ -50,6 +50,8 @@ enum DbError {
   UnknownColumn(String),
   #[error("unknown filter operator: {0}")]
   BadOperator(String),
+  #[error("invalid SQL: {0}")]
+  BadSql(String),
   #[error("stored password no longer matches the connection settings; re-enter it")]
   PasswordMismatch,
   #[error("stored credential is malformed; re-enter the password")]
@@ -660,6 +662,9 @@ pub struct DbQuery {
   pub order_by: Option<String>,
   pub descending: bool,
   pub limit: Option<u32>,
+  /// Advanced mode: a single read-only SELECT/WITH statement. When present,
+  /// filters/orderBy/limit are ignored and the row cap still applies.
+  pub raw_sql: Option<String>,
 }
 
 #[derive(Debug, Clone, Deserialize)]
@@ -733,6 +738,12 @@ async fn fetch_table(
   table: &str,
   query: Option<&DbQuery>,
 ) -> Result<Rows, DbError> {
+  if let Some(raw) = query.and_then(|q| q.raw_sql.as_deref()) {
+    let limit = query
+      .and_then(|q| q.limit)
+      .map_or(ROW_CAP, |n| (n.max(1) as usize).min(ROW_CAP));
+    return fetch_raw(conn, raw, limit).await;
+  }
   // Membership check against the live table list is what makes the
   // identifier splice below safe.
   if !list_tables(conn).await?.iter().any(|t| t == table) {
@@ -803,6 +814,393 @@ async fn fetch_table(
     rows,
     truncated,
   })
+}
+
+/// Reject anything that is not one read-only SELECT/WITH statement. Connection
+/// setup enforces read-only transactions too, but validating up front gives a
+/// clear message and blocks multi-statement payloads and SELECT ... INTO.
+fn validate_readonly_sql(sql: &str) -> Result<String, DbError> {
+  let trimmed = sql.trim();
+  if trimmed.is_empty() {
+    return Err(DbError::BadSql("query is empty".into()));
+  }
+  // Drop a single trailing semicolon (and trailing whitespace) before scanning;
+  // any remaining top-level semicolon means a second statement.
+  let mut body = trimmed.trim_end();
+  if let Some(without) = body.strip_suffix(';') {
+    body = without.trim_end();
+  }
+  if body.is_empty() {
+    return Err(DbError::BadSql("query is empty".into()));
+  }
+  let chars: Vec<char> = body.chars().collect();
+  let mut cleaned = String::new();
+  let mut i = 0usize;
+  while i < chars.len() {
+    let c = chars[i];
+    if c == '\'' || c == '"' || c == '`' {
+      let quote = c;
+      cleaned.push(' ');
+      i += 1;
+      while i < chars.len() {
+        if chars[i] == quote {
+          if i + 1 < chars.len() && chars[i + 1] == quote {
+            i += 2;
+            continue;
+          }
+          i += 1;
+          break;
+        }
+        i += 1;
+      }
+    } else if c == '[' {
+      cleaned.push(' ');
+      i += 1;
+      while i < chars.len() {
+        if chars[i] == ']' {
+          if i + 1 < chars.len() && chars[i + 1] == ']' {
+            i += 2;
+            continue;
+          }
+          i += 1;
+          break;
+        }
+        i += 1;
+      }
+    } else if c == '-' && i + 1 < chars.len() && chars[i + 1] == '-' {
+      cleaned.push(' ');
+      i += 2;
+      while i < chars.len() && chars[i] != '\n' {
+        i += 1;
+      }
+    } else if c == '/' && i + 1 < chars.len() && chars[i + 1] == '*' {
+      cleaned.push(' ');
+      i += 2;
+      let mut closed = false;
+      while i + 1 < chars.len() {
+        if chars[i] == '*' && chars[i + 1] == '/' {
+          i += 2;
+          closed = true;
+          break;
+        }
+        i += 1;
+      }
+      if !closed {
+        return Err(DbError::BadSql("unterminated block comment".into()));
+      }
+      cleaned.push(' ');
+    } else if c == ';' {
+      return Err(DbError::BadSql(
+        "only one SELECT statement is allowed".into(),
+      ));
+    } else {
+      cleaned.push(c);
+      i += 1;
+    }
+  }
+  let words: Vec<String> = cleaned
+    .split(|c: char| !(c.is_ascii_alphanumeric() || c == '_'))
+    .filter(|w| !w.is_empty())
+    .map(str::to_ascii_lowercase)
+    .collect();
+  let Some(first) = words.first() else {
+    return Err(DbError::BadSql("query is empty".into()));
+  };
+  if first != "select" && first != "with" {
+    return Err(DbError::BadSql(
+      "only SELECT or WITH queries are allowed".into(),
+    ));
+  }
+  const FORBIDDEN: &[&str] = &[
+    "insert",
+    "update",
+    "delete",
+    "drop",
+    "alter",
+    "create",
+    "truncate",
+    "merge",
+    "grant",
+    "revoke",
+    "exec",
+    "execute",
+    "attach",
+    "detach",
+    "pragma",
+    "vacuum",
+    "reindex",
+    "into",
+    "call",
+    "declare",
+    "openrowset",
+    "openquery",
+    "opendatasource",
+    "bulk",
+    "backup",
+    "restore",
+    "dbcc",
+    "shutdown",
+    "kill",
+    "waitfor",
+    "while",
+    "begin",
+    "commit",
+    "rollback",
+    "savepoint",
+    "release",
+    "copy",
+  ];
+  if let Some(word) = words.iter().find(|w| FORBIDDEN.contains(&w.as_str())) {
+    return Err(DbError::BadSql(format!(
+      "`{word}` is not allowed in read-only SQL"
+    )));
+  }
+  Ok(body.to_string())
+}
+
+macro_rules! impl_describe_sqlx {
+  ($name:ident, $conn:ty) => {
+    async fn $name(conn: &mut $conn, sql: &str) -> Result<Vec<String>, DbError> {
+      use sqlx::{Column, SqlSafeStr, Statement};
+      let stmt = conn
+        .prepare(sqlx::AssertSqlSafe(sql).into_sql_str())
+        .await?;
+      Ok(
+        stmt
+          .columns()
+          .iter()
+          .map(|c| c.name().to_string())
+          .collect(),
+      )
+    }
+  };
+}
+impl_describe_sqlx!(describe_raw_sqlite, SqliteConnection);
+impl_describe_sqlx!(describe_raw_pg, PgConnection);
+impl_describe_sqlx!(describe_raw_mysql, MySqlConnection);
+
+async fn describe_raw(conn: &mut DbConn, sql: &str) -> Result<Vec<String>, DbError> {
+  let headers = match conn {
+    DbConn::Sqlite(c) => describe_raw_sqlite(c, sql).await?,
+    DbConn::Postgres(c) => describe_raw_pg(c, sql).await?,
+    DbConn::Mysql(c) => describe_raw_mysql(c, sql).await?,
+    DbConn::Mssql(c) => {
+      // Validates/describes without executing the user's query; the DMV takes
+      // the statement as a bound NVARCHAR(MAX) parameter.
+      text_query_mssql(
+        c,
+        "SELECT name FROM sys.dm_exec_describe_first_result_set(@P1, NULL, 0) \
+         WHERE error_number IS NULL ORDER BY column_ordinal",
+        &[sql],
+        1,
+      )
+      .await?
+      .into_iter()
+      .flatten()
+      .collect()
+    }
+  };
+  if headers.is_empty() {
+    return Err(DbError::BadSql(
+      "query returned no columns (or could not be described)".into(),
+    ));
+  }
+  let mut seen = std::collections::HashSet::new();
+  for h in &headers {
+    let key = h.to_ascii_lowercase();
+    if !seen.insert(key) {
+      return Err(DbError::BadSql(format!(
+        "duplicate column name `{h}`; add unique AS aliases"
+      )));
+    }
+  }
+  Ok(headers)
+}
+
+async fn fetch_raw(conn: &mut DbConn, raw: &str, limit: usize) -> Result<Rows, DbError> {
+  let sql = validate_readonly_sql(raw)?;
+  let headers = describe_raw(conn, &sql).await?;
+  let cap = use_limit(limit);
+  match conn {
+    DbConn::Mssql(c) => {
+      use futures_util::TryStreamExt;
+      let params: Vec<&dyn tiberius::ToSql> = Vec::new();
+      let stream = c.query(sql.as_str(), &params).await?;
+      let mut stream = stream.into_row_stream();
+      let mut rows: Vec<Vec<String>> = Vec::new();
+      let mut bytes: usize = 0;
+      while let Some(row) = stream.try_next().await? {
+        if rows.len() > cap {
+          break;
+        }
+        let cells: Vec<String> = row
+          .cells()
+          .map(|(_, cell)| mssql_cell_to_string(cell))
+          .collect();
+        bytes = bytes.saturating_add(cells.iter().map(|c| c.len()).sum());
+        check_fetch_budget(bytes)?;
+        rows.push(cells);
+      }
+      let truncated = rows.len() > cap;
+      rows.truncate(cap);
+      Ok(Rows {
+        headers,
+        rows,
+        truncated,
+      })
+    }
+    _ => {
+      let dialect = conn.dialect();
+      let casts = headers
+        .iter()
+        .map(|h| text_cell(dialect, &quote_ident(dialect, h)))
+        .collect::<Vec<_>>()
+        .join(", ");
+      // Wrapping gives uniform text output and a hard outer LIMIT. Duplicate
+      // headers were rejected by describe_raw, so each quoted name is unique.
+      let outer = format!("SELECT {casts} FROM ({sql}) AS lw_raw LIMIT {}", cap + 1);
+      let mut rows = text_query(conn, &outer, &[], headers.len()).await?;
+      let truncated = rows.len() > cap;
+      rows.truncate(cap);
+      Ok(Rows {
+        headers,
+        rows,
+        truncated,
+      })
+    }
+  }
+}
+
+fn use_limit(limit: usize) -> usize {
+  limit.clamp(1, ROW_CAP)
+}
+
+fn civil_from_days(days: i64) -> (i64, u32, u32) {
+  let z = days + 719_468;
+  let era = if z >= 0 { z } else { z - 146_096 } / 146_097;
+  let doe = (z - era * 146_097) as u64;
+  let yoe = (doe - doe / 1460 + doe / 36524 - doe / 146_096) / 365;
+  let y = yoe as i64 + era * 400;
+  let doy = doe - (365 * yoe + yoe / 4 - yoe / 100);
+  let mp = (5 * doy + 2) / 153;
+  let d = doy - (153 * mp + 2) / 5 + 1;
+  let m = if mp < 10 { mp + 3 } else { mp - 9 };
+  (if m <= 2 { y + 1 } else { y }, m as u32, d as u32)
+}
+
+fn format_ymd(days_since_unix_epoch: i64) -> String {
+  let (y, m, d) = civil_from_days(days_since_unix_epoch);
+  format!("{y:04}-{m:02}-{d:02}")
+}
+
+fn format_fraction(fraction: u64, scale: u8) -> String {
+  if scale == 0 || fraction == 0 {
+    return String::new();
+  }
+  let digits = format!("{:0width$}", fraction, width = scale as usize);
+  format!(".{}", digits.trim_end_matches('0'))
+}
+
+fn format_time_increments(increments: u64, scale: u8) -> String {
+  let per_second = 10u64.saturating_pow(scale as u32);
+  let secs = if per_second > 0 {
+    increments / per_second
+  } else {
+    0
+  };
+  let frac = if per_second > 0 {
+    increments % per_second
+  } else {
+    0
+  };
+  let h = (secs / 3600) % 24;
+  let m = (secs / 60) % 60;
+  let s = secs % 60;
+  format!("{h:02}:{m:02}:{s:02}{}", format_fraction(frac, scale))
+}
+
+fn format_mssql_datetime(days_since_1900: i64, seconds_fragments: u32) -> String {
+  // SQL Server datetime is days since 1900-01-01; 1970-01-01 is 25567 days later.
+  let date = format_ymd(days_since_1900 - 25_567);
+  let total_secs = seconds_fragments / 300;
+  let h = total_secs / 3600;
+  let m = (total_secs / 60) % 60;
+  let s = total_secs % 60;
+  let frac = (seconds_fragments % 300) as u64;
+  let frac = if frac == 0 {
+    String::new()
+  } else {
+    let ms = frac * 1000 / 300;
+    format!(".{:03}", ms).trim_end_matches('0').to_string()
+  };
+  format!("{date} {h:02}:{m:02}:{s:02}{frac}")
+}
+
+fn mssql_cell_to_string(cell: &tiberius::ColumnData<'_>) -> String {
+  use tiberius::ColumnData;
+  match cell {
+    ColumnData::U8(Some(v)) => v.to_string(),
+    ColumnData::I16(Some(v)) => v.to_string(),
+    ColumnData::I32(Some(v)) => v.to_string(),
+    ColumnData::I64(Some(v)) => v.to_string(),
+    ColumnData::F32(Some(v)) => v.to_string(),
+    ColumnData::F64(Some(v)) => v.to_string(),
+    ColumnData::Bit(Some(v)) => if *v { "1" } else { "0" }.to_string(),
+    ColumnData::String(Some(v)) => v.to_string(),
+    ColumnData::Guid(Some(v)) => v.to_string(),
+    ColumnData::Binary(Some(v)) => String::from_utf8_lossy(v).into_owned(),
+    ColumnData::Numeric(Some(v)) => v.to_string(),
+    ColumnData::DateTime(Some(v)) => format_mssql_datetime(v.days() as i64, v.seconds_fragments()),
+    ColumnData::SmallDateTime(Some(v)) => {
+      format_mssql_datetime(v.days() as i64, v.seconds_fragments() as u32 * 60)
+    }
+    ColumnData::Date(Some(v)) => format_ymd(v.days() as i64 - 719_162),
+    ColumnData::Time(Some(v)) => format_time_increments(v.increments(), v.scale()),
+    ColumnData::DateTime2(Some(v)) => {
+      format!(
+        "{} {}",
+        format_ymd(v.date().days() as i64 - 719_162),
+        format_time_increments(v.time().increments(), v.time().scale())
+      )
+    }
+    ColumnData::DateTimeOffset(Some(v)) => {
+      let dt = v.datetime2();
+      let offset = v.offset();
+      let sign = if offset < 0 { '-' } else { '+' };
+      let mins = offset.unsigned_abs();
+      format!(
+        "{} {}{sign}{:02}:{:02}",
+        format_ymd(dt.date().days() as i64 - 719_162),
+        format_time_increments(dt.time().increments(), dt.time().scale()),
+        mins / 60,
+        mins % 60
+      )
+    }
+    _ => String::new(),
+  }
+}
+
+async fn run_test_query(spec: &DbSpec, sql: &str) -> Result<Vec<String>, DbError> {
+  let sql = validate_readonly_sql(sql)?;
+  let mut conn = connect(spec).await?;
+  let out = with_timeout(
+    QUERY_TIMEOUT,
+    DbError::QueryTimeout,
+    describe_raw(&mut conn, &sql),
+  )
+  .await;
+  close(conn).await;
+  out
+}
+
+#[tauri::command]
+pub async fn db_test_query(
+  app: tauri::AppHandle,
+  spec: DbSpec,
+  sql: String,
+) -> Result<Vec<String>, String> {
+  check_path_scope(&app, &spec).map_err(|e| e.to_string())?;
+  run_test_query(&spec, &sql).await.map_err(|e| e.to_string())
 }
 
 async fn run_list_tables(spec: &DbSpec) -> Result<Vec<String>, DbError> {
@@ -1327,6 +1725,7 @@ mod tests {
         order_by: Some("sku".into()),
         descending: true,
         limit: Some(1),
+        ..DbQuery::default()
       };
       let got = fetch_table(&mut conn, "items", Some(&contains))
         .await
@@ -1346,6 +1745,55 @@ mod tests {
       assert!(matches!(
         fetch_table(&mut conn, "items", Some(&bad)).await,
         Err(DbError::UnknownColumn(_))
+      ));
+    });
+  }
+
+  #[test]
+  fn validate_readonly_sql_rules() {
+    assert!(validate_readonly_sql("SELECT 1").is_ok());
+    assert!(validate_readonly_sql("  select * from t;  ").is_ok());
+    assert!(validate_readonly_sql("WITH x AS (SELECT 1 AS a) SELECT a FROM x").is_ok());
+    assert!(validate_readonly_sql("SELECT 'delete; drop' AS \"update\"").is_ok());
+    assert!(validate_readonly_sql("SELECT 1; DELETE FROM t").is_err());
+    assert!(validate_readonly_sql("UPDATE t SET a = 1").is_err());
+    assert!(validate_readonly_sql("SELECT * INTO copy FROM t").is_err());
+    assert!(validate_readonly_sql("SELECT 1 /* unclosed").is_err());
+    assert!(validate_readonly_sql("   ").is_err());
+  }
+
+  #[test]
+  fn raw_sql_extracts_fields_and_fetches_rows() {
+    rt().block_on(async {
+      let mut conn = open_seeded("raw-sql").await;
+      let fields = describe_raw(
+        &mut conn,
+        "SELECT sku AS code, qty * 2 AS doubled FROM items",
+      )
+      .await
+      .unwrap();
+      assert_eq!(fields, vec!["code", "doubled"]);
+      // Field extraction must not execute the statement (read-only anyway).
+      let query = DbQuery {
+        raw_sql: Some("SELECT sku AS code, qty * 2 AS doubled FROM items ORDER BY sku".into()),
+        ..DbQuery::default()
+      };
+      let got = fetch_table(&mut conn, "items", Some(&query)).await.unwrap();
+      assert_eq!(got.headers, vec!["code", "doubled"]);
+      assert_eq!(got.rows[0], vec!["A-1", "6"]);
+      assert_eq!(got.rows[1], vec!["B-2", "0"]);
+      // Duplicate output names are rejected with a clear error.
+      assert!(describe_raw(&mut conn, "SELECT 1 AS a, 2 AS a")
+        .await
+        .is_err());
+      // Non-SELECT and multi-statement payloads are rejected.
+      let bad = DbQuery {
+        raw_sql: Some("SELECT 1; DROP TABLE items".into()),
+        ..DbQuery::default()
+      };
+      assert!(matches!(
+        fetch_table(&mut conn, "items", Some(&bad)).await,
+        Err(DbError::BadSql(_))
       ));
     });
   }

@@ -19,6 +19,7 @@ import { Select } from '../ui/Select';
 import { inputCls } from '../Properties/styles';
 import { NetworkDbFields } from '../db/NetworkDbFields';
 import type { DbProfile } from '../../lib/db';
+import { dbQueryStrings } from '../../locales/dbQueryStrings';
 
 import { newId } from "@lwlabel/core/lib/ids";
 type Driver = DbProfile['driver'];
@@ -34,6 +35,10 @@ export function DataSourcesTab() {
   const updateDbProfile = useLabelStore((s) => s.updateDbProfile);
   const removeDbProfile = useLabelStore((s) => s.removeDbProfile);
   const dataSourceRef = useLabelStore((s) => s.dataSourceRef);
+  const dbRef = dataSourceRef?.kind === 'db' ? dataSourceRef : null;
+  const setDataSourceOfflineFallback = useLabelStore((s) => s.setDataSourceOfflineFallback);
+  const locale = useLabelStore((s) => s.locale);
+  const dq = dbQueryStrings(locale);
   const setPrinterSettingsTab = useLabelStore((s) => s.setPrinterSettingsTab);
   const openConnectWizard = useLabelStore((s) => s.openConnectWizard);
   const { loadFromDb } = useDbConnectActions();
@@ -41,13 +46,13 @@ export function DataSourcesTab() {
   const [selectedId, setSelectedId] = useState<string>(() => {
     // A saved link whose profile was deleted must not preselect a ghost id
     // (empty select trigger, hidden form); fall back to the first profile.
-    const refId = dataSourceRef?.profileId;
+    const refId = dbRef?.profileId;
     return (refId && dbProfiles.some((p) => p.id === refId) ? refId : dbProfiles[0]?.id) ?? '';
   });
   const profile = dbProfiles.find((p) => p.id === selectedId) ?? null;
 
   const [selectedTable, setSelectedTable] = useState<string>(
-    () => (dataSourceRef?.profileId === selectedId ? dataSourceRef?.table ?? '' : ''),
+    () => (dbRef?.profileId === selectedId ? dbRef?.table ?? '' : ''),
   );
   const [loading, setLoading] = useState(false);
   const [pendingDelete, setPendingDelete] = useState<DbProfile | null>(null);
@@ -244,7 +249,7 @@ export function DataSourcesTab() {
                   setSelectedId(id);
                   setPasswordDraft('');
                   setSelectedTable(
-                    dataSourceRef?.profileId === id ? dataSourceRef.table : '',
+                    dbRef?.profileId === id ? dbRef.table : '',
                   );
                 }}
                 groups={[
@@ -376,6 +381,24 @@ export function DataSourcesTab() {
                 />
               )}
             </div>
+
+            {dbRef?.profileId === profile.id && (
+              <div className="flex flex-col gap-1">
+                <label className={fieldLabel}>{dq.offlineLabel}</label>
+                <Select<'abort' | 'cache'>
+                  value={dbRef.offlineFallback ?? 'abort'}
+                  onChange={(policy) => setDataSourceOfflineFallback(policy)}
+                  groups={[
+                    {
+                      options: [
+                        { value: 'abort', label: dq.offlineAbort },
+                        { value: 'cache', label: dq.offlineCache },
+                      ],
+                    },
+                  ]}
+                />
+              </div>
+            )}
 
             <div className="flex justify-end pt-1">
               <button

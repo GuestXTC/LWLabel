@@ -4,6 +4,7 @@ import { formulaStrings } from '../../locales/formulaStrings';
  *  with obvious placeholders the user edits immediately after insertion. */
 const SNIPPETS = [
   { key: 'fnToday', snippet: 'date("yyyy-MM-dd")' },
+  { key: 'fnChineseDate', snippet: 'date("yyyy年M月d日")' },
   { key: 'fnAddDays', snippet: 'dateAdd(生产日期, 180)' },
   { key: 'fnExpiry', snippet: 'dateAdd(date("yyyy-MM-dd"), 180)' },
   { key: 'fnDiff', snippet: 'dateDiff(开始日期, 结束日期)' },

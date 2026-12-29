@@ -28,6 +28,14 @@ describe("firmwareData", () => {
     expect(firmwareData(type, typed)).toBe(encoded);
   });
 
+  it("encodes Extended Code 39 as base-character pairs while HRI stays readable", () => {
+    const full = { fullAscii: true };
+    expect(firmwareData("code39", "abc!", full)).toBe("+A+B+C/A");
+    expect(firmwareData("code39", "abc!", { fullAscii: false })).toBe("ABC!");
+    expect(hriText("code39", "abc!", full)).toBe("abc!");
+    expect(hriText("code39", "abc!", { fullAscii: true, checkDigit: true })).toBe("abc!Y");
+  });
+
   it("uppercases a to z and leaves other letters", () => {
     expect(firmwareData("code93", "stra" + String.fromCharCode(223) + "e")).toBe("STRA" + String.fromCharCode(223) + "E");
   });

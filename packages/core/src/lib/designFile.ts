@@ -9,7 +9,7 @@ import {
   type Variable,
   type ColumnMapping,
 } from "../types/Variable";
-import { dbSourceRefSchema, type DbSourceRef } from "../types/DataSource";
+import { dataSourceRefSchema, type DataSourceRef } from "../types/DataSource";
 import { printFormSchema, type PrintFormDefinition } from "../types/PrintForm";
 import { printConditionSchema, type PrintCondition } from "../types/PrintCondition";
 import { printerBindingSchema, type PrinterBinding } from "../types/PrinterBinding";
@@ -55,7 +55,7 @@ export interface DesignFile {
   columnMapping: ColumnMapping | null;
   /** Optional pointer to the database the rows came from, so a reopened
    *  design can offer a one-click re-fetch. */
-  dataSource: DbSourceRef | null;
+  dataSource: DataSourceRef | null;
   /** Optional print-time data entry form. */
   printForm: PrintFormDefinition | null;
   /** Optional: the printer this design was last saved with. Absent when no
@@ -126,7 +126,7 @@ const designFileSchema = z.object({
   csvMapping: columnMappingSchema.optional(),
   // Comfort metadata only: a malformed pointer drops instead of rejecting
   // the whole design (same policy as a broken overlay).
-  dataSource: dbSourceRefSchema.optional().catch(undefined),
+  dataSource: dataSourceRefSchema.optional().catch(undefined),
   // A malformed form drops rather than rejecting the whole design.
   printForm: printFormSchema.optional().catch(undefined),
   // Comfort metadata like dataSource: a malformed printer binding is dropped, not fatal.
@@ -316,7 +316,7 @@ export interface SerializedDesign {
   pages: DesignFilePage[];
   variables?: Variable[];
   csvMapping?: ColumnMapping;
-  dataSource?: DbSourceRef;
+  dataSource?: DataSourceRef;
   printForm?: PrintFormDefinition;
   printer?: PrinterBinding;
 }
@@ -326,7 +326,7 @@ export function serializeDesign(
   pages: DesignFilePage[],
   variables: Variable[] = [],
   columnMapping: ColumnMapping | null = null,
-  dataSource: DbSourceRef | null = null,
+  dataSource: DataSourceRef | null = null,
   printForm: PrintFormDefinition | null = null,
   printer: PrinterBinding | null = null,
 ): string {

@@ -32,9 +32,9 @@ const S = {
     'zh-hant': 'concat(料號, "-", 批次)',
   },
   formulaHint: {
-    en: 'Functions: date, time, dateAdd, dateDiff, parseDate, formatDate, dayOfYear, weekOfYear, dayOfWeek, concat, upper, lower, trim, len, substr, left, right, pad, replace, if, round. Reference other variables by name.',
-    'zh-hans': '函数：date、time、dateAdd、dateDiff、parseDate、formatDate、dayOfYear、weekOfYear、dayOfWeek、concat、upper、lower、trim、len、substr、left、right、pad、replace、if、round。用变量名引用其它变量。',
-    'zh-hant': '函式：date、time、dateAdd、dateDiff、parseDate、formatDate、dayOfYear、weekOfYear、dayOfWeek、concat、upper、lower、trim、len、substr、left、right、pad、replace、if、round。用變數名引用其它變數。',
+    en: 'Functions: date, time, dateAdd, dateDiff, parseDate, formatDate, dayOfYear, weekOfYear, dayOfWeek, concat, upper, lower, trim, len, substr, left, right, pad, replace, if, round. Reference other variables by name. Chinese dates: yyyy年M月d日; uppercase numerals: YYYY年LL月DD日; month letters: ML (A-L) / MX (skips I, O).',
+    'zh-hans': '函数：date、time、dateAdd、dateDiff、parseDate、formatDate、dayOfYear、weekOfYear、dayOfWeek、concat、upper、lower、trim、len、substr、left、right、pad、replace、if、round。用变量名引用其它变量。中文日期：yyyy年M月d日；大写中文数字：YYYY年LL月DD日；月份字母码：ML（A-L）/ MX（跳过 I、O）。',
+    'zh-hant': '函式：date、time、dateAdd、dateDiff、parseDate、formatDate、dayOfYear、weekOfYear、dayOfWeek、concat、upper、lower、trim、len、substr、left、right、pad、replace、if、round。用變數名引用其它變數。中文日期：yyyy年M月d日；大寫中文數字：YYYY年LL月DD日；月份字母碼：ML（A-L）/ MX（跳過 I、O）。',
   },
   datePalette: {
     en: 'Insert date function',
@@ -42,6 +42,7 @@ const S = {
     'zh-hant': '插入日期函式',
   },
   fnToday: { en: 'Today', 'zh-hans': '今天', 'zh-hant': '今天' },
+  fnChineseDate: { en: 'Chinese date', 'zh-hans': '中文日期', 'zh-hant': '中文日期' },
   fnAddDays: { en: 'Add days', 'zh-hans': '加天数', 'zh-hant': '加天數' },
   fnExpiry: { en: 'Expiry (+180d)', 'zh-hans': '有效期（+180天）', 'zh-hant': '有效期（+180天）' },
   fnDiff: { en: 'Days between', 'zh-hans': '相差天数', 'zh-hant': '相差天數' },

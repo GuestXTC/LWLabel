@@ -50,6 +50,9 @@ export interface DbQuery {
   orderBy?: string;
   descending?: boolean;
   limit?: number;
+  /** Advanced mode: a single read-only SELECT/WITH statement. When set, the
+   *  visual filters/orderBy are ignored (limit still caps the returned rows). */
+  rawSql?: string;
 }
 
 /** Wire shape of the Rust `DbSpec` enum (serde `tag = "driver"`), built from
@@ -140,6 +143,13 @@ export async function dbListTables(profile: DbProfile): Promise<string[]> {
   return invoke<string[]>('db_list_tables', { spec: specOf(profile) });
 }
 
+/** Validate/describe a read-only SQL statement without running it; returns the
+ *  output column names. Syntax errors surface as the driver's message. */
+export async function dbTestQuery(profile: DbProfile, sql: string): Promise<string[]> {
+  const { invoke } = await import('@tauri-apps/api/core');
+  return invoke<string[]>('db_test_query', { spec: specOf(profile), sql });
+}
+
 /** Fetch a table as the store's dataset shape, stamping the db source. */
 export async function dbFetchDataset(profile: DbProfile, table: string, query?: DbQuery): Promise<DatasetInput> {
   const { invoke } = await import('@tauri-apps/api/core');
@@ -152,6 +162,7 @@ export async function dbFetchDataset(profile: DbProfile, table: string, query?: 
       profileId: profile.id,
       profileName: profile.name,
       table,
+      ...(query?.rawSql?.trim() ? { rawSql: query.rawSql } : {}),
       fetchedAt: new Date().toISOString(),
       rowCount: result.rows.length,
       truncated: result.truncated,

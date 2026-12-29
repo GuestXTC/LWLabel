@@ -49,7 +49,7 @@ describe('serializeDesign', () => {
   });
 
   it('round-trips a db dataSource pointer and omits it when absent', () => {
-    const ref = { kind: 'db' as const, profileId: 'p1', profileName: 'Prod', table: 'items' };
+    const ref = { kind: 'db' as const, profileId: 'p1', profileName: 'Prod', table: 'items', rawSql: 'SELECT * FROM items', offlineFallback: 'cache' as const };
     const withRef = serializeDesign(
       { widthMm: 100, heightMm: 60, dpmm: 8 },
       [{ objects: SAMPLE_OBJECTS }],
@@ -67,6 +67,19 @@ describe('serializeDesign', () => {
     expect('dataSource' in (JSON.parse(without) as object)).toBe(false);
     const parsedWithout = parseDesignFile(without);
     expect(parsedWithout.ok && parsedWithout.value.dataSource).toBeNull();
+  });
+
+  it('round-trips a CSV/Excel file source pointer for print-time file selection', () => {
+    const ref = { kind: 'file' as const, format: 'excel' as const, filename: 'orders.xlsx', sheet: 'Sheet1', regionName: 'Orders' };
+    const json = serializeDesign(
+      { widthMm: 100, heightMm: 60, dpmm: 8 },
+      [{ objects: SAMPLE_OBJECTS }],
+      [],
+      null,
+      ref,
+    );
+    const parsed = parseDesignFile(json);
+    expect(parsed.ok && parsed.value.dataSource).toEqual(ref);
   });
 
   it('drops a malformed dataSource pointer instead of rejecting the design', () => {

@@ -68,7 +68,7 @@ export function hriZoneDots(moduleWidth: number): number {
  *  Honors the standalone HRI options: raw (typed content) vs encoded value,
  *  and hiding trailing check digits from the human-readable line. */
 export function hriText(type: string, content: string, props?: HriFormatProps): string {
-  const formatted = getEntry(type)?.hri?.formatHri?.(content, props) ?? firmwareData(type, content);
+  const formatted = getEntry(type)?.hri?.formatHri?.(content, props) ?? firmwareData(type, content, props);
   return applyHriOptions(type, formatted, content, props);
 }
 
