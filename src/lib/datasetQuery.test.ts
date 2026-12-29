@@ -4,6 +4,7 @@ import {
   normalizeRowSelection,
   parseCopiesCell,
   queryDatasetRows,
+  isBlankDatasetRow,
 } from './datasetQuery';
 
 const rows = [
@@ -112,5 +113,13 @@ describe('per-record copies', () => {
     expect(normalizeRowCopies([2, 0, 99], 3)).toEqual([2, 1, 99]);
     expect(normalizeRowCopies([2, 4], 3)).toEqual([2, 4, 1]);
     expect(normalizeRowCopies(null, 3)).toBeNull();
+  });
+});
+describe('isBlankDatasetRow (#340)', () => {
+  it('treats empty and whitespace-only rows as blank but keeps rows with data', () => {
+    expect(isBlankDatasetRow([])).toBe(true);
+    expect(isBlankDatasetRow(['', '   ', '\t'])).toBe(true);
+    expect(isBlankDatasetRow(['', 'A1'])).toBe(false);
+    expect(isBlankDatasetRow(undefined)).toBe(true);
   });
 });

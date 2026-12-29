@@ -52,3 +52,37 @@ export function buildSscc(bodyInput: string, extensionDigit = '0'): string | nul
 export function formatSsccHri(sscc: string): string {
   return /^\d{18}$/.test(sscc) ? `(00)${sscc}` : sscc;
 }
+
+/** Validates a 12/13/14-digit GTIN check digit and left-pads it to GTIN-14 (#157). */
+export function normalizeGtin14(input: string): string | null {
+  const digits = input.replace(/[\s-]/g, '');
+  if (!/^\d{12,14}$/.test(digits)) return null;
+  const body = digits.slice(0, -1);
+  if (gs1CheckDigit(body) !== digits.slice(-1)) return null;
+  return digits.padStart(14, '0');
+}
+
+/** Replaces the GTIN-14 packaging indicator (first digit) and recalculates its Mod-10 check digit (#158). */
+export function setGtinIndicator(input: string, indicator: string): string | null {
+  const gtin = normalizeGtin14(input);
+  const digit = indicator.replace(/\D/g, '').slice(0, 1);
+  if (!gtin || digit === '') return null;
+  const body = `${digit}${gtin.slice(1, 13)}`;
+  return body + gs1CheckDigit(body);
+}
+
+/** Normalizes a Bluetooth/USB MAC address to 12 uppercase hex digits (#171). */
+export function normalizeMacAddress(input: string): string | null {
+  const hex = input.replace(/[:\-\s.]/g, '').toUpperCase();
+  return /^[0-9A-F]{12}$/.test(hex) ? hex : null;
+}
+
+export type MacFormatStyle = 'colon' | 'plain' | 'hyphen';
+
+/** Formats a MAC address as AA:BB:CC:DD:EE:FF, AA-BB-..., or AABBCCDDEEFF. */
+export function formatMacAddress(input: string, style: MacFormatStyle = 'colon'): string | null {
+  const hex = normalizeMacAddress(input);
+  if (!hex) return null;
+  const pairs = hex.match(/.{2}/g) ?? [];
+  return style === 'plain' ? hex : pairs.join(style === 'hyphen' ? '-' : ':');
+}

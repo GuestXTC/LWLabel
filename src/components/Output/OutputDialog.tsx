@@ -1,5 +1,5 @@
 import { XMarkIcon } from "@heroicons/react/16/solid";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useT } from "../../hooks/useT";
 import { DialogShell } from "../ui/DialogShell";
 import { RadioOption } from "../ui/RadioOption";
@@ -29,7 +29,7 @@ import { useDocumentQuery } from "../../hooks/useDocumentQuery";
 import { useIsMobile } from "../../hooks/useIsMobile";
 import { usePrintWays } from "../../hooks/usePrintWays";
 import { useSendNotices } from "../../hooks/useSendNotices";
-import { ActiveRowNotice, DatasetNotice } from "./DatasetNotice";
+import { ActiveRowNotice, DatasetNotice, RecordStepControls } from "./DatasetNotice";
 import { SystemPrintBody } from "./SystemPrintBody";
 import { RendererSelect } from "./RendererSelect";
 import { ZebraWayPanel } from "./ZebraWayPanel";
@@ -49,6 +49,7 @@ import { buildPrinterChoices } from "../../lib/printFormBuiltins";
 import { RuntimeDataFileStep } from "./RuntimeDataFileStep";
 import { RuntimeDbQueryStep } from "./RuntimeDbQueryStep";
 import { DbRefreshButton } from "./DbRefreshButton";
+import { useDbConnectActions } from "../../hooks/useDbConnectActions";
 import { extractSqlPlaceholders } from "../../lib/runtimeSql";
 import { planImpositionRun, type ImpositionRequest } from "@lwlabel/core/lib/imposition";
 import { impositionStrings } from "../../locales/impositionStrings";
@@ -140,6 +141,31 @@ export function OutputDialog({ zpl, source, facts, onClose, onPrintImage, onPrin
     !!dbRef?.rawSql &&
     extractSqlPlaceholders(dbRef.rawSql).length > 0;
   const [dbConfirmed, setDbConfirmed] = useState(!needsDbStep);
+  const dbProfiles = useLabelStore((s) => s.dbProfiles);
+  const { loadFromDb } = useDbConnectActions();
+  const autoRefreshWanted = source === "label" && !needsDbStep && dbRef?.refreshBeforePrint === true;
+  const [autoRefresh, setAutoRefresh] = useState<"idle" | "busy" | "ok" | "fail">(() =>
+    autoRefreshWanted ? "busy" : "idle",
+  );
+  const autoRefreshStarted = useRef(false);
+  const autoRefreshProfile = dbRef ? dbProfiles.find((p) => p.id === dbRef.profileId) : undefined;
+  // #242: when "re-query before every print" is enabled on the db link,
+  // pull fresh rows as soon as the print dialog opens. Runtime SQL with
+  // placeholders refreshes later inside RuntimeDbQueryStep instead.
+  useEffect(() => {
+    if (autoRefreshStarted.current || !autoRefreshWanted || !dbRef) return;
+    autoRefreshStarted.current = true;
+    if (!autoRefreshProfile) return;
+    void loadFromDb(
+      autoRefreshProfile,
+      dbRef.table,
+      dbRef.rawSql ? { rawSql: dbRef.rawSql } : undefined,
+    ).then((ok) => {
+      setAutoRefresh(ok ? "ok" : "fail");
+    });
+    // Only run once on dialog open; a manual refresh afterwards is allowed.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   const needsFileStep = source === "label" && !!fileRef && isDesktopShell;
   const [fileConfirmed, setFileConfirmed] = useState(!needsFileStep);
   const close = () => {
@@ -385,6 +411,26 @@ export function OutputDialog({ zpl, source, facts, onClose, onPrintImage, onPrin
           </ol>
         )}
 
+        {autoRefresh !== "idle" && (
+          <div
+            role="status"
+            className="px-3 py-1.5 border-b border-border font-mono text-[10px] text-muted"
+            data-auto-refresh={autoRefresh}
+          >
+            {autoRefresh === "busy" && autoRefreshProfile
+              ? zhUi
+                ? "打印前正在重新查询数据库…"
+                : "Refreshing database before printing…"
+              : autoRefresh === "ok"
+                ? zhUi
+                  ? "已重新查询数据库，使用最新数据"
+                  : "Database refreshed with the latest rows"
+                : zhUi
+                  ? "打印前数据库刷新失败，请检查连接"
+                  : "Database refresh before printing failed — check the connection"}
+          </div>
+        )}
+
         {needsDbStep && dbRef && !dbConfirmed ? (
           <RuntimeDbQueryStep sourceRef={dbRef} onConfirmed={() => setDbConfirmed(true)} />
         ) : needsFileStep && fileRef && !fileConfirmed ? (
@@ -433,6 +479,7 @@ export function OutputDialog({ zpl, source, facts, onClose, onPrintImage, onPrin
               <div className="m-output-pane">
                 <div className="m-output-scroll m-output-preview-scroll">
                   {source === "label" && <PrintForm key={JSON.stringify(route)} route={route} />}
+                  <RecordStepControls />
                   <div className="m-output-preview-stage">
                     <LabelPreview capturePreview={capturePreview} />
                   </div>
@@ -506,6 +553,7 @@ export function OutputDialog({ zpl, source, facts, onClose, onPrintImage, onPrin
               {source === "label" && (
                 <>
                   {ways.way === "system" ? <ActiveRowNotice /> : <DatasetNotice />}
+                  <RecordStepControls />
                   <DbRefreshButton />
                   {/* The first row's bytes carry every command a send carries, which the dialog may never have shown. */}
                   {ways.way !== "system" && <ImpactNotices zpl={sample} />}

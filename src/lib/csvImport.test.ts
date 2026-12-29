@@ -9,6 +9,7 @@ import {
   forgetImport,
   decodeImportedText,
   getImportedBytes,
+  detectCsvEncoding,
 } from "./csvImport";
 import { datasetDisplayName } from "@lwlabel/core/types/DataSource";
 
@@ -271,5 +272,43 @@ describe('multi-file text union', () => {
     }
     forgetImport();
     expect(parseImportedCsv({ delimiter: ';' })).toBeNull();
+  });
+});
+
+describe('extended CSV encoding support', () => {
+  it('detects UTF-8 BOM and strips it from the first header', () => {
+    const bytes = new Uint8Array([0xef, 0xbb, 0xbf, 0x73, 0x6b, 0x75, 0x0a, 0x41, 0x0a]);
+    const result = parseCsvFiles([{ filename: 'bom.csv', bytes }], { encoding: 'auto' });
+    expect(result.ok && result.value.headers).toEqual(['sku']);
+  });
+
+  it('decodes GBK explicitly and via auto detection', () => {
+    // "中文\r\nA\r\n" in GBK
+    const bytes = new Uint8Array([0xd6, 0xd0, 0xce, 0xc4, 0x0d, 0x0a, 0x41, 0x0d, 0x0a]);
+    const manual = parseCsvFiles([{ filename: 'gbk.csv', bytes }], { encoding: 'gbk' });
+    expect(manual.ok && manual.value.headers).toEqual(['中文']);
+    const auto = parseCsvFiles([{ filename: 'gbk.csv', bytes }], { encoding: 'auto' });
+    expect(auto.ok && auto.value.headers).toEqual(['中文']);
+  });
+
+  it('decodes Big5 and Shift-JIS explicitly', () => {
+    const big5 = new Uint8Array([0xa4, 0xa4, 0xa4, 0xe5, 0x0a, 0x41, 0x0a]);
+    const r1 = parseCsvFiles([{ filename: 'b5.csv', bytes: big5 }], { encoding: 'big5' });
+    expect(r1.ok && r1.value.headers).toEqual(['中文']);
+    // "日本" in Shift-JIS
+    const sjis = new Uint8Array([0x93, 0xfa, 0x96, 0x7b, 0x0a, 0x41, 0x0a]);
+    const r2 = parseCsvFiles([{ filename: 'sjis.csv', bytes: sjis }], { encoding: 'shift_jis' });
+    expect(r2.ok && r2.value.headers).toEqual(['日本']);
+  });
+
+  it('decodes UTF-16 LE/BE with BOM and BOM-less auto detection', () => {
+    const le = new Uint8Array([0xff, 0xfe, 0x73, 0x00, 0x6b, 0x00, 0x0a, 0x00]);
+    const r1 = parseCsvFiles([{ filename: 'le.csv', bytes: le }], { encoding: 'auto' });
+    expect(r1.ok && r1.value.headers).toEqual(['sk']);
+    const be = new Uint8Array([0xfe, 0xff, 0x00, 0x73, 0x00, 0x6b, 0x00, 0x0a]);
+    const r2 = parseCsvFiles([{ filename: 'be.csv', bytes: be }], { encoding: 'utf-16be' });
+    expect(r2.ok && r2.value.headers).toEqual(['sk']);
+    const beNoBom = new Uint8Array([0x00, 0x73, 0x00, 0x6b, 0x00, 0x0a]);
+    expect(detectCsvEncoding(beNoBom)).toBe('utf-16be');
   });
 });

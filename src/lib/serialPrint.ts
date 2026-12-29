@@ -273,7 +273,7 @@ function planForField(
     copies,
     increment: field.serial.increment || 1,
     copiesMode: enabled && schedule ? schedule.copiesMode : 'perCopy',
-    min: seed.start,
+    min: schedule?.enabled && schedule.min !== undefined ? schedule.min : seed.start,
     max: schedule?.enabled ? schedule.max : undefined,
     skipSuffixes: schedule?.enabled ? schedule.skipSuffixes : undefined,
     resumeFrom,

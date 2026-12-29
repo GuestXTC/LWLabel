@@ -156,7 +156,7 @@ export function parseCsvFiles(
   for (const file of files) {
     let text: string;
     try {
-      text = new TextDecoder(options.encoding ?? "utf-8").decode(file.bytes);
+      text = decodeCsvBytes(file.bytes, options.encoding).text;
     } catch {
       return err("read_failed");
     }
@@ -196,7 +196,7 @@ export function getImportedBytes(): Uint8Array | null {
 export function decodeImportedText(encoding: string): string | null {
   const first = lastImportedFiles[0];
   if (!first) return null;
-  return new TextDecoder(encoding).decode(first.bytes);
+  return decodeCsvBytes(first.bytes, encoding).text;
 }
 
 /** Re-decode and re-parse every remembered file with the mapping draft's
@@ -212,3 +212,60 @@ export const csvParseErrors: Record<CsvParseError, string> = {
   empty: "The file appears to be empty.",
   no_headers: "First row is empty; CSV needs a header row.",
 };
+// Supported text encodings for CSV/TSV import. `auto` sniffs BOM, UTF-8,
+// UTF-16 without BOM and finally falls back to GBK before ANSI/CP1252.
+export const CSV_ENCODING_CHOICES = [
+  { value: "auto", label: "Auto (BOM / UTF-8 / GBK)" },
+  { value: "utf-8", label: "UTF-8" },
+  { value: "windows-1252", label: "ANSI / Windows-1252" },
+  { value: "gbk", label: "GBK / GB2312" },
+  { value: "big5", label: "Big5" },
+  { value: "shift_jis", label: "Shift-JIS" },
+  { value: "utf-16le", label: "UTF-16 LE" },
+  { value: "utf-16be", label: "UTF-16 BE" },
+  { value: "iso-8859-1", label: "ISO-8859-1" },
+] as const;
+
+function tryDecode(bytes: Uint8Array, encoding: string, fatal = false): string | null {
+  try {
+    return new TextDecoder(encoding, { fatal }).decode(bytes);
+  } catch {
+    return null;
+  }
+}
+
+/** Pick a concrete encoding for `auto`: BOM first, strict UTF-8 next, then
+ *  NUL-byte UTF-16 heuristic, GBK validation, and CP1252 as the last resort. */
+export function detectCsvEncoding(bytes: Uint8Array): string {
+  if (bytes.length >= 3 && bytes[0] === 0xef && bytes[1] === 0xbb && bytes[2] === 0xbf) return "utf-8";
+  if (bytes.length >= 2 && bytes[0] === 0xff && bytes[1] === 0xfe) return "utf-16le";
+  if (bytes.length >= 2 && bytes[0] === 0xfe && bytes[1] === 0xff) return "utf-16be";
+  // BOM-less UTF-16 text has NULs at every other byte in ASCII-heavy CSV.
+  // Check before UTF-8: NUL bytes are technically valid UTF-8.
+  let evenNul = 0;
+  let oddNul = 0;
+  const sample = Math.min(bytes.length, 1024);
+  for (let i = 0; i < sample; i++) {
+    if (bytes[i] === 0) {
+      if (i % 2 === 0) evenNul++;
+      else oddNul++;
+    }
+  }
+  if (evenNul > sample / 8) return "utf-16be";
+  if (oddNul > sample / 8) return "utf-16le";
+  if (tryDecode(bytes, "utf-8", true) !== null) return "utf-8";
+  const gbk = tryDecode(bytes, "gbk", true);
+  if (gbk !== null) return "gbk";
+  return "windows-1252";
+}
+
+/** Decode the raw bytes with either an explicit encoding or `auto` sniffing. */
+export function decodeCsvBytes(bytes: Uint8Array, encoding?: string): { text: string; encoding: string } {
+  const requested = encoding || "utf-8";
+  const actual = requested === "auto" ? detectCsvEncoding(bytes) : requested;
+  // A leading UTF-8 BOM is harmless metadata, strip it so the first header
+  // does not carry U+FEFF; TextDecoder strips BOMs for UTF-16 automatically.
+  let text = new TextDecoder(actual).decode(bytes);
+  if (actual === "utf-8" && text.charCodeAt(0) === 0xfeff) text = text.slice(1);
+  return { text, encoding: actual };
+}

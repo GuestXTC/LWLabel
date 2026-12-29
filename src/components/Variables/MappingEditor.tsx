@@ -7,6 +7,7 @@ import { Tooltip } from '../ui/Tooltip';
 import { MappingRow } from './MappingRow';
 import { DatasetPreview } from './DatasetPreview';
 import type { DraftOptions, MappingDraft } from './useMappingDraft';
+import { CSV_ENCODING_CHOICES } from '../../lib/csvImport';
 
 /** Chrome (the modal, later the wizard step) wraps this and drives its footer
  *  from `draft.canApply` / `draft.apply`. */
@@ -183,10 +184,7 @@ function CsvOptionsEditor({
           groups={[
             {
               options: [
-                { value: 'utf-8', label: tv.csvEncodingUtf8 },
-                { value: 'windows-1252', label: tv.csvEncodingWin1252 },
-                { value: 'iso-8859-1', label: tv.csvEncodingIso88591 },
-                { value: 'utf-16le', label: tv.csvEncodingUtf16le },
+                ...CSV_ENCODING_CHOICES.map((choice) => ({ value: choice.value, label: choice.label })),
               ],
             },
           ]}

@@ -26,7 +26,11 @@ export type TransformMaskTarget = (typeof MASK_TARGETS)[number];
 
 const simpleTransformStepSchema = z.discriminatedUnion("type", [
   z.object({ type: z.literal("trim") }),
-  z.object({ type: z.literal("upper") }),
+  z.object({
+    type: z.literal("upper"),
+    /** all = UPPERCASE; capitalize = only the first letter; title = each word. */
+    mode: z.enum(["all", "capitalize", "title"]).optional(),
+  }),
   z.object({ type: z.literal("lower") }),
   z.object({
     type: z.literal("replace"),

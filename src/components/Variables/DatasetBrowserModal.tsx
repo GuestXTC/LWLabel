@@ -38,6 +38,7 @@ export function DatasetBrowserModal({ onClose }: { onClose: () => void }) {
   const storedSelection = useLabelStore((s) => s.datasetRowSelection);
   const setDatasetRowSelection = useLabelStore((s) => s.setDatasetRowSelection);
   const storedCopiesColumn = useLabelStore((s) => s.datasetCopiesColumn);
+  const storedCopiesMultiplier = useLabelStore((s) => s.datasetCopiesMultiplier);
   const setDatasetRowCopies = useLabelStore((s) => s.setDatasetRowCopies);
   const setActiveRow = useLabelStore((s) => s.setActiveRow);
   const editorFrozen = useLabelStore(selectEditorFrozen);
@@ -51,6 +52,7 @@ export function DatasetBrowserModal({ onClose }: { onClose: () => void }) {
   const [skip, setSkip] = useState('');
   const [dedupeColumn, setDedupeColumn] = useState<number | null>(null);
   const [copiesColumn, setCopiesColumn] = useState<number | null>(storedCopiesColumn);
+  const [copiesMultiplier, setCopiesMultiplier] = useState<number>(storedCopiesMultiplier ?? 1);
   const [page, setPage] = useState(0);
   const [filters, setFilters] = useState<SavedDatasetFilter[]>(() => loadSavedDatasetFilters());
   const [selectedFilter, setSelectedFilter] = useState('');
@@ -86,10 +88,11 @@ export function DatasetBrowserModal({ onClose }: { onClose: () => void }) {
     if (!dataset) return 0;
     let total = 0;
     for (const index of selected) {
-      total += copiesColumn === null ? 1 : parseCopiesCell(dataset.rows[index]?.[copiesColumn]);
+      const base = copiesColumn === null ? 1 : parseCopiesCell(dataset.rows[index]?.[copiesColumn]);
+      total += Math.min(999, base * copiesMultiplier);
     }
     return total;
-  }, [dataset, selected, copiesColumn]);
+  }, [dataset, selected, copiesColumn, copiesMultiplier]);
 
   useEffect(() => {
     if (selectAllRef.current) {
@@ -165,7 +168,7 @@ export function DatasetBrowserModal({ onClose }: { onClose: () => void }) {
       copiesColumn === null
         ? null
         : dataset.rows.map((row) => parseCopiesCell(row[copiesColumn]));
-    setDatasetRowCopies(copies, copiesColumn);
+    setDatasetRowCopies(copies, copiesColumn, copiesMultiplier);
     onClose();
   };
 
@@ -294,6 +297,23 @@ export function DatasetBrowserModal({ onClose }: { onClose: () => void }) {
               </option>
             ))}
           </select>
+          {copiesColumn !== null && (
+            <label className="flex shrink-0 items-center gap-1" title={locale.startsWith('zh') ? '每份数再乘的倍数（1-999）' : 'Multiplier applied to each row copies (1-999)'}>
+              <span>×</span>
+              <input
+                type="number"
+                min={1}
+                max={999}
+                value={copiesMultiplier}
+                aria-label={locale.startsWith('zh') ? '份数倍数' : 'Copies multiplier'}
+                onChange={(e) => {
+                  const n = Number(e.target.value);
+                  setCopiesMultiplier(Number.isFinite(n) ? Math.min(999, Math.max(1, Math.trunc(n))) : 1);
+                }}
+                className={`${inputCls} w-16 shrink-0`}
+              />
+            </label>
+          )}
         </div>
 
         <div className="flex items-center gap-2 flex-wrap text-[11px] text-muted">
@@ -372,8 +392,9 @@ export function DatasetBrowserModal({ onClose }: { onClose: () => void }) {
               {pageRows.map((rowIndex) => {
                 const row = dataset.rows[rowIndex] ?? [];
                 const isActive = rowIndex === dataset.activeRowIndex;
-                const copies =
+                const baseCopies =
                   copiesColumn === null ? 1 : parseCopiesCell(row[copiesColumn]);
+                const copies = Math.min(999, baseCopies * copiesMultiplier);
                 return (
                   <tr
                     key={rowIndex}

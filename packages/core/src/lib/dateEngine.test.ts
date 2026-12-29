@@ -96,3 +96,12 @@ describe("Julian day and 12-hour clock formats", () => {
     expect(formatDateValue(new Date(2026, 5, 1, 15, 9), "h:mm am/pm")).toBe("3:09 pm");
   });
 });
+
+describe("English month and weekday mask tokens (#295)", () => {
+  it("formats MMMM / MMM / dddd / ddd", () => {
+    const date = new Date(2026, 11, 29, 13, 5, 9); // Tuesday, 29 Dec 2026
+    expect(formatDateValue(date, "MMMM dddd")).toBe("December Tuesday");
+    expect(formatDateValue(date, "MMM ddd")).toBe("Dec Tue");
+    expect(formatDateValue(date, "yyyy-MM-dd (ddd)")).toBe("2026-12-29 (Tue)");
+  });
+});

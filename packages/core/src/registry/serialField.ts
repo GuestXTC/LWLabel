@@ -27,6 +27,8 @@ export interface SerialResetConfig {
 export interface SerialScheduleConfig {
   enabled: boolean;
   copiesMode: "perSerial" | "perCopy";
+  /** Inclusive rollover range lower bound; omit to start from the seed. */
+  min?: number;
   /** Inclusive upper bound; omit for an open-ended sequence. */
   max?: number;
   /** Last digits that must never be printed (0-9). */

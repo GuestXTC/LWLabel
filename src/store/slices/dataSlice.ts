@@ -17,7 +17,7 @@ import type { LabelState } from '../labelStore';
  *  for the day's file at print time; file paths stay machine-local. */
 function refOf(source: DatasetSource): DataSourceRef | null {
   if (source.kind === 'db') {
-    const { profileId, profileName, table, rawSql, offlineFallback } = source;
+    const { profileId, profileName, table, rawSql, offlineFallback, refreshBeforePrint } = source;
     return {
       kind: 'db',
       profileId,
@@ -25,6 +25,7 @@ function refOf(source: DatasetSource): DataSourceRef | null {
       table,
       ...(rawSql ? { rawSql } : {}),
       ...(offlineFallback ? { offlineFallback } : {}),
+      ...(refreshBeforePrint ? { refreshBeforePrint } : {}),
     };
   }
   if (source.kind === 'csv') {
@@ -67,6 +68,8 @@ export interface DataSlice {
   /** Dataset column the copies came from, kept so the browser reopens on the
    *  same choice. null = fixed one copy per record. */
   datasetCopiesColumn: number | null;
+  /** Multiplier applied on top of per-record copies (1..999), #346. */
+  datasetCopiesMultiplier: number;
   /** Persistent mapping between Variables and dataset column names. Lives
    *  in the design file (round-tripped via Save/Load) so a user can
    *  re-load the same data structure later without re-mapping. */
@@ -104,7 +107,8 @@ export interface DataSlice {
   setDatasetRowSelection: (indices: number[] | null) => void;
   /** Choose per-record batch copies. Values are clamped to 1..999 and trimmed
    *  to the current row count; all-ones collapses to null. */
-  setDatasetRowCopies: (copies: number[] | null, column?: number | null) => void;
+  setDatasetRowCopies: (copies: number[] | null, column?: number | null, multiplier?: number) => void;
+  setDatasetCopiesMultiplier: (multiplier: number) => void;
   setColumnMapping: (mapping: ColumnMapping | null) => void;
   /** Mapping-modal Apply: one atomic, single-undo-step mutation of variables,
    *  dataset, mapping and active row. Undo tracks variables+mapping only (rows
@@ -125,6 +129,8 @@ export interface DataSlice {
   /** Choose what a reconnect/print-time fetch does when the database is
    *  unreachable: reuse the last cached result or abort with an error. */
   setDataSourceOfflineFallback: (policy: 'cache' | 'abort') => void;
+  /** Toggle "re-query before every print" on the current DB link (#242). */
+  setDataSourceRefreshBeforePrint: (enabled: boolean) => void;
   /** Put the data context back to a captured state (wizard abort): dataset,
    *  design link and mapping together, bumping the epoch like any load. */
   restoreDataSnapshot: (snap: DataSnapshot) => void;
@@ -145,6 +151,7 @@ export const createDataSlice: StateCreator<LabelState, [], [], DataSlice> = (set
   datasetRowSelection: null,
   datasetRowCopies: null,
   datasetCopiesColumn: null,
+  datasetCopiesMultiplier: 1,
   mappingModalOpen: false,
   connectWizardOpen: false,
   datasetFetchToken: 0,
@@ -165,6 +172,7 @@ export const createDataSlice: StateCreator<LabelState, [], [], DataSlice> = (set
       datasetRowSelection: null,
       datasetRowCopies: null,
       datasetCopiesColumn: null,
+      datasetCopiesMultiplier: 1,
       datasetFetchToken: s.datasetFetchToken + 1,
     }));
   },
@@ -180,6 +188,7 @@ export const createDataSlice: StateCreator<LabelState, [], [], DataSlice> = (set
       datasetRowSelection: null,
       datasetRowCopies: null,
       datasetCopiesColumn: null,
+      datasetCopiesMultiplier: 1,
       datasetFetchToken: s.datasetFetchToken + 1,
     }));
   },
@@ -206,15 +215,19 @@ export const createDataSlice: StateCreator<LabelState, [], [], DataSlice> = (set
       };
     }),
 
-  setDatasetRowCopies: (copies, column = null) =>
+  setDatasetRowCopies: (copies, column = null, multiplier = get().datasetCopiesMultiplier) =>
     set((state) => {
       const ds = state.dataset;
-      if (!ds || ds.rows.length === 0) return { datasetRowCopies: null, datasetCopiesColumn: null };
+      if (!ds || ds.rows.length === 0) return { datasetRowCopies: null, datasetCopiesColumn: null, datasetCopiesMultiplier: 1 };
       return {
         datasetRowCopies: normalizeRowCopies(copies, ds.rows.length),
         datasetCopiesColumn: copies === null ? null : column,
+        datasetCopiesMultiplier: copies === null ? 1 : Math.min(999, Math.max(1, Math.trunc(multiplier) || 1)),
       };
     }),
+
+  setDatasetCopiesMultiplier: (multiplier) =>
+    set({ datasetCopiesMultiplier: Math.min(999, Math.max(1, Math.trunc(multiplier) || 1)) }),
 
   setColumnMapping: (mapping) => {
     // Preview/source asymmetry: see selectSourceEditing's doc.
@@ -277,6 +290,7 @@ export const createDataSlice: StateCreator<LabelState, [], [], DataSlice> = (set
         datasetRowSelection: null,
         datasetRowCopies: null,
         datasetCopiesColumn: null,
+        datasetCopiesMultiplier: 1,
         datasetFetchToken: state.datasetFetchToken + 1,
         ...(pages !== state.pages ? { pages } : {}),
       };
@@ -307,6 +321,21 @@ export const createDataSlice: StateCreator<LabelState, [], [], DataSlice> = (set
         : ds;
     set({ dataSourceRef: { ...ref, offlineFallback: policy }, ...(nextDs ? { dataset: nextDs } : {}) });
   },
+  setDataSourceRefreshBeforePrint: (enabled) => {
+    const ref = get().dataSourceRef;
+    if (!ref || ref.kind !== 'db') return;
+    const ds = get().dataset;
+    const { refreshBeforePrint: _old, ...baseRef } = ref;
+    const nextRef = enabled ? { ...baseRef, refreshBeforePrint: true } : baseRef;
+    const nextDs =
+      ds && ds.source.kind === 'db'
+        ? (() => {
+            const { refreshBeforePrint: _oldSource, ...baseSource } = ds.source;
+            return { ...ds, source: enabled ? { ...baseSource, refreshBeforePrint: true } : baseSource };
+          })()
+        : ds;
+    set({ dataSourceRef: nextRef, ...(nextDs ? { dataset: nextDs } : {}) });
+  },
   restoreDataSnapshot: (snap) => {
     if (selectSourceEditing(get())) return;
     get().exitPreviewMode();
@@ -317,6 +346,7 @@ export const createDataSlice: StateCreator<LabelState, [], [], DataSlice> = (set
       datasetRowSelection: null,
       datasetRowCopies: null,
       datasetCopiesColumn: null,
+      datasetCopiesMultiplier: 1,
       datasetFetchToken: s.datasetFetchToken + 1,
     }));
   },

@@ -344,6 +344,20 @@ function StepFields({
           </div>
         );
       }
+      if (step.type === 'upper') {
+        return (
+          <select
+            aria-label="Case style"
+            className={`${small} ml-6 w-36`}
+            value={step.mode ?? 'all'}
+            onChange={(e) => onChange({ ...step, mode: e.target.value as 'all' | 'capitalize' | 'title' })}
+          >
+            <option value="all">ALL UPPERCASE</option>
+            <option value="capitalize">Sentence case</option>
+            <option value="title">Title Case</option>
+          </select>
+        );
+      }
       return null;
 
     case 'replace':

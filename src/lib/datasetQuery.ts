@@ -101,6 +101,11 @@ export function normalizeRowSelection(
   return unique.length === rowCount && rowCount > 0 ? null : unique;
 }
 
+/** True when a dataset record has no non-whitespace content in any column. */
+export function isBlankDatasetRow(row: readonly string[] | undefined): boolean {
+  return !row || row.every((cell) => cell.trim() === '');
+}
+
 /** Parses a per-record copies cell. Invalid, empty or zero values fall back to
  *  one copy; values above {@link MAX_ROW_COPIES} are capped. */
 export function parseCopiesCell(value: string | null | undefined): number {

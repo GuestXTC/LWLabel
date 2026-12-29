@@ -25,6 +25,13 @@ export function useDbConnectActions() {
     // Sample BEFORE awaitCredWrites: a document loaded while a password write is
     // pending must supersede this fetch, not be seen as the current context.
     const token = currentDataContext();
+    const prevRef = useLabelStore.getState().dataSourceRef;
+    const keepRefreshBeforePrint =
+      prevRef?.kind === 'db' &&
+      prevRef.profileId === profile.id &&
+      prevRef.table === table &&
+      (prevRef.rawSql?.trim() ?? '') === (query?.rawSql?.trim() ?? '') &&
+      prevRef.refreshBeforePrint === true;
     const policy = offlinePolicyFor(profile.id, table, query?.rawSql);
     const cacheRef = {
       profileId: profile.id,
@@ -50,6 +57,7 @@ export function useDbConnectActions() {
       return await loadFetchedDataset(async (): Promise<DatasetInput> => {
         const result = await dbFetchDataset(profile, table, query);
         if (result.source.kind === 'db') {
+          if (keepRefreshBeforePrint) result.source.refreshBeforePrint = true;
           writeDbCache(cacheRef, {
             headers: result.headers,
             rows: result.rows,
@@ -75,6 +83,7 @@ export function useDbConnectActions() {
               profileName: profile.name,
               table,
               ...(query?.rawSql?.trim() ? { rawSql: query.rawSql } : {}),
+              ...(keepRefreshBeforePrint ? { refreshBeforePrint: true } : {}),
               fetchedAt: new Date().toISOString(),
               rowCount: hit.rows.length,
               truncated: hit.truncated,

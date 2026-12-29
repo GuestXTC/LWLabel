@@ -16,6 +16,7 @@ import { serializeDesign } from '@lwlabel/core/lib/designFile';
 import type { PageState } from './labelStore.internals';
 import type { SourceApplyOk, SourceDocumentState } from '@lwlabel/core/lib/zplSourceEdit';
 import { datasetDisplayName } from '@lwlabel/core/types/DataSource';
+import { isBlankDatasetRow } from '../lib/datasetQuery';
 import { designAsPageLabel, PER_LABEL_ZPL_FIELDS, type LabelConfig, type PageLabel } from '@lwlabel/core/types/LabelConfig';
 
 export const currentObjects = (state: PageState): LabelObject[] =>
@@ -204,6 +205,7 @@ export const selectBatchInputs = (
   s: Pick<LabelState, "dataset" | "columnMapping" | "variables"> & {
     datasetRowSelection?: number[] | null;
     datasetRowCopies?: number[] | null;
+    datasetCopiesMultiplier?: number;
   },
 ): { dataset: Dataset; mapping: ColumnMapping } | null => {
   const { dataset, columnMapping } = s;
@@ -215,15 +217,18 @@ export const selectBatchInputs = (
   if (!hasLiveBinding) return null;
   const selection = s.datasetRowSelection ?? null;
   const copies = s.datasetRowCopies ?? null;
-  if (selection === null && copies === null) return { dataset: dataset, mapping: columnMapping };
+  const hasBlankRows = dataset.rows.some((row) => isBlankDatasetRow(row));
+  if (selection === null && copies === null && !hasBlankRows) return { dataset: dataset, mapping: columnMapping };
+  const multiplier = Math.min(999, Math.max(1, Math.trunc(s.datasetCopiesMultiplier ?? 1) || 1));
   const indexes = selection ?? dataset.rows.map((_, index) => index);
   const rows: Dataset['rows'][number][] = [];
   let activePosition = -1;
   for (const index of indexes) {
     const row = Number.isInteger(index) ? dataset.rows[index] : undefined;
-    if (!row) continue;
+    if (!row || isBlankDatasetRow(row)) continue;
     const rawCopies = copies?.[index] ?? 1;
-    const count = Number.isFinite(rawCopies) ? Math.min(999, Math.max(1, Math.trunc(rawCopies))) : 1;
+    const base = Number.isFinite(rawCopies) ? Math.min(999, Math.max(1, Math.trunc(rawCopies))) : 1;
+    const count = Math.min(999, base * multiplier);
     if (index === dataset.activeRowIndex && activePosition === -1) activePosition = rows.length;
     for (let copy = 0; copy < count; copy++) rows.push(row);
   }

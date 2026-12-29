@@ -37,6 +37,7 @@ export function DataSourcesTab() {
   const dataSourceRef = useLabelStore((s) => s.dataSourceRef);
   const dbRef = dataSourceRef?.kind === 'db' ? dataSourceRef : null;
   const setDataSourceOfflineFallback = useLabelStore((s) => s.setDataSourceOfflineFallback);
+  const setDataSourceRefreshBeforePrint = useLabelStore((s) => s.setDataSourceRefreshBeforePrint);
   const locale = useLabelStore((s) => s.locale);
   const dq = dbQueryStrings(locale);
   const setPrinterSettingsTab = useLabelStore((s) => s.setPrinterSettingsTab);
@@ -397,6 +398,15 @@ export function DataSourcesTab() {
                     },
                   ]}
                 />
+                <label className="mt-1 flex items-center gap-1.5 text-[10px] text-text cursor-pointer">
+                  <input
+                    type="checkbox"
+                    className="accent-accent"
+                    checked={dbRef.refreshBeforePrint === true}
+                    onChange={(e) => setDataSourceRefreshBeforePrint(e.target.checked)}
+                  />
+                  {locale.startsWith('zh') ? '每次打印前重新查询数据库' : 'Re-query database before every print'}
+                </label>
               </div>
             )}
 

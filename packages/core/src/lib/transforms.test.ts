@@ -81,3 +81,13 @@ describe("composite template", () => {
     if (!compiled.ok) expect(compiled.error).toContain("产品 编码");
   });
 });
+describe("case styles (#248)", () => {
+  it("supports sentence case and title case without changing existing uppercase", () => {
+    const run = (value: string, mode: "all" | "capitalize" | "title") =>
+      applyTransforms(value, [{ type: "upper", mode }]);
+    expect(run("heLLo", "all")).toBe("HELLO");
+    expect(run("heLLo WORLD", "capitalize")).toBe("Hello world");
+    expect(run("heLLo woRLD", "title")).toBe("Hello World");
+    expect(run("o'neil industrial-label", "title")).toBe("O'neil Industrial-Label");
+  });
+});

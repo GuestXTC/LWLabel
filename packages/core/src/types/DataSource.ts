@@ -13,6 +13,9 @@ export const dbSourceRefSchema = z.object({
   /** What to do when the server is unreachable at fetch/print time:
    *  "cache" reuses the last successful query result, "abort" reports an error. */
   offlineFallback: z.enum(["cache", "abort"]).optional(),
+  /** Re-query the database every time the print dialog opens instead of using
+   *  the rows loaded when the document was opened (#242). */
+  refreshBeforePrint: z.boolean().optional(),
 });
 export type DbSourceRef = z.infer<typeof dbSourceRefSchema>;
 

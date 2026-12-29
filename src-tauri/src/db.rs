@@ -492,6 +492,35 @@ fn text_cell(dialect: Dialect, quoted_ident: &str) -> String {
   }
 }
 
+/// Turn a raw BLOB cell into something the image bindings can render: image
+/// binaries become `data:image/...;base64,...`, other bytes keep the legacy
+/// lossy UTF-8 decoding so text-in-BLOB columns still work (#205).
+fn blob_cell_to_string(bytes: &[u8]) -> String {
+  use base64::Engine;
+  let mime = if bytes.starts_with(&[0x89, b'P', b'N', b'G', 0x0d, 0x0a, 0x1a, 0x0a]) {
+    Some("image/png")
+  } else if bytes.starts_with(&[0xff, 0xd8, 0xff]) {
+    Some("image/jpeg")
+  } else if bytes.starts_with(b"GIF87a") || bytes.starts_with(b"GIF89a") {
+    Some("image/gif")
+  } else if bytes.starts_with(b"BM") {
+    Some("image/bmp")
+  } else if bytes.starts_with(b"II*\0") || bytes.starts_with(b"MM\0*") {
+    Some("image/tiff")
+  } else if bytes.len() >= 12 && bytes.starts_with(b"RIFF") && &bytes[8..12] == b"WEBP" {
+    Some("image/webp")
+  } else {
+    None
+  };
+  match mime {
+    Some(mime) => format!(
+      "data:{mime};base64,{}",
+      base64::engine::general_purpose::STANDARD.encode(bytes)
+    ),
+    None => String::from_utf8_lossy(bytes).into_owned(),
+  }
+}
+
 /// Decode one already-text-cast column. A BLOB survives CAST with its raw
 /// bytes, so a non-UTF-8 cell would fail String decode and sink the whole
 /// fetch; fall back to a lossy byte decode so one bad cell can't.
@@ -505,7 +534,7 @@ where
   match row.try_get::<String, _>(i) {
     Ok(s) => Ok(s),
     Err(e) => match row.try_get::<Vec<u8>, _>(i) {
-      Ok(bytes) => Ok(String::from_utf8_lossy(&bytes).into_owned()),
+      Ok(bytes) => Ok(blob_cell_to_string(&bytes)),
       Err(_) => Err(e.into()),
     },
   }
@@ -1148,7 +1177,7 @@ fn mssql_cell_to_string(cell: &tiberius::ColumnData<'_>) -> String {
     ColumnData::Bit(Some(v)) => if *v { "1" } else { "0" }.to_string(),
     ColumnData::String(Some(v)) => v.to_string(),
     ColumnData::Guid(Some(v)) => v.to_string(),
-    ColumnData::Binary(Some(v)) => String::from_utf8_lossy(v).into_owned(),
+    ColumnData::Binary(Some(v)) => blob_cell_to_string(v),
     ColumnData::Numeric(Some(v)) => v.to_string(),
     ColumnData::DateTime(Some(v)) => format_mssql_datetime(v.days() as i64, v.seconds_fragments()),
     ColumnData::SmallDateTime(Some(v)) => {

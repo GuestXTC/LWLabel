@@ -39,3 +39,58 @@ export function ActiveRowNotice() {
     </NoticeLine>
   );
 }
+
+/** Previous/next record navigation inside the print dialog (#350). */
+export function RecordStepControls() {
+  const locale = useLabelStore((s) => s.locale);
+  const rows = useLabelStore((s) => s.dataset?.rows.length ?? 0);
+  const active = useLabelStore((s) => s.dataset?.activeRowIndex ?? 0);
+  const setActiveRow = useLabelStore((s) => s.setActiveRow);
+  if (rows <= 1) return null;
+  const zh = locale.startsWith("zh");
+  const atStart = active <= 0;
+  const atEnd = active >= rows - 1;
+  return (
+    <div className="flex items-center gap-1.5 px-3 py-1.5 border-b border-border text-[10px] text-muted">
+      <button
+        type="button"
+        disabled={atStart}
+        onClick={() => setActiveRow(0)}
+        className="rounded border border-border px-1.5 py-0.5 hover:bg-surface-2 disabled:opacity-35"
+        aria-label={zh ? "第一条" : "First record"}
+      >
+        ⏮
+      </button>
+      <button
+        type="button"
+        disabled={atStart}
+        onClick={() => setActiveRow(active - 1)}
+        className="rounded border border-border px-1.5 py-0.5 hover:bg-surface-2 disabled:opacity-35"
+        aria-label={zh ? "上一条" : "Previous record"}
+      >
+        ◀
+      </button>
+      <span className="flex-1 text-center tabular-nums" data-record-step>
+        {zh ? `第 ${active + 1} / ${rows} 条` : `Record ${active + 1} / ${rows}`}
+      </span>
+      <button
+        type="button"
+        disabled={atEnd}
+        onClick={() => setActiveRow(active + 1)}
+        className="rounded border border-border px-1.5 py-0.5 hover:bg-surface-2 disabled:opacity-35"
+        aria-label={zh ? "下一条" : "Next record"}
+      >
+        ▶
+      </button>
+      <button
+        type="button"
+        disabled={atEnd}
+        onClick={() => setActiveRow(rows - 1)}
+        className="rounded border border-border px-1.5 py-0.5 hover:bg-surface-2 disabled:opacity-35"
+        aria-label={zh ? "最后一条" : "Last record"}
+      >
+        ⏭
+      </button>
+    </div>
+  );
+}

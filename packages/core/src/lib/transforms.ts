@@ -301,7 +301,7 @@ function applyConditional(
 function applySimpleStep(value: string, step: SimpleTransformStep): TransformStepOutcome {
   switch (step.type) {
     case "trim": return { value: value.trim() };
-    case "upper": return { value: value.toUpperCase() };
+    case "upper": return { value: applyUpperCase(value, step.mode) };
     case "lower": return { value: value.toLowerCase() };
     case "replace": return { value: applyReplace(value, step) };
     case "regex": return applyRegex(value, step);
@@ -347,8 +347,15 @@ function applyStepsDetailed(value: string, steps: readonly TransformStep[] | und
  *  edited design file pass through untouched instead of throwing. Script and
  *  regex failures also leave the input unchanged; use `previewTransformPipeline`
  *  or `validateTransformSteps` to surface the error message. */
-export function applyTransformStep(value: string, step: TransformStep): string {
-  return applyStepDetailed(value, step).value;
+export function applyUpperCase(value: string, mode?: "all" | "capitalize" | "title"): string {
+  if (!mode || mode === "all") return value.toUpperCase();
+  const lower = value.toLowerCase();
+  if (mode === "capitalize") {
+    // First cased character becomes uppercase, the rest stays lowercase.
+    return lower.replace(/\p{L}/u, (ch) => ch.toUpperCase());
+  }
+  // Title case: every whitespace-delimited word starts uppercase.
+  return lower.replace(/(^|[\s\-_/])(\p{L})/gu, (_m, sep: string, ch: string) => sep + ch.toUpperCase());
 }
 
 /** Ordered pipeline applied after binding/formula. */

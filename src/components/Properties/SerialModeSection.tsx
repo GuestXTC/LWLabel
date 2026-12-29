@@ -241,6 +241,22 @@ export function SerialParts({ obj, onChange }: Props) {
             </div>
             <div className="grid grid-cols-2 gap-2">
               <label className="flex flex-col gap-1">
+                <span className={labelCls}>{locale.startsWith("zh") ? "最小值" : "Minimum"}</span>
+                <input
+                  type="number"
+                  className={inputCls}
+                  placeholder={seed.replace(/^\D+/, "") || "0"}
+                  value={schedule?.min ?? ""}
+                  onChange={(e) => {
+                    const raw = e.target.value;
+                    const n = Number(raw);
+                    patchSchedule({
+                      min: raw === "" || !Number.isFinite(n) ? undefined : Math.trunc(n),
+                    });
+                  }}
+                />
+              </label>
+              <label className="flex flex-col gap-1">
                 <span className={labelCls}>{sd.max}</span>
                 <input
                   type="number"
@@ -256,23 +272,31 @@ export function SerialParts({ obj, onChange }: Props) {
                   }}
                 />
               </label>
-              <label className="flex flex-col gap-1">
-                <span className={labelCls}>{sd.skipSuffixes}</span>
-                <input
-                  className={inputCls}
-                  placeholder={sd.skipPlaceholder}
-                  value={(schedule?.skipSuffixes ?? []).join(",")}
-                  onChange={(e) => {
-                    const digits = Array.from(new Set(
-                      e.target.value.split(/[,，\s]+/)
-                        .filter((part) => /^[0-9]$/.test(part))
-                        .map(Number),
-                    ));
-                    patchSchedule({ skipSuffixes: digits.length ? digits : undefined });
-                  }}
-                />
-              </label>
             </div>
+            {((schedule?.min !== undefined && schedule?.max !== undefined && schedule.min > schedule.max) ||
+              !Number.isFinite(serial.increment) || serial.increment <= 0) && (
+              <p role="alert" className="text-[10px] leading-snug text-danger">
+                {locale.startsWith("zh")
+                  ? "序列号规则无效：最小值不能大于最大值，步长必须大于 0。"
+                  : "Invalid serial rule: minimum must not exceed maximum and increment must be greater than 0."}
+              </p>
+            )}
+            <label className="flex flex-col gap-1">
+              <span className={labelCls}>{sd.skipSuffixes}</span>
+              <input
+                className={inputCls}
+                placeholder={sd.skipPlaceholder}
+                value={(schedule?.skipSuffixes ?? []).join(",")}
+                onChange={(e) => {
+                  const digits = Array.from(new Set(
+                    e.target.value.split(/[,，\s]+/)
+                      .filter((part) => /^[0-9]$/.test(part))
+                      .map(Number),
+                  ));
+                  patchSchedule({ skipSuffixes: digits.length ? digits : undefined });
+                }}
+              />
+            </label>
             <div className="flex flex-col gap-1">
               <span className={labelCls}>{sd.resetCycle}</span>
               <select

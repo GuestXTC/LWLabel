@@ -2,8 +2,12 @@ import { useMemo, useState } from 'react';
 import { useLabelStore } from '../../store/labelStore';
 import {
   buildSscc,
+  formatMacAddress,
   formatSsccHri,
+  normalizeGtin14,
   normalizeIsbn13,
+  setGtinIndicator,
+  type MacFormatStyle,
 } from '@lwlabel/core/lib/tradeIdentifiers';
 
 const inputCls =
@@ -19,6 +23,10 @@ export function IdentifierToolsPanel() {
   const [ssccExt, setSsccExt] = useState('0');
   const [ssccGln, setSsccGln] = useState('1234567');
   const [ssccSerial, setSsccSerial] = useState('89012345');
+  const [gtinInput, setGtinInput] = useState('036000291452');
+  const [gtinIndicator, setGtinIndicatorDigit] = useState('0');
+  const [macInput, setMacInput] = useState('AA:BB:CC:DD:EE:FF');
+  const [macStyle, setMacStyle] = useState<MacFormatStyle>('colon');
   const [status, setStatus] = useState('');
 
   const isbn = useMemo(() => normalizeIsbn13(isbnInput), [isbnInput]);
@@ -27,6 +35,13 @@ export function IdentifierToolsPanel() {
     () => (ssccGln && ssccSerial ? buildSscc(ssccBody, ssccExt) : null),
     [ssccBody, ssccExt, ssccGln, ssccSerial],
   );
+
+  const gtin14 = useMemo(() => normalizeGtin14(gtinInput), [gtinInput]);
+  const gtinWithIndicator = useMemo(
+    () => (gtin14 ? setGtinIndicator(gtin14, gtinIndicator) : null),
+    [gtin14, gtinIndicator],
+  );
+  const macFormatted = useMemo(() => formatMacAddress(macInput, macStyle), [macInput, macStyle]);
 
   const copy = (value: string) => {
     void navigator.clipboard?.writeText(value).then(
@@ -93,6 +108,76 @@ export function IdentifierToolsPanel() {
             className={`${chipCls} border-accent bg-accent text-white disabled:opacity-40`}
           >
             {zh ? '插入 GS1-128' : 'Insert GS1-128'}
+          </button>
+        </div>
+      </section>
+
+      <section className="rounded border border-border p-4 grid gap-2">
+        <h3 className="text-xs font-medium text-text">{zh ? 'GTIN-14 补齐与包装指示符（UPC/EAN → GTIN-14）' : 'GTIN-14 padding and packaging indicator (UPC/EAN → GTIN-14)'}</h3>
+        <p className="text-[11px] text-muted">
+          {zh ? '输入 12 位 UPC-A、13 位 EAN-13 或 14 位 GTIN，自动校验并左补零到 14 位；修改第 1 位包装指示符后自动重算 Mod-10 校验位。' : 'Enter a 12-digit UPC-A, 13-digit EAN-13 or 14-digit GTIN to validate and left-pad it; changing the first packaging indicator recalculates the Mod-10 check digit.'}
+        </p>
+        <div className="grid grid-cols-[minmax(0,1fr)_160px] gap-2 max-sm:grid-cols-1">
+          <input aria-label="GTIN / UPC / EAN" value={gtinInput} onChange={(e) => setGtinInput(e.target.value)} className={inputCls} placeholder="036000291452" />
+          <select aria-label={zh ? '包装指示符' : 'Packaging indicator'} value={gtinIndicator} onChange={(e) => setGtinIndicatorDigit(e.target.value)} className={inputCls}>
+            {['0', '1', '2', '3', '4', '5', '6', '7', '8', '9'].map((d) => (
+              <option key={d} value={d}>{zh ? `指示符 ${d}` : `Indicator ${d}`}</option>
+            ))}
+          </select>
+        </div>
+        <div className="flex items-center gap-2">
+          <code className="flex-1 rounded border border-border bg-surface-2 px-2 py-1.5 text-xs font-mono text-text">
+            {gtinWithIndicator ?? (zh ? 'GTIN 无效或校验位错误' : 'Invalid GTIN or check digit')}
+          </code>
+          <button type="button" disabled={!gtinWithIndicator} onClick={() => copy(`(01)${gtinWithIndicator ?? ''}`)} className={`${chipCls} border-border text-text disabled:opacity-40`}>
+            {zh ? '复制 AI(01)' : 'Copy AI(01)'}
+          </button>
+          <button
+            type="button"
+            disabled={!gtinWithIndicator}
+            onClick={() => {
+              if (!gtinWithIndicator) return;
+              addObject('code128', { x: 50, y: 50 }, { content: `(01)${gtinWithIndicator}`, gs1: true });
+              setStatus(zh ? '已插入 GS1-128 GTIN 条码' : 'Inserted GS1-128 GTIN barcode');
+            }}
+            className={`${chipCls} border-accent bg-accent text-white disabled:opacity-40`}
+          >
+            {zh ? '插入 GS1-128' : 'Insert GS1-128'}
+          </button>
+        </div>
+      </section>
+
+      <section className="rounded border border-border p-4 grid gap-2">
+        <h3 className="text-xs font-medium text-text">{zh ? 'MAC 地址格式化（蓝牙 / 网卡标签）' : 'MAC address formatter (Bluetooth / NIC labels)'}</h3>
+        <p className="text-[11px] text-muted">
+          {zh ? '粘贴任意分隔形式的 MAC，一键规范为冒号分组、连字符分组或纯大写无分隔格式。' : 'Paste any separated MAC address and normalize it to colon groups, hyphen groups or plain uppercase.'}
+        </p>
+        <div className="grid grid-cols-[minmax(0,1fr)_160px] gap-2 max-sm:grid-cols-1">
+          <input aria-label="MAC address" value={macInput} onChange={(e) => setMacInput(e.target.value)} className={inputCls} placeholder="AA:BB:CC:DD:EE:FF" />
+          <select aria-label={zh ? 'MAC 格式' : 'MAC format'} value={macStyle} onChange={(e) => setMacStyle(e.target.value as MacFormatStyle)} className={inputCls}>
+            <option value="colon">AA:BB:CC:DD:EE:FF</option>
+            <option value="plain">AABBCCDDEEFF</option>
+            <option value="hyphen">AA-BB-CC-DD-EE-FF</option>
+          </select>
+        </div>
+        <div className="flex items-center gap-2">
+          <code className="flex-1 rounded border border-border bg-surface-2 px-2 py-1.5 text-xs font-mono text-text">
+            {macFormatted ?? (zh ? 'MAC 地址无效（需要 12 位十六进制）' : 'Invalid MAC (12 hex digits required)')}
+          </code>
+          <button type="button" disabled={!macFormatted} onClick={() => copy(macFormatted ?? '')} className={`${chipCls} border-border text-text disabled:opacity-40`}>
+            {zh ? '复制' : 'Copy'}
+          </button>
+          <button
+            type="button"
+            disabled={!macFormatted}
+            onClick={() => {
+              if (!macFormatted) return;
+              addObject('code128', { x: 50, y: 50 }, { content: macFormatted });
+              setStatus(zh ? '已插入 MAC 条码' : 'Inserted MAC barcode');
+            }}
+            className={`${chipCls} border-accent bg-accent text-white disabled:opacity-40`}
+          >
+            {zh ? '插入 Code 128' : 'Insert Code 128'}
           </button>
         </div>
       </section>

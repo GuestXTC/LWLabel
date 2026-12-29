@@ -44,6 +44,15 @@ function chineseUpperNumber(n: number): string {
 const MONTH_LETTERS = "ABCDEFGHIJKL";
 const MONTH_LETTERS_SKIP_IO = "ABCDEFGHJKLM";
 
+/** English month and weekday names for the MMMM/MMM/dddd/ddd mask tokens. */
+const MONTH_NAMES_EN = [
+  "January", "February", "March", "April", "May", "June",
+  "July", "August", "September", "October", "November", "December",
+];
+const MONTH_ABBRS_EN = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+const WEEKDAY_NAMES_EN = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+const WEEKDAY_ABBRS_EN = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+
 /** Parse a date string against an explicit pattern built from the supported
  *  format tokens (yyyy, MM, dd, HH, mm, ss and separators). Returns null
  *  when the value does not match the pattern. */
@@ -194,14 +203,16 @@ export function weekdayNumber(date: Date): number {
  *  numerals use `YYYY` (full year, digit by digit), `YY` (two-digit year),
  *  `LL` (month 壹..拾贰) and `DD` (day 壹..叁拾壹).
  *
- *  Month letters use `ML` (A-L) and `MX` (A-L, skipping I and O).
+ * Month/weekday names use English `MMMM`/`MMM` (January/Jan) and
+ * `dddd`/`ddd` (Monday/Mon) tokens for deterministic output on every platform.
  *
  *  Julian day formats: `DDD` is day-of-year 001-366; `J` is YYDDD and `JJ`
  *  is YYYYDDD. Twelve-hour clocks use `hh`/`h` with `A` (AM/PM) or `a` (am/pm). */
 export function formatDateValue(date: Date, fmt: string): string {
   const order = [
     "AM/PM", "am/pm",
-    "yyyy", "YYYY", "yy", "YY", "JJ", "J", "DDD", "DD", "dd", "d", "LL", "MM", "ML", "MX", "M",
+    "yyyy", "YYYY", "yy", "YY", "JJ", "J", "DDD", "DD", "dddd", "ddd", "dd", "d",
+    "LL", "MMMM", "MMM", "MM", "ML", "MX", "M",
     "ww", "HH", "H", "hh", "h", "mm", "m", "ss", "s", "A", "a", "e",
   ];
   const values: string[] = [];
@@ -227,9 +238,13 @@ export function formatDateValue(date: Date, fmt: string): string {
       : token === "J" ? `${pad2(date.getFullYear() % 100)}${pad3(dayOfYear(date))}`
       : token === "DDD" ? pad3(dayOfYear(date))
       : token === "DD" ? chineseUpperNumber(date.getDate())
+      : token === "dddd" ? (WEEKDAY_NAMES_EN[date.getDay()] ?? "")
+      : token === "ddd" ? (WEEKDAY_ABBRS_EN[date.getDay()] ?? "")
       : token === "dd" ? pad2(date.getDate())
       : token === "d" ? String(date.getDate())
       : token === "LL" ? chineseUpperNumber(month)
+      : token === "MMMM" ? (MONTH_NAMES_EN[month - 1] ?? "")
+      : token === "MMM" ? (MONTH_ABBRS_EN[month - 1] ?? "")
       : token === "MM" ? pad2(month)
       : token === "M" ? String(month)
       : token === "ML" ? (MONTH_LETTERS[month - 1] ?? "")
