@@ -35,6 +35,21 @@ export interface SerialScheduleConfig {
   resume?: boolean;
   /** Automatic reset cycle; absent/`{ mode: "never" }` keeps counting. */
   reset?: { mode: "none" } | SerialResetConfig;
+  /** Explicit opt-in for alphanumeric carry (`A999` → `B001`); seeds such as
+   *  `SKU001` otherwise keep legacy numeric-prefix counting. */
+  alphanumeric?: boolean;
+  /** Optional digit alphabet for alphanumeric seeds (`A001`); defaults to 0-9. */
+  digitCharset?: string;
+  /** Optional letter alphabet for alphanumeric seeds; defaults to A-Z. */
+  letterCharset?: string;
+}
+
+/** True when the schedule uses the alphanumeric wheel (opt-in or custom charsets). */
+export function alphanumericScheduleActive(schedule: SerialScheduleConfig | undefined): boolean {
+  if (!schedule) return false;
+  if (schedule.alphanumeric === true) return true;
+  if (schedule.alphanumeric === false) return false;
+  return Boolean(schedule.digitCharset?.trim() || schedule.letterCharset?.trim());
 }
 
 /** Per-field persisted state for reset cycles (count labels / last day). */
@@ -51,6 +66,8 @@ export interface SerialMode {
   increment: number;
   zplMode: "SN" | "SF";
   schedule?: SerialScheduleConfig;
+  /** Share another serial field's counter (the leader's object id). */
+  shareWith?: string;
 }
 
 /** Seed for a freshly enabled serial field. */

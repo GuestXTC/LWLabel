@@ -42,6 +42,28 @@ describe('serialPrint scheduling', () => {
     expect(result.counters).toEqual({ f1: 3 });
   });
 
+  it('keeps legacy letter-prefixed seeds numeric unless alphanumeric carry is opted in', () => {
+    const legacy = expandSerialScheduleZpl(base('A999'), [field({}, 'A999')], { count: 2, copies: 1 });
+    expect(legacy.zpl.match(/\^FD(\w+)\^FS/g)).toEqual(['^FDA999^FS', '^FDA1000^FS']);
+    const alpha = expandSerialScheduleZpl(base('A999'), [field({ schedule: { enabled: true, copiesMode: 'perSerial', alphanumeric: true } }, 'A999')], {
+      count: 2,
+      copies: 1,
+    });
+    expect(alpha.zpl.match(/\^FD(\w+)\^FS/g)).toEqual(['^FDA999^FS', '^FDB001^FS']);
+  });
+
+  it('shares one counter between a leader and follower and resumes automatically', () => {
+    const leader = field({ schedule: { enabled: true, copiesMode: 'perSerial', alphanumeric: true } }, 'A001');
+    const follower: SerialFieldInfo = { ...field({ shareWith: 'f1' }, 'A001'), id: 'f2' };
+    const frames = '^XA^FO0,0^FDA001^SNA001,1,Y^FS^FO0,50^FDA001^SNA001,1,Y^FS^XZ';
+    const result = expandSerialScheduleZpl(frames, [leader, follower], { count: 2, copies: 1 });
+    expect(result.zpl.match(/\^FD(\w+)\^FS/g)).toEqual(['^FDA001^FS', '^FDA001^FS', '^FDA002^FS', '^FDA002^FS']);
+    expect(result.counters).toEqual({ f1: 1 });
+    expect(nextSerialPreviews([leader, follower], {}, undefined, new Date(), false).map((p) => p.next)).toEqual(['A001']);
+    const resumed = expandSerialScheduleZpl(base('A001'), [leader], { count: 1, copies: 1, counters: { f1: 1 }, autoResume: true });
+    expect(resumed.zpl).toContain('^FDA003^FS');
+  });
+
   it('repeats the same serial for copies in perSerial mode and advances per copy otherwise', () => {
     const perSerial = expandSerialScheduleZpl(base(), [field()], { count: 2, copies: 2 });
     expect(perSerial.zpl.match(/\^FD(\d+)\^FS/g)).toEqual([

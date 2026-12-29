@@ -55,6 +55,20 @@ const S = {
     'zh-hans': '清除已保存的计数，下次打印从种子序号重新开始。',
     'zh-hant': '清除已儲存的計數，下次列印從種子序號重新開始。',
   },
+  shareCounter: { en: 'Shared counter with', 'zh-hans': '共享计数器', 'zh-hant': '分享計數器' },
+  shareNone: { en: 'Not shared', 'zh-hans': '不共享（独立计数）', 'zh-hant': '不分享（獨立計數）' },
+  alphanumericMode: {
+    en: 'Alphanumeric carry (A999 → B001)',
+    'zh-hans': '字母数字混合进位（A999 → B001）',
+    'zh-hant': '字母數字混合進位（A999 → B001）',
+  },
+  alphanumericHint: {
+    en: 'Seeds like A001 count on to A999 → B001. Optional digit/letter alphabets control carry.',
+    'zh-hans': 'A001 这类字母+数字种子按 A999 → B001 进位，可自定义数字与字母进位字符集。',
+    'zh-hant': 'A001 這類字母+數字種子按 A999 → B001 進位，可自訂數字與字母進位字元集。',
+  },
+  digitCharset: { en: 'Digit alphabet', 'zh-hans': '数字字符集', 'zh-hant': '數字字元集' },
+  letterCharset: { en: 'Letter alphabet', 'zh-hans': '字母字符集', 'zh-hant': '字母字元集' },
 } satisfies Record<string, Tri>;
 
 export type SerialScheduleStrings = Record<keyof typeof S, string>;

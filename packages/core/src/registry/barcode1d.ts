@@ -242,7 +242,9 @@ export function createBarcode1DCore<P extends Barcode1DProps = Barcode1DProps>(
       // Standalone HRI: suppress the firmware line and append our own ^A0 text
       // below/above the bars so font, check-digit visibility and raw/encoded
       // value are all under template control.
-      const standaloneHri = printInterpretation && obj.props.hriStandalone === true;
+      const noStartStopHri =
+        obj.type === 'code39' && (obj.props as { hriStartStop?: boolean }).hriStartStop === false;
+      const standaloneHri = printInterpretation && (obj.props.hriStandalone === true || noStartStopHri);
       const hriAbove = printInterpretation && obj.props.printInterpretationAbove;
       const p = {
         ...obj.props,

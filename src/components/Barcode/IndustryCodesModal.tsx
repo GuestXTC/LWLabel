@@ -29,8 +29,9 @@ import {
   type Gs1CatalogOverlayState,
 } from "../../lib/gs1CatalogOverlay";
 import { triggerDownload } from "../../lib/triggerDownload";
+import { IdentifierToolsPanel } from "./IdentifierToolsPanel";
 
-type Tab = "profiles" | "catalog";
+type Tab = "profiles" | "catalog" | "tools";
 
 interface BuiltResult {
   ok: boolean;
@@ -584,7 +585,7 @@ export function IndustryCodesModal({ onClose }: { onClose: () => void }) {
         closeLabel={ts.close}
       />
       <div className="px-5 pt-3 flex items-center gap-2 border-b border-border">
-        {(["profiles", "catalog"] as const).map((key) => (
+        {(["profiles", "catalog", "tools"] as const).map((key) => (
           <button
             key={key}
             type="button"
@@ -593,7 +594,7 @@ export function IndustryCodesModal({ onClose }: { onClose: () => void }) {
               tab === key ? "border-accent text-text" : "border-transparent text-muted hover:text-text"
             }`}
           >
-            {key === "profiles" ? ts.tabProfiles : ts.tabCatalog}
+            {key === "profiles" ? ts.tabProfiles : key === "catalog" ? ts.tabCatalog : (locale.startsWith("zh") ? "编号工具" : "Code tools")}
           </button>
         ))}
       </div>
@@ -674,6 +675,8 @@ export function IndustryCodesModal({ onClose }: { onClose: () => void }) {
             </div>
           </div>
         </div>
+      ) : tab === "tools" ? (
+        <IdentifierToolsPanel />
       ) : (
         <div className="flex-1 min-h-0 overflow-y-auto p-5 grid gap-3 content-start">
           <div className="text-xs font-medium text-text">{ts.catalogTitle}</div>

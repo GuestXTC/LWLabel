@@ -66,6 +66,8 @@ export function PrintFormDesignerDialog({ onClose }: { onClose: () => void }) {
   const updateFormField = useLabelStore((s) => s.updateFormField);
   const removeFormField = useLabelStore((s) => s.removeFormField);
   const moveFormField = useLabelStore((s) => s.moveFormField);
+  const setPrintFormTrigger = useLabelStore((s) => s.setPrintFormTrigger);
+  const formTrigger = useLabelStore((s) => s.printForm?.trigger ?? 'once');
 
   const available = availableVariablesForForm(variables, printForm);
   const [pickedVariable, setPickedVariable] = useState(available[0]?.id ?? '');
@@ -113,6 +115,26 @@ export function PrintFormDesignerDialog({ onClose }: { onClose: () => void }) {
           <p className="rounded-lg border border-border bg-surface-2 px-3 py-2.5 text-xs text-muted">
             {t.emptyVariables}
           </p>
+        )}
+
+        {fields.length > 0 && (
+          <div className="rounded-lg border border-border bg-surface-2/40 p-3 flex flex-col gap-1.5">
+            <label className="text-[10px] uppercase tracking-wider text-muted" htmlFor="print-form-trigger">
+              {t.triggerLabel}
+            </label>
+            <select
+              id="print-form-trigger"
+              className={inputCls}
+              value={formTrigger}
+              onChange={(e) => setPrintFormTrigger(e.target.value as 'once' | 'perRecord')}
+            >
+              <option value="once">{t.triggerOnce}</option>
+              <option value="perRecord">{t.triggerPerRecord}</option>
+            </select>
+            {formTrigger === 'perRecord' && (
+              <p className="text-[10px] leading-snug text-muted">{t.triggerPerRecordHint}</p>
+            )}
+          </div>
         )}
 
         {fields.map((field, index) => (

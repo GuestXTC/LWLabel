@@ -48,7 +48,7 @@ describe('LABEL_CONFIG_FIELDS derivations', () => {
   });
 
   it('derives NON_EMITTING_CONFIG_FIELDS', () => {
-    expect(sorted(NON_EMITTING_CONFIG_FIELDS)).toEqual(['clockHolidays', 'clockRefreshPerLabel', 'clockRollWorkday', 'defaultStyles', 'labelsAcross', 'rfidAntenna', 'rfidKillAfterWrite', 'safeAreaMm', 'scripts', 'serialCounters', 'serialResetState']);
+    expect(sorted(NON_EMITTING_CONFIG_FIELDS)).toEqual(['clockHolidays', 'clockRefreshPerLabel', 'clockRollWorkday', 'defaultStyles', 'labelsAcross', 'rfidAntenna', 'rfidKillAfterWrite', 'safeAreaMm', 'scripts', 'serialAutoContinue', 'serialCounters', 'serialResetState']);
   });
 
   it('derives the scaled field sets', () => {

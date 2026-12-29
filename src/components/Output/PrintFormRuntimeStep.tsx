@@ -18,6 +18,7 @@ import type { Variable } from '@lwlabel/core/types/Variable';
 import { inputCls, primaryButtonCls } from '../ui/formStyles';
 import { printFormStrings } from '../../locales/printFormStrings';
 import { useLabelStore } from '../../store/labelStore';
+import { selectBatchInputs } from '../../store/labelStore.selectors';
 import {
   applyFormBuiltins,
   initialBuiltinFormAnswers,
@@ -45,7 +46,14 @@ interface Props {
 export function PrintFormRuntimeStep({ printForm, variables, printerOptions, onConfirmed }: Props) {
   const locale = useLabelStore((s) => s.locale);
   const setRuntimeAnswers = useLabelStore((s) => s.setRuntimeAnswers);
+  const setRuntimeRowAnswers = useLabelStore((s) => s.setRuntimeRowAnswers);
   const t = printFormStrings(locale);
+  const perRecord = printForm.trigger === 'perRecord';
+  const recordTotal = perRecord
+    ? Math.max(1, selectBatchInputs(useLabelStore.getState())?.dataset.rows.length ?? 0)
+    : 1;
+  const [recordIndex, setRecordIndex] = useState(0);
+  const collectedRef = useRef<FormAnswers[]>([]);
   const memoryKey = `lwlabel.printForm.${printForm.fields.map((f) => `${f.id}:${f.type}:${f.variableId}`).join('|')}`;
   const seedAnswers = initialFormAnswers(printForm, variables, initialBuiltinFormAnswers(useLabelStore.getState().label));
   const [answers, setAnswers] = useState<FormAnswers>(() => {
@@ -114,6 +122,19 @@ export function PrintFormRuntimeStep({ printForm, variables, printerOptions, onC
         focusField(firstId);
       }
       return;
+    }
+    if (perRecord && recordIndex < recordTotal - 1) {
+      collectedRef.current = [...collectedRef.current, candidate];
+      setAnswers(seedAnswers);
+      setErrors({});
+      setStepIndex(0);
+      setRecordIndex(recordIndex + 1);
+      return;
+    }
+    if (perRecord && recordTotal > 1) {
+      setRuntimeRowAnswers([...collectedRef.current, candidate]);
+    } else {
+      setRuntimeRowAnswers(null);
     }
     applyFormBuiltins(printForm, candidate);
     setRuntimeAnswers(candidate);
@@ -192,6 +213,11 @@ export function PrintFormRuntimeStep({ printForm, variables, printerOptions, onC
         <div className="shrink-0 border-b border-border px-5 py-3">
           <div className="flex items-baseline justify-between gap-2">
             <h3 className="text-sm font-semibold text-text">{t.runtimeTitle}</h3>
+            {perRecord && recordTotal > 1 && (
+              <span className="text-[11px] font-medium text-accent" data-testid="print-form-record-progress">
+                {t.recordProgress.replace('{current}', String(recordIndex + 1)).replace('{total}', String(recordTotal))}
+              </span>
+            )}
             {steps.length > 1 && (
               <span className="text-[11px] font-medium text-muted">
                 {t.stepOf.replace('{current}', String(safeIndex + 1)).replace('{total}', String(steps.length))}

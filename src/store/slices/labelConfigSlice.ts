@@ -204,6 +204,7 @@ export const createLabelConfigSlice: StateCreator<LabelState, [], [], LabelConfi
       printForm: printForm ?? null,
       printerNotice: null,
       runtimeAnswers: null,
+      runtimeRowAnswers: null,
       runtimeStartSerial: null,
       // Replacing the document supersedes any in-flight dataset fetch.
       datasetFetchToken: get().datasetFetchToken + 1,

@@ -1,6 +1,6 @@
 import { useEffect, useRef } from "react";
 import { useT } from "../../hooks/useT";
-import { useLabelStore } from "../../store/labelStore";
+import { useLabelStore, useCurrentObjects } from "../../store/labelStore";
 import { usePreviewBinding } from "../../store/usePreviewBinding";
 import { CheckboxRow } from "./CheckboxRow";
 import { NumberInput } from "./NumberInput";
@@ -8,6 +8,7 @@ import { SegmentedControl } from "../ui/SegmentedControl";
 import { inputCls, labelCls } from "../ui/formStyles";
 import { getEntry, isGs1Active, objectResolvesCtrl, specForObject } from "@lwlabel/core/registry";
 import {
+  alphanumericScheduleActive,
   serialDisablePatch,
   serialEnablePatch,
   serialSeed,
@@ -15,11 +16,13 @@ import {
 } from "@lwlabel/core/registry/serialField";
 import type { LabelObjectBase } from "@lwlabel/core/types/LabelObject";
 import { serialScheduleStrings } from "../../locales/serialScheduleStrings";
-import { nextSerialPreviews, parseSerialSeed } from "../../lib/serialPrint";
+import { nextSerialPreviews } from "../../lib/serialPrint";
+import { parseAlphanumericSerialSeed } from "@lwlabel/core/lib/alphanumericSerial";
 
 type SerialLeaf = LabelObjectBase & {
   props: { content?: string; serial?: SerialMode; preSerialContent?: string };
 };
+interface SerialLabelLike { props?: { serial?: SerialMode } }
 
 interface Props {
   obj: SerialLeaf;
@@ -62,6 +65,7 @@ export function SerialModeCheckbox({ obj, onChange }: Props) {
 export function SerialParts({ obj, onChange }: Props) {
   const t = useT();
   const locale = useLabelStore((s) => s.locale);
+  const currentObjects = useCurrentObjects();
   const serialCounters = useLabelStore((s) => s.label.serialCounters);
   const serialResetState = useLabelStore((s) => s.label.serialResetState);
   const resetSerialCounter = useLabelStore((s) => s.resetSerialCounter);
@@ -82,8 +86,18 @@ export function SerialParts({ obj, onChange }: Props) {
   const spec = specForObject(obj);
   const schedule = serial.schedule;
   const seed = obj.props.content ?? "";
-  const seedParts = parseSerialSeed(seed);
   const scheduleEnabled = schedule?.enabled === true;
+  const alphaSeed = alphanumericScheduleActive(schedule)
+    ? parseAlphanumericSerialSeed(seed, {
+        digitCharset: schedule?.digitCharset,
+        letterCharset: schedule?.letterCharset,
+      })
+    : null;
+  const shareCandidates = currentObjects.flatMap((o) => {
+    if (o.type === "group" || o.id === obj.id) return [];
+    const serial = (o as SerialLabelLike).props?.serial;
+    return serial ? [{ id: o.id, label: (o as { name?: string }).name || o.id }] : [];
+  });
   const resetMode = schedule?.reset?.mode ?? "none";
   const resetState = serialResetState?.[obj.id];
   const nextPreview = scheduleEnabled
@@ -133,6 +147,39 @@ export function SerialParts({ obj, onChange }: Props) {
           aria-label={t.registry.serial.zplMode}
         />
       </div>
+      {shareCandidates.length > 0 && (
+        <label className="flex flex-col gap-1">
+          <span className={labelCls}>{sd.shareCounter}</span>
+          <select
+            className={inputCls}
+            aria-label={sd.shareCounter}
+            value={serial.shareWith ?? ""}
+            onChange={(e) => {
+              const shareWith = e.target.value || undefined;
+              onChange({
+                serial: {
+                  ...serial,
+                  shareWith,
+                  ...(shareWith
+                    ? {
+                        schedule: {
+                          enabled: true,
+                          copiesMode: schedule?.copiesMode ?? "perSerial",
+                          ...schedule,
+                        },
+                      }
+                    : {}),
+                },
+              });
+            }}
+          >
+            <option value="">{sd.shareNone}</option>
+            {shareCandidates.map((candidate) => (
+              <option key={candidate.id} value={candidate.id}>{candidate.label}</option>
+            ))}
+          </select>
+        </label>
+      )}
       <div className="border-t border-border/70 pt-2 flex flex-col gap-2">
         <CheckboxRow
           checked={scheduleEnabled}
@@ -143,7 +190,43 @@ export function SerialParts({ obj, onChange }: Props) {
         <p className="text-[10px] leading-snug text-muted">{sd.scheduleHint}</p>
         {scheduleEnabled && (
           <>
-            {!seedParts && <p className="text-[10px] text-amber-400">{sd.seedRequired}</p>}
+            <CheckboxRow
+              checked={alphaSeed !== null}
+              onChange={(c) =>
+                patchSchedule(
+                  c
+                    ? { alphanumeric: true }
+                    : { alphanumeric: undefined, digitCharset: undefined, letterCharset: undefined },
+                )
+              }
+              label={sd.alphanumericMode}
+              cmd="AL"
+            />
+            {alphaSeed ? (
+              <p className="text-[10px] leading-snug text-muted">{sd.alphanumericHint}</p>
+            ) : null}
+            {alphaSeed && (
+              <div className="grid grid-cols-2 gap-2">
+                <label className="flex flex-col gap-1">
+                  <span className={labelCls}>{sd.digitCharset}</span>
+                  <input
+                    className={inputCls}
+                    value={schedule?.digitCharset ?? ""}
+                    placeholder="0123456789"
+                    onChange={(e) => patchSchedule({ digitCharset: e.target.value || undefined })}
+                  />
+                </label>
+                <label className="flex flex-col gap-1">
+                  <span className={labelCls}>{sd.letterCharset}</span>
+                  <input
+                    className={inputCls}
+                    value={schedule?.letterCharset ?? ""}
+                    placeholder="ABCDEFGHIJKLMNOPQRSTUVWXYZ"
+                    onChange={(e) => patchSchedule({ letterCharset: e.target.value || undefined })}
+                  />
+                </label>
+              </div>
+            )}
             <div className="flex flex-col gap-1">
               <span className={labelCls}>{sd.copiesMode}</span>
               <SegmentedControl

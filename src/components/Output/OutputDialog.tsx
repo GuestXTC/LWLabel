@@ -36,6 +36,7 @@ import { ZebraWayPanel } from "./ZebraWayPanel";
 import { PrintForm } from "./PrintForm";
 import { focusPrintForm, submitsPrintForm } from "./printFormSubmit";
 import { PrintQuantityInput } from "../PrinterSettings/PrintQuantityInput";
+import { SerialPrintControls } from "./SerialPrintControls";
 import { LabelPreview } from "./LabelPreview";
 import { PreflightDialog } from "../Preflight/PreflightDialog";
 import { usePreflightGate } from "../../hooks/usePreflightGate";
@@ -46,6 +47,9 @@ import { PrintFormRuntimeStep } from "./PrintFormRuntimeStep";
 import { printFormStrings } from "../../locales/printFormStrings";
 import { buildPrinterChoices } from "../../lib/printFormBuiltins";
 import { RuntimeDataFileStep } from "./RuntimeDataFileStep";
+import { RuntimeDbQueryStep } from "./RuntimeDbQueryStep";
+import { DbRefreshButton } from "./DbRefreshButton";
+import { extractSqlPlaceholders } from "../../lib/runtimeSql";
 import { planImpositionRun, type ImpositionRequest } from "@lwlabel/core/lib/imposition";
 import { impositionStrings } from "../../locales/impositionStrings";
 import { ReprintDialog } from "./ReprintDialog";
@@ -123,16 +127,24 @@ export function OutputDialog({ zpl, source, facts, onClose, onPrintImage, onPrin
   const [impRotate, setImpRotate] = useState(true);
   const [impOptimize, setImpOptimize] = useState(true);
   const setRuntimeAnswers = useLabelStore((s) => s.setRuntimeAnswers);
+  const setRuntimeRowAnswers = useLabelStore((s) => s.setRuntimeRowAnswers);
   const setRuntimeStartSerial = useLabelStore((s) => s.setRuntimeStartSerial);
   // A print form is a label-document feature; setup scripts skip the step.
   const needsFormStep = source === "label" && !!printForm && printForm.fields.length > 0;
   const [formConfirmed, setFormConfirmed] = useState(!needsFormStep);
   // #239: a design saved on CSV/Excel asks for the day's file before printing.
   const fileRef = dataSourceRef?.kind === "file" ? dataSourceRef : null;
+  const dbRef = dataSourceRef?.kind === "db" ? dataSourceRef : null;
+  const needsDbStep =
+    source === "label" &&
+    !!dbRef?.rawSql &&
+    extractSqlPlaceholders(dbRef.rawSql).length > 0;
+  const [dbConfirmed, setDbConfirmed] = useState(!needsDbStep);
   const needsFileStep = source === "label" && !!fileRef && isDesktopShell;
   const [fileConfirmed, setFileConfirmed] = useState(!needsFileStep);
   const close = () => {
     setRuntimeAnswers(null);
+    setRuntimeRowAnswers(null);
     setRuntimeStartSerial(null);
     onClose();
   };
@@ -373,7 +385,9 @@ export function OutputDialog({ zpl, source, facts, onClose, onPrintImage, onPrin
           </ol>
         )}
 
-        {needsFileStep && fileRef && !fileConfirmed ? (
+        {needsDbStep && dbRef && !dbConfirmed ? (
+          <RuntimeDbQueryStep sourceRef={dbRef} onConfirmed={() => setDbConfirmed(true)} />
+        ) : needsFileStep && fileRef && !fileConfirmed ? (
           <RuntimeDataFileStep sourceRef={fileRef} onConfirmed={() => setFileConfirmed(true)} />
         ) : printForm && !formConfirmed ? (
           <PrintFormRuntimeStep
@@ -440,12 +454,14 @@ export function OutputDialog({ zpl, source, facts, onClose, onPrintImage, onPrin
                   {source === "label" && (
                     <>
                       {ways.way === "system" ? <ActiveRowNotice /> : <DatasetNotice />}
+                      <DbRefreshButton />
                       {ways.way !== "system" && <ImpactNotices zpl={sample} />}
                     </>
                   )}
                   {quantityApplies && (
                     <div className="m-output-card">
                       <PrintQuantityInput command={quantityCommand} />
+                      <SerialPrintControls />
                     </div>
                   )}
                   <div className="m-output-card m-output-send">
@@ -490,6 +506,7 @@ export function OutputDialog({ zpl, source, facts, onClose, onPrintImage, onPrin
               {source === "label" && (
                 <>
                   {ways.way === "system" ? <ActiveRowNotice /> : <DatasetNotice />}
+                  <DbRefreshButton />
                   {/* The first row's bytes carry every command a send carries, which the dialog may never have shown. */}
                   {ways.way !== "system" && <ImpactNotices zpl={sample} />}
                 </>
@@ -504,6 +521,7 @@ export function OutputDialog({ zpl, source, facts, onClose, onPrintImage, onPrin
               {quantityApplies && (
                 <div className="px-3 py-2.5 border-b border-border">
                   <PrintQuantityInput command={quantityCommand} />
+                  <SerialPrintControls />
                 </div>
               )}
             </div>

@@ -4,6 +4,7 @@ import type {
   SerialResetState,
   SerialScheduleConfig,
 } from '@lwlabel/core/registry/serialField';
+import { alphanumericScheduleActive } from '@lwlabel/core/registry/serialField';
 import {
   formatSerial,
   planSerialSchedule,
@@ -11,6 +12,12 @@ import {
   serialDayKey,
   type SerialPlan,
 } from '@lwlabel/core/lib/serialSchedule';
+import {
+  formatAlphanumericSerial,
+  parseAlphanumericSerialSeed,
+  planAlphanumericSerial,
+  type AlphanumericSerialOptions,
+} from '@lwlabel/core/lib/alphanumericSerial';
 
 export interface SerialSeedParts {
   prefix: string;
@@ -62,15 +69,32 @@ export function serialFieldsOfObjects(objects: readonly LabelObject[]): SerialFi
   return out;
 }
 
+function alphaOptionsOf(schedule: SerialScheduleConfig | undefined): AlphanumericSerialOptions {
+  return { digitCharset: schedule?.digitCharset, letterCharset: schedule?.letterCharset };
+}
+
+/** An enabled schedule whose seed is letter-run + digit-run (`A001`) is
+ *  planned with the alphanumeric wheel, which carries digits into letters. */
+export function usesAlphanumericSerial(field: SerialFieldInfo): boolean {
+  if (field.serial.schedule?.enabled !== true) return false;
+  if (!alphanumericScheduleActive(field.serial.schedule)) return false;
+  return parseAlphanumericSerialSeed(field.seed, alphaOptionsOf(field.serial.schedule)) !== null;
+}
+
 export function scheduledSerialFields(
   fields: readonly SerialFieldInfo[],
   forceNumeric = false,
 ): SerialFieldInfo[] {
-  return fields.filter(
-    (f) =>
-      parseSerialSeed(f.seed) !== null &&
-      (f.serial.schedule?.enabled === true || forceNumeric),
-  );
+  return fields.filter((f) => {
+    if (f.serial.schedule?.enabled === true) {
+      return (
+        parseSerialSeed(f.seed) !== null ||
+        (alphanumericScheduleActive(f.serial.schedule) &&
+          parseAlphanumericSerialSeed(f.seed, alphaOptionsOf(f.serial.schedule)) !== null)
+      );
+    }
+    return forceNumeric && parseSerialSeed(f.seed) !== null;
+  });
 }
 
 export function hasSerialSchedule(
@@ -80,10 +104,25 @@ export function hasSerialSchedule(
   return scheduledSerialFields(fields, startSerial !== undefined && startSerial !== null).length > 0;
 }
 
+/** Whether the print dialog should offer a numeric start-serial override. */
+export function hasNumericSerialOverrideTarget(fields: readonly SerialFieldInfo[]): boolean {
+  return fields.some(
+    (f) =>
+      parseSerialSeed(f.seed) !== null &&
+      (f.serial.schedule?.enabled === true || f.serial.schedule === undefined),
+  );
+}
+
 interface FieldPlan {
   field: SerialFieldInfo;
   plan: SerialPlan;
+  /** Entries carry alphanumeric step offsets instead of numeric serials. */
+  alpha?: boolean;
+  /** Counter key: the leader's id for shared counters, otherwise field.id. */
+  stateKey: string;
   resetState?: SerialResetState;
+  /** True for a follower that shares another field's counter. */
+  shared?: boolean;
 }
 
 export interface SerialPlanningContext {
@@ -91,7 +130,44 @@ export interface SerialPlanningContext {
   resetStates?: Record<string, SerialResetState>;
   /** Operator-entered start serial for this print only. */
   startSerial?: number | null;
+  /** Print-dialog "continue from last printed serial" preference. */
+  autoResume?: boolean;
   now?: Date;
+}
+
+function pseudoPlanFromAlpha(
+  alpha: ReturnType<typeof planAlphanumericSerial>,
+): SerialPlan | null {
+  if (!alpha) return null;
+  return {
+    entries: alpha.entries.map((e) => ({
+      serial: e.step,
+      copyIndex: e.copyIndex,
+      serialIndex: e.serialIndex,
+      labelIndex: e.labelIndex,
+    })),
+    serials: alpha.entries.map((e) => e.step),
+    lastSerial: alpha.lastStep,
+    nextSerial: alpha.nextStep,
+    labelsSinceReset: alpha.labelsSinceReset,
+  };
+}
+
+function mapSharedEntry(_info: FieldPlan, entrySerial: number): number | null {
+  // Numeric leaders hand over their printed serial; alpha leaders hand over a
+  // step offset. Formatting happens later from the follower's own seed.
+  return entrySerial;
+}
+
+function formatPlanEntry(info: FieldPlan, value: number): string | null {
+  if (info.alpha) {
+    return formatAlphanumericSerial(
+      info.field.seed,
+      value,
+      alphaOptionsOf(info.field.serial.schedule),
+    );
+  }
+  return formatScheduledSerial(info.field.seed, value);
 }
 
 function planForField(
@@ -99,20 +175,52 @@ function planForField(
   count: number,
   copies: number,
   context: SerialPlanningContext,
+  fields: readonly SerialFieldInfo[],
+  seen: Set<string> = new Set<string>(),
+  forceSchedule = false,
 ): FieldPlan | null {
+  const leaderId = field.serial.shareWith;
+  if (leaderId && leaderId !== field.id) {
+    const leader = fields.find((f) => f.id === leaderId);
+    if (!leader) return null;
+    const leaderPlan = planForField(leader, count, copies, context, fields, new Set<string>([...seen, field.id]), true);
+    if (!leaderPlan) return null;
+    const out: FieldPlan = {
+      field,
+      plan: leaderPlan.plan,
+      alpha: leaderPlan.alpha,
+      stateKey: leaderPlan.stateKey,
+      shared: true,
+    };
+    if (leaderPlan.alpha) {
+      if (parseAlphanumericSerialSeed(field.seed, alphaOptionsOf(field.serial.schedule)) === null) {
+        return null;
+      }
+      out.plan = {
+        ...leaderPlan.plan,
+        entries: leaderPlan.plan.entries.map((e) => ({ ...e, serial: mapSharedEntry(out, e.serial) ?? e.serial })),
+      };
+    } else if (parseSerialSeed(field.seed) === null) {
+      return null;
+    }
+    return out;
+  }
+
   const seed = parseSerialSeed(field.seed);
-  if (!seed) return null;
   const schedule: SerialScheduleConfig | undefined = field.serial.schedule;
+  const alphaSeed = alphanumericScheduleActive(schedule)
+    ? parseAlphanumericSerialSeed(field.seed, alphaOptionsOf(schedule))
+    : null;
+  if (!seed && !alphaSeed) return null;
   const startOverride =
-    context.startSerial !== undefined && context.startSerial !== null
-      ? context.startSerial
-      : undefined;
-  const force = startOverride !== undefined;
-  const enabled = schedule?.enabled === true || force;
+    context.startSerial !== undefined && context.startSerial !== null ? context.startSerial : undefined;
+  const force = startOverride !== undefined && seed !== null;
+  const enabled = schedule?.enabled === true || force || forceSchedule;
   if (!enabled) return null;
   const now = context.now ?? new Date();
+  const stateKey = field.id;
   const reset = schedule?.reset;
-  const savedState = (context.resetStates ?? {})[field.id];
+  const savedState = (context.resetStates ?? {})[stateKey];
   const periodOk = resetPeriodAllowsResume(reset, savedState, now);
   const resetAfter =
     reset?.mode === 'count' && reset.count !== undefined && reset.count > 0
@@ -121,9 +229,44 @@ function planForField(
   const labelsSinceReset =
     force ? 0 : resetAfter !== undefined && periodOk ? (savedState?.count ?? 0) : undefined;
   const resumeEnabled =
-    schedule?.resume === true || (reset !== undefined && reset.mode !== 'none');
+    schedule?.resume === true ||
+    context.autoResume === true ||
+    (reset !== undefined && reset.mode !== 'none');
+
+  if (alphaSeed && (schedule?.enabled === true || force || forceSchedule)) {
+    // (alpha branch below)
+    const saved = resumeEnabled && periodOk ? (context.counters ?? {})[stateKey] : undefined;
+    const increment = Math.max(0, Math.trunc(field.serial.increment || 1));
+    const startStep =
+      !force && saved !== undefined ? (resetAfter !== undefined && saved + 1 >= resetAfter ? 0 : saved + increment) : 0;
+    const alpha = planAlphanumericSerial(
+      field.seed,
+      {
+        count,
+        copies,
+        increment,
+        copiesMode: schedule?.copiesMode ?? 'perSerial',
+        startStep,
+        resetAfter: schedule?.enabled ? resetAfter : undefined,
+        labelsSinceReset,
+      },
+      alphaOptionsOf(schedule),
+    );
+    const plan = pseudoPlanFromAlpha(alpha);
+    if (!plan) return null;
+    let resetState: SerialResetState | undefined;
+    if (schedule?.enabled && reset && reset.mode !== 'none') {
+      resetState =
+        reset.mode === 'count'
+          ? { count: plan.labelsSinceReset ?? 0, day: serialDayKey(now) }
+          : { day: serialDayKey(now) };
+    }
+    return { field, plan, alpha: true, stateKey, resetState };
+  }
+
+  if (!seed) return null;
   const resumeFrom =
-    !force && resumeEnabled && periodOk ? (context.counters ?? {})[field.id] : undefined;
+    !force && resumeEnabled && periodOk ? (context.counters ?? {})[stateKey] : undefined;
   const plan = planSerialSchedule({
     start: seed.start,
     count,
@@ -145,7 +288,7 @@ function planForField(
         ? { count: plan.labelsSinceReset ?? 0, day: serialDayKey(now) }
         : { day: serialDayKey(now) };
   }
-  return { field, plan, resetState };
+  return { field, plan, stateKey, resetState };
 }
 
 export interface ExpandSerialResult {
@@ -165,6 +308,8 @@ export interface ExpandSerialOptions {
   resetStates?: Record<string, SerialResetState>;
   /** One-off start serial entered in a print form. */
   startSerial?: number | null;
+  /** Print-dialog preference to continue from the saved counter. */
+  autoResume?: boolean;
   /** Local time used by daily/monthly resets; defaults to now. */
   now?: Date;
   /** The source ZPL is one document of several pages (one ^XA…^XZ block per
@@ -188,7 +333,14 @@ export function expandSerialScheduleZpl(
   const hasStartOverride = options.startSerial !== undefined && options.startSerial !== null;
   const scheduled = scheduledSerialFields(fields, hasStartOverride);
   if (scheduled.length === 0) return { zpl, expanded: false, counters: {}, resetStates: {} };
-  if (scheduled.some((f) => f.serial.schedule?.resume && parseSerialSeed(f.seed) === null)) {
+  if (
+    scheduled.some(
+      (f) =>
+        f.serial.schedule?.resume &&
+        parseSerialSeed(f.seed) === null &&
+        parseAlphanumericSerialSeed(f.seed, alphaOptionsOf(f.serial.schedule)) === null,
+    )
+  ) {
     return { zpl, expanded: false, counters: {}, resetStates: {}, error: '种子内容必须包含数字才能启用软件序号调度' };
   }
   const count = Math.max(1, Math.floor(options.count));
@@ -197,14 +349,17 @@ export function expandSerialScheduleZpl(
     counters: options.counters ?? {},
     resetStates: options.resetStates,
     startSerial: options.startSerial,
+    autoResume: options.autoResume,
     now: options.now,
   };
   const allPlans = fields
-    .map((field) => planForField(field, count, copies, context))
+    .map((field) => planForField(field, count, copies, context, fields))
     .filter((p): p is FieldPlan => p !== null && p.plan.entries.length > 0);
   if (allPlans.length === 0) return { zpl, expanded: false, counters: {}, resetStates: {} };
   const plannedScheduled = allPlans.filter(
-    (p) => p.field.serial.schedule?.enabled || hasStartOverride,
+    (p) =>
+      !p.shared &&
+      (p.field.serial.schedule?.enabled || hasStartOverride || fields.some((f) => f.serial.shareWith === p.field.id)),
   );
   if (plannedScheduled.length === 0) return { zpl, expanded: false, counters: {}, resetStates: {} };
   const totalEntries = Math.min(...plannedScheduled.map((p) => p.plan.entries.length));
@@ -225,7 +380,7 @@ export function expandSerialScheduleZpl(
       if (!info) return whole;
       const entry = info.plan.entries[Math.min(entryIndex, info.plan.entries.length - 1)];
       if (!entry) return whole;
-      const formatted = formatScheduledSerial(info.field.seed, entry.serial);
+      const formatted = formatPlanEntry(info, entry.serial);
       if (formatted === null) return whole;
       return `^FD${formatted}^FS`;
     });
@@ -253,8 +408,8 @@ export function expandSerialScheduleZpl(
   const counters: Record<string, number> = {};
   const resetStates: Record<string, SerialResetState> = {};
   for (const info of plannedScheduled) {
-    if (info.plan.lastSerial !== null) counters[info.field.id] = info.plan.lastSerial;
-    if (info.resetState) resetStates[info.field.id] = info.resetState;
+    if (info.plan.lastSerial !== null) counters[info.stateKey] = info.plan.lastSerial;
+    if (info.resetState) resetStates[info.stateKey] = info.resetState;
   }
   return { zpl: parts.join(''), expanded: true, counters, resetStates };
 }
@@ -274,6 +429,7 @@ export function plannedSerialUpdates(
     counters?: Record<string, number>;
     resetStates?: Record<string, SerialResetState>;
     startSerial?: number | null;
+    autoResume?: boolean;
     now?: Date;
   },
 ): PlannedSerialUpdates {
@@ -288,13 +444,14 @@ export function plannedSerialUpdates(
     counters: options.counters ?? {},
     resetStates: options.resetStates,
     startSerial: options.startSerial,
+    autoResume: options.autoResume,
     now: options.now,
   };
   for (const field of scheduled) {
-    const info = planForField(field, count, copies, context);
+    const info = planForField(field, count, copies, context, fields);
     if (!info) continue;
-    if (info.plan.lastSerial != null) counters[field.id] = info.plan.lastSerial;
-    if (info.resetState) resetStates[field.id] = info.resetState;
+    if (info.plan.lastSerial != null) counters[info.stateKey] = info.plan.lastSerial;
+    if (info.resetState) resetStates[info.stateKey] = info.resetState;
   }
   return { counters, resetStates };
 }
@@ -309,6 +466,7 @@ export function plannedSerialCounters(
     counters?: Record<string, number>;
     resetStates?: Record<string, SerialResetState>;
     startSerial?: number | null;
+    autoResume?: boolean;
     now?: Date;
   },
 ): Record<string, number> {
@@ -321,33 +479,27 @@ export function nextSerialPreviews(
   counters: Record<string, number> | undefined,
   resetStates?: Record<string, SerialResetState>,
   now: Date = new Date(),
+  autoResume = false,
 ): { id: string; next: string }[] {
   const result: { id: string; next: string }[] = [];
-  for (const field of scheduledSerialFields(fields)) {
-    const parts = parseSerialSeed(field.seed);
-    if (!parts) continue;
-    const schedule = field.serial.schedule;
-    const reset = schedule?.reset;
-    const state = resetStates?.[field.id];
-    const periodOk = resetPeriodAllowsResume(reset, state, now);
-    const countReset = reset?.mode === 'count' && periodOk && (state?.count ?? 0) >= (reset.count ?? Infinity);
-    const resumeEnabled =
-      schedule?.resume === true || (reset !== undefined && reset.mode !== 'none');
-    const resumeFrom =
-      !countReset && resumeEnabled && periodOk ? (counters ?? {})[field.id] : undefined;
-    const probe = planSerialSchedule({
-      start: parts.start,
-      count: 1,
-      copies: 1,
-      increment: field.serial.increment || 1,
-      copiesMode: schedule?.copiesMode ?? 'perSerial',
-      min: parts.start,
-      max: schedule?.max,
-      skipSuffixes: schedule?.skipSuffixes,
-      resumeFrom,
-    });
-    const first = probe.entries[0]?.serial ?? parts.start;
-    result.push({ id: field.id, next: formatScheduledSerial(field.seed, first) ?? String(first) });
+  for (const field of fields) {
+    const hasFollower = fields.some((f) => f.serial.shareWith === field.id);
+    if (field.serial.schedule?.enabled !== true && !hasFollower) continue;
+    const info = planForField(
+      field,
+      1,
+      1,
+      { counters, resetStates, now, autoResume },
+      fields,
+      new Set<string>(),
+      hasFollower,
+    );
+    if (!info) continue;
+    if (info.shared) continue;
+    const first = info.plan.entries[0]?.serial;
+    if (first === undefined) continue;
+    const formatted = formatPlanEntry(info, first);
+    if (formatted) result.push({ id: field.id, next: formatted });
   }
   return result;
 }

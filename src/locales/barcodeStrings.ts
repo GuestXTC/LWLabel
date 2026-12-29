@@ -38,6 +38,18 @@ const S = {
     'zh-hans': '自动把 ASCII 0-127 转义为 Code 39 双字符组合（小写、标点和控制字符均可编码），HRI 仍显示可读原文。',
     'zh-hant': '自動把 ASCII 0-127 轉義為 Code 39 雙字元組合（小寫、標點與控制字元皆可編碼），HRI 仍顯示可讀原文。',
   },
+  code39ShowStartStop: {
+    en: 'Show start/stop asterisks in HRI',
+    'zh-hans': 'HRI 中显示起止星号',
+    'zh-hant': 'HRI 中顯示起止星號',
+  },
+  qrMask: { en: 'QR mask pattern', 'zh-hans': 'QR 掩码模式', 'zh-hant': 'QR 遮罩模式' },
+  qrMaskAuto: { en: 'Auto', 'zh-hans': '自动', 'zh-hant': '自動' },
+  qrMaskHint: {
+    en: 'Manual mask 0-7 applies to the preview and rotated GFA output; plain ^BQ lets the printer choose automatically.',
+    'zh-hans': '掩码 0–7 作用于预览与旋转 ^GFA 输出；未旋转的 ^BQ 由打印机自动选择掩码。',
+    'zh-hant': '遮罩 0–7 作用於預覽與旋轉 ^GFA 輸出；未旋轉的 ^BQ 由印表機自動選擇遮罩。',
+  },
 } satisfies Record<string, Tri>;
 
 export type BarcodeStrings = Record<keyof typeof S, string>;

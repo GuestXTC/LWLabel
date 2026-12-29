@@ -217,7 +217,7 @@ export function sanitisePrintForm(
     (f) => isBuiltinFormFieldType(f.type) || liveIds.has(f.variableId),
   );
   if (fields.length === 0) return null;
-  return fields.length === form.fields.length ? form : { fields };
+  return fields.length === form.fields.length ? form : { ...form, fields };
 }
 
 /** Variables not yet used by a form field, in store order. */

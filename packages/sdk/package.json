@@ -1,6 +1,6 @@
 {
   "name": "@lwlabel/sdk",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "Zero-dependency JavaScript/TypeScript client for the LWLabel HTTP API (P4-3)",
   "type": "module",
   "main": "./src/index.mjs",

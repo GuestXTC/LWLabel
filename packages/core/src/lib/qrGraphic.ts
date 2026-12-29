@@ -17,26 +17,30 @@ export interface QrGraphicInput {
   errorCorrection: QrEcLevel;
   model: 1 | 2;
   rotation: ZplRotation;
+  /** Manual QR mask pattern 0-7; omitted lets the encoder choose. */
+  mask?: number;
   /** Pinned ^BY height, kept so a rotate-back re-emits the imported value. */
   byHeight?: number;
 }
 
 /** Single source for the QR encode settings so canvas, preflight and graphic
  *  emit can't diverge. fixedeclevel pins the level like Zebra firmware. */
-export function qrBwipOptions(content: string, errorCorrection: string) {
+export function qrBwipOptions(content: string, errorCorrection: string, mask?: number) {
+  const normalized = mask !== undefined && Number.isInteger(mask) && mask >= 0 && mask <= 7 ? mask : undefined;
   return {
     bcid: "qrcode",
     text: content || " ",
     eclevel: errorCorrection,
     fixedeclevel: true,
+    ...(normalized !== undefined ? { mask: normalized + 1 } : {}),
   };
 }
 
 /** Null when the content does not encode; callers fall back to plain ^BQ. */
-export function qrModuleMatrix(content: string, errorCorrection: string): boolean[][] | null {
+export function qrModuleMatrix(content: string, errorCorrection: string, mask?: number): boolean[][] | null {
   try {
     const [sym] = bwipjs.raw(
-      qrBwipOptions(content, errorCorrection) as never,
+      qrBwipOptions(content, errorCorrection, mask) as never,
     ) as { pixx: number; pixy: number; pixs: number[] }[];
     if (!sym || sym.pixx <= 0) return null;
     const m: boolean[][] = [];
@@ -88,7 +92,7 @@ export function modulesToRaster(m: boolean[][], magnification: number): MonoRast
 
 /** ^GFA body for a rotated QR; null when the content does not encode. */
 export function qrRotatedGfa(p: QrGraphicInput): { gfa: string; sizeDots: number } | null {
-  const m = qrModuleMatrix(p.content, p.errorCorrection);
+  const m = qrModuleMatrix(p.content, p.errorCorrection, p.mask);
   if (!m) return null;
   const raster = modulesToRaster(rotateModules(m, p.rotation), p.magnification);
   return { gfa: gfaFromRaster(raster), sizeDots: raster.widthDots };
@@ -105,7 +109,7 @@ export function qrRotatedGfaCached(
   propsRef: object,
   input: QrGraphicInput,
 ): { gfa: string; sizeDots: number } | null {
-  const key = [input.content, input.magnification, input.errorCorrection, input.rotation].join("\u0000");
+  const key = [input.content, input.magnification, input.errorCorrection, input.rotation, input.mask ?? ""].join("\u0000");
   const hit = gfaCache.get(propsRef);
   if (hit && hit.key === key) return hit.value;
   const value = qrRotatedGfa(input);
@@ -141,6 +145,7 @@ export function formatQrSidecarComment(p: QrGraphicInput): string {
       ec: p.errorCorrection,
       model: p.model,
       rot: p.rotation,
+      ...(p.mask !== undefined ? { mask: p.mask } : {}),
       ...(p.byHeight !== undefined ? { byh: p.byHeight } : {}),
     },
   });
@@ -164,6 +169,7 @@ export function parseQrSidecarComment(commentBody: string): QrGraphicInput | nul
   if (!isQrEcLevel(q.ec) || typeof q.rot !== "string" || !isZplRotation(q.rot)) return null;
   return {
     ...(isQrByHeight(q.byh) ? { byHeight: q.byh } : {}),
+    ...(typeof q.mask === "number" && Number.isInteger(q.mask) && q.mask >= 0 && q.mask <= 7 ? { mask: q.mask } : {}),
     content: q.content,
     magnification: q.mag,
     errorCorrection: q.ec,

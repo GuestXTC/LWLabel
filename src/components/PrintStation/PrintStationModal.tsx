@@ -1,5 +1,5 @@
 import { XMarkIcon } from "@heroicons/react/16/solid";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
   initialFormAnswers,
   validateFormAnswers,
@@ -19,7 +19,7 @@ import type { OutputFacts } from "../../lib/outputChoice";
 import type { LocalChannel } from "../../lib/printChannel";
 import { wayHint, wayLabel } from "../../lib/printWayText";
 import { PrintWayIcon } from "../Output/PrintWayIcon";
-import { useLabelStore, selectEffectivePreviewProvider, selectPrinterReading } from "../../store/labelStore";
+import { useLabelStore, selectEffectivePreviewProvider, selectPrinterReading, selectBatchInputs } from "../../store/labelStore";
 import { printFormStrings } from "../../locales/printFormStrings";
 import { printStationStrings } from "../../locales/printStationStrings";
 import { DialogShell } from "../ui/DialogShell";
@@ -27,6 +27,7 @@ import { SegmentedStrip, type Segment } from "../ui/SegmentedStrip";
 import { sectionHeadingCls } from "../ui/formStyles";
 import { PreflightDialog } from "../Preflight/PreflightDialog";
 import { PrintQuantityInput } from "../PrinterSettings/PrintQuantityInput";
+import { SerialPrintControls } from "../Output/SerialPrintControls";
 import { LabelPreview } from "../Output/LabelPreview";
 import { SystemPrintBody } from "../Output/SystemPrintBody";
 import { ZebraWayPanel } from "../Output/ZebraWayPanel";
@@ -65,8 +66,15 @@ function Station({ zpl, facts, onPrintImage, onPrintTspl, onPrintChannel, captur
   const printForm = useLabelStore((s) => s.printForm);
   const variables = useLabelStore((s) => s.variables);
   const setRuntimeAnswers = useLabelStore((s) => s.setRuntimeAnswers);
+  const setRuntimeRowAnswers = useLabelStore((s) => s.setRuntimeRowAnswers);
   const setRuntimeStartSerial = useLabelStore((s) => s.setRuntimeStartSerial);
   const effectiveForm = printForm && printForm.fields.length > 0 ? printForm : null;
+  const perRecord = effectiveForm?.trigger === 'perRecord';
+  const recordTotal = perRecord
+    ? Math.max(1, selectBatchInputs(useLabelStore.getState())?.dataset.rows.length ?? 0)
+    : 1;
+  const [recordIndex, setRecordIndex] = useState(0);
+  const collectedRef = useRef<FormAnswers[]>([]);
   const pf = printFormStrings(locale);
 
   const [answers, setAnswers] = useState<FormAnswers>(() =>
@@ -95,6 +103,7 @@ function Station({ zpl, facts, onPrintImage, onPrintTspl, onPrintChannel, captur
   useEffect(() => {
     return () => {
       useLabelStore.getState().setRuntimeAnswers(null);
+      useLabelStore.getState().setRuntimeRowAnswers(null);
       useLabelStore.getState().setRuntimeStartSerial(null);
     };
   }, []);
@@ -121,14 +130,27 @@ function Station({ zpl, facts, onPrintImage, onPrintTspl, onPrintChannel, captur
       return false;
     }
     setErrors({});
+    if (perRecord && recordIndex < recordTotal - 1) {
+      collectedRef.current = [...collectedRef.current, answers];
+      setAnswers(initialFormAnswers(effectiveForm, variables, initialBuiltinFormAnswers(useLabelStore.getState().label)));
+      setRecordIndex(recordIndex + 1);
+      setFormMessage(pf.recordProgress.replace('{current}', String(recordIndex + 2)).replace('{total}', String(recordTotal)));
+      return false;
+    }
     setFormMessage("");
+    if (perRecord && recordTotal > 1) {
+      setRuntimeRowAnswers([...collectedRef.current, answers]);
+    } else {
+      setRuntimeRowAnswers(null);
+    }
     applyFormBuiltins(effectiveForm, answers);
     setRuntimeAnswers(answers);
     return true;
-  }, [answers, effectiveForm, ps.fillRequired, setRuntimeAnswers]);
+  }, [answers, effectiveForm, perRecord, pf.recordProgress, recordIndex, recordTotal, ps.fillRequired, setRuntimeAnswers, setRuntimeRowAnswers, variables]);
 
   const close = () => {
     setRuntimeAnswers(null);
+    setRuntimeRowAnswers(null);
     setRuntimeStartSerial(null);
     setPrintStationOpen(false);
   };
@@ -254,6 +276,11 @@ function Station({ zpl, facts, onPrintImage, onPrintTspl, onPrintChannel, captur
           <div className="flex w-[360px] shrink-0 flex-col border-r border-border">
             <div className="shrink-0 border-b border-border px-5 py-3">
               <h3 className="text-sm font-semibold text-text">{ps.formHeading}</h3>
+              {perRecord && recordTotal > 1 && (
+                <p className="mt-1 text-[11px] font-medium text-accent" data-testid="print-station-record-progress">
+                  {pf.recordProgress.replace('{current}', String(recordIndex + 1)).replace('{total}', String(recordTotal))}
+                </p>
+              )}
             </div>
             <div className="flex-1 min-h-0 overflow-y-auto px-5 py-4">
               {effectiveForm ? (
@@ -327,6 +354,7 @@ function Station({ zpl, facts, onPrintImage, onPrintTspl, onPrintChannel, captur
                 {/* 标签打印始终显示同一份份数设置，不随打印机/通道/模板变化。 */}
                 <div className="px-3 py-2.5 border-b border-border">
                   <PrintQuantityInput command={quantityCommand} />
+                  <SerialPrintControls />
                 </div>
               </div>
               <div className="flex-1 min-h-0 overflow-y-auto">

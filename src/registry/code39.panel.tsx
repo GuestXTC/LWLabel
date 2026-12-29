@@ -18,6 +18,12 @@ export const code39Panel = createBarcode1DPanel<Code39Props>({
           label={bs.code39FullAscii}
           cmd="^B3"
         />
+        <CheckboxRow
+          checked={obj.props.hriStartStop !== false}
+          onChange={(hriStartStop) => onChange({ hriStartStop })}
+          label={bs.code39ShowStartStop}
+          cmd="^B3"
+        />
         {obj.props.fullAscii === true && (
           <p className="text-[10px] leading-snug text-muted">{bs.code39FullAsciiHint}</p>
         )}

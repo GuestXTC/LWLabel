@@ -46,6 +46,8 @@ export interface QrCodeProps {
   /** ^BQ can't rotate (firmware no-op), so a non-N rotation emits a pre-rotated
    *  ^GFA graphic + sidecar. */
   rotation: ZplRotation;
+  /** Manual QR mask pattern 0-7; omitted uses auto-selection. */
+  mask?: number;
   /** ^BY height in effect at the source field. The firmware sinks an ^FO QR by
    *  the session's ^BY height (ZD230: h-1, Labelary: h), so an unpinned field
    *  prints wherever the printer's last ^BY put it; absent = power-up default. */
@@ -64,6 +66,7 @@ export const QRCODE_PROP_SPECS: PropSpecs<QrCodeProps> = {
   model: { type: 'number', integer: true, min: 1, max: 2, scale: 'never' },
   rotation: ROTATION_SPEC,
   byHeight: { type: 'number', integer: true, min: 1, scale: 'dots' },
+  mask: { type: 'number', integer: true, min: 0, max: 7, scale: 'never' },
   utf8Eci: { type: 'boolean' },
 };
 

@@ -32,9 +32,9 @@ const S = {
     'zh-hant': 'concat(料號, "-", 批次)',
   },
   formulaHint: {
-    en: 'Functions: date, time, dateAdd, dateDiff, parseDate, formatDate, dayOfYear, weekOfYear, dayOfWeek, concat, upper, lower, trim, len, substr, left, right, pad, replace, if, round. Reference other variables by name. Chinese dates: yyyy年M月d日; uppercase numerals: YYYY年LL月DD日; month letters: ML (A-L) / MX (skips I, O).',
-    'zh-hans': '函数：date、time、dateAdd、dateDiff、parseDate、formatDate、dayOfYear、weekOfYear、dayOfWeek、concat、upper、lower、trim、len、substr、left、right、pad、replace、if、round。用变量名引用其它变量。中文日期：yyyy年M月d日；大写中文数字：YYYY年LL月DD日；月份字母码：ML（A-L）/ MX（跳过 I、O）。',
-    'zh-hant': '函式：date、time、dateAdd、dateDiff、parseDate、formatDate、dayOfYear、weekOfYear、dayOfWeek、concat、upper、lower、trim、len、substr、left、right、pad、replace、if、round。用變數名引用其它變數。中文日期：yyyy年M月d日；大寫中文數字：YYYY年LL月DD日；月份字母碼：ML（A-L）/ MX（跳過 I、O）。',
+    en: 'Functions: date, time, dateAdd, dateDiff, parseDate, formatDate, dayOfYear, weekOfYear, dayOfWeek, concat, upper, lower, trim, len, substr, left, right, pad, replace, if, round. Reference other variables by name. Chinese dates: yyyy年M月d日; uppercase numerals: YYYY年LL月DD日; month letters: ML (A-L) / MX (skips I, O); Julian: J (YYDDD) / JJ (YYYYDDD); 12-hour clock: hh/h with A/a.',
+    'zh-hans': '函数：date、time、dateAdd、dateDiff、parseDate、formatDate、dayOfYear、weekOfYear、dayOfWeek、concat、upper、lower、trim、len、substr、left、right、pad、replace、if、round。用变量名引用其它变量。中文日期：yyyy年M月d日；大写中文数字：YYYY年LL月DD日；月份字母码：ML（A-L）/ MX（跳过 I、O）；儒略日：J（YYDDD）/ JJ（YYYYDDD）；12 小时制：hh/h + A/a。',
+    'zh-hant': '函式：date、time、dateAdd、dateDiff、parseDate、formatDate、dayOfYear、weekOfYear、dayOfWeek、concat、upper、lower、trim、len、substr、left、right、pad、replace、if、round。用變數名引用其它變數。中文日期：yyyy年M月d日；大寫中文數字：YYYY年LL月DD日；月份字母碼：ML（A-L）/ MX（跳過 I、O）；儒略日：J（YYDDD）/ JJ（YYYYDDD）；12 小時制：hh/h + A/a。',
   },
   datePalette: {
     en: 'Insert date function',

@@ -62,8 +62,15 @@ export const printFormFieldSchema = z.object({
 
 export type PrintFormField = z.infer<typeof printFormFieldSchema>;
 
+/** When the runtime form is shown: once for the whole job, or again before
+ *  every record in a batch (flow data such as lot/serial per row). */
+export const PRINT_FORM_TRIGGERS = ["once", "perRecord"] as const;
+export type PrintFormTrigger = (typeof PRINT_FORM_TRIGGERS)[number];
+
 export const printFormSchema = z.object({
   fields: z.array(printFormFieldSchema),
+  /** Omitted means "once" (batch shares one set of answers). */
+  trigger: z.enum(PRINT_FORM_TRIGGERS).optional(),
 });
 
 export type PrintFormDefinition = z.infer<typeof printFormSchema>;

@@ -194,16 +194,23 @@ export function weekdayNumber(date: Date): number {
  *  numerals use `YYYY` (full year, digit by digit), `YY` (two-digit year),
  *  `LL` (month 壹..拾贰) and `DD` (day 壹..叁拾壹).
  *
- *  Month letters use `ML` (A-L) and `MX` (A-L, skipping I and O). */
+ *  Month letters use `ML` (A-L) and `MX` (A-L, skipping I and O).
+ *
+ *  Julian day formats: `DDD` is day-of-year 001-366; `J` is YYDDD and `JJ`
+ *  is YYYYDDD. Twelve-hour clocks use `hh`/`h` with `A` (AM/PM) or `a` (am/pm). */
 export function formatDateValue(date: Date, fmt: string): string {
   const order = [
-    "yyyy", "YYYY", "yy", "YY", "DDD", "DD", "dd", "d", "LL", "MM", "ML", "MX", "M",
-    "ww", "HH", "H", "mm", "m", "ss", "s", "e",
+    "AM/PM", "am/pm",
+    "yyyy", "YYYY", "yy", "YY", "JJ", "J", "DDD", "DD", "dd", "d", "LL", "MM", "ML", "MX", "M",
+    "ww", "HH", "H", "hh", "h", "mm", "m", "ss", "s", "A", "a", "e",
   ];
   const values: string[] = [];
   let rest = fmt;
   let guard = 0;
   const month = date.getMonth() + 1;
+  const hour24 = date.getHours();
+  const hour12 = hour24 % 12 || 12;
+  const meridiem = hour24 < 12 ? "AM" : "PM";
   while (rest.length > 0 && guard++ < 500) {
     const token = order.find((o) => rest.startsWith(o));
     if (!token) {
@@ -216,6 +223,8 @@ export function formatDateValue(date: Date, fmt: string): string {
       : token === "YYYY" ? chineseUpperYear(date.getFullYear())
       : token === "yy" ? pad2(date.getFullYear() % 100)
       : token === "YY" ? chineseUpperYear(date.getFullYear() % 100).padStart(2, "零")
+      : token === "JJ" ? `${date.getFullYear()}${pad3(dayOfYear(date))}`
+      : token === "J" ? `${pad2(date.getFullYear() % 100)}${pad3(dayOfYear(date))}`
       : token === "DDD" ? pad3(dayOfYear(date))
       : token === "DD" ? chineseUpperNumber(date.getDate())
       : token === "dd" ? pad2(date.getDate())
@@ -226,8 +235,14 @@ export function formatDateValue(date: Date, fmt: string): string {
       : token === "ML" ? (MONTH_LETTERS[month - 1] ?? "")
       : token === "MX" ? (MONTH_LETTERS_SKIP_IO[month - 1] ?? "")
       : token === "ww" ? pad2(isoWeek(date))
-      : token === "HH" ? pad2(date.getHours())
-      : token === "H" ? String(date.getHours())
+      : token === "HH" ? pad2(hour24)
+      : token === "H" ? String(hour24)
+      : token === "hh" ? pad2(hour12)
+      : token === "h" ? String(hour12)
+      : token === "AM/PM" ? meridiem
+      : token === "am/pm" ? meridiem.toLowerCase()
+      : token === "A" ? meridiem
+      : token === "a" ? meridiem.toLowerCase()
       : token === "mm" ? pad2(date.getMinutes())
       : token === "m" ? String(date.getMinutes())
       : token === "ss" ? pad2(date.getSeconds())

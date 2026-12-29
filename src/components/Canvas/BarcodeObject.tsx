@@ -389,7 +389,7 @@ export function BarcodeObject({
           : {};
         // Code 11/93: keep the centered text as-is and only add the shape
         // start/stop glyphs flanking it (Code 11 triangle, Code 93 square).
-        const startStopGlyphs = hri?.startStopGlyph
+        const startStopGlyphs = hri?.startStopGlyph && (obj.props as { hriStartStop?: boolean }).hriStartStop !== false
           ? buildCode1dStartStopGlyphs({
               text: displayText, fontFamily, fontSize: textFontSize,
               barLeftPx: ub.barLeftPx, barW: ub.barW, textY,

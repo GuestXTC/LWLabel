@@ -431,7 +431,7 @@ export function buildBwipOptions(
     case "qrcode": {
       const p = obj.props;
       // Shared with the rotated ^GFA emit so screen and print cannot diverge.
-      opts = { ...qrBwipOptions(p.content, p.errorCorrection), scale: BWIP_SCALE };
+      opts = { ...qrBwipOptions(p.content, p.errorCorrection, p.mask), scale: BWIP_SCALE };
       break;
     }
     case "datamatrix": {

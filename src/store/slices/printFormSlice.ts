@@ -18,6 +18,9 @@ export interface PrintFormSlice {
    * persisted or undoable: cleared when the dialog closes.
    */
   runtimeAnswers: FormAnswers | null;
+  /** Session-only per-record answers for a `perRecord` trigger form, aligned
+   *  with the batch rows being printed; null when the form runs once. */
+  runtimeRowAnswers: FormAnswers[] | null;
   /** Session-only start serial entered in a print form; null = use template state. */
   runtimeStartSerial: number | null;
 
@@ -33,6 +36,10 @@ export interface PrintFormSlice {
   moveFormField: (id: string, direction: 'up' | 'down') => void;
   /** Set/clear the runtime answers consumed by the output dialog. */
   setRuntimeAnswers: (answers: FormAnswers | null) => void;
+  /** Set/clear the per-record runtime answers. */
+  setRuntimeRowAnswers: (answers: FormAnswers[] | null) => void;
+  /** Choose when the form is shown. */
+  setPrintFormTrigger: (trigger: 'once' | 'perRecord') => void;
   /** Set/clear the one-off start serial for the current print. */
   setRuntimeStartSerial: (startSerial: number | null) => void;
 }
@@ -40,6 +47,7 @@ export interface PrintFormSlice {
 export const createPrintFormSlice: StateCreator<LabelState, [], [], PrintFormSlice> = (set, get) => ({
   printForm: null,
   runtimeAnswers: null,
+  runtimeRowAnswers: null,
   runtimeStartSerial: null,
 
   addFormField: (variableId) => {
@@ -110,6 +118,9 @@ export const createPrintFormSlice: StateCreator<LabelState, [], [], PrintFormSli
     }),
 
   setRuntimeAnswers: (runtimeAnswers) => set({ runtimeAnswers }),
+  setRuntimeRowAnswers: (runtimeRowAnswers) => set({ runtimeRowAnswers }),
+  setPrintFormTrigger: (trigger) =>
+    set((state) => (state.printForm && !selectEditorFrozen(state) ? { printForm: { ...state.printForm, trigger } } : {})),
   setRuntimeStartSerial: (runtimeStartSerial) => set({ runtimeStartSerial }),
 });
 

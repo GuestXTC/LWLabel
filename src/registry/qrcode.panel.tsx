@@ -58,6 +58,20 @@ export const qrcodePanel: ObjectTypeUi<QrCodeProps> = {
             />
           </div>
 
+          <div className="flex flex-col gap-1">
+            <FieldLabel cmd="^BQ">{bs.qrMask}</FieldLabel>
+            <Select<number>
+              value={p.mask ?? -1}
+              onChange={(value) => onChange({ mask: value < 0 ? undefined : value })}
+              aria-label={bs.qrMask}
+              groups={[{ options: [
+                { value: -1, label: bs.qrMaskAuto },
+                ...Array.from({ length: 8 }, (_, i) => ({ value: i, label: String(i) })),
+              ] }]}
+            />
+            <span className="text-[10px] leading-snug text-muted">{bs.qrMaskHint}</span>
+          </div>
+
           {showZpl && (
             <div className="flex flex-col gap-1">
               <FieldLabel cmd="^BQ">{t.registry.qrcode.model}</FieldLabel>

@@ -79,3 +79,20 @@ describe("Chinese date formats and month letter codes", () => {
     expect(formatDateValue(new Date(2026, 11, 1), "MX")).toBe("M");
   });
 });
+
+describe("Julian day and 12-hour clock formats", () => {
+  it("formats YYDDD and YYYYDDD Julian dates", () => {
+    expect(formatDateValue(new Date(2026, 0, 5), "J")).toBe("26005");
+    expect(formatDateValue(new Date(2026, 0, 5), "JJ")).toBe("2026005");
+    expect(formatDateValue(new Date(2024, 11, 31), "JJ")).toBe("2024366");
+  });
+
+  it("formats midnight/noon in 12-hour notation with meridiem", () => {
+    expect(formatDateValue(new Date(2026, 5, 1, 0, 5), "hh:mm A")).toBe("12:05 AM");
+    expect(formatDateValue(new Date(2026, 5, 1, 12, 5), "hh:mm A")).toBe("12:05 PM");
+    expect(formatDateValue(new Date(2026, 5, 1, 15, 9), "h:mm a")).toBe("3:09 pm");
+    expect(formatDateValue(new Date(2026, 5, 1, 23, 0), "HH:mm")).toBe("23:00");
+    expect(formatDateValue(new Date(2026, 5, 1, 15, 9), "hh:mm AM/PM")).toBe("03:09 PM");
+    expect(formatDateValue(new Date(2026, 5, 1, 15, 9), "h:mm am/pm")).toBe("3:09 pm");
+  });
+});

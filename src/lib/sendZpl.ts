@@ -3,6 +3,8 @@ import { pagePrintsFor, pagesForRow } from "@lwlabel/core/lib/pageConditions";
 import { pageLabelConfig, type Page } from "@lwlabel/core/types/Group";
 import { scriptedRows } from "@lwlabel/core/lib/variableBinding";
 import type { ActiveRow } from "@lwlabel/core/lib/variableBinding";
+import { printVariables } from "@lwlabel/core/lib/printValues";
+import { applyFormAnswers } from "@lwlabel/core/lib/printForm";
 import { zplForExport } from "@lwlabel/core/lib/zplLabelMeta";
 import { recallOnlyPath } from "@lwlabel/core/lib/storedFormat";
 import { printCopiesOf, withPrintCopies } from "./printCopies";
@@ -59,6 +61,7 @@ function applySerialJob(s: LabelState, raw: string, sampleRows?: number): { zpl:
     counters: s.label.serialCounters,
     resetStates: s.label.serialResetState,
     startSerial: s.runtimeStartSerial,
+    autoResume: s.label.serialAutoContinue === true,
     now: new Date(),
     multiPage: batch === null && s.pages.length > 1,
   });
@@ -76,10 +79,46 @@ export function sendZpl(s: LabelState, sampleRows?: number): string {
   // 打印时输入的值随文档一起生效：它们只在默认值未变时有效。
   const { variables, pages } = printDocumentOf(s);
   let raw: string;
+  const perRowAnswers =
+    batch && s.printForm && s.runtimeRowAnswers && s.runtimeRowAnswers.length > 1
+      ? s.runtimeRowAnswers
+      : null;
   const copies = printCopiesOf(s.label);
   const serialScheduled = serialSoftwareExpansionActive(s);
   const liveClock = s.label.clockRefreshPerLabel === true && !serialScheduled;
-  if (!batch) {
+  if (batch && perRowAnswers && s.printForm) {
+    // Per-record form trigger: each batch row is generated with its own answers.
+    const data = sampleRows === undefined ? batch.dataset : { ...batch.dataset, rows: batch.dataset.rows.slice(0, sampleRows) };
+    const label = currentPageLabel(s);
+    const objects = currentObjects(s);
+    const frames: string[] = [];
+    for (let index = 0; index < data.rows.length; index++) {
+      const row = data.rows[index];
+      if (!row) continue;
+      const answers = perRowAnswers[Math.min(index, perRowAnswers.length - 1)] ?? s.runtimeAnswers ?? {};
+      const rowVariables = printVariables(
+        applyFormAnswers(s.variables, s.printForm, answers),
+        s.pages,
+        s.typedValues,
+        s.dataset,
+        s.columnMapping,
+      );
+      const rowData = { ...data, rows: [row] };
+      if (hasConditionalPages(s.pages) && s.pages.length > 1) {
+        const active: ActiveRow = { headers: data.headers, records: [row], mapping: batch.mapping };
+        for (const { page } of pagesForRow(s.pages, rowVariables, active)) {
+          frames.push(generateBatchZpl(pageLabelConfig(s.label, page), page.objects, rowVariables, rowData, batch.mapping, rowVariables));
+        }
+      } else if (liveClock && !serialScheduled) {
+        for (let copy = 0; copy < Math.max(1, copies); copy++) {
+          frames.push(generateBatchZpl(label, objects, rowVariables, rowData, batch.mapping, rowVariables, new Date()));
+        }
+      } else {
+        frames.push(generateBatchZpl(label, objects, rowVariables, rowData, batch.mapping));
+      }
+    }
+    raw = frames.join('\n');
+  } else if (!batch) {
     raw = liveClock && copies > 1 && !serialScheduled
       // 逐张刷新：每份标签单独求值一次时钟标记（不能用同一时刻拼成一份）。
       ? Array.from({ length: copies }, () => generateMultiPageZPL(s.label, pages, variables)).join('\n')

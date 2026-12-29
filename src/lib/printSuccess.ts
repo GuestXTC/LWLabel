@@ -31,6 +31,7 @@ export function notePrintSuccess(input: {
       counters: state.label.serialCounters,
       resetStates: state.label.serialResetState,
       startSerial: state.runtimeStartSerial,
+      autoResume: state.label.serialAutoContinue === true,
       now: new Date(),
     });
     if (Object.keys(updates.counters).length > 0) state.commitSerialCounters(updates.counters);

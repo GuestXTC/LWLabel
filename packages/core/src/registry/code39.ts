@@ -7,11 +7,14 @@ import type { PropSpecs } from '../types/propSpec';
 export interface Code39Props extends Barcode1DProps {
   /** Extended Code 39 (Full ASCII): encode ASCII 0-127 with the standard pairs. */
   fullAscii?: boolean;
+  /** Show the flanking start/stop `*` glyphs in the HRI overlay (default true). */
+  hriStartStop?: boolean;
 }
 
 export const CODE39_PROP_SPECS: PropSpecs<Code39Props> = {
   ...BARCODE_1D_PROP_SPECS,
   fullAscii: { type: 'boolean' },
+  hriStartStop: { type: 'boolean' },
 };
 
 export const code39CoreConfig: Barcode1DCoreConfig<Code39Props> = {
