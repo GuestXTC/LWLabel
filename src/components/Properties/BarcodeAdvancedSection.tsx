@@ -635,7 +635,7 @@ export function withBarcodeAdvancedExtras<P extends object>(Panel: React.Compone
             ⚠ {zh ? `内容长度不合规：${status.message}` : `Invalid content length: ${status.message}`}
           </div>
         )}
-        <Panel {...merged} />
+        <Panel {...(merged as P)} />
         {objProp && onChangeProp && (
           <BarcodeAdvancedSection
             obj={objProp as { id: string; type: string; props: Record<string, unknown> }}
