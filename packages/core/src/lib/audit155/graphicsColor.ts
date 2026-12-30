@@ -240,8 +240,8 @@ export function computeImagePlacement(imgWpx: number, imgHpx: number, boxWmm: nu
   const natHmm = imgHpx * 25.4 / Math.max(1, imgDpi);
   if (mode === "stretch") return { renderWmm: boxWmm, renderHmm: boxHmm, offsetXmm: 0, offsetYmm: 0, scalePct: Math.round(boxWmm / Math.max(0.01, natWmm) * 100) };
   if (mode === "actual1to1") {
-    const rw = Math.min(boxWmm, natWmm), rh = Math.min(boxHmm, natHmm);
-    return { renderWmm: rw, renderHmm: rh, offsetXmm: (boxWmm - rw) / 2, offsetYmm: (boxHmm - rh) / 2, scalePct: 100 };
+    // 1:1 保持图片按 DPI 换算的真实物理尺寸；超出放置框时由画布裁剪，不能静默缩放。
+    return { renderWmm: natWmm, renderHmm: natHmm, offsetXmm: (boxWmm - natWmm) / 2, offsetYmm: (boxHmm - natHmm) / 2, scalePct: 100 };
   }
   const sFit = Math.min(boxWmm / Math.max(1e-6, natWmm), boxHmm / Math.max(1e-6, natHmm));
   if (mode === "fit") return { renderWmm: natWmm * sFit, renderHmm: natHmm * sFit, offsetXmm: (boxWmm - natWmm * sFit) / 2, offsetYmm: (boxHmm - natHmm * sFit) / 2, scalePct: Math.round(sFit * 100) };

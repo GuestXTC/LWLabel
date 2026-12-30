@@ -163,7 +163,7 @@ describe("Wave 4 graphics, color, preview, ops and enterprise (#189-#214, #440-#
   it("#455 custom installer, #457 GPO bundle and #458 component pruning", () => {
     const ci = buildCustomInstallerDeployment({ companyName: "厂A", appDisplayName: "厂A标签", defaultPrinterName: "ZT411R", bundledDriverModel: "ZT411", silentInstall: true, preloadTemplates: false, createDesktopShortcut: true });
     expect(ci.powershellDeployScript).toContain("Start-Process");
-    expect(buildGpoDeploymentFiles({ uncSharePath: "\\\\corp\\soft", versionTag: "1.0.9", useMachineStartupScript: true, installToAllUsers: true }).startupPs1).toContain("VERYSILENT");
+    expect(buildGpoDeploymentFiles({ uncSharePath: "\\\\corp\\soft", versionTag: "1.0.9", useMachineStartupScript: true, installToAllUsers: true }).startupPs1).toContain("/S");
     expect(normalizeComponentSelection({ designer: false, printEngineRuntime: false, printStation: true, aiLayoutModule: false, bundledFontPack: false }).normalized.printEngineRuntime).toBe(true);
   });
 

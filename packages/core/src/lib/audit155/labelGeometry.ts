@@ -296,7 +296,7 @@ export interface DuplexSheetPlan {
 }
 
 export function planDuplexSequence(pages: readonly { objects: LabelObject[] }[], label: Pick<LabelConfig, "duplex">): DuplexSheetPlan[] {
-  if (!label.duplex?.enabled) return pages.map((_, i) => ({ sheetIndex: Math.floor(i / 2), side: i % 2 === 0 ? "front" : "back", pageIndex: i, rotationDeg: 0 }));
+  if (!label.duplex?.enabled) return pages.map((_, i) => ({ sheetIndex: i, side: "front", pageIndex: i, rotationDeg: 0 }));
   const out: DuplexSheetPlan[] = [];
   let sheet = 0;
   const backRot = label.duplex.backRotationDeg ?? (label.duplex.flipOn === "short-edge" ? 180 : 0);

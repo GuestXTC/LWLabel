@@ -249,11 +249,30 @@ export function runNamedSubroutine(reg: SubroutineRegistry, name: string, args: 
 export interface TcpFramingOptions { mode: "newline" | "delimiter" | "lengthPrefix"; delimiter?: string; maxFrameBytes: number }
 export interface TcpBufferState { pendingText: string; totalBytesIn: number; rejectedOversize: number }
 
+function utf8ByteLength(text: string): number {
+  return new TextEncoder().encode(text).length;
+}
+
+function takeUtf8BytePrefix(text: string, byteLength: number): { head: string; tail: string } | "incomplete" | "invalid" {
+  if (byteLength === 0) return { head: "", tail: text };
+  let bytes = 0;
+  let index = 0;
+  for (const char of text) {
+    const size = utf8ByteLength(char);
+    if (bytes + size > byteLength) return "invalid"; // 长度落在多字节字符内部，协议帧无效
+    bytes += size;
+    index += char.length;
+    if (bytes === byteLength) return { head: text.slice(0, index), tail: text.slice(index) };
+  }
+  return "incomplete";
+}
+
 export function pushTcpChunk(state: TcpBufferState, chunk: string, opts: TcpFramingOptions): { state: TcpBufferState; frames: string[] } {
   const pending = state.pendingText + chunk;
   const frames: string[] = [];
   let rest = pending;
   let rejected = state.rejectedOversize;
+  const maxFrameBytes = Math.max(0, Math.floor(opts.maxFrameBytes));
   if (opts.mode === "newline" || opts.mode === "delimiter") {
     const delim = opts.mode === "newline" ? "\n" : (opts.delimiter || "|");
     for (;;) {
@@ -262,25 +281,34 @@ export function pushTcpChunk(state: TcpBufferState, chunk: string, opts: TcpFram
       const rawFrame = rest.slice(0, idx).replace(/\r$/, "");
       rest = rest.slice(idx + delim.length);
       if (rawFrame.trim()) {
-        if (rawFrame.length > opts.maxFrameBytes) rejected++;
+        if (utf8ByteLength(rawFrame) > maxFrameBytes) rejected++;
         else frames.push(rawFrame.trim());
       }
     }
   } else {
-    // 4 字节 ASCII 长度前缀或 <LEN>xxx</LEN> 风格：使用 <NNNN>payload 格式（5位十进制长度）
+    // <LEN>十进制 UTF-8 字节数</LEN>payload；长度前缀按字节解释，不按 UTF-16 字符下标解释。
     for (;;) {
-      if (!rest.startsWith("<LEN>")) { rest = ""; break; }
+      // 帧头自身也可能被 TCP 拆包（例如先到 "<LE"，再到 "N>..."），半帧头必须留待下一轮。
+      if (!rest.startsWith("<LEN>")) {
+        if (rest && "<LEN>".startsWith(rest)) break;
+        rest = "";
+        break;
+      }
       const closeIdx = rest.indexOf("</LEN>");
       if (closeIdx === -1) break;
       const len = Number(rest.slice(5, closeIdx));
-      if (!Number.isInteger(len) || len < 0 || len > opts.maxFrameBytes) { rejected++; rest = rest.slice(closeIdx + 6); continue; }
-      if (rest.length - (closeIdx + 6) < len) break; // 半包，等待下次到达
-      frames.push(rest.slice(closeIdx + 6, closeIdx + 6 + len));
-      rest = rest.slice(closeIdx + 6 + len);
+      if (!Number.isInteger(len) || len < 0 || len > maxFrameBytes) { rejected++; rest = rest.slice(closeIdx + 6); continue; }
+      const payload = rest.slice(closeIdx + 6);
+      const taken = takeUtf8BytePrefix(payload, len);
+      if (taken === "incomplete") break; // 半包，等待下次到达
+      if (taken === "invalid") { rejected++; rest = payload; continue; }
+      frames.push(taken.head);
+      rest = taken.tail;
     }
   }
-  if (rest.length > opts.maxFrameBytes) { rejected++; rest = ""; }
-  return { state: { pendingText: rest, totalBytesIn: state.totalBytesIn + chunk.length, rejectedOversize: rejected }, frames };
+  // 长度前缀模式下的待处理区还包含帧头，不能拿帧头字节数误判载荷超限。
+  if (opts.mode !== "lengthPrefix" && utf8ByteLength(rest) > maxFrameBytes) { rejected++; rest = ""; }
+  return { state: { pendingText: rest, totalBytesIn: state.totalBytesIn + utf8ByteLength(chunk), rejectedOversize: rejected }, frames };
 }
 
 export function formatTcpTriggerAck(ok: boolean, detail: string): string {
@@ -378,15 +406,18 @@ export interface RemoteFileEntry { name: string; sizeBytes: number; mtimeIso: st
 export function planFtpFilePull(remoteFiles: readonly RemoteFileEntry[], alreadyProcessed: readonly string[], filterRegex: string, maxPerPoll: number): { toDownload: RemoteFileEntry[]; skippedExisting: number; regexError?: string } {
   let re: RegExp;
   try { re = new RegExp(filterRegex || "\\.csv$", "i"); } catch { return { toDownload: [], skippedExisting: 0, regexError: "文件名过滤正则表达式无效" }; }
+  const limit = Math.max(0, Math.floor(maxPerPoll));
+  if (limit === 0) return { toDownload: [], skippedExisting: 0 };
   const done = new Set(alreadyProcessed);
-  const seenKey = (f: RemoteFileEntry) => `${f.name}@${f.sizeBytes}`;
+  // 文件名与大小相同不代表内容未改；mtime 必须参与去重，否则覆盖更新的 CSV 会被永久跳过。
+  const seenKey = (f: RemoteFileEntry) => `${f.name}@${f.sizeBytes}@${f.mtimeIso || "unknown"}`;
   const picked: RemoteFileEntry[] = [];
   let skipped = 0;
   for (const f of remoteFiles) {
     if (f.isDirectory || !re.test(f.name)) continue;
     if (done.has(seenKey(f)) || picked.some((p) => seenKey(p) === seenKey(f))) { skipped++; continue; }
     picked.push(f);
-    if (picked.length >= maxPerPoll) break;
+    if (picked.length >= limit) break;
   }
   return { toDownload: picked, skippedExisting: skipped };
 }
@@ -536,8 +567,15 @@ export function evalIntegrationCondition(expr: string, vars: Record<string, stri
     if (r === null) return null;
     if (opTok.value === "contains") return String(l).includes(String(r));
     if (opTok.value === "startsWith") return String(l).startsWith(String(r));
-    if (opTok.value === "==") return String(l) === String(r) || Number(l) === Number(r);
-    if (opTok.value === "!=") return !(String(l) === String(r) || Number(l) === Number(r));
+    const operandsEqual = () => {
+      if (String(l) === String(r)) return true;
+      const ls = String(l).trim(), rs = String(r).trim();
+      if (!ls || !rs) return false; // 空字符串不是数字 0
+      const lnum = Number(ls), rnum = Number(rs);
+      return Number.isFinite(lnum) && Number.isFinite(rnum) && lnum === rnum;
+    };
+    if (opTok.value === "==") return operandsEqual();
+    if (opTok.value === "!=") return !operandsEqual();
     const ln = Number(l), rn = Number(r);
     if (Number.isNaN(ln) || Number.isNaN(rn)) return null;
     if (opTok.value === ">") return ln > rn;

@@ -178,7 +178,7 @@ function FtpDbPollSection() {
 
   return (
     <>
-      <SectionCard title="FTP / SFTP 文件拉取去重调度计划" desc="按文件名正则过滤（如只拉 .csv/.btxml），并按 (文件名+字节大小) 去重已处理文件，支持明文 FTP 安全告警提示。">
+      <SectionCard title="FTP / SFTP 文件拉取去重调度计划" desc="模拟器按文件名正则过滤，并按（文件名+字节大小+修改时间）识别文件变更。当前页不保存历史处理记录；生产轮询需由接入端持久化已处理键。">
         <div className="flex flex-wrap gap-2">
           <TextField label="文件名过滤正则" value={regex} onChange={setRegex} />
           <Badge tone={pullPlan.regexError ? "off" : "ok"}>{pullPlan.regexError ? pullPlan.regexError : `本轮新拉取 ${pullPlan.toDownload.length} 个文件，跳过重复 ${pullPlan.skippedExisting} 个`}</Badge>

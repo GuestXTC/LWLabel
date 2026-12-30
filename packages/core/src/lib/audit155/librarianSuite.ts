@@ -18,9 +18,12 @@ export function transitionApproval(record: ApprovalRecord, action: "submit" | "a
     return { ok: true, record: { ...record, status: "approved", approvedBy: actorName, approvedAtIso: now, comment } };
   }
   if (action === "reject") {
-    if (!["approver", "admin", "librarianAdmin"].includes(actorRole)) return { ok: false, record, error: "仅审批员可驳回" };
+    if (!["approver", "admin", "librarianAdmin"].includes(actorRole)) return { ok: false, record, error: "仅审批员/管理员有权驳回模板" };
+    if (record.status !== "pendingReview") return { ok: false, record, error: "仅待审批模板可驳回" };
     return { ok: true, record: { ...record, status: "rejected", comment: comment ?? "未填写驳回原因" } };
   }
+  if (!["admin", "librarianAdmin"].includes(actorRole)) return { ok: false, record, error: "仅模板库管理员可停用模板" };
+  if (record.status !== "approved") return { ok: false, record, error: "仅已批准模板可停用；草稿或待审模板无需停用" };
   return { ok: true, record: { ...record, status: "deprecated", comment } };
 }
 
@@ -199,9 +202,7 @@ export function extractTemplateDependencies(docJson: string, declaredFontNames: 
     };
     visit(obj, "");
   } catch { /* 非 JSON 文本时用正则兜底 */ }
-  if (dataSources.size === 0) {
-    for (const m of docJson.matchAll(/\{\{\s*([A-Za-z_]\w*)\s*\}\}/g)) subStrings.add(m[1] ?? "");
-  }
+  for (const m of docJson.matchAll(/\{\{\s*([A-Za-z_]\w*)\s*\}\}/g)) subStrings.add(m[1] ?? "");
   return { fonts: [...fonts], imageRefs: [...imageRefs], globalDataSources: [...dataSources], namedSubStrings: [...subStrings] };
 }
 
@@ -230,7 +231,8 @@ export function resolveTemplateSharedResources<T>(templateSnapshot: T, lib: Shar
     const r = lib[id];
     if (!r) return `{{missing-shared:${id}}}`;
     used.push({ id, name: r.name, version: r.version });
-    return r.content;
+    // 占位符位于 JSON 字符串内部，只插入“已转义的字符串内容”，避免引号、反斜杠或换行破坏 JSON。
+    return JSON.stringify(r.content).slice(1, -1);
   });
   return { resolvedJson: replaced, usedResources: used };
 }

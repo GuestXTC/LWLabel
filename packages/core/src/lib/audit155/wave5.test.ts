@@ -72,7 +72,7 @@ describe("Wave 5 automation & integration (#365–#394)", () => {
   });
 
   it("#380-#381 FTP dedup pull and safe SQL poll builder", () => {
-    expect(planFtpFilePull([{ name: "1.csv", sizeBytes: 10, mtimeIso: "t", isDirectory: false }], ["1.csv@10"], "\\.csv$", 10).toDownload).toHaveLength(0);
+    expect(planFtpFilePull([{ name: "1.csv", sizeBytes: 10, mtimeIso: "t", isDirectory: false }], ["1.csv@10@t"], "\\.csv$", 10).toDownload).toHaveLength(0);
     expect(buildSafePollSql("orders", "state", "id", "O'Reilly", 10).selectSql).toContain("O''Reilly");
     expect(buildSafePollSql("x; DROP", "state", "id", "P", 10).ok).toBe(false);
   });

@@ -16,7 +16,7 @@ export function resolvePrinterRfidCapability(printerModel: string): PrinterRfidC
   const m = (printerModel ?? "").trim().toUpperCase();
   const hfKeywords = ["HF", "ICODE", "14443", "15693", "NXP"];
   const isHf = hfKeywords.some((k) => m.includes(k));
-  const knownRfidModels = ["RIFD", "RFID", "ZT231R", "ZT411R", "ZT421R", "ZT610R", "ZT620R", "ZT510R", "ZT421", "ZT411", "ZT231", "RT411", "RT610", "CL4NXR", "CL4NX-R", "SATO RFID", "MH241T-R", "MH261T-R", "TSC-RFID", "QR-588R", "QR-888R", "TTP-244ME-R"];
+  const knownRfidModels = ["RIFD", "RFID", "ZT231R", "ZT411R", "ZT421R", "ZT610R", "ZT620R", "ZT510R", "RT411", "RT610", "CL4NXR", "CL4NX-R", "SATO RFID", "MH241T-R", "MH261T-R", "TSC-RFID", "QR-588R", "QR-888R", "TTP-244ME-R"];
   // 型号以 R 结尾或含 RFID/R 标识视为带 RFID 编码器（排除通用 R 误报需词边界）
   const hasRfidTag = m.includes("RFID") || knownRfidModels.some((k) => m.includes(k)) || /\b(ZT\d+|QR-\d+|CL4NX|MH\d+)[A-Z]*R\b/.test(m);
   const supportsRfid = hasRfidTag;
@@ -135,7 +135,7 @@ export function planMultiBankRfidTransaction(banks: readonly RfidMemoryBankSpec[
       zplSummary.push(`^RFW,H,${b.bank === "EPC" ? "E" : b.bank === "USER" ? "U" : "R"},${b.bank === "USER" ? startW : startW},${words}W^FD${hex}^FS`);
     } else {
       commandSequence.push(`RFID_READ_BANK:${b.bank}:START=${startW}:LEN=${words}`);
-      zplSummary.push(`^RFR,H,${b.bank === "EPC" ? "E" : b.bank === "USER" ? "U" : "T"},${startW},${words}W^FS`);
+      zplSummary.push(`^RFR,H,${b.bank === "EPC" ? "E" : b.bank === "USER" ? "U" : b.bank === "RESERVED" ? "R" : "T"},${startW},${words}W^FS`);
     }
     if (b.lockAfterWrite === "userLock") {
       commandSequence.push(`RFID_LOCK_BANK:${b.bank}:MODE=USER_LOCK`);

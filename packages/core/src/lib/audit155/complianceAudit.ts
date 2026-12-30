@@ -26,28 +26,38 @@ export interface PrintAuditTrailEntry extends PrintAuditTrailInput {
   entryHash: string;
 }
 
-export function appendAuditTrailEntry(chain: readonly PrintAuditTrailEntry[], input: PrintAuditTrailInput): PrintAuditTrailEntry {
-  const last = chain[chain.length - 1];
-  const prevHash = last ? last.entryHash : "GENESIS";
-  const seq = last ? last.seq + 1 : 1;
-  const timestampIso = input.timestampIso ?? new Date().toISOString();
+function computeAuditEntryHash(input: PrintAuditTrailInput, seq: number, timestampIso: string, prevHash: string): string {
   const canonical = JSON.stringify({
     seq, timestampIso, prevHash,
     u: input.userAccount, m: input.clientMachine, ip: input.clientIp,
     doc: input.documentName, v: input.documentVersion, p: input.printerName,
     c: input.copies, d: input.durationMs, r: input.result, e: input.errorReason ?? "", s: input.serialNumbers ?? [],
   });
-  return { ...input, timestampIso, seq, prevHash, entryHash: sha256Hex(canonical) };
+  return sha256Hex(canonical);
+}
+
+export function appendAuditTrailEntry(chain: readonly PrintAuditTrailEntry[], input: PrintAuditTrailInput): PrintAuditTrailEntry {
+  const last = chain[chain.length - 1];
+  const prevHash = last ? last.entryHash : "GENESIS";
+  const seq = last ? last.seq + 1 : 1;
+  const timestampIso = input.timestampIso ?? new Date().toISOString();
+  return { ...input, timestampIso, seq, prevHash, entryHash: computeAuditEntryHash(input, seq, timestampIso, prevHash) };
 }
 
 export function verifyAuditTrailChain(chain: readonly PrintAuditTrailEntry[]): { ok: boolean; brokenSeq?: number } {
   for (let i = 0; i < chain.length; i++) {
     const cur = chain[i];
-    if (!cur) return { ok: false };
-    const expectedPrev = i === 0 ? "GENESIS" : (chain[i - 1]?.entryHash ?? "");
-    if (cur.prevHash !== expectedPrev || cur.seq !== i + 1) return { ok: false, brokenSeq: cur.seq };
-    const recomputed = appendAuditTrailEntry(chain.slice(0, i), cur);
-    if (recomputed.entryHash !== cur.entryHash) return { ok: false, brokenSeq: cur.seq };
+    if (!cur || !Number.isInteger(cur.seq) || cur.seq < 1) return { ok: false, brokenSeq: cur?.seq };
+    const previous = i > 0 ? chain[i - 1] : undefined;
+    // 本地日志达到容量后只保留尾部：首条允许是非 1 的连续序号，并以其保存的 prevHash 作为截断锚点。
+    // 后续条目仍必须序号连续、prevHash 相连；任何当前条目内容或哈希被改动都会被发现。
+    if (i === 0) {
+      if (cur.seq === 1 && cur.prevHash !== "GENESIS") return { ok: false, brokenSeq: cur.seq };
+      if (cur.seq > 1 && (!cur.prevHash || cur.prevHash === "GENESIS")) return { ok: false, brokenSeq: cur.seq };
+    } else if (!previous || cur.prevHash !== previous.entryHash || cur.seq !== previous.seq + 1) {
+      return { ok: false, brokenSeq: cur.seq };
+    }
+    if (computeAuditEntryHash(cur, cur.seq, cur.timestampIso, cur.prevHash) !== cur.entryHash) return { ok: false, brokenSeq: cur.seq };
   }
   return { ok: true };
 }
@@ -279,7 +289,9 @@ export function reduceAccountLock(
     const next: AccountLockState = { failedCount: 0, lockedUntilMs: 0, totalFailuresRecorded: state.totalFailuresRecorded };
     return { state: next, locked: false, remainingSeconds: 0, message: "登录成功，失败计数已清零" };
   }
-  const fc = state.failedCount + 1;
+  // 上一次锁定期已结束：从新的失败周期开始计数，避免每次到期后仅错一次就立刻再次锁定。
+  const baseFailedCount = state.lockedUntilMs > 0 ? 0 : state.failedCount;
+  const fc = baseFailedCount + 1;
   if (fc >= policy.maxFailedAttempts) {
     const next: AccountLockState = { failedCount: fc, lockedUntilMs: nowMs + policy.lockDurationMinutes * 60 * 1000, totalFailuresRecorded: state.totalFailuresRecorded + 1 };
     return { state: next, locked: true, remainingSeconds: policy.lockDurationMinutes * 60, message: `连续输错 ${fc} 次密码，账户已锁定 ${policy.lockDurationMinutes} 分钟` };
@@ -454,7 +466,7 @@ export function runSqlAuditQuery(table: readonly AuditRow[], sql: string): SqlQu
     }
     if (limitIdx >= 0) {
       const n = Number(tokens[limitIdx + 1] ?? "0");
-      if (Number.isFinite(n) && n > 0) outRows = outRows.slice(0, Math.floor(n));
+      if (Number.isFinite(n) && n >= 0) outRows = outRows.slice(0, Math.floor(n));
     }
     if (groupCol && countIdx < 0) {
       // distinct on group column

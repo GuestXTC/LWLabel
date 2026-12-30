@@ -11,17 +11,18 @@ export function resolvePreviewData(
   currentRowIndex: number,
   mode: "live" | "placeholder",
 ): { rowIndex: number; rowCount: number; resolved: { id: string; displayText: string; isRealData: boolean }[]; notice: string } {
-  const row = rows[currentRowIndex] ?? rows[0];
+  const rowIndex = rows.length > 0 ? Math.min(rows.length - 1, Math.max(0, Math.floor(currentRowIndex))) : 0;
+  const row = rows[rowIndex];
   const resolved = objects.map((o) => {
     if (mode === "placeholder" || !o.field) return { id: o.id, displayText: o.content || o.fallbackText || "占位文本", isRealData: false };
     const v = row?.[o.field];
     return { id: o.id, displayText: v !== undefined && v !== "" ? v : `〈${o.field} 空值〉`, isRealData: true };
   });
   return {
-    rowIndex: rows.length > 0 ? Math.min(rows.length - 1, Math.max(0, currentRowIndex)) : 0,
+    rowIndex,
     rowCount: rows.length,
     resolved,
-    notice: mode === "live" ? `实时真数据预览（第 ${rows.length ? Math.min(rows.length, Math.max(1, currentRowIndex + 1)) : 0} / ${rows.length} 条记录）` : "占位符预览模式：不加载数据库字段值，仅显示设计期默认文本",
+    notice: mode === "live" ? `实时真数据预览（第 ${rows.length ? rowIndex + 1 : 0} / ${rows.length} 条记录）` : "占位符预览模式：不加载数据库字段值，仅显示设计期默认文本",
   };
 }
 
@@ -30,7 +31,7 @@ export type JobRunStatus = "queued" | "spooling" | "printing" | "paused" | "comp
 export interface LiveJobState { id: string; printerName: string; currentPage: number; totalPages: number; status: JobRunStatus; startedAtMs: number; elapsedMs: number; error?: string }
 
 export function computeLiveJobProgress(job: LiveJobState): { percent: number; statusLabel: string; etaSeconds: number | null; tone: "neutral" | "ok" | "warn" | "danger" } {
-  const pct = job.totalPages <= 0 ? (job.status === "completed" ? 100 : 0) : Math.min(100, Math.round(job.currentPage / job.totalPages * 100));
+  const pct = job.status === "completed" ? 100 : job.totalPages <= 0 ? 0 : Math.min(100, Math.round(job.currentPage / job.totalPages * 100));
   const labels: Record<JobRunStatus, string> = {
     queued: "排队等待中", spooling: "正在生成/发送打印指令", printing: "正在打印", paused: "已暂停（等待操作员恢复）", completed: "已完成", failed: "打印失败", cancelled: "已取消",
   };
@@ -170,13 +171,16 @@ export function buildCustomInstallerDeployment(spec: CustomInstallerSpec): { con
     shortcuts: { desktop: spec.createDesktopShortcut },
     generatedBy: "LWLabel 企业安装包定制向导",
   };
-  const silentFlag = spec.silentInstall ? " /VERYSILENT /SUPPRESSMSGBOXES /NORESTART" : "";
+  const silentFlag = spec.silentInstall ? " /S" : "";
   const silentCommandLine = `"LWLabel_1.0.x_x64-setup.exe"${silentFlag}`;
   const ps = [
     `# LWLabel 企业批量静默部署脚本（需在域管理员/Intune/SCCM 软件包上下文中运行）`,
     `$ErrorActionPreference = "Stop"`,
     `$exe = Join-Path $PSScriptRoot "LWLabel_1.0.x_x64-setup.exe"`,
-    `Start-Process -FilePath $exe -ArgumentList '${(silentFlag || " /SILENT").trim()}' -Wait`,
+    spec.silentInstall
+      ? `$proc = Start-Process -FilePath $exe -ArgumentList '/S' -Wait -PassThru`
+      : `$proc = Start-Process -FilePath $exe -Wait -PassThru`,
+    `if ($proc.ExitCode -ne 0) { throw "LWLabel 安装失败，退出码 $($proc.ExitCode)" }`,
   ];
   if (spec.bundledDriverModel) ps.push(`# 若随包附带签名的打印机 INF 驱动，可使用：pnputil /add-driver "drivers\\*.inf" /install`);
   ps.push(`Write-Host "部署完成：${spec.appDisplayName}"`);
@@ -254,7 +258,8 @@ export function buildGpoDeploymentFiles(opts: GpoBundleOptions): { startupPs1: s
     `$installed = (Get-ItemProperty -Path $marker -ErrorAction SilentlyContinue).Version`,
     `if ($installed -ne $ver) {`,
     `  $setup = Join-Path "${unc}" "LWLabel_${opts.versionTag}_x64-setup.exe"`,
-    `  Start-Process -FilePath $setup -ArgumentList "/VERYSILENT /SUPPRESSMSGBOXES /NORESTART" -Wait`,
+    `  $proc = Start-Process -FilePath $setup -ArgumentList '/S' -Wait -PassThru`,
+    `  if ($proc.ExitCode -ne 0) { throw "LWLabel 安装失败，退出码 $($proc.ExitCode)" }`,
     `  New-Item -Path $marker -Force | Out-Null`,
     `  Set-ItemProperty -Path $marker -Name Version -Value $ver`,
     `}`,
@@ -505,17 +510,40 @@ export function cloneTemplateContent(templateJson: string, newName: string): { o
     if (!parsed || typeof parsed !== "object") return { ok: false, json: "", newObjectIds: 0, error: "模板内容不是合法对象 JSON" };
     const objects = Array.isArray(parsed["objects"]) ? parsed["objects"] as Record<string, unknown>[] : [];
     const idMap = new Map<string, string>();
+    const freshByObject = new WeakMap<Record<string, unknown>, string>();
     let seed = 0;
-    for (const o of objects) {
-      const oldId = String(o["id"] ?? `old_${seed}`);
+    const collectIds = (node: Record<string, unknown>) => {
       seed++;
       const fresh = `obj_${Date.now().toString(36)}_${seed}_${Math.floor(Math.random() * 1e6).toString(36)}`;
-      idMap.set(oldId, fresh);
-      o["id"] = fresh;
-    }
-    if (parsed["name"] !== undefined || "title" in parsed) parsed["name"] = newName;
+      freshByObject.set(node, fresh);
+      const oldId = typeof node["id"] === "string" ? node["id"] : "";
+      if (oldId) idMap.set(oldId, fresh);
+      const children = node["children"];
+      if (Array.isArray(children)) {
+        for (const child of children) if (child && typeof child === "object") collectIds(child as Record<string, unknown>);
+      }
+    };
+    for (const o of objects) collectIds(o);
+
+    const objectRefKeys = new Set(["groupId", "parentId", "linkedObjectId", "sourceObjectId", "baseObjectId", "targetObjectId"]);
+    const objectRefArrayKeys = new Set(["objectIds", "groupIds", "linkedObjectIds"]);
+    const cloneNode = (node: Record<string, unknown>): Record<string, unknown> => {
+      const out: Record<string, unknown> = {};
+      for (const [key, value] of Object.entries(node)) {
+        if (key === "id") out[key] = freshByObject.get(node) ?? value;
+        else if (key === "children" && Array.isArray(value)) {
+          out[key] = value.map((child) => child && typeof child === "object" ? cloneNode(child as Record<string, unknown>) : child);
+        } else if (objectRefKeys.has(key) && typeof value === "string") out[key] = idMap.get(value) ?? value;
+        else if (objectRefArrayKeys.has(key) && Array.isArray(value)) {
+          out[key] = value.map((v) => typeof v === "string" ? (idMap.get(v) ?? v) : v);
+        } else out[key] = value;
+      }
+      return out;
+    };
+    parsed["objects"] = objects.map(cloneNode);
+    parsed["name"] = newName;
     parsed["clonedAt"] = new Date().toISOString();
-    return { ok: true, json: JSON.stringify(parsed), newObjectIds: objects.length };
+    return { ok: true, json: JSON.stringify(parsed), newObjectIds: seed };
   } catch (e) {
     return { ok: false, json: "", newObjectIds: 0, error: e instanceof Error ? e.message : String(e) };
   }
