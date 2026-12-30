@@ -507,6 +507,8 @@ describe("derived label field sets", () => {
     expect(CALIBRATION_CLAMP).toEqual([
       { prop: "labelShift", min: -9999, max: 9999 },
       { prop: "labelTop", min: -120, max: 120 },
+      { prop: "tearOffsetDots", min: -120, max: 120 },
+      { prop: "peelOffsetMm", min: -50, max: 50 },
       { prop: "slewDotRows", min: 0, max: 32000 },
     ]);
   });

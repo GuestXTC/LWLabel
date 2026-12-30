@@ -30,6 +30,7 @@ import { dpmmForDpi } from "../lib/printDpi";
 import { applyZplOffset, getPrinterOverride, localPrinterOverrideKey, mmToDotsAtDpi, shiftMono } from "../lib/printerOverrides";
 import { errorMessage } from "../lib/errorMessage";
 import type { LabelCanvasHandle } from "../components/Canvas/LabelCanvas";
+import { deriveTsplMediaOptions } from "@lwlabel/core/lib/audit155/printerMedia";
 
 /** Runs after the canvas has drawn the page switched into view; frame-less test hosts fall back to a task. */
 function afterNextPaint(run: () => void): void {
@@ -150,6 +151,7 @@ export function useZplImportExport(canvasRef: RefObject<LabelCanvasHandle | null
       heightMm: label.heightMm,
       copies: printCopiesOf(s.label),
       density: override.density,
+      ...deriveTsplMediaOptions(label),
     });
     printQueue.enqueue({
       title: `TSPL ${label.widthMm}×${label.heightMm} mm @ ${Math.round(reportedDpi)} dpi`,

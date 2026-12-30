@@ -118,6 +118,7 @@ import { designIdOf, repeatCopySource } from "@lwlabel/core/lib/repeatCopyId";
 import { saveLabelImage } from "../../lib/saveLabelImage";
 import { printerPreviewLayout } from "../../lib/printerPreview";
 import { cullLeavesToViewport } from "../../lib/canvasViewport";
+import { orderBackgroundFirst } from "@lwlabel/core/lib/audit155/labelGeometry";
 
 /** Object types offered by the context menu's "Add object here". */
 // Curated quick-add subset for the context menu, not every registry type; the
@@ -553,7 +554,7 @@ export const LabelCanvas = forwardRef<LabelCanvasHandle, Props>(function LabelCa
       updateObjects(
         expanded.flatMap((sid) => {
           const obj = findObjectById(objs, sid);
-          if (!obj || obj.locked) return [];
+          if (!obj || obj.locked || obj.positionLocked) return [];
           return [{ id: sid, changes: { x: obj.x + dx, y: obj.y + dy } }];
         }),
       );
@@ -821,7 +822,7 @@ export const LabelCanvas = forwardRef<LabelCanvasHandle, Props>(function LabelCa
   };
   // 按打印顺序画：一排多栏时每个标签各画一份，副本的 id 带 LabelMark。
   const drawn = inPrintOrder(objects, frameCtx, labelsReached(label, previewBinding.active));
-  const renderedLeaves = useMemo(() => visibleLeaves(drawn.objects), [drawn]);
+  const renderedLeaves = orderBackgroundFirst(visibleLeaves(drawn.objects));
   // Hidden leaves never render, so the old client-rect path ignored them; keep
   // them out of the model-based bounds too.
   // renderedLeaves carries the cascaded (effective) lock; read it, not the raw
@@ -1210,7 +1211,7 @@ export const LabelCanvas = forwardRef<LabelCanvasHandle, Props>(function LabelCa
   // outline since the transformer skips locked nodes.
   const lockedLeafIds = useMemo(() => {
     const locked = new Set(
-      renderedLeaves.flatMap((l) => (l.locked ? [l.id] : [])),
+      renderedLeaves.flatMap((l) => (l.locked || l.positionLocked ? [l.id] : [])),
     );
     return attachableIds.filter((id) => locked.has(id));
   }, [renderedLeaves, attachableIds]);
@@ -1360,6 +1361,8 @@ export const LabelCanvas = forwardRef<LabelCanvasHandle, Props>(function LabelCa
   }
 
   const handleObjectChange = (id: string, changes: Parameters<typeof updateObject>[1]) => {
+    const targetObj = findObjectById(currentObjects(useLabelStore.getState()), id);
+    if (targetObj?.positionLocked && ("x" in changes || "y" in changes || "rotation" in changes)) return;
     return updateObject(id, {
       ...changes,
       ...(changes.x !== undefined && { x: snap(changes.x) }),

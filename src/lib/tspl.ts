@@ -23,6 +23,14 @@ export interface TsplOptions {
   copies?: number;
   /** Thermal darkness 0–15; 8 is the 203 dpi default most TSPL printers ship with. */
   density?: number;
+  /** Print speed in inches per second (TSPL SPEED). Emitted when set. */
+  speedIps?: number;
+  /** Enable peel-off mode (SET PEEL ON). Defaults to off. */
+  peel?: boolean;
+  /** Cutter mode: "off" | "batch" (cut at job end) | "label" (cut every label). */
+  cutter?: "off" | "batch" | "label";
+  /** Media stop position offset relative to tear/peel bar in mm (TSPL OFFSET). */
+  offsetMm?: number;
   /** Rows per BITMAP command. One band is one raw payload, so the band size only bounds how
    *  much data a single command line carries (32 rows ≈ 3 KB on a 100 mm label). */
   rowsPerBand?: number;
@@ -52,14 +60,16 @@ export function tsplFromMono(raster: MonoRaster, opts: TsplOptions): Uint8Array 
   const pad = padMask(raster.width);
   const enc = new TextEncoder();
 
+  const cutterLine = opts.cutter === "batch" ? "SET CUTTER BATCH" : opts.cutter === "label" ? "SET CUTTER ON" : "SET CUTTER OFF";
   const header = [
     `SIZE ${opts.widthMm} mm,${opts.heightMm} mm`,
     `GAP ${gapMm} mm,0 mm`,
     `DIRECTION 0,0`,
     `REFERENCE 0,0`,
-    `OFFSET 0 mm`,
-    `SET PEEL OFF`,
-    `SET CUTTER OFF`,
+    `OFFSET ${opts.offsetMm ?? 0} mm`,
+    opts.peel ? "SET PEEL ON" : "SET PEEL OFF",
+    cutterLine,
+    ...(opts.speedIps !== undefined ? [`SPEED ${opts.speedIps}`] : []),
     `DENSITY ${density}`,
     `CLS`,
   ].map((line) => `${line}\r\n`).join("");

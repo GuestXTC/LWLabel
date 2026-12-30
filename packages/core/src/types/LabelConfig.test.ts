@@ -25,6 +25,8 @@ describe('LABEL_CONFIG_FIELDS derivations', () => {
         'mediaFeedPowerUp', 'mediaFeedHeadClose', 'suppressBackfeed', 'backfeedSequence',
         'printOrientation', 'mirror', 'printSpeed', 'slewSpeed', 'backfeedSpeed',
         'darkness', 'instantDarkness',
+        'printWidthMm', 'tearOffsetDots', 'peelOffsetMm', 'sensorThreshold', 'sensorGain', 'rewindTorque',
+        'ribbonSaveEnabled', 'ribbonSaveRetractMm', 'headSleepMinutes',
         'labelHomeX', 'labelHomeY', 'labelTop', 'labelShift',
         'printQuantity', 'pauseCount', 'replicates', 'overridePauseCount', 'cutAfterVoid',
         'mapClear', 'slewDotRows', 'slewToHome', 'programmablePause',
@@ -48,7 +50,7 @@ describe('LABEL_CONFIG_FIELDS derivations', () => {
   });
 
   it('derives NON_EMITTING_CONFIG_FIELDS', () => {
-    expect(sorted(NON_EMITTING_CONFIG_FIELDS)).toEqual(['clockHolidays', 'clockRefreshPerLabel', 'clockRollWorkday', 'defaultStyles', 'labelsAcross', 'rfidAntenna', 'rfidKillAfterWrite', 'safeAreaMm', 'scripts', 'serialAutoContinue', 'serialCounters', 'serialResetState', 'serialWriteback']);
+    expect(sorted(NON_EMITTING_CONFIG_FIELDS)).toEqual(['clockHolidays', 'clockRefreshPerLabel', 'clockRollWorkday', 'defaultStyles', 'duplex', 'labelOrientationDeg', 'labelsAcross', 'outline', 'pageOrientationDeg', 'rfidAntenna', 'rfidKillAfterWrite', 'safeAreaMm', 'scripts', 'serialAutoContinue', 'serialCounters', 'serialResetState', 'serialWriteback', 'stockRef', 'templatePagesMeta']);
   });
 
   it('derives the scaled field sets', () => {
@@ -56,7 +58,7 @@ describe('LABEL_CONFIG_FIELDS derivations', () => {
       sorted(['labelHomeX', 'labelHomeY', 'defaultFontHeight', 'defaultFontWidth']),
     );
     expect(sorted(scaledLabelConfigFields('jmOnly'))).toEqual(
-      sorted(['labelShift', 'labelTop', 'slewDotRows']),
+      sorted(['labelShift', 'labelTop', 'slewDotRows', 'tearOffsetDots', 'peelOffsetMm']),
     );
   });
 });

@@ -794,9 +794,10 @@ function LabelConfigPanel({
             {t.label.width} / {t.label.height}
           </span>
           <div className="flex rounded-md overflow-hidden border border-border bg-surface-2 font-mono text-[10px]">
-            {(["mm", "cm", "in"] as const).map((u) => (
+            {(["mm", "cm", "in", "pt", "dots"] as const).map((u) => (
               <button
                 key={u}
+                title={u === "dots" ? "打印物理点 (dots)" : u === "pt" ? "印刷磅点 (1pt=0.3528mm)" : u}
                 onClick={() => onUnitChange(u)}
                 aria-pressed={u === unit}
                 className={`px-2 py-0.5 transition-colors ${u === unit ? "bg-accent text-bg" : "text-muted hover:text-text"}`}

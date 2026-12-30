@@ -39,12 +39,12 @@ const FEED_LABEL_KEYS = {
   S: "mediaFeedS",
 } as const satisfies Record<MediaFeedMode, keyof LocMediaFeed>;
 
-const MEDIA_MODE_LABEL_KEYS = {
+const MEDIA_MODE_LABEL_KEYS: Partial<Record<MediaMode, keyof LocMediaFeed>> = {
   T: "mediaModeT",
   V: "mediaModeV",
   D: "mediaModeD",
   K: "mediaModeK",
-} as const satisfies Record<MediaMode, keyof LocMediaFeed>;
+};
 
 const MEDIA_TYPE_LABEL_KEYS = {
   T: "mediaTypeT",
@@ -75,8 +75,8 @@ export function MediaFeedTab() {
   // Capability gating only stops new unsupported choices; an existing design
   // keeps its saved values so moving it to a cutter-equipped printer loses nothing.
   const guardMedia = (patch: Parameters<typeof setLabelConfig>[0]) => {
-    if (cutterOff && 'mediaMode' in patch && patch.mediaMode === 'D') return;
-    if (peelerOff && 'mediaMode' in patch && patch.mediaMode === 'V') return;
+    if (cutterOff && 'mediaMode' in patch && (patch.mediaMode === 'D' || patch.mediaMode === 'C')) return;
+    if (peelerOff && 'mediaMode' in patch && (patch.mediaMode === 'V' || patch.mediaMode === 'P')) return;
     setLabelConfig(patch);
   };
 
@@ -90,7 +90,12 @@ export function MediaFeedTab() {
           value={label.mediaMode}
           onChange={(v) => guardMedia({ mediaMode: v })}
           defaultLabel={t.printerSettings.defaultOption}
-          optionLabel={(m) => loc[MEDIA_MODE_LABEL_KEYS[m]]}
+          optionLabel={(m) => {
+            const key = MEDIA_MODE_LABEL_KEYS[m];
+            if (key) return loc[key];
+            const extra: Partial<Record<MediaMode, readonly [string, string]>> = { P: ['剥离 (Peel)', 'Peel off'], R: ['回卷 (Rewind)', 'Rewind'], C: ['切刀 (Cutter)', 'Cutter'] };
+            return locale.startsWith('zh') ? extra[m]?.[0] ?? m : extra[m]?.[1] ?? m;
+          }}
         />
       </RegionFocus>
       {cutterOff && <p role="status" className="text-xs text-amber-600 dark:text-amber-400">{dc.capCutterOff}</p>}

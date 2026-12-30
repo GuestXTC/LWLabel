@@ -47,6 +47,7 @@ import { emittedAnchorDots } from './emittedAnchor';
 import { formatFontDownloadFromPath } from './customFonts';
 import { graphicUploadLine, storedGraphicShips, uploadKey, type ImageProps } from '../registry/image';
 import { rfidActionLines, rfidPreambleLines } from './rfidCommands';
+import { buildZplMediaSgdLines, buildZplRibbonSaveImmediateLines, buildZplMediaPositionLines, effectiveObjectDarkness } from "./audit155/printerMedia";
 
 function formatDownloadObject(m: CustomFontMapping): string | undefined {
   if (!m.embedInZpl || !m.path) return undefined;
@@ -1296,7 +1297,11 @@ function planRowEmission(
 
   return {
     headerLines,
-    bodies: exportableLeaves(shifted).map((o) => ({ objectId: o.id, text: emitFieldBody(o, emitCtx) })),
+    bodies: exportableLeaves(shifted).map((o) => {
+      const body = emitFieldBody(o, emitCtx);
+      const eff = effectiveObjectDarkness(label.darkness, o.heatOffset);
+      return { objectId: o.id, text: eff === null ? body : `^MD${eff}${body}^MD${label.darkness ?? 16}` };
+    }),
   };
 }
 
@@ -1363,7 +1368,7 @@ function generateZplBlock(
   const sources = textSourcesOf(row.objects, row.variables);
   // ^PW/^LL are physical head dots, see deriveUnitScale, while the body's object
   // dots emit in the effective ^JM scale.
-  const widthDots = mmToDots(label.widthMm, label.dpmm);
+  const widthDots = mmToDots(label.printWidthMm ?? label.widthMm, label.dpmm);
   let heightDots = mmToDots(label.heightMm, label.dpmm);
   // Auto length: derive ^LL from the content extent and reposition bottom-anchored
   // objects so they keep their gap from the moving bottom edge.
@@ -1398,6 +1403,7 @@ function generateZplBlock(
 
   // ~JS is immediate/transient like ~SD; emit before ^XA.
   if (label.backfeedSequence) lines.push(`~JS${label.backfeedSequence}`);
+  lines.push(...buildZplMediaSgdLines(label), ...buildZplRibbonSaveImmediateLines(label));
   const questions = splitHostCommands(label.hostCommands);
   lines.push(...questions.immediate);
 
@@ -1441,6 +1447,7 @@ function generateZplBlock(
   }
   if (label.mediaType) lines.push(`^MT${label.mediaType}`);
   if (label.mediaTracking) lines.push(`^MN${label.mediaTracking}`);
+  lines.push(...buildZplMediaPositionLines(label));
 
   const rsSlots = trimTrailingEmptySlots([
     label.rfidTagType?.toString() ?? '',

@@ -40,8 +40,8 @@ export type BackfeedPercent = (typeof BACKFEED_PERCENT_VALUES)[number];
 export const isBackfeedPercent = (n: number): n is BackfeedPercent =>
   (BACKFEED_PERCENT_VALUES as readonly number[]).includes(n);
 
-/** ^MM print mode (per-label cut/peel/tear behaviour). */
-export const MEDIA_MODE_VALUES = ['T', 'V', 'D', 'K'] as const;
+/** ^MM print mode: T=tear off, P=peel off, R=rewind, C=cutter, D=delayed cut, V=linerless tear, K=kiosk. */
+export const MEDIA_MODE_VALUES = ['T', 'P', 'R', 'C', 'V', 'D', 'K'] as const;
 export type MediaMode = (typeof MEDIA_MODE_VALUES)[number];
 export const isMediaMode = makeEnumGuard(MEDIA_MODE_VALUES);
 
@@ -293,6 +293,8 @@ export const labelConfigSchema = z.object({
       marginRightMm: z.number().min(0).optional(),
       /** Which cell each record advances to: across then down (default), or down then across. */
       order: z.enum(['row', 'column']).optional(),
+      /** Optional per-grid-cell template page index for hetero N-up imposition. */
+      cellPages: z.array(z.number().int().min(0)).max(100).optional(),
       /** Every label of the grid is a label of its own, so a repeating counter counts on from label to label. */
       separate: z.boolean().optional(),
     })
@@ -352,6 +354,58 @@ export const labelConfigSchema = z.object({
   labelHomeY: intInRange(LABEL_HOME_RANGE).optional().catch(undefined),
   /** ^LT y; Zebra -120..+120. */
   labelTop: intInRange(LABEL_TOP_RANGE).optional().catch(undefined),
+  /** Independent physical print width (^PW) decoupled from label/sheet widthMm. */
+  printWidthMm: z.number().min(5).max(300).optional(),
+  /** ~TA media rest position at tear/peel bar in dots (-120..+120); positive moves label out. */
+  tearOffsetDots: intInRange({ min: -120, max: 120 }).optional(),
+  peelOffsetMm: z.number().min(-50).max(50).refine((v): boolean => Number.isFinite(v)).optional(),
+  /** Sensor threshold settings emitted as SGD setvar commands. */
+  sensorThreshold: z.number().int().min(0).max(255).optional(),
+  sensorGain: z.number().int().min(0).max(100).optional(),
+  /** Rewind / ribbon tension strategy (SGD ribbon.tension). */
+  rewindTorque: z.enum(['low', 'medium', 'high']).optional(),
+  /** Ribbon-save backfeed/tension profile. */
+  ribbonSaveEnabled: z.boolean().optional(),
+  ribbonSaveRetractMm: z.number().min(0).max(30).optional(),
+  /** Head power-save / sleep timeout minutes (0 = disable energy-star timeout). */
+  headSleepMinutes: z.number().int().min(0).max(240).optional(),
+  /** Stock library SKU provenance. */
+  stockRef: z
+    .object({ vendor: z.string(), model: z.string(), name: z.string(), barcodeFriendly: z.boolean().optional() })
+    .optional(),
+  /** Non-rectangular die-cut outline geometry for preview & preflight. */
+  outline: z
+    .object({
+      shape: z.enum(['rect', 'rounded', 'circle', 'oval', 'triangle', 'polygon']),
+      cornerRadiusMm: z.number().min(0).max(200).optional(),
+      rotationDeg: z.number().min(-180).max(360).optional(),
+      pointsMm: z.array(z.object({ x: z.number(), y: z.number() })).max(64).optional(),
+      showContour: z.boolean().optional(),
+    })
+    .optional(),
+  /** Label rotation vs page orientation kept independent (0/90/180/270). */
+  labelOrientationDeg: z.number().int().refine((v): boolean => v === 0 || v === 90 || v === 180 || v === 270).optional(),
+  pageOrientationDeg: z.number().int().refine((v): boolean => v === 0 || v === 90 || v === 180 || v === 270).optional(),
+  /** Duplex (two-sided) printing plan. */
+  duplex: z
+    .object({
+      enabled: z.boolean(),
+      flipOn: z.enum(['long-edge', 'short-edge']),
+      backPageIndex: z.number().int().min(0).optional(),
+      backRotationDeg: z.union([z.literal(0), z.literal(180)]).optional(),
+    })
+    .optional(),
+  /** Metadata for multiple template pages (name, role, enabled state by page index). */
+  templatePagesMeta: z
+    .array(
+      z.object({
+        pageIndex: z.number().int().min(0),
+        name: z.string().max(80),
+        role: z.enum(['template', 'background', 'front', 'back']),
+        enabled: z.boolean().optional(),
+      }),
+    )
+    .optional(),
   printSpeed: intInRange(SPEED_RANGE).optional(),
   /** ^PR p2: slew (inter-label) speed. */
   slewSpeed: intInRange(SPEED_RANGE).optional(),
@@ -599,6 +653,21 @@ export const LABEL_CONFIG_FIELDS = {
   labelHomeX: { scope: 'perLabel', emits: true, scales: 'always', clamp: LABEL_HOME_RANGE },
   labelHomeY: { scope: 'perLabel', emits: true, scales: 'always', clamp: LABEL_HOME_RANGE },
   labelTop: { scope: 'perLabel', emits: true, scales: 'jmOnly', clamp: LABEL_TOP_RANGE },
+  printWidthMm: { scope: 'perLabel', emits: true, scales: 'never' },
+  tearOffsetDots: { scope: 'perLabel', emits: true, scales: 'jmOnly', clamp: { min: -120, max: 120 } },
+  peelOffsetMm: { scope: 'perLabel', emits: true, scales: 'jmOnly', clamp: { min: -50, max: 50 } },
+  sensorThreshold: { scope: 'perLabel', emits: true, scales: 'never' },
+  sensorGain: { scope: 'perLabel', emits: true, scales: 'never' },
+  rewindTorque: { scope: 'perLabel', emits: true, scales: 'never' },
+  ribbonSaveEnabled: { scope: 'perLabel', emits: true, scales: 'never' },
+  ribbonSaveRetractMm: { scope: 'perLabel', emits: true, scales: 'never' },
+  headSleepMinutes: { scope: 'perLabel', emits: true, scales: 'never' },
+  stockRef: { scope: 'design', emits: false, scales: 'never' },
+  outline: { scope: 'design', emits: false, scales: 'never' },
+  labelOrientationDeg: { scope: 'design', emits: false, scales: 'never' },
+  pageOrientationDeg: { scope: 'design', emits: false, scales: 'never' },
+  duplex: { scope: 'design', emits: false, scales: 'never' },
+  templatePagesMeta: { scope: 'design', emits: false, scales: 'never' },
   printSpeed: { scope: 'perLabel', emits: true, scales: 'never' },
   slewSpeed: { scope: 'perLabel', emits: true, scales: 'never' },
   backfeedSpeed: { scope: 'perLabel', emits: true, scales: 'never' },

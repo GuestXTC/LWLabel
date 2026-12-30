@@ -70,6 +70,7 @@ import { LegacyRestoreModal } from "./Ai/LegacyRestoreModal";
 import { TemplateLibraryModal } from "./Templates/TemplateLibraryModal";
 import { industryStrings } from "../locales/industryStrings";
 import { IndustryCodesModal } from "./Barcode/IndustryCodesModal";
+import { WorkbenchModal } from "./Workbench/WorkbenchModal";
 import { StarterLibraryModal } from "./Templates/StarterLibraryModal";
 import { WelcomeCard } from "./Welcome/WelcomeCard";
 import { EmptyWorkspace } from "./Welcome/EmptyWorkspace";
@@ -272,6 +273,7 @@ export function AppShell() {
   const [legacyRestoreOpen, setLegacyRestoreOpen] = useState(false);
   const [newLabelWizardOpen, setNewLabelWizardOpen] = useState(false);
   const [industryCodesOpen, setIndustryCodesOpen] = useState(false);
+  const [workbenchOpen, setWorkbenchOpen] = useState(false);
   const setSidebarTab = useLabelStore((s) => s.setSidebarTab);
 
   // One menu model for both surfaces: the DOM dropdown in the web header, and the native OS menu on
@@ -343,6 +345,11 @@ export function AppShell() {
           id: "industryCodes",
           label: industryCodesLabel,
           onSelect: () => setIndustryCodesOpen(true),
+        },
+        {
+          id: "workbenchFeatures",
+          label: "扩展功能工作台",
+          onSelect: () => setWorkbenchOpen(true),
         },
       ],
     },
@@ -560,6 +567,7 @@ export function AppShell() {
       <TemplateLibraryModal />
       <StarterLibraryModal />
       {industryCodesOpen && <IndustryCodesModal onClose={() => setIndustryCodesOpen(false)} />}
+        {workbenchOpen && <WorkbenchModal onClose={() => setWorkbenchOpen(false)} />}
       <PrintJobsPanel />
       <Gs1ContentModal />
       <ContentBuilderModal />
@@ -803,6 +811,7 @@ export function AppShell() {
             onStarterLibrary={() => setStarterLibraryOpen(true)}
             starterLibraryLabel={t.app.starterLibrary}
             onIndustryCodes={() => setIndustryCodesOpen(true)}
+            onOpenWorkbench={() => setWorkbenchOpen(true)}
             industryCodesLabel={industryCodesLabel}
             onPrintJobs={() => setPrintJobsOpen(true)}
             templateLibraryLabel={t.app.templateLibrary}

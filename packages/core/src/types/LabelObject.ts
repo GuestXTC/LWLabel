@@ -21,6 +21,16 @@ export const labelObjectBaseSchema = z.object({
    *  Editor still allows selection and toggling of locked/visible/includeInExport
    *  themselves so the lock can be released. Persisted; not exported to ZPL. */
   locked: z.boolean().optional(),
+  /** Position/size lock only: canvas drag, resize, rotate and arrow nudge are blocked,
+   *  while text/prop edits and print inclusion stay editable. */
+  positionLocked: z.boolean().optional(),
+  /** Background layer separation: renders below normal/template layer objects. */
+  layerRole: z.enum(['normal', 'background']).optional(),
+  /** Object-level mirror flags (canvas + geometry mirror). */
+  flipH: z.boolean().optional(),
+  flipV: z.boolean().optional(),
+  /** Per-object print heat/darkness offset (-30..+30 darkness units). */
+  heatOffset: z.number().min(-30).max(30).optional(),
   /** When false, the object is omitted from the canvas render. Distinct from
    *  includeInExport so a designer can hide reference geometry while still
    *  shipping it. Defaults to true. */

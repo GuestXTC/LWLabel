@@ -574,8 +574,20 @@ export function KonvaObject(props_: Props) {
     BARCODE_TYPES.has(obj.type) ? <BarcodeObject {...renderProps} preBindingContent={getObjectStringContent(props_.obj) ?? ""} /> :
     <KonvaObjectInner {...renderProps} />;
 
+  const pObj = obj.props as { width?: unknown; height?: unknown };
+  const hasFlip = Boolean(obj.flipH || obj.flipV);
+  const flipWpx = typeof pObj.width === "number" ? dotsToPx(pObj.width, props_.scale, props_.dpmm) : 40;
+  const flipHpx = typeof pObj.height === "number" ? dotsToPx(pObj.height, props_.scale, props_.dpmm) : 20;
+  const flipCx = dotsToPx(obj.x, props_.scale, props_.dpmm) - props_.offsetX + flipWpx / 2;
+  const flipCy = dotsToPx(obj.y, props_.scale, props_.dpmm) - props_.offsetY + flipHpx / 2;
+  const mirroredShape = hasFlip ? (
+    <Group x={flipCx} y={flipCy} offsetX={flipCx} offsetY={flipCy} scaleX={obj.flipH ? -1 : 1} scaleY={obj.flipV ? -1 : 1}>
+      {shape}
+    </Group>
+  ) : shape;
+
   if (!showFallbackTint) {
-    return conditionHidden ? <Group opacity={CONDITION_GHOST_OPACITY}>{shape}</Group> : shape;
+    return conditionHidden ? <Group opacity={CONDITION_GHOST_OPACITY}>{mirroredShape}</Group> : mirroredShape;
   }
 
   // Skip tint for content-derived-width shapes (barcodes); badge covers them.
@@ -603,7 +615,7 @@ export function KonvaObject(props_: Props) {
         opacity={0.12}
         listening={false}
       />
-      {shape}
+      {mirroredShape}
     </Group>
   );
 }

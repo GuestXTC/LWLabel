@@ -8,7 +8,7 @@ import { mmToUnitExact, unitLabel, type Unit } from "./units";
 export const MIN_BARCODE_MODULE_MM = 0.25;
 
 /** Display precision per unit for module sizes (sub-millimetre values). */
-const MODULE_DECIMALS: Record<Unit, number> = { mm: 2, cm: 3, in: 3 };
+const MODULE_DECIMALS: Record<Unit, number> = { mm: 2, cm: 3, in: 3, pt: 2, dots: 0 };
 
 function formatModule(mm: number, unit: Unit): string {
   return `${mmToUnitExact(mm, unit).toFixed(MODULE_DECIMALS[unit])} ${unitLabel(unit)}`;

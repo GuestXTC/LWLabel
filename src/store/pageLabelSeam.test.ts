@@ -21,6 +21,7 @@ const MINT = /\bdesignAsPageLabel\(|\bas PageLabel\b/;
 const GENERATE_ZPL_CALLERS = [
   "packages/core/src/lib/zplGenerator.ts",
   "src/lib/printPreview.ts",
+  "src/components/Workbench/LabelGeometryPanel.tsx",
 ];
 const GENERATE_ZPL_CALL = /\bgenerateZPL\(/;
 
