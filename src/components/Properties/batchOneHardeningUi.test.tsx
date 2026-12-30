@@ -5,7 +5,8 @@ import { beforeEach } from 'vitest';
 import { useLabelStore } from '../../store/labelStore';
 import BarcodeAdvancedSection from './BarcodeAdvancedSection';
 import { SerialAdvancedBatchOne } from './SerialAdvancedBatchOne';
-import { FormLayoutGridCanvas, reorderFieldIds } from '../Variables/FormLayoutGridCanvas';
+import { FormLayoutGridCanvas } from '../Variables/FormLayoutGridCanvas';
+import { reorderFieldIds } from '@lwlabel/core/lib/printForm';
 import type { PrintFormField } from '@lwlabel/core/types/PrintForm';
 import type { SerialMode } from '@lwlabel/core/registry/serialField';
 

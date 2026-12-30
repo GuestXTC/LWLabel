@@ -5,6 +5,7 @@ import { Ellipse, Group, Rect, Shape, Text } from "react-konva";
 import { getObjectStringContent, shouldShowFallbackTint } from "@lwlabel/core/lib/variableBinding";
 import { lookupBoundVariable } from "@lwlabel/core/lib/variableField";
 import type { LabelObject } from "@lwlabel/core/types/Group";
+import type { BarcodeAdvancedProps } from "@lwlabel/core/lib/barcodeAdvanced";
 import { BarcodeObject } from "./BarcodeObject";
 import { RasterBarcodeObject } from "./RasterBarcodeObject";
 import { RichTextObject } from "./RichTextObject";
@@ -568,7 +569,7 @@ export function KonvaObject(props_: Props) {
     obj.type === "pathText" ? <PathTextObject {...renderProps} obj={obj} /> :
     obj.type === "line" ? <LineObject {...renderProps} obj={obj} /> :
     obj.type === "image" ? <ImageObject {...renderProps} obj={obj} /> :
-    (BARCODE_TYPES.has(obj.type) || LONG_TAIL_BARCODE_TYPES.has(obj.type)) && barcodeNeedsAdvancedRaster(obj.type, obj.props as unknown as import("@lwlabel/core/lib/barcodeAdvanced").BarcodeAdvancedProps) ? <AdvancedBarcodeObject {...renderProps} obj={obj as Extract<LabelObject, { type: "telepen" }>} /> :
+    (BARCODE_TYPES.has(obj.type) || LONG_TAIL_BARCODE_TYPES.has(obj.type)) && barcodeNeedsAdvancedRaster(obj.type, obj.props as unknown as BarcodeAdvancedProps) ? <AdvancedBarcodeObject {...renderProps} obj={obj as Extract<LabelObject, { type: "telepen" }>} /> :
     LONG_TAIL_BARCODE_TYPES.has(obj.type) ? <RasterBarcodeObject {...renderProps} obj={obj as Extract<LabelObject, { type: "telepen" }>} /> :
     BARCODE_TYPES.has(obj.type) ? <BarcodeObject {...renderProps} preBindingContent={getObjectStringContent(props_.obj) ?? ""} /> :
     <KonvaObjectInner {...renderProps} />;

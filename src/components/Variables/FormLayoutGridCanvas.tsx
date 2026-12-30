@@ -16,20 +16,6 @@ export interface DropGuideGeometry {
   rowY: number;
 }
 
-/** Pure reorder of field ids for drag-and-drop placement before/after a target id. */
-export function reorderFieldIds(ids: readonly string[], fieldId: string, targetId: string, position: 'before' | 'after'): string[] {
-  const from = ids.indexOf(fieldId);
-  const target = ids.indexOf(targetId);
-  if (from < 0 || target < 0 || fieldId === targetId) return [...ids];
-  const next = [...ids];
-  const [moved] = next.splice(from, 1);
-  if (moved === undefined) return [...ids];
-  let insertAt = next.indexOf(targetId);
-  if (position === 'after') insertAt += 1;
-  next.splice(insertAt, 0, moved);
-  return next;
-}
-
 export function FormLayoutGridCanvas({ fields, gridCols, labelsById, onMoveTo, onChangeColSpan, zh = true }: FormLayoutGridCanvasProps) {
   const safeCols = Math.max(1, Math.min(4, Math.round(gridCols) || 1));
   const containerRef = useRef<HTMLDivElement | null>(null);

@@ -20,7 +20,7 @@ export interface DatasetQuery {
   dedupeColumn?: number | null;
   rules?: DatasetFilterRule[];
   ruleCombine?: DatasetFilterCombine;
-  sortRules?: Array<{ column: number; direction: DatasetSortDirection }>;
+  sortRules?: { column: number; direction: DatasetSortDirection }[];
   crossFilter?: { localColumn: number; allowedValues: string[]; mode?: 'in' | 'notIn' } | null;
 }
 
@@ -229,7 +229,7 @@ export function filterDatasetIndicesByFormAnswers(
   fields: readonly { id: string; filterColumn?: string }[],
   answers: Record<string, string>,
 ): number[] {
-  const active: Array<{ col: number; value: string }> = [];
+  const active: { col: number; value: string }[] = [];
   for (const f of fields) {
     const raw = (f.filterColumn ?? '').trim();
     if (!raw) continue;

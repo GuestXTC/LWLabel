@@ -32,8 +32,8 @@ function sanitizeRules(raw: unknown[]): DatasetFilterRule[] {
   }
   return out;
 }
-function sanitizeSortRules(raw: unknown[]): Array<{ column: number; direction: DatasetSortDirection }> {
-  const out: Array<{ column: number; direction: DatasetSortDirection }> = [];
+function sanitizeSortRules(raw: unknown[]): { column: number; direction: DatasetSortDirection }[] {
+  const out: { column: number; direction: DatasetSortDirection }[] = [];
   for (const item of raw) {
     if (!item || typeof item !== 'object') continue;
     const r = item as Record<string, unknown>;

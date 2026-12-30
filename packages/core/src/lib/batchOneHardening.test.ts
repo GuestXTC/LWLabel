@@ -20,7 +20,7 @@ describe("batch-one hardening core fixes", () => {
     const omniBadExtra = buildGs1Composite({ profile: "databar-omni", linear: "(01)09501101530003(21)SERIAL", composite: "(10)LOT1" });
     expect(omniBadExtra.ok).toBe(false);
 
-    const cases: Array<[string, string]> = [
+    const cases: [string, string][] = [
       ["gs1-128", "(01)09501101530003(21)SERIAL1"],
       ["ean13", "4006381333931"],
       ["databar-omni", "0400638133393"],

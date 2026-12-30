@@ -19,7 +19,7 @@ beforeEach(() => {
 
 describe('DatasetBrowserModal Batch 1 UI (domain 15)', () => {
   it('hides and restores table columns via column visibility panel (#335)', () => {
-    const r = render(<DatasetBrowserModal onClose={() => {}} />);
+    const r = render(<DatasetBrowserModal onClose={() => undefined} />);
     fireEvent.click(r.getByRole('button', { name: /显示列设置/ }));
     const dialog = r.getByRole('dialog');
     expect(within(dialog).getByRole('columnheader', { name: 'sku' })).toBeTruthy();
@@ -31,7 +31,7 @@ describe('DatasetBrowserModal Batch 1 UI (domain 15)', () => {
   });
 
   it('adds multi-condition rules with AND/OR and multi-level sort (#333 #336)', () => {
-    const r = render(<DatasetBrowserModal onClose={() => {}} />);
+    const r = render(<DatasetBrowserModal onClose={() => undefined} />);
     expect(r.getByText('4 / 4 行')).toBeTruthy();
     fireEvent.click(r.getByRole('button', { name: '+ 添加条件' }));
     fireEvent.change(r.getByLabelText('条件值'), { target: { value: 'red' } });

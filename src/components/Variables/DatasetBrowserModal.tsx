@@ -64,7 +64,7 @@ export function DatasetBrowserModal({ onClose }: { onClose: () => void }) {
   const [notice, setNotice] = useState('');
   const [rules, setRules] = useState<DatasetFilterRule[]>([]);
   const [ruleCombine, setRuleCombine] = useState<'AND' | 'OR'>('AND');
-  const [sortRules, setSortRules] = useState<Array<{ column: number; direction: DatasetSortDirection }>>([]);
+  const [sortRules, setSortRules] = useState<{ column: number; direction: DatasetSortDirection }[]>([]);
   const [hiddenColumns, setHiddenColumns] = useState<Set<number>>(() => new Set());
   const [colPanelOpen, setColPanelOpen] = useState(false);
   const [crossFilterLocalCol, setCrossFilterLocalCol] = useState(0);

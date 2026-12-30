@@ -337,7 +337,7 @@ export function buildGs1Composite(input: Gs1CompositeInput): BuildResult & { bwi
       errors.push("GS1-128 linear component must be a valid GS1 element string like (01)09501101530003(21)SERIAL");
     }
   } else if (profile.id === "databar-omni" || profile.id === "databar-expanded") {
-    const onlyDigits = linear.replace(/[\s()\-]/g, "");
+    const onlyDigits = linear.replace(/[\s()-]/g, "");
     if (/^\d{12,14}$/.test(onlyDigits) && /^\d+$/.test(onlyDigits)) {
       const body13 = (onlyDigits.length === 14 ? onlyDigits.slice(0, 13) : onlyDigits.padStart(13, "0")).padStart(13, "0");
       linear = `(01)${body13}${mod10CheckDigit(body13)}`;

@@ -142,9 +142,9 @@ function encodePayloadBits(mode: Exclude<QrCustomMode, "auto">, s: string, eci?:
     }
   } else if (mode === "alphanumeric") {
     for (let i = 0; i < s.length; i += 2) {
-      const a = ALNUM_INDEX[s[i]!] ?? -1;
+      const a = ALNUM_INDEX[s.charAt(i)] ?? -1;
       if (s[i + 1] !== undefined) {
-        appendBits(bits, a * 45 + (ALNUM_INDEX[s[i + 1]!] ?? 0), 11);
+        appendBits(bits, a * 45 + (ALNUM_INDEX[s[i + 1] ?? ""] ?? 0), 11);
       } else {
         appendBits(bits, a, 6);
       }
@@ -270,10 +270,10 @@ function interleavedCodewords(dataBits: z.BitArray, versionNum: number, ecLevel:
   const out: number[] = [];
   const maxDl = Math.max(...blocks.map((b) => b.data.length));
   for (let i = 0; i < maxDl; i++) {
-    for (const blk of blocks) if (i < blk.data.length) out.push(blk.data[i]!!);
+    for (const blk of blocks) if (i < blk.data.length) out.push(blk.data[i] ?? 0);
   }
   for (let i = 0; i < ecLen; i++) {
-    for (const blk of blocks) out.push(blk.ec[i]!!);
+    for (const blk of blocks) out.push(blk.ec[i] ?? 0);
   }
   return out;
 }

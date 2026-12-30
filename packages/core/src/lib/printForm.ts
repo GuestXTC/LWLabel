@@ -154,17 +154,16 @@ export function applyInputMask(raw: string, mask: string): string {
     if (tok === "N" || tok === "X") return /[A-Za-z0-9]/.test(ch);
     return ch === tok;
   };
-  for (let mi = 0; mi < mask.length; mi++) {
-    const tok = mask[mi]!;
+  for (const tok of mask) {
     const isSpecial = tok === "A" || tok === "9" || tok === "N" || tok === "X";
     if (!isSpecial) {
       if (ri < raw.length && raw[ri] === tok) ri++;
       out += tok;
       continue;
     }
-    while (ri < raw.length && !fits(tok, raw[ri]!)) ri++;
+    while (ri < raw.length && !fits(tok, raw[ri] ?? "")) ri++;
     if (ri >= raw.length) break;
-    out += raw[ri]!;
+    out += raw.charAt(ri);
     ri++;
   }
   return out;
@@ -326,3 +325,16 @@ export function layoutFormFieldsGrid(fields: readonly PrintFormField[], cols = 2
   });
 }
 
+
+/** Pure reorder of field ids for drag-and-drop placement before/after a target id. */
+export function reorderFieldIds(ids: readonly string[], fieldId: string, targetId: string, position: 'before' | 'after'): string[] {
+  const next = [...ids];
+  const from = next.indexOf(fieldId);
+  if (from < 0 || !next.includes(targetId) || fieldId === targetId) return next;
+  const [moved] = next.splice(from, 1);
+  if (moved === undefined) return next;
+  let insertAt = next.indexOf(targetId);
+  if (position === 'after') insertAt += 1;
+  next.splice(insertAt, 0, moved);
+  return next;
+}

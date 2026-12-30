@@ -35,7 +35,7 @@ export function customCharsetSeedParts(
   let curStart = -1, curLen = 0;
   const chars = [...seed];
   for (let i = 0; i < chars.length; i++) {
-    if (set.has(chars[i]!)) {
+    if (set.has(chars[i] ?? '')) {
       if (curStart < 0) curStart = i;
       curLen++;
       if (curLen > bestLen) {
@@ -108,10 +108,10 @@ export function indexToCharsetChars(value: number, minWidth: number, charset: st
   let cur = Math.max(0, Math.trunc(value));
   const out: string[] = [];
   do {
-    out.push(charset[cur % base] ?? charset[0]!);
+    out.push(charset.charAt(cur % base));
     cur = Math.floor(cur / base);
   } while (cur > 0);
-  while (out.length < minWidth) out.push(charset[0]!);
+  while (out.length < minWidth) out.push(charset.charAt(0));
   return out.reverse().join('');
 }
 

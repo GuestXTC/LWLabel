@@ -67,7 +67,7 @@ describe('Batch 1 PrintFormRuntimeStep UI (domain 14)', () => {
     const form: PrintFormDefinition = {
       fields: [{ id: 'm1', variableId: 'vt', type: 'text', required: false, options: [], inputMask: 'AA-99' }],
     };
-    const { container } = render(<PrintFormRuntimeStep printForm={form} variables={variables} onConfirmed={() => {}} />);
+    const { container } = render(<PrintFormRuntimeStep printForm={form} variables={variables} onConfirmed={() => undefined} />);
     const input = container.querySelector('input[type="text"]') as HTMLInputElement;
     fireEvent.change(input, { target: { value: 'ab1234' } });
     expect(input.value).toBe('ab-12');
@@ -80,7 +80,7 @@ describe('Batch 1 PrintFormRuntimeStep UI (domain 14)', () => {
         { id: 'img1', variableId: '', type: 'imageDisplay', required: false, options: [], dependsOn: 'r1', imageUrl: 'data:image/png;base64,AAA=', imageOptionMap: { A: 'data:image/png;base64,AAAA', B: 'data:image/png;base64,BBBB' } },
       ],
     };
-    const { container, getByLabelText } = render(<PrintFormRuntimeStep printForm={form} variables={variables} onConfirmed={() => {}} />);
+    const { container, getByLabelText } = render(<PrintFormRuntimeStep printForm={form} variables={variables} onConfirmed={() => undefined} />);
     fireEvent.click(getByLabelText('B'));
     const imgs = Array.from(container.querySelectorAll('img')).map((i) => i.getAttribute('src'));
     expect(imgs).toContain('data:image/png;base64,BBBB');
@@ -92,7 +92,7 @@ describe('Batch 1 PrintFormRuntimeStep UI (domain 14)', () => {
       fields: [{ id: 't1', variableId: 'vt', type: 'text', required: false, options: [] }],
     };
     const { getByLabelText, getByRole, getByText, queryByText } = render(
-      <PrintFormRuntimeStep printForm={form} variables={variables} onConfirmed={() => {}} />,
+      <PrintFormRuntimeStep printForm={form} variables={variables} onConfirmed={() => undefined} />,
     );
     expect(getByText('表单已加密锁定')).toBeTruthy();
     fireEvent.change(getByLabelText('表单访问密码'), { target: { value: '0000' } });
@@ -116,7 +116,7 @@ describe('Batch 1 PrintFormRuntimeStep UI (domain 14)', () => {
     const form: PrintFormDefinition = {
       fields: [{ id: 'fcol', variableId: 'vc', type: 'text', required: false, options: [], filterColumn: 'color' }],
     };
-    const { container, getByRole } = render(<PrintFormRuntimeStep printForm={form} variables={variables} onConfirmed={() => {}} />);
+    const { container, getByRole } = render(<PrintFormRuntimeStep printForm={form} variables={variables} onConfirmed={() => undefined} />);
     const input = container.querySelector('input[type="text"]') as HTMLInputElement;
     fireEvent.change(input, { target: { value: 'blue' } });
     expect(useLabelStore.getState().datasetRowSelection).toEqual([1]);

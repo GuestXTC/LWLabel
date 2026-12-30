@@ -46,6 +46,7 @@ const ONE_D_TYPES = new Set([
 export interface AdvancedBarcodeRenderInput {
   type: string;
   content: string;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   props: BarcodeAdvancedProps & Record<string, any>;
   dpmm?: number;
   /** Long-tail symbology key when type === 'rasterBarcode' (or long-tail type itself). */
@@ -116,9 +117,9 @@ function rotateGrid(m: boolean[][], rot: string): boolean[][] {
   for (let y = 0; y < h; y++) {
     for (let x = 0; x < w; x++) {
       if (!m[y]?.[x]) continue;
-      if (r === "R") out[x]![h - 1 - y] = true;
-      else if (r === "I") out[h - 1 - y]![w - 1 - x] = true;
-      else if (r === "B") out[w - 1 - x]![y] = true;
+      if (r === "R") { const row = out[x]; if (row) row[h - 1 - y] = true; }
+      else if (r === "I") { const row = out[h - 1 - y]; if (row) row[w - 1 - x] = true; }
+      else if (r === "B") { const row = out[w - 1 - x]; if (row) row[y] = true; }
     }
   }
   return out;
@@ -195,7 +196,7 @@ function rotateOffset(dx: number, dy: number, w: number, h: number, rot: string)
 }
 
 function cleanHriText(type: string, content: string): string {
-  let t = content.replace(/\u001d/g, " ").replace(/\u0004/g, "");
+  let t = content.replaceAll("\u001d", " ").replaceAll("\u0004", "");
   if (type === "gs1databar" && t.startsWith("(01)")) t = t.replace(/\(01\)/g, "(01)");
   return t;
 }
@@ -605,6 +606,7 @@ export function buildAdvancedBarcodeBox(input: AdvancedBarcodeRenderInput): Adva
 
 function finishBox(
   _input: AdvancedBarcodeRenderInput,
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   p: BarcodeAdvancedProps & Record<string, any>,
   dst: DotGrid,
   rot: string,
@@ -662,13 +664,13 @@ const zplCache = new Map<string, string | null>();
 
 export function advancedBarcodeZplCached(input: AdvancedBarcodeRenderInput): { zpl: string; box: AdvancedBarcodeBox } | null {
   const key = `${input.type}|${input.longTailSymbology ?? ""}|${input.content}|${JSON.stringify(input.props)}`;
-  let zpl = zplCache.get(key);
+
   const box = buildAdvancedBarcodeBox(input);
   if (!box) {
     zplCache.set(key, null);
     return null;
   }
-  zpl = advancedBarcodeZplFragment(box, 0, 0, String(input.props.rotation ?? "N"));
+  const zpl = advancedBarcodeZplFragment(box, 0, 0, String(input.props.rotation ?? "N"));
   if (zplCache.size >= 128) {
     const oldest = zplCache.keys().next().value;
     if (oldest !== undefined) zplCache.delete(oldest);
