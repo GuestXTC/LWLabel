@@ -7,12 +7,15 @@ import { DateShiftPanel } from "./DateShiftPanel";
 import { ResidentResourcePanel } from "./ResidentResourcePanel";
 import { BatchJobCenterPanel } from "./BatchJobCenterPanel";
 import { FormulaScriptPanel } from "./FormulaScriptPanel";
+import { DataSourceStudioPanel } from "./DataSourceStudioPanel";
+import { RfidStudioPanel } from "./RfidStudioPanel";
+import { AuditCompliancePanel } from "./AuditCompliancePanel";
 
 export function WorkbenchModal({ onClose, initialCategory }: { onClose: () => void; initialCategory?: string }) {
   const defaultItem = WORKBENCH_ITEMS.find((i) => i.categoryId === initialCategory) ?? WORKBENCH_ITEMS[0];
   const [categoryId, setCategoryId] = useState(defaultItem?.categoryId ?? "geometry");
   const [subTab, setSubTab] = useState(defaultItem?.subTab ?? "stock");
-  const [expandedCats, setExpandedCats] = useState<Record<string, boolean>>({ geometry: true, printerMedia: true, dateTime: true, resident: true, batchJobs: true, formulaScript: true });
+  const [expandedCats, setExpandedCats] = useState<Record<string, boolean>>({ geometry: true, printerMedia: true, dateTime: true, resident: true, batchJobs: true, formulaScript: true, dataSources: true, rfidStudio: true, auditCompliance: true });
   const [query, setQuery] = useState("");
 
   const filtered = useMemo(() => {
@@ -123,6 +126,9 @@ export function WorkbenchModal({ onClose, initialCategory }: { onClose: () => vo
             {categoryId === "resident" ? <ResidentResourcePanel subTab={subTab} onSubTabChange={setSubTab} /> : null}
             {categoryId === "batchJobs" ? <BatchJobCenterPanel subTab={subTab} onSubTabChange={setSubTab} /> : null}
             {categoryId === "formulaScript" ? <FormulaScriptPanel subTab={subTab} onSubTabChange={setSubTab} /> : null}
+            {categoryId === "dataSources" ? <DataSourceStudioPanel subTab={subTab} onSubTabChange={setSubTab} /> : null}
+            {categoryId === "rfidStudio" ? <RfidStudioPanel subTab={subTab} onSubTabChange={setSubTab} /> : null}
+            {categoryId === "auditCompliance" ? <AuditCompliancePanel subTab={subTab} onSubTabChange={setSubTab} /> : null}
           </main>
         </div>
       </div>

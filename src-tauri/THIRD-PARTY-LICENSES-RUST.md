@@ -6032,7 +6032,7 @@ SOFTWARE.
 
 Used by:
 
-- [lwlabel 1.0.7](https://github.com/GuestXTC/LWLabel)
+- [lwlabel 1.0.8](https://github.com/GuestXTC/LWLabel)
 - [tauri-plugin-single-instance 2.5.5](https://github.com/tauri-apps/plugins-workspace)
 - [block2 0.6.2](https://github.com/madsmtm/objc2)
 - [brotli-decompressor 6.4.2](https://github.com/dropbox/rust-brotli-decompressor)
