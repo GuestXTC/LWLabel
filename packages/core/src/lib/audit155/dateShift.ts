@@ -48,12 +48,17 @@ export interface ShiftWindow {
 
 /** Assign a timestamp to a shift relative to a business-day cutoff hour (handles cross-midnight). */
 export function resolveShiftWindow(now: Date, cutoffHour: number, windows: readonly ShiftWindow[]): { shift: ShiftWindow; shiftDayIso: string } | null {
-  const base = shiftDayDate(now, cutoffHour);
-  const relMin = (now.getTime() - base.getTime()) / 60000;
-  for (const w of windows) {
-    const endRel = w.endMinutes <= w.startMinutes ? w.endMinutes + 1440 : w.endMinutes;
-    if (relMin >= w.startMinutes && relMin < endRel) {
-      return { shift: w, shiftDayIso: shiftDayIso(now, cutoffHour) };
+  const primary = shiftDayDate(now, cutoffHour);
+  const previous = new Date(primary.getFullYear(), primary.getMonth(), primary.getDate() - 1);
+  // A zero cutoff must still match the after-midnight tail of an overnight
+  // window that began on the preceding business day.
+  for (const base of [primary, previous]) {
+    const relMin = (now.getTime() - base.getTime()) / 60000;
+    for (const w of windows) {
+      const endRel = w.endMinutes <= w.startMinutes ? w.endMinutes + 1440 : w.endMinutes;
+      if (relMin >= w.startMinutes && relMin < endRel) {
+        return { shift: w, shiftDayIso: `${base.getFullYear()}-${pad2(base.getMonth() + 1)}-${pad2(base.getDate())}` };
+      }
     }
   }
   return null;
@@ -79,7 +84,7 @@ export function weekOffsetAlign(base: Date, weekDelta: number, alignWeekday?: nu
   return d;
 }
 
-/** Zebra SGD RTC hardware clock queries. */
+/** SGD RTC hardware clock queries. */
 export const RTC_SGD_KEYS = ["rtc.exists", "rtc.date", "rtc.time", "rtc.timezone", "rtc.unix_timestamp"] as const;
 
 export function rtcQueryCommand(key: (typeof RTC_SGD_KEYS)[number]): string {

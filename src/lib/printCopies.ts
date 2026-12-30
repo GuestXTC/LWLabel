@@ -1,13 +1,12 @@
 import type { LabelConfig } from '@lwlabel/core/types/LabelConfig';
+import { MAX_PRINT_QUANTITY, normalizePrintQuantity } from '@lwlabel/core/lib/printQuantity';
 
 /** Print quantity is one value shared by every printer, not a per-printer setting. */
-export const MAX_PRINT_COPIES = 99_999_999;
+export const MAX_PRINT_COPIES = MAX_PRINT_QUANTITY;
 
 /** The copies a label asks for. Empty/zero/negative values fall back to one. */
 export function printCopiesOf(label: { printQuantity?: number } | null | undefined): number {
-  const raw = Number(label?.printQuantity ?? 1);
-  if (!Number.isFinite(raw) || raw <= 1) return 1;
-  return Math.min(MAX_PRINT_COPIES, Math.round(raw));
+  return normalizePrintQuantity(label?.printQuantity);
 }
 
 /** Opening a saved label from disk restores the last successfully printed count;

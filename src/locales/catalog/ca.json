@@ -60,8 +60,8 @@
     }
   },
   "^LS": {
-    "hash": "12991cd1",
-    "summary": "Aplica un desplaçament horitzontal a les posicions dels camps per mantenir la compatibilitat amb formats Zebra antics.",
+    "hash": "e4a6b90a",
+    "summary": "Aplica un desplaçament horitzontal a les posicions dels camps per mantenir la compatibilitat amb formats antics.",
     "reference": {
       "hash": "6a356728",
       "params": [
@@ -3160,8 +3160,8 @@
     "summary": "Executa el calibratge del material i imprimeix un gràfic del perfil del sensor per a la transició entre material i separació."
   },
   "^JI": {
-    "hash": "06eabfbb",
-    "summary": "Inicia l’intèrpret Zebra BASIC a la impressora i, opcionalment, executa un programa emmagatzemat.",
+    "hash": "2cfae95c",
+    "summary": "Inicia l’intèrpret BASIC a la impressora i, opcionalment, executa un programa emmagatzemat.",
     "reference": {
       "hash": "95546a5f",
       "params": [
@@ -3280,8 +3280,8 @@
     "summary": "Cancel·la el format següent de la cua i posa la impressora en pausa, un format de la memòria intermèdia per ordre."
   },
   "~JQ": {
-    "hash": "e7b46150",
-    "summary": "Surt d’una sessió activa de l’intèrpret Zebra BASIC i retorna el port al processament ZPL."
+    "hash": "15a0e41f",
+    "summary": "Surt d’una sessió activa de l’intèrpret BASIC i retorna el port al processament ZPL."
   },
   "~JR": {
     "hash": "4b7d74fb",
@@ -3309,7 +3309,7 @@
     "hash": "7fc83e36",
     "summary": "Configura tots els paràmetres de comunicació del port sèrie en una sola ordre.",
     "reference": {
-      "hash": "9dbc12e3",
+      "hash": "e8528844",
       "params": [
         {
           "meaning": "velocitat en bauds del port sèrie",
@@ -3337,8 +3337,8 @@
           "default": "cal especificar-lo"
         },
         {
-          "meaning": "control de flux del protocol Zebra",
-          "values": "A ACK/NAK, N cap, Z zebra",
+          "meaning": "control de flux del protocol",
+          "values": "A ACK/NAK, N cap, Z vendor-specific",
           "default": "cal especificar-lo"
         }
       ]
@@ -3378,8 +3378,8 @@
     }
   },
   "^SQ": {
-    "hash": "ce9e1949",
-    "summary": "Desactiva una condició i una destinació específiques d’avís ZebraNet.",
+    "hash": "7cecfdd7",
+    "summary": "Desactiva una condició i una destinació específiques d’avís network.",
     "reference": {
       "hash": "25195c87",
       "params": [
@@ -3468,8 +3468,8 @@
     }
   },
   "^SX": {
-    "hash": "c13a4455",
-    "summary": "Activa un avís ZebraNet per a una condició i una destinació específiques.",
+    "hash": "5c8929c0",
+    "summary": "Activa un avís network per a una condició i una destinació específiques.",
     "reference": {
       "hash": "cc5632f8",
       "params": [
@@ -3789,8 +3789,8 @@
     "summary": "Retorna a l’ordinador la taula d’enllaços de tipus de lletra, amb els tipus base i les alternatives."
   },
   "~HU": {
-    "hash": "753044eb",
-    "summary": "Retorna els avisos ZebraNet configurats, incloent-hi condicions, destinacions i indicadors d’activació o desactivació."
+    "hash": "e4c4592b",
+    "summary": "Retorna els avisos network configurats, incloent-hi condicions, destinacions i indicadors d’activació o desactivació."
   },
   "^HV": {
     "hash": "6d4cead9",
@@ -3829,7 +3829,7 @@
     "hash": "624ddd80",
     "summary": "Retorna el llistat de directori d’un dispositiu de memòria, incloent-hi l’espai lliure restant.",
     "reference": {
-      "hash": "4589d283",
+      "hash": "3565027c",
       "params": [
         {
           "meaning": "dispositiu de memòria a llistar",
@@ -3843,7 +3843,7 @@
         },
         {
           "meaning": "filtre d’extensions",
-          "values": "qualsevol extensió de fitxer Zebra",
+          "values": "qualsevol extensió de fitxer",
           "default": "*"
         },
         {

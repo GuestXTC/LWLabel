@@ -149,6 +149,8 @@ export interface ApprovalChainState {
   documentDigest: string; // 被审批内容摘要哈希（防止签名后偷改模板）
   rejectMode: "terminate" | "returnFirst";
   steps: SignatureStep[];
+  /** Immutable decisions from earlier return-to-first rounds as well as the current one. */
+  auditTrail?: SignatureStep[];
   status: "draft" | "inProgress" | "approved" | "rejected";
 }
 
@@ -161,6 +163,7 @@ export function createApprovalChain(actionTitle: string, documentContent: string
     documentDigest: sha256Hex(documentContent),
     rejectMode,
     steps: roles.map((roleLabel, i) => ({ order: i + 1, roleLabel, status: "pending" })),
+    auditTrail: [],
     status: "inProgress",
   };
 }
@@ -189,16 +192,18 @@ export function signApprovalStep(
   }
   const signatureHash = sha256Hex(`${chain.documentDigest}|${stepOrder}|${acc}|${nowIso}|${decision}|${comment}`);
   const nextSteps = chain.steps.map((s) => s.order === stepOrder ? { ...s, signerAccount: acc, signedAt: nowIso, comment, status: decision === "approve" ? ("signed" as const) : ("rejected" as const), signatureHash } : s);
+  const decidedStep = nextSteps.find((s) => s.order === stepOrder);
+  const auditTrail = [...(chain.auditTrail ?? []), ...(decidedStep ? [decidedStep] : [])];
   let nextStatus: ApprovalChainState["status"] = "inProgress";
   if (decision === "reject") {
     if (chain.rejectMode === "returnFirst") {
-      return { ok: true, chain: { ...chain, steps: rolesResetSteps(chain), status: "inProgress" } };
+      return { ok: true, chain: { ...chain, steps: rolesResetSteps(chain), auditTrail, status: "inProgress" } };
     }
     nextStatus = "rejected";
   } else if (nextSteps.every((s) => s.status === "signed")) {
     nextStatus = "approved";
   }
-  return { ok: true, chain: { ...chain, steps: nextSteps, status: nextStatus } };
+  return { ok: true, chain: { ...chain, steps: nextSteps, auditTrail, status: nextStatus } };
 }
 
 function rolesResetSteps(chain: ApprovalChainState): SignatureStep[] {

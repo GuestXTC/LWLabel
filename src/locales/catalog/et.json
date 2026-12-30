@@ -60,8 +60,8 @@
     }
   },
   "^LS": {
-    "hash": "12991cd1",
-    "summary": "Rakendab väljade positsioonidele horisontaalse nihke ühilduvuseks vanemate Zebra vormingutega.",
+    "hash": "e4a6b90a",
+    "summary": "Rakendab väljade positsioonidele horisontaalse nihke ühilduvuseks vanemate vormingutega.",
     "reference": {
       "hash": "6a356728",
       "params": [
@@ -3160,8 +3160,8 @@
     "summary": "Käivitab kandja kalibreerimise ja prindib kandjavahe üleminekukoha anduriprofiili graafiku."
   },
   "^JI": {
-    "hash": "06eabfbb",
-    "summary": "Käivitab printeril Zebra BASIC Interpreteri, valikuliselt käivitades salvestatud programmi.",
+    "hash": "2cfae95c",
+    "summary": "Käivitab printeril BASIC Interpreteri, valikuliselt käivitades salvestatud programmi.",
     "reference": {
       "hash": "95546a5f",
       "params": [
@@ -3280,8 +3280,8 @@
     "summary": "Tühistab järgmise järjekorras oleva vormingu ja peatab printeri, ühe puhverdatud vormingu käsu kohta."
   },
   "~JQ": {
-    "hash": "e7b46150",
-    "summary": "Väljub aktiivsest Zebra BASIC Interpreteri seansist ja viib pordi tagasi ZPL töötlusesse."
+    "hash": "15a0e41f",
+    "summary": "Väljub aktiivsest BASIC Interpreteri seansist ja viib pordi tagasi ZPL töötlusesse."
   },
   "~JR": {
     "hash": "4b7d74fb",
@@ -3309,7 +3309,7 @@
     "hash": "7fc83e36",
     "summary": "Seadistab kõik jadapordi sideparameetrid ühe käsuga.",
     "reference": {
-      "hash": "9dbc12e3",
+      "hash": "e8528844",
       "params": [
         {
           "meaning": "jadapordi baudikiirus",
@@ -3337,8 +3337,8 @@
           "default": "tuleb määrata"
         },
         {
-          "meaning": "Zebra protokolli käepigistus",
-          "values": "A ACK/NAK, N puudub, Z zebra",
+          "meaning": "protokolli käepigistus",
+          "values": "A ACK/NAK, N puudub, Z vendor-specific",
           "default": "tuleb määrata"
         }
       ]
@@ -3378,8 +3378,8 @@
     }
   },
   "^SQ": {
-    "hash": "ce9e1949",
-    "summary": "Keelab kindla ZebraNet hoiatustingimuse ja sihtkoha.",
+    "hash": "7cecfdd7",
+    "summary": "Keelab kindla network hoiatustingimuse ja sihtkoha.",
     "reference": {
       "hash": "25195c87",
       "params": [
@@ -3468,8 +3468,8 @@
     }
   },
   "^SX": {
-    "hash": "c13a4455",
-    "summary": "Lubab kindla ZebraNet hoiatustingimuse ja sihtkoha.",
+    "hash": "5c8929c0",
+    "summary": "Lubab kindla network hoiatustingimuse ja sihtkoha.",
     "reference": {
       "hash": "cc5632f8",
       "params": [
@@ -3789,8 +3789,8 @@
     "summary": "Tagastab hostile fondiseoste tabeli, loetledes baasfondid ja nende varufondid."
   },
   "~HU": {
-    "hash": "753044eb",
-    "summary": "Tagastab seadistatud ZebraNet hoiatused, sealhulgas tingimused, sihtkohad ning määramis- või kustutuslipud."
+    "hash": "e4c4592b",
+    "summary": "Tagastab seadistatud network hoiatused, sealhulgas tingimused, sihtkohad ning määramis- või kustutuslipud."
   },
   "^HV": {
     "hash": "6d4cead9",
@@ -3829,7 +3829,7 @@
     "hash": "624ddd80",
     "summary": "Tagastab mäluseadme kataloogiloendi, sealhulgas allesjäänud vaba ruumi.",
     "reference": {
-      "hash": "4589d283",
+      "hash": "3565027c",
       "params": [
         {
           "meaning": "loendatav mäluseade",
@@ -3843,7 +3843,7 @@
         },
         {
           "meaning": "laiendifilter",
-          "values": "suvaline Zebra faililaiend",
+          "values": "suvaline faililaiend",
           "default": "*"
         },
         {

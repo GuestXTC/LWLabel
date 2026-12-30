@@ -60,8 +60,8 @@
     }
   },
   "^LS": {
-    "hash": "12991cd1",
-    "summary": "Uporabi vodoravni zamik pri položajih polj zaradi združljivosti s starejšimi formati Zebra.",
+    "hash": "e4a6b90a",
+    "summary": "Uporabi vodoravni zamik pri položajih polj zaradi združljivosti s starejšimi formati.",
     "reference": {
       "hash": "6a356728",
       "params": [
@@ -3160,8 +3160,8 @@
     "summary": "Izvede umerjanje medija in natisne grafikon profila senzorja za prehod vrzeli med etiketami."
   },
   "^JI": {
-    "hash": "06eabfbb",
-    "summary": "Zažene Zebra BASIC Interpreter na tiskalniku, po izbiri z zagonom shranjenega programa.",
+    "hash": "2cfae95c",
+    "summary": "Zažene BASIC Interpreter na tiskalniku, po izbiri z zagonom shranjenega programa.",
     "reference": {
       "hash": "95546a5f",
       "params": [
@@ -3280,8 +3280,8 @@
     "summary": "Prekliče naslednji čakajoči format etikete in tiskalnik postavi v premor, pri čemer en ukaz prekliče en format etikete v medpomnilniku."
   },
   "~JQ": {
-    "hash": "e7b46150",
-    "summary": "Zapusti dejavno sejo Zebra BASIC Interpreter in vrata vrne v obdelavo ZPL."
+    "hash": "15a0e41f",
+    "summary": "Zapusti dejavno sejo BASIC Interpreter in vrata vrne v obdelavo ZPL."
   },
   "~JR": {
     "hash": "4b7d74fb",
@@ -3309,7 +3309,7 @@
     "hash": "7fc83e36",
     "summary": "V enem ukazu nastavi vse komunikacijske parametre serijskih vrat.",
     "reference": {
-      "hash": "9dbc12e3",
+      "hash": "e8528844",
       "params": [
         {
           "meaning": "serijska hitrost prenosa",
@@ -3337,8 +3337,8 @@
           "default": "mora biti podano"
         },
         {
-          "meaning": "izmenjava protokola Zebra",
-          "values": "A ACK/NAK, N brez, Z zebra",
+          "meaning": "izmenjava protokola",
+          "values": "A ACK/NAK, N brez, Z vendor-specific",
           "default": "mora biti podano"
         }
       ]
@@ -3378,8 +3378,8 @@
     }
   },
   "^SQ": {
-    "hash": "ce9e1949",
-    "summary": "Onemogoči določen pogoj in cilj opozorila ZebraNet.",
+    "hash": "7cecfdd7",
+    "summary": "Onemogoči določen pogoj in cilj opozorila network.",
     "reference": {
       "hash": "25195c87",
       "params": [
@@ -3468,8 +3468,8 @@
     }
   },
   "^SX": {
-    "hash": "c13a4455",
-    "summary": "Omogoči opozorilo ZebraNet za določen pogoj in cilj.",
+    "hash": "5c8929c0",
+    "summary": "Omogoči opozorilo network za določen pogoj in cilj.",
     "reference": {
       "hash": "cc5632f8",
       "params": [
@@ -3789,8 +3789,8 @@
     "summary": "Gostitelju vrne tabelo povezav pisav s seznamom osnovnih pisav in nadomestnih oblik."
   },
   "~HU": {
-    "hash": "753044eb",
-    "summary": "Vrne nastavljena opozorila ZebraNet, med drugim pogoje, cilje ter zastavice za nastavitev ali počistitev."
+    "hash": "e4c4592b",
+    "summary": "Vrne nastavljena opozorila network, med drugim pogoje, cilje ter zastavice za nastavitev ali počistitev."
   },
   "^HV": {
     "hash": "6d4cead9",
@@ -3829,7 +3829,7 @@
     "hash": "624ddd80",
     "summary": "Vrne izpis imenika za pomnilniško napravo, med drugim preostali prosti prostor.",
     "reference": {
-      "hash": "4589d283",
+      "hash": "3565027c",
       "params": [
         {
           "meaning": "pomnilniška naprava za izpis",
@@ -3843,7 +3843,7 @@
         },
         {
           "meaning": "filter pripone",
-          "values": "katerakoli pripona datoteke Zebra",
+          "values": "katerakoli pripona datoteke",
           "default": "*"
         },
         {

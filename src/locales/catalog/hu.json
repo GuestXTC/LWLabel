@@ -60,8 +60,8 @@
     }
   },
   "^LS": {
-    "hash": "12991cd1",
-    "summary": "Vízszintes eltolást alkalmaz a mezők pozícióira a régebbi Zebra formátumokkal való kompatibilitás érdekében.",
+    "hash": "e4a6b90a",
+    "summary": "Vízszintes eltolást alkalmaz a mezők pozícióira a régebbi formátumokkal való kompatibilitás érdekében.",
     "reference": {
       "hash": "6a356728",
       "params": [
@@ -3160,8 +3160,8 @@
     "summary": "Lefuttatja a média kalibrálását, és kinyomtat egy érzékelőprofil-grafikont a médiarés-átmenethez."
   },
   "^JI": {
-    "hash": "06eabfbb",
-    "summary": "Elindítja a Zebra BASIC Interpretert a nyomtatón, opcionálisan egy tárolt program futtatásával.",
+    "hash": "2cfae95c",
+    "summary": "Elindítja a BASIC Interpretert a nyomtatón, opcionálisan egy tárolt program futtatásával.",
     "reference": {
       "hash": "95546a5f",
       "params": [
@@ -3280,8 +3280,8 @@
     "summary": "Törli a sorban következő formátumot és szünetelteti a nyomtatót, parancsonként egy pufferelt formátumot."
   },
   "~JQ": {
-    "hash": "e7b46150",
-    "summary": "Kilép egy aktív Zebra BASIC Interpreter munkamenetből, és visszaállítja a portot ZPL-feldolgozásra."
+    "hash": "15a0e41f",
+    "summary": "Kilép egy aktív BASIC Interpreter munkamenetből, és visszaállítja a portot ZPL-feldolgozásra."
   },
   "~JR": {
     "hash": "4b7d74fb",
@@ -3309,7 +3309,7 @@
     "hash": "7fc83e36",
     "summary": "Egyetlen paranccsal beállítja a soros port összes kommunikációs paraméterét.",
     "reference": {
-      "hash": "9dbc12e3",
+      "hash": "e8528844",
       "params": [
         {
           "meaning": "soros port átviteli sebessége",
@@ -3337,8 +3337,8 @@
           "default": "meg kell adni"
         },
         {
-          "meaning": "Zebra protokoll kézfogása",
-          "values": "A ACK/NAK, N nincs, Z zebra",
+          "meaning": "protokoll kézfogása",
+          "values": "A ACK/NAK, N nincs, Z vendor-specific",
           "default": "meg kell adni"
         }
       ]
@@ -3378,8 +3378,8 @@
     }
   },
   "^SQ": {
-    "hash": "ce9e1949",
-    "summary": "Letilt egy adott ZebraNet figyelmeztetési feltételt és célt.",
+    "hash": "7cecfdd7",
+    "summary": "Letilt egy adott network figyelmeztetési feltételt és célt.",
     "reference": {
       "hash": "25195c87",
       "params": [
@@ -3468,8 +3468,8 @@
     }
   },
   "^SX": {
-    "hash": "c13a4455",
-    "summary": "Engedélyez egy ZebraNet figyelmeztetést egy adott feltételhez és célhoz.",
+    "hash": "5c8929c0",
+    "summary": "Engedélyez egy network figyelmeztetést egy adott feltételhez és célhoz.",
     "reference": {
       "hash": "cc5632f8",
       "params": [
@@ -3789,8 +3789,8 @@
     "summary": "Visszaküldi a betűtípus-hivatkozási táblát a gazdagépnek, felsorolva az alap betűtípusokat és a tartalék betűtípusokat."
   },
   "~HU": {
-    "hash": "753044eb",
-    "summary": "Visszaadja a beállított ZebraNet figyelmeztetéseket, beleértve a feltételeket, a célokat, valamint a beállított vagy törölt jelzőket."
+    "hash": "e4c4592b",
+    "summary": "Visszaadja a beállított network figyelmeztetéseket, beleértve a feltételeket, a célokat, valamint a beállított vagy törölt jelzőket."
   },
   "^HV": {
     "hash": "6d4cead9",
@@ -3829,7 +3829,7 @@
     "hash": "624ddd80",
     "summary": "Visszaadja egy memóriaeszköz könyvtárlistáját, beleértve a fennmaradó szabad helyet.",
     "reference": {
-      "hash": "4589d283",
+      "hash": "3565027c",
       "params": [
         {
           "meaning": "a listázandó memóriaeszköz",
@@ -3843,7 +3843,7 @@
         },
         {
           "meaning": "kiterjesztésszűrő",
-          "values": "bármely Zebra fájlkiterjesztés",
+          "values": "bármely fájlkiterjesztés",
           "default": "*"
         },
         {

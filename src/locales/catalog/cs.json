@@ -60,8 +60,8 @@
     }
   },
   "^LS": {
-    "hash": "12991cd1",
-    "summary": "Aplikuje horizontální posun pozic polí kvůli kompatibilitě se staršími formáty Zebra.",
+    "hash": "e4a6b90a",
+    "summary": "Aplikuje horizontální posun pozic polí kvůli kompatibilitě se staršími formáty.",
     "reference": {
       "hash": "6a356728",
       "params": [
@@ -3160,8 +3160,8 @@
     "summary": "Spouští kalibraci média a tiskne graf profilu senzoru pro přechod mezery mezi štítky."
   },
   "^JI": {
-    "hash": "06eabfbb",
-    "summary": "Spouští Zebra BASIC Interpreter na tiskárně, volitelně se spuštěním uloženého programu.",
+    "hash": "2cfae95c",
+    "summary": "Spouští BASIC Interpreter na tiskárně, volitelně se spuštěním uloženého programu.",
     "reference": {
       "hash": "95546a5f",
       "params": [
@@ -3280,8 +3280,8 @@
     "summary": "Ruší další formát ve frontě a pozastavuje tiskárnu, vždy jeden bufferovaný formát na příkaz."
   },
   "~JQ": {
-    "hash": "e7b46150",
-    "summary": "Ukončuje aktivní relaci Zebra BASIC Interpreter a vrací port ke zpracování ZPL."
+    "hash": "15a0e41f",
+    "summary": "Ukončuje aktivní relaci BASIC Interpreter a vrací port ke zpracování ZPL."
   },
   "~JR": {
     "hash": "4b7d74fb",
@@ -3309,7 +3309,7 @@
     "hash": "7fc83e36",
     "summary": "Konfiguruje všechny komunikační parametry sériového portu jedním příkazem.",
     "reference": {
-      "hash": "9dbc12e3",
+      "hash": "e8528844",
       "params": [
         {
           "meaning": "přenosová rychlost sériového portu",
@@ -3337,8 +3337,8 @@
           "default": "musí být zadáno"
         },
         {
-          "meaning": "handshake protokolu Zebra",
-          "values": "A ACK/NAK, N žádné, Z zebra",
+          "meaning": "handshake protokolu",
+          "values": "A ACK/NAK, N žádné, Z vendor-specific",
           "default": "musí být zadáno"
         }
       ]
@@ -3378,8 +3378,8 @@
     }
   },
   "^SQ": {
-    "hash": "ce9e1949",
-    "summary": "Vypíná konkrétní podmínku a cíl upozornění ZebraNet.",
+    "hash": "7cecfdd7",
+    "summary": "Vypíná konkrétní podmínku a cíl upozornění network.",
     "reference": {
       "hash": "25195c87",
       "params": [
@@ -3468,8 +3468,8 @@
     }
   },
   "^SX": {
-    "hash": "c13a4455",
-    "summary": "Zapíná upozornění ZebraNet pro konkrétní podmínku a cíl.",
+    "hash": "5c8929c0",
+    "summary": "Zapíná upozornění network pro konkrétní podmínku a cíl.",
     "reference": {
       "hash": "cc5632f8",
       "params": [
@@ -3789,8 +3789,8 @@
     "summary": "Vrací hostiteli tabulku propojení fontů se seznamem základních fontů a záložních řezů."
   },
   "~HU": {
-    "hash": "753044eb",
-    "summary": "Vrací nakonfigurovaná upozornění ZebraNet, včetně podmínek, cílů a příznaků nastavení nebo vymazání."
+    "hash": "e4c4592b",
+    "summary": "Vrací nakonfigurovaná upozornění network, včetně podmínek, cílů a příznaků nastavení nebo vymazání."
   },
   "^HV": {
     "hash": "6d4cead9",
@@ -3829,7 +3829,7 @@
     "hash": "624ddd80",
     "summary": "Vrací výpis adresáře paměťového zařízení, včetně zbývajícího volného místa.",
     "reference": {
-      "hash": "4589d283",
+      "hash": "3565027c",
       "params": [
         {
           "meaning": "paměťové zařízení k výpisu",
@@ -3843,7 +3843,7 @@
         },
         {
           "meaning": "filtr přípony",
-          "values": "libovolná přípona souboru Zebra",
+          "values": "libovolná přípona souboru",
           "default": "*"
         },
         {

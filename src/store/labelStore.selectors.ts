@@ -18,6 +18,7 @@ import type { SourceApplyOk, SourceDocumentState } from '@lwlabel/core/lib/zplSo
 import { datasetDisplayName } from '@lwlabel/core/types/DataSource';
 import { isBlankDatasetRow } from '../lib/datasetQuery';
 import { designAsPageLabel, PER_LABEL_ZPL_FIELDS, type LabelConfig, type PageLabel } from '@lwlabel/core/types/LabelConfig';
+import { printCopiesOf } from '../lib/printCopies';
 
 export const currentObjects = (state: PageState): LabelObject[] =>
   state.pages[state.currentPageIndex]?.objects ?? [];
@@ -254,7 +255,7 @@ export const selectRecordsPerPrint = (s: LabelState): number => recordsPerPrint(
  *  (printQuantity multiplies every recall). 0 when there is no batch. */
 export const selectBatchPrintCount = (s: LabelState): number => {
   const batch = selectBatchInputs(s);
-  return batch ? batch.dataset.rows.length * (s.label.printQuantity ?? 1) : 0;
+  return batch ? batch.dataset.rows.length * printCopiesOf(s.label) : 0;
 };
 
 export const selectAppUpdateBusy = ({ appUpdate: { phase } }: LabelState) =>

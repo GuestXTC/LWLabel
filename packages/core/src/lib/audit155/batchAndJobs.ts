@@ -53,32 +53,36 @@ export function planBatchSequence(
     const last = g.indices[g.indices.length - 1] ?? 0;
     const isLastGroup = gi === groups.length - 1;
     const cutAfter = Boolean(opts.cutBetween && !isLastGroup);
+    const groupStart = out.length;
     if (opts.insertHeader) {
       out.push({
         kind: "header", rowIndex: first, batchIndex: gi, batchKey: g.key,
         textLines: [`批次封条 #${gi + 1}`, `批次：${g.key}`, `张数：${g.indices.length} 张`, `起始记录：第 ${first + 1} 条`],
-        cutAfter,
+        cutAfter: false,
       });
     }
-    g.indices.forEach((ri, idxInGroup) => {
-      const isGroupEnd = idxInGroup === g.indices.length - 1;
-      out.push({ kind: "record", rowIndex: ri, batchIndex: gi, batchKey: g.key, textLines: [], cutAfter: isGroupEnd && cutAfter && !opts.insertFooter });
-      if (isGroupEnd && opts.insertFooter) {
-        out.push({
-          kind: "footer", rowIndex: last, batchIndex: gi, batchKey: g.key,
-          textLines: [`批次结束 #${gi + 1}`, `批次：${g.key}`, `截止记录：第 ${last + 1} 条`],
-          cutAfter,
-        });
-      }
+    g.indices.forEach((ri) => {
+      out.push({ kind: "record", rowIndex: ri, batchIndex: gi, batchKey: g.key, textLines: [], cutAfter: false });
     });
+    if (opts.insertFooter) {
+      out.push({
+        kind: "footer", rowIndex: last, batchIndex: gi, batchKey: g.key,
+        textLines: [`批次结束 #${gi + 1}`, `批次：${g.key}`, `截止记录：第 ${last + 1} 条`],
+        cutAfter: false,
+      });
+    }
     if (opts.insertBetween && !isLastGroup) {
       const next = groups[gi + 1];
       out.push({
         kind: "separator", rowIndex: first, batchIndex: gi, batchKey: g.key,
         textLines: [opts.separatorTitle || "批次分隔标签", `当前批次完成：${g.key}`, `下一批：${next?.key ?? ""}`],
-        cutAfter,
+        cutAfter: false,
       });
     }
+    // Exactly one cut per batch boundary, on its final emitted item. Headers,
+    // records, footers and separators must never each request another cut.
+    const finalEntry = out.length > groupStart ? out[out.length - 1] : undefined;
+    if (cutAfter && finalEntry) finalEntry.cutAfter = true;
   });
   return out;
 }

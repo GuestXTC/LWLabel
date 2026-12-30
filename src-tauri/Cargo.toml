@@ -1,6 +1,6 @@
 [package]
 name = "lwlabel"
-version = "1.1.4"
+version = "1.1.5"
 description = "LWLabel desktop shell"
 authors = ["GuestXTC"]
 license = "MIT"
@@ -44,8 +44,8 @@ tiberius = { version = "0.13.0", default-features = false, features = ["rustls",
 # Compat adapter: tiberius speaks futures-util AsyncRead/AsyncWrite, while tokio
 # TcpStream uses the tokio::io traits.
 tokio-util = { version = "0.7.20", features = ["compat"] }
-# Excel as a plain file reader (excel.rs): ZebraDesigner-parity without the
-# ODBC driver-manager tax.
+# Excel as a plain file reader (excel.rs): broad external-designer compatibility
+# without the ODBC driver-manager tax.
 calamine = "0.41.0"
 # Already transitive via calamine; used directly in excel.rs to bound a
 # workbook's DECLARED uncompressed size before calamine materializes it, so a

@@ -29,7 +29,7 @@ export function ResidentResourcePanel({ subTab, onSubTabChange }: { subTab: stri
     { fnNumber: 2, value: "2026-12-30" },
   ]);
 
-  const [probeRaw, setProbeRaw] = useState('Zebra ZT411 V85.19.7Z device.languages "ZPL"');
+  const [probeRaw, setProbeRaw] = useState('Printer P203 V85.19.7Z device.languages "ZPL"');
   const probeResult = parseLanguageProbeResponse(probeRaw);
 
   const [hs, setHs] = useState<"none" | "rtscts" | "dtrdsr" | "xonxoff">("rtscts");
@@ -93,7 +93,7 @@ export function ResidentResourcePanel({ subTab, onSubTabChange }: { subTab: stri
             <CodePreview value={buildLanguageProbePacket()} />
             <TextField label="9100 回传原文" value={probeRaw} onChange={setProbeRaw} placeholder="粘贴 TCP 9100 端口返回的原始文本" />
             <div className="flex flex-wrap gap-2">
-              <ActionBtn onClick={() => setProbeRaw('device.languages : "ZPL"\r\nZebra Technologies ZT231 V85')}>模拟 ZPL 回包</ActionBtn>
+              <ActionBtn onClick={() => setProbeRaw('device.languages : "ZPL"\r\nPrinter P231 V85')}>模拟 ZPL 回包</ActionBtn>
               <ActionBtn onClick={() => setProbeRaw('TSC AUTO.BAS TSPL \r\n0A1B2C')}>模拟 TSPL 回包</ActionBtn>
               <ActionBtn onClick={() => setProbeRaw('')}>清空模拟无响应</ActionBtn>
             </div>

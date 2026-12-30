@@ -12,6 +12,11 @@ const MINTERS = [
   // The pre-press engine measures a stored design as one page; it calls the
   // documented designAsPageLabel resolver, not a bare `as PageLabel` cast.
   "packages/headless/src/preflight.ts",
+  // Geometry receives the design label from its panel and resolves it before
+  // measuring page dots; it never casts an unresolved config to PageLabel.
+  "packages/core/src/lib/audit155/labelGeometry.ts",
+  // The flip wrapper measures the same render-scoped design as its children.
+  "src/components/Canvas/KonvaObject.tsx",
 ];
 const MINT = /\bdesignAsPageLabel\(|\bas PageLabel\b/;
 

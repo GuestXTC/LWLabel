@@ -399,12 +399,12 @@ export function LabelGeometryPanel({ subTab, onSubTabChange }: { subTab: string;
           <Row label="跨轴对称位置镜像" hint="以指定对称轴镜像对象坐标并同步翻转外观">
             <NumField label="轴位置" min={0} max={label.widthMm * 2} step={0.5} value={mirrorAxisMm} suffix="mm" onChange={setMirrorAxisMm} />
             <ActionBtn disabled={selectedIds.length === 0} onClick={() => {
-              const next = mirrorObjectsAcrossAxisMm(objects, selectedIds, "vertical", mirrorAxisMm, label.dpmm);
-              updateObjects(next.filter((o) => selectedIds.includes(o.id)).map((o) => ({ id: o.id, changes: { x: o.x, flipH: o.flipH } })));
+              const next = mirrorObjectsAcrossAxisMm(objects, selectedIds, "vertical", mirrorAxisMm, label.dpmm, label);
+              updateObjects(next.flatMap((o, i) => o !== objects[i] ? [{ id: o.id, changes: o }] : []));
             }}>沿垂直轴镜像</ActionBtn>
             <ActionBtn disabled={selectedIds.length === 0} onClick={() => {
-              const next = mirrorObjectsAcrossAxisMm(objects, selectedIds, "horizontal", mirrorAxisMm, label.dpmm);
-              updateObjects(next.filter((o) => selectedIds.includes(o.id)).map((o) => ({ id: o.id, changes: { y: o.y, flipV: o.flipV } })));
+              const next = mirrorObjectsAcrossAxisMm(objects, selectedIds, "horizontal", mirrorAxisMm, label.dpmm, label);
+              updateObjects(next.flatMap((o, i) => o !== objects[i] ? [{ id: o.id, changes: o }] : []));
             }}>沿水平轴镜像</ActionBtn>
           </Row>
         </SectionCard>

@@ -1,6 +1,7 @@
-import type { LabelConfig } from "../../types/LabelConfig";
+import { designAsPageLabel, type LabelConfig } from "../../types/LabelConfig";
 import { grouped, ungrouped, isGroup, walkObjects, type GroupObject, type LabelObject } from "../../types/Group";
 import { sheetLayoutDots } from "../labelsAcross";
+import { objectBoundsDots } from "../objectBounds";
 
 export interface PtMm { x: number; y: number }
 
@@ -21,8 +22,8 @@ export function outlinePolygonMm(label: Pick<LabelConfig, "widthMm" | "heightMm"
   if (shape === "circle" || shape === "oval") {
     const cx = w / 2;
     const cy = h / 2;
-    const rx = w / 2;
-    const ry = shape === "circle" ? Math.min(w, h) / 2 : h / 2;
+    const rx = (shape === "circle" ? Math.min(w, h) : w) / 2;
+    const ry = (shape === "circle" ? Math.min(w, h) : h) / 2;
     for (let i = 0; i < 64; i++) {
       const a = (i / 64) * Math.PI * 2 - Math.PI / 2;
       pts.push({ x: round3(cx + rx * Math.cos(a)), y: round3(cy + ry * Math.sin(a)) });
@@ -99,7 +100,7 @@ export function rectInsideOutlineMm(x: number, y: number, w: number, h: number, 
 /** Leaf ids whose bounding boxes cross outside the non-rect die-cut outline. */
 export function objectsOutsideOutlineMm(
   objects: readonly LabelObject[],
-  label: Pick<LabelConfig, "widthMm" | "heightMm" | "outline" | "dpmm">,
+  label: LabelConfig,
 ): string[] {
   if (!label.outline || label.outline.shape === "rect") return [];
   const poly = outlinePolygonMm(label);
@@ -107,10 +108,11 @@ export function objectsOutsideOutlineMm(
   const out: string[] = [];
   for (const o of walkObjects(objects)) {
     if (isGroup(o)) continue;
-    const props = o.props as { width?: unknown; height?: unknown };
-    const wMm = (typeof props.width === "number" ? props.width : 0) / dpmm;
-    const hMm = (typeof props.height === "number" ? props.height : 0) / dpmm;
-    if (!rectInsideOutlineMm(o.x / dpmm, o.y / dpmm, wMm, hMm, poly)) out.push(o.id);
+    // Text, tables and groups do not share a props.width/height contract.
+    // Reuse the selection/printing bounds so non-rectangular checks see their
+    // real footprint instead of a zero-sized anchor point.
+    const b = objectBoundsDots(o, { label: designAsPageLabel(label) });
+    if (!rectInsideOutlineMm(b.x / dpmm, b.y / dpmm, b.width / dpmm, b.height / dpmm, poly)) out.push(o.id);
   }
   return Array.from(new Set(out));
 }
@@ -276,16 +278,35 @@ export function mirrorObjectsAcrossAxisMm(
   axis: "vertical" | "horizontal",
   axisMm: number,
   dpmm: number,
+  label?: LabelConfig,
 ): LabelObject[] {
   const set = new Set(selectedIds);
   const axisDots = axisMm * dpmm;
-  return objects.map(function visit(o: LabelObject): LabelObject {
-    if (!set.has(o.id)) return o;
+  const pageLabel = designAsPageLabel(label ?? { widthMm: axisMm * 2, heightMm: axisMm * 2, dpmm });
+  function mirroredPosition(o: LabelObject): LabelObject {
+    const b = objectBoundsDots(o, { label: pageLabel });
     if (axis === "vertical") {
-      return { ...o, x: Math.round(2 * axisDots - o.x), flipH: !o.flipH } as LabelObject;
+      const mirroredLeft = 2 * axisDots - (b.x + b.width);
+      return { ...o, x: Math.round(o.x + mirroredLeft - b.x) } as LabelObject;
     }
-    return { ...o, y: Math.round(2 * axisDots - o.y), flipV: !o.flipV } as LabelObject;
-  });
+    const mirroredTop = 2 * axisDots - (b.y + b.height);
+    return { ...o, y: Math.round(o.y + mirroredTop - b.y) } as LabelObject;
+  }
+  function visit(o: LabelObject, ancestorSelected = false): LabelObject {
+    const selected = ancestorSelected || set.has(o.id);
+    if (isGroup(o)) {
+      const children = o.children.map((child) => visit(child, selected));
+      if (!selected) return { ...o, children } as LabelObject;
+      // Children carry their own flips; toggling the group as well would flip
+      // them twice. The group's origin still follows its mirrored bounding box.
+      return { ...mirroredPosition(o), children } as LabelObject;
+    }
+    if (!selected) return o;
+    const moved = mirroredPosition(o);
+    if (axis === "vertical") return { ...moved, flipH: !o.flipH } as LabelObject;
+    return { ...moved, flipV: !o.flipV } as LabelObject;
+  }
+  return objects.map((o) => visit(o));
 }
 
 export interface DuplexSheetPlan {

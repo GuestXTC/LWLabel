@@ -60,8 +60,8 @@
     }
   },
   "^LS": {
-    "hash": "12991cd1",
-    "summary": "Tilføjer en vandret forskydning til feltpositioner for at sikre kompatibilitet med ældre Zebra-formater.",
+    "hash": "e4a6b90a",
+    "summary": "Tilføjer en vandret forskydning til feltpositioner for at sikre kompatibilitet med ældre formater.",
     "reference": {
       "hash": "6a356728",
       "params": [
@@ -3160,8 +3160,8 @@
     "summary": "Kører mediekalibrering og udskriver en sensorprofilgraf for overgangen ved mediemellemrummet."
   },
   "^JI": {
-    "hash": "06eabfbb",
-    "summary": "Starter Zebra BASIC Interpreter på printeren og kan samtidig starte et gemt program.",
+    "hash": "2cfae95c",
+    "summary": "Starter BASIC Interpreter på printeren og kan samtidig starte et gemt program.",
     "reference": {
       "hash": "95546a5f",
       "params": [
@@ -3280,8 +3280,8 @@
     "summary": "Annullerer det næste kølagte format og sætter printeren på pause, ét bufferet format pr. kommando."
   },
   "~JQ": {
-    "hash": "e7b46150",
-    "summary": "Afslutter en aktiv Zebra BASIC Interpreter-session og bringer porten tilbage til ZPL-behandling."
+    "hash": "15a0e41f",
+    "summary": "Afslutter en aktiv BASIC Interpreter-session og bringer porten tilbage til ZPL-behandling."
   },
   "~JR": {
     "hash": "4b7d74fb",
@@ -3309,7 +3309,7 @@
     "hash": "7fc83e36",
     "summary": "Konfigurerer alle kommunikationsparametre for serieporten i én kommando.",
     "reference": {
-      "hash": "9dbc12e3",
+      "hash": "e8528844",
       "params": [
         {
           "meaning": "seriel baudrate",
@@ -3337,8 +3337,8 @@
           "default": "skal angives"
         },
         {
-          "meaning": "zebra-protokolhandshake",
-          "values": "A ACK/NAK, N ingen, Z zebra",
+          "meaning": "protokolhandshake",
+          "values": "A ACK/NAK, N ingen, Z vendor-specific",
           "default": "skal angives"
         }
       ]
@@ -3378,8 +3378,8 @@
     }
   },
   "^SQ": {
-    "hash": "ce9e1949",
-    "summary": "Deaktiverer en bestemt ZebraNet-alarmbetingelse og -destination.",
+    "hash": "7cecfdd7",
+    "summary": "Deaktiverer en bestemt network-alarmbetingelse og -destination.",
     "reference": {
       "hash": "25195c87",
       "params": [
@@ -3468,8 +3468,8 @@
     }
   },
   "^SX": {
-    "hash": "c13a4455",
-    "summary": "Aktiverer en ZebraNet-alarm for en bestemt betingelse og destination.",
+    "hash": "5c8929c0",
+    "summary": "Aktiverer en network-alarm for en bestemt betingelse og destination.",
     "reference": {
       "hash": "cc5632f8",
       "params": [
@@ -3789,8 +3789,8 @@
     "summary": "Returnerer skrifttypekædetabellen til værtssystemet med en liste over grundskrifttyper og reserveskrifttyper."
   },
   "~HU": {
-    "hash": "753044eb",
-    "summary": "Returnerer de konfigurerede ZebraNet-alarmer, herunder betingelser, destinationer samt sæt- eller ryd-flag."
+    "hash": "e4c4592b",
+    "summary": "Returnerer de konfigurerede network-alarmer, herunder betingelser, destinationer samt sæt- eller ryd-flag."
   },
   "^HV": {
     "hash": "6d4cead9",
@@ -3829,7 +3829,7 @@
     "hash": "624ddd80",
     "summary": "Returnerer en mappeoversigt for en hukommelsesenhed, herunder resterende ledig plads.",
     "reference": {
-      "hash": "4589d283",
+      "hash": "3565027c",
       "params": [
         {
           "meaning": "hukommelsesenhed der skal vises",
@@ -3843,7 +3843,7 @@
         },
         {
           "meaning": "filtypefilter",
-          "values": "enhver Zebra-filtype",
+          "values": "enhver filtype",
           "default": "*"
         },
         {

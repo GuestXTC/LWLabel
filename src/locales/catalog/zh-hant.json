@@ -60,8 +60,8 @@
     }
   },
   "^LS": {
-    "hash": "12991cd1",
-    "summary": "對欄位位置套用水平位移，以相容於較舊的 Zebra 格式。",
+    "hash": "e4a6b90a",
+    "summary": "對欄位位置套用水平位移，以相容於較舊的格式。",
     "reference": {
       "hash": "6a356728",
       "params": [
@@ -3160,8 +3160,8 @@
     "summary": "執行材質校正，並列印呈現材質間隙變化的感測器輪廓圖。"
   },
   "^JI": {
-    "hash": "06eabfbb",
-    "summary": "在印表機上啟動 Zebra BASIC Interpreter，並可選擇同時執行已儲存的程式。",
+    "hash": "2cfae95c",
+    "summary": "在印表機上啟動 BASIC 解譯器，並可選擇同時執行已儲存的程式。",
     "reference": {
       "hash": "95546a5f",
       "params": [
@@ -3280,8 +3280,8 @@
     "summary": "取消佇列中的下一個格式並暫停印表機，每下一次指令取消一個已緩衝的格式。"
   },
   "~JQ": {
-    "hash": "e7b46150",
-    "summary": "結束進行中的 Zebra BASIC Interpreter 工作階段，讓連接埠回到 ZPL 處理狀態。"
+    "hash": "15a0e41f",
+    "summary": "結束進行中的 BASIC 解譯器工作階段，讓連接埠回到 ZPL 處理狀態。"
   },
   "~JR": {
     "hash": "4b7d74fb",
@@ -3309,7 +3309,7 @@
     "hash": "7fc83e36",
     "summary": "以單一指令設定序列埠的所有通訊參數。",
     "reference": {
-      "hash": "9dbc12e3",
+      "hash": "e8528844",
       "params": [
         {
           "meaning": "序列埠傳輸速率",
@@ -3337,8 +3337,8 @@
           "default": "必須指定"
         },
         {
-          "meaning": "Zebra 協定交握",
-          "values": "A ACK/NAK，N 無，Z zebra",
+          "meaning": "協定交握",
+          "values": "A ACK/NAK，N 無，Z 厂商专用",
           "default": "必須指定"
         }
       ]
@@ -3378,8 +3378,8 @@
     }
   },
   "^SQ": {
-    "hash": "ce9e1949",
-    "summary": "停用特定的 ZebraNet 警示條件與傳送目的地。",
+    "hash": "7cecfdd7",
+    "summary": "停用特定的印表機網路警示條件與傳送目的地。",
     "reference": {
       "hash": "25195c87",
       "params": [
@@ -3468,8 +3468,8 @@
     }
   },
   "^SX": {
-    "hash": "c13a4455",
-    "summary": "為特定條件與傳送目的地啟用 ZebraNet 警示。",
+    "hash": "5c8929c0",
+    "summary": "為特定條件與傳送目的地啟用印表機網路警示。",
     "reference": {
       "hash": "cc5632f8",
       "params": [
@@ -3789,8 +3789,8 @@
     "summary": "將字型連結表回傳給主機，列出基礎字型與備用字體。"
   },
   "~HU": {
-    "hash": "753044eb",
-    "summary": "回傳已設定的 ZebraNet 警示，包含條件、傳送目的地以及設定或清除旗標。"
+    "hash": "e4c4592b",
+    "summary": "回傳已設定的印表機網路警示，包含條件、傳送目的地以及設定或清除旗標。"
   },
   "^HV": {
     "hash": "6d4cead9",
@@ -3829,7 +3829,7 @@
     "hash": "624ddd80",
     "summary": "回傳某個記憶體裝置的目錄清單，並附上剩餘的可用空間。",
     "reference": {
-      "hash": "4589d283",
+      "hash": "3565027c",
       "params": [
         {
           "meaning": "要列出的記憶體裝置",
@@ -3843,7 +3843,7 @@
         },
         {
           "meaning": "副檔名篩選",
-          "values": "任何 Zebra 副檔名",
+          "values": "任何副檔名",
           "default": "*"
         },
         {

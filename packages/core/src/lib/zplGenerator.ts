@@ -48,6 +48,7 @@ import { formatFontDownloadFromPath } from './customFonts';
 import { graphicUploadLine, storedGraphicShips, uploadKey, type ImageProps } from '../registry/image';
 import { rfidActionLines, rfidPreambleLines } from './rfidCommands';
 import { buildZplMediaSgdLines, buildZplRibbonSaveImmediateLines, buildZplMediaPositionLines, effectiveObjectDarkness } from "./audit155/printerMedia";
+import { normalizePrintQuantity } from './printQuantity';
 
 function formatDownloadObject(m: CustomFontMapping): string | undefined {
   if (!m.embedInZpl || !m.path) return undefined;
@@ -1550,7 +1551,7 @@ function generateZplBlock(
   lines.push(...rfidActionLines(label, resolveRfidVariable, 'after'));
 
   // ^PQ q,p,r,o (defaults q=1 p=0 r=0 o=N); emit if q>1 or any extended set.
-  const pq = label.printQuantity ?? 1;
+  const pq = normalizePrintQuantity(label.printQuantity);
   const pause = label.pauseCount ?? 0;
   const reps = label.replicates ?? 0;
   const override = label.overridePauseCount ?? 'N';

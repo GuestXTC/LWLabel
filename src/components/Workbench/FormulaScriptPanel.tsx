@@ -54,7 +54,11 @@ export function FormulaScriptPanel({ subTab, onSubTabChange }: { subTab: string;
   const serList: string[] = [];
   const seedNum = Number(serSeed) || 1;
   for (let i = 0; i < 8; i++) {
-    serList.push(applySerializeTransform(String(seedNum + i), { format: serFormat, minWidth: serWidth, step: serStep, charset: serCharset }));
+    try {
+      serList.push(applySerializeTransform(String(seedNum + i), { format: serFormat, minWidth: serWidth, step: serStep, charset: serCharset }));
+    } catch (e) {
+      serList.push(`#${e instanceof Error ? e.message : String(e)}#`);
+    }
   }
 
   const [eventId, setEventId] = useState("onProcess");

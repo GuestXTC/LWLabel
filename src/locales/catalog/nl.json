@@ -60,8 +60,8 @@
     }
   },
   "^LS": {
-    "hash": "12991cd1",
-    "summary": "Past een horizontale verschuiving toe op veldposities, voor compatibiliteit met oudere Zebra-indelingen.",
+    "hash": "e4a6b90a",
+    "summary": "Past een horizontale verschuiving toe op veldposities, voor compatibiliteit met oudere indelingen.",
     "reference": {
       "hash": "6a356728",
       "params": [
@@ -3160,8 +3160,8 @@
     "summary": "Voert mediakalibratie uit en print een sensorprofielgrafiek voor de overgang bij de mediatussenruimte."
   },
   "^JI": {
-    "hash": "06eabfbb",
-    "summary": "Start de Zebra BASIC Interpreter op de printer, optioneel met het starten van een opgeslagen programma.",
+    "hash": "2cfae95c",
+    "summary": "Start de BASIC Interpreter op de printer, optioneel met het starten van een opgeslagen programma.",
     "reference": {
       "hash": "95546a5f",
       "params": [
@@ -3280,8 +3280,8 @@
     "summary": "Annuleert de volgende wachtende indeling en pauzeert de printer, één gebufferde indeling per commando."
   },
   "~JQ": {
-    "hash": "e7b46150",
-    "summary": "Sluit een actieve sessie van de Zebra BASIC Interpreter af en brengt de poort terug naar ZPL-verwerking."
+    "hash": "15a0e41f",
+    "summary": "Sluit een actieve sessie van de BASIC Interpreter af en brengt de poort terug naar ZPL-verwerking."
   },
   "~JR": {
     "hash": "4b7d74fb",
@@ -3309,7 +3309,7 @@
     "hash": "7fc83e36",
     "summary": "Configureert alle communicatieparameters van de seriële poort in één commando.",
     "reference": {
-      "hash": "9dbc12e3",
+      "hash": "e8528844",
       "params": [
         {
           "meaning": "baudrate van de seriële poort",
@@ -3337,8 +3337,8 @@
           "default": "moet worden opgegeven"
         },
         {
-          "meaning": "handshake van het zebra-protocol",
-          "values": "A ACK/NAK, N geen, Z zebra",
+          "meaning": "handshake van het protocol",
+          "values": "A ACK/NAK, N geen, Z vendor-specific",
           "default": "moet worden opgegeven"
         }
       ]
@@ -3378,8 +3378,8 @@
     }
   },
   "^SQ": {
-    "hash": "ce9e1949",
-    "summary": "Schakelt een specifieke ZebraNet-waarschuwingsconditie en bijbehorende bestemming uit.",
+    "hash": "7cecfdd7",
+    "summary": "Schakelt een specifieke network-waarschuwingsconditie en bijbehorende bestemming uit.",
     "reference": {
       "hash": "25195c87",
       "params": [
@@ -3468,8 +3468,8 @@
     }
   },
   "^SX": {
-    "hash": "c13a4455",
-    "summary": "Schakelt een ZebraNet-waarschuwing in voor een specifieke conditie en bestemming.",
+    "hash": "5c8929c0",
+    "summary": "Schakelt een network-waarschuwing in voor een specifieke conditie en bestemming.",
     "reference": {
       "hash": "cc5632f8",
       "params": [
@@ -3789,8 +3789,8 @@
     "summary": "Stuurt de tabel met lettertypekoppelingen terug naar de host, met een overzicht van basislettertypen en reservelettertypen."
   },
   "~HU": {
-    "hash": "753044eb",
-    "summary": "Geeft de geconfigureerde ZebraNet-waarschuwingen terug, waaronder condities, bestemmingen en set- of clear-vlaggen."
+    "hash": "e4c4592b",
+    "summary": "Geeft de geconfigureerde network-waarschuwingen terug, waaronder condities, bestemmingen en set- of clear-vlaggen."
   },
   "^HV": {
     "hash": "6d4cead9",
@@ -3829,7 +3829,7 @@
     "hash": "624ddd80",
     "summary": "Geeft een overzicht van de inhoud van een geheugenapparaat terug, inclusief de resterende vrije ruimte.",
     "reference": {
-      "hash": "4589d283",
+      "hash": "3565027c",
       "params": [
         {
           "meaning": "weer te geven geheugenapparaat",
@@ -3843,7 +3843,7 @@
         },
         {
           "meaning": "filter op extensie",
-          "values": "elke Zebra-bestandsextensie",
+          "values": "elke bestandsextensie",
           "default": "*"
         },
         {

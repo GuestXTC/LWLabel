@@ -291,12 +291,16 @@ export function resolveTemplateSharedResources<T>(templateSnapshot: T, lib: Shar
 }
 
 // ---------------- #414 嵌入式全局字体与授权检查 ----------------
-export interface FontLicenseAudit { family: string; embeddingFlag: "installable" | "editable" | "previewAndPrint" | "noEmbedding" | "restricted"; isOpenSource: boolean; embedAllowed: boolean; safeFallback: string; note: string }
+export const FONT_EMBEDDING_FLAGS = ["installable", "editable", "previewAndPrint", "noEmbedding", "restricted"] as const;
+export interface FontLicenseAudit { family: string; embeddingFlag: (typeof FONT_EMBEDDING_FLAGS)[number]; isOpenSource: boolean; embedAllowed: boolean; safeFallback: string; note: string }
 export function auditFontEmbeddingLicense(family: string, rawFlag: string, commercialLicenseOwned: boolean): FontLicenseAudit {
-  const flag = (["installable", "editable", "previewAndPrint", "noEmbedding", "restricted"].includes(rawFlag) ? rawFlag : "installable") as FontLicenseAudit["embeddingFlag"];
+  const flag = (FONT_EMBEDDING_FLAGS.includes(rawFlag as FontLicenseAudit["embeddingFlag"]) ? rawFlag : "installable") as FontLicenseAudit["embeddingFlag"];
   const openSource = /Noto|思源|Source Han|WenQuanYi|文泉驿|LXGW|霞鹜|OpenSans|Roboto|Inter/i.test(family);
+  if ((flag === "noEmbedding" || flag === "restricted") && commercialLicenseOwned) {
+    return { family, embeddingFlag: flag, isOpenSource: openSource, embedAllowed: true, safeFallback: family, note: "已确认持有覆盖嵌入分发的商业授权，按授权范围嵌入" };
+  }
   if (flag === "noEmbedding") return { family, embeddingFlag: flag, isOpenSource: openSource, embedAllowed: false, safeFallback: "Noto Sans SC", note: "字体声明禁止嵌入 (fsType=0x0002 Restricted / noEmbedding)，导出时自动回退到免费可商用 Noto Sans SC" };
-  if (flag === "restricted" && !commercialLicenseOwned) return { family, embeddingFlag: flag, isOpenSource: false, embedAllowed: false, safeFallback: "Noto Sans SC", note: "商业受限字体且未确认购买嵌入授权，已拦截嵌入" };
+  if (flag === "restricted") return { family, embeddingFlag: flag, isOpenSource: false, embedAllowed: false, safeFallback: "Noto Sans SC", note: "商业受限字体且未确认购买嵌入授权，已拦截嵌入" };
   return { family, embeddingFlag: flag, isOpenSource: openSource, embedAllowed: true, safeFallback: family, note: openSource ? "开源免费可商用字体（OFL 等），允许嵌入分发" : flag === "previewAndPrint" ? "预览与打印级嵌入许可" : "允许可编辑嵌入" };
 }
 
@@ -307,7 +311,8 @@ export function createColdArchive(content: string, label: string, retentionYears
   const end = new Date(now.getTime());
   end.setFullYear(end.getFullYear() + Math.max(1, retentionYears));
   const bytes = new TextEncoder().encode(content);
-  return { archiveId: `ARC-${now.toISOString().slice(0, 10)}-${label.length}-${bytes.length}`, label, createdIso: now.toISOString(), retentionUntilIso: end.toISOString(), sha256: sha256Hex(content), byteLength: bytes.length, readOnly: true, legalHold, content };
+  const contentDigest = sha256Hex(`${label}\0${content}`).slice(0, 12);
+  return { archiveId: `ARC-${now.toISOString().slice(0, 10)}-${contentDigest}-${randomSaltHex(6)}`, label, createdIso: now.toISOString(), retentionUntilIso: end.toISOString(), sha256: sha256Hex(content), byteLength: bytes.length, readOnly: true, legalHold, content };
 }
 
 export function verifyAndRestoreArchive(snap: ColdArchiveSnapshot, requestedEdit: boolean): { ok: boolean; restoredContent?: string; readOnly: boolean; message: string } {
@@ -320,9 +325,19 @@ export function verifyAndRestoreArchive(snap: ColdArchiveSnapshot, requestedEdit
 export interface TemplatePackFile { path: string; contentBase64: string; sha256Hex: string; sizeBytes: number }
 export interface TemplatePackage { format: "lw-pack"; version: 1; name: string; exportedIso: string; files: TemplatePackFile[]; notes: string }
 
+/** Return a safe, portable relative path, or null for traversal/absolute/UNC input. */
+export function normalizeTemplatePackPath(rawPath: string): string | null {
+  if (!rawPath || rawPath.includes("\0") || rawPath.startsWith("/") || rawPath.startsWith("\\") || /^[a-zA-Z]:/.test(rawPath)) return null;
+  const clean = rawPath.replace(/\\/g, "/");
+  const segments = clean.split("/");
+  if (segments.some((segment) => !segment || segment === "." || segment === "..")) return null;
+  return segments.join("/");
+}
+
 export function createTemplatePackage(name: string, entries: { path: string; textContent: string }[], notes: string): TemplatePackage {
   const files: TemplatePackFile[] = entries.map((e) => {
-    const cleanPath = e.path.replace(/\\/g, "/").replace(/^\/+/, "");
+    const cleanPath = normalizeTemplatePackPath(e.path);
+    if (!cleanPath) throw new Error(`拦截不安全的包内路径：${e.path}`);
     const bytes = new TextEncoder().encode(e.textContent);
     return { path: cleanPath, contentBase64: encodeUtf8Base64(bytes), sha256Hex: sha256Hex(e.textContent), sizeBytes: bytes.length };
   });
@@ -359,11 +374,12 @@ export function importTemplatePackage(pack: TemplatePackage): { ok: boolean; fil
   const out: { path: string; text: string }[] = [];
   if (pack.format !== "lw-pack") return { ok: false, files: [], errors: ["不是有效的 LWLabel 模板包 (.lw-pack)"] };
   for (const f of pack.files) {
-    if (f.path.includes("..") || /^[a-zA-Z]:/.test(f.path) || f.path.startsWith("/")) { errors.push(`拦截不安全的包内路径：${f.path}`); continue; }
+    const cleanPath = normalizeTemplatePackPath(f.path);
+    if (!cleanPath) { errors.push(`拦截不安全的包内路径：${f.path}`); continue; }
     const bytes = decodeB64ToBytes(f.contentBase64);
     const text = new TextDecoder().decode(bytes);
     if (bytes.length !== f.sizeBytes || sha256Hex(text) !== f.sha256Hex) { errors.push(`文件 ${f.path} 完整性校验失败`); continue; }
-    out.push({ path: f.path, text });
+    out.push({ path: cleanPath, text });
   }
   return { ok: errors.length === 0, files: out, errors };
 }

@@ -60,8 +60,8 @@
     }
   },
   "^LS": {
-    "hash": "12991cd1",
-    "summary": "Aplikuje horizontálny posun pozícií polí kvôli kompatibilite so staršími formátmi Zebra.",
+    "hash": "e4a6b90a",
+    "summary": "Aplikuje horizontálny posun pozícií polí kvôli kompatibilite so staršími formátmi.",
     "reference": {
       "hash": "6a356728",
       "params": [
@@ -3160,8 +3160,8 @@
     "summary": "Spustí kalibráciu média a vytlačí graf profilu senzora pre prechod medzery média."
   },
   "^JI": {
-    "hash": "06eabfbb",
-    "summary": "Spustí Zebra BASIC Interpreter na tlačiarni, voliteľne so spustením uloženého programu.",
+    "hash": "2cfae95c",
+    "summary": "Spustí BASIC Interpreter na tlačiarni, voliteľne so spustením uloženého programu.",
     "reference": {
       "hash": "95546a5f",
       "params": [
@@ -3280,8 +3280,8 @@
     "summary": "Zruší nasledujúci formát vo fronte a pozastaví tlačiareň, na jeden príkaz pripadá jeden uložený formát."
   },
   "~JQ": {
-    "hash": "e7b46150",
-    "summary": "Ukončí aktívnu reláciu Zebra BASIC Interpreter a vráti port do spracovania ZPL."
+    "hash": "15a0e41f",
+    "summary": "Ukončí aktívnu reláciu BASIC Interpreter a vráti port do spracovania ZPL."
   },
   "~JR": {
     "hash": "4b7d74fb",
@@ -3309,7 +3309,7 @@
     "hash": "7fc83e36",
     "summary": "Konfiguruje všetky parametre komunikácie sériového portu jedným príkazom.",
     "reference": {
-      "hash": "9dbc12e3",
+      "hash": "e8528844",
       "params": [
         {
           "meaning": "prenosová rýchlosť sériovej linky",
@@ -3337,8 +3337,8 @@
           "default": "musí byť zadané"
         },
         {
-          "meaning": "handshake protokolu zebra",
-          "values": "A ACK/NAK, N žiadny, Z zebra",
+          "meaning": "handshake protokolu",
+          "values": "A ACK/NAK, N žiadny, Z vendor-specific",
           "default": "musí byť zadané"
         }
       ]
@@ -3378,8 +3378,8 @@
     }
   },
   "^SQ": {
-    "hash": "ce9e1949",
-    "summary": "Vypína konkrétnu podmienku a cieľ upozornenia ZebraNet.",
+    "hash": "7cecfdd7",
+    "summary": "Vypína konkrétnu podmienku a cieľ upozornenia network.",
     "reference": {
       "hash": "25195c87",
       "params": [
@@ -3468,8 +3468,8 @@
     }
   },
   "^SX": {
-    "hash": "c13a4455",
-    "summary": "Zapína upozornenie ZebraNet pre konkrétnu podmienku a cieľ.",
+    "hash": "5c8929c0",
+    "summary": "Zapína upozornenie network pre konkrétnu podmienku a cieľ.",
     "reference": {
       "hash": "cc5632f8",
       "params": [
@@ -3789,8 +3789,8 @@
     "summary": "Vracia hostiteľovi tabuľku prepojení písiem so zoznamom základných písiem a záložných rezov."
   },
   "~HU": {
-    "hash": "753044eb",
-    "summary": "Vracia nakonfigurované upozornenia ZebraNet, vrátane podmienok, cieľov a príznakov nastavenia alebo zrušenia."
+    "hash": "e4c4592b",
+    "summary": "Vracia nakonfigurované upozornenia network, vrátane podmienok, cieľov a príznakov nastavenia alebo zrušenia."
   },
   "^HV": {
     "hash": "6d4cead9",
@@ -3829,7 +3829,7 @@
     "hash": "624ddd80",
     "summary": "Vracia zoznam adresára pamäťového zariadenia, vrátane zostávajúceho voľného priestoru.",
     "reference": {
-      "hash": "4589d283",
+      "hash": "3565027c",
       "params": [
         {
           "meaning": "pamäťové zariadenie na výpis",
@@ -3843,7 +3843,7 @@
         },
         {
           "meaning": "filter prípony",
-          "values": "akákoľvek prípona súboru Zebra",
+          "values": "akákoľvek prípona súboru",
           "default": "*"
         },
         {

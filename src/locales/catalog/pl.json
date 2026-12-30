@@ -60,8 +60,8 @@
     }
   },
   "^LS": {
-    "hash": "12991cd1",
-    "summary": "Stosuje poziome przesunięcie pozycji pól dla zgodności ze starszymi formatami Zebra.",
+    "hash": "e4a6b90a",
+    "summary": "Stosuje poziome przesunięcie pozycji pól dla zgodności ze starszymi formatami.",
     "reference": {
       "hash": "6a356728",
       "params": [
@@ -3160,8 +3160,8 @@
     "summary": "Uruchamia kalibrację nośnika i drukuje wykres profilu czujnika dla przejścia przerwy między etykietami."
   },
   "^JI": {
-    "hash": "06eabfbb",
-    "summary": "Uruchamia interpreter Zebra BASIC Interpreter na drukarce, opcjonalnie od razu ze wskazanym zapisanym programem.",
+    "hash": "2cfae95c",
+    "summary": "Uruchamia interpreter BASIC Interpreter na drukarce, opcjonalnie od razu ze wskazanym zapisanym programem.",
     "reference": {
       "hash": "95546a5f",
       "params": [
@@ -3280,8 +3280,8 @@
     "summary": "Anuluje kolejny format oczekujący w kolejce i wstrzymuje drukarkę, po jednym buforowanym formacie na polecenie."
   },
   "~JQ": {
-    "hash": "e7b46150",
-    "summary": "Kończy aktywną sesję Zebra BASIC Interpreter i przywraca port do przetwarzania ZPL."
+    "hash": "15a0e41f",
+    "summary": "Kończy aktywną sesję BASIC Interpreter i przywraca port do przetwarzania ZPL."
   },
   "~JR": {
     "hash": "4b7d74fb",
@@ -3309,7 +3309,7 @@
     "hash": "7fc83e36",
     "summary": "Konfiguruje wszystkie parametry komunikacji portu szeregowego jednym poleceniem.",
     "reference": {
-      "hash": "9dbc12e3",
+      "hash": "e8528844",
       "params": [
         {
           "meaning": "prędkość transmisji portu szeregowego",
@@ -3337,8 +3337,8 @@
           "default": "musi być podane"
         },
         {
-          "meaning": "uzgadnianie protokołu zebra",
-          "values": "A ACK/NAK, N brak, Z zebra",
+          "meaning": "uzgadnianie protokołu",
+          "values": "A ACK/NAK, N brak, Z vendor-specific",
           "default": "musi być podane"
         }
       ]
@@ -3378,8 +3378,8 @@
     }
   },
   "^SQ": {
-    "hash": "ce9e1949",
-    "summary": "Wyłącza określony warunek alertu ZebraNet i jego adresata.",
+    "hash": "7cecfdd7",
+    "summary": "Wyłącza określony warunek alertu network i jego adresata.",
     "reference": {
       "hash": "25195c87",
       "params": [
@@ -3468,8 +3468,8 @@
     }
   },
   "^SX": {
-    "hash": "c13a4455",
-    "summary": "Włącza alert ZebraNet dla określonego warunku i adresata.",
+    "hash": "5c8929c0",
+    "summary": "Włącza alert network dla określonego warunku i adresata.",
     "reference": {
       "hash": "cc5632f8",
       "params": [
@@ -3789,8 +3789,8 @@
     "summary": "Zwraca hostowi tabelę powiązań czcionek, z listą czcionek bazowych i ich czcionek zapasowych."
   },
   "~HU": {
-    "hash": "753044eb",
-    "summary": "Zwraca skonfigurowane alerty ZebraNet, w tym warunki, adresatów oraz flagi ustawienia lub wyczyszczenia."
+    "hash": "e4c4592b",
+    "summary": "Zwraca skonfigurowane alerty network, w tym warunki, adresatów oraz flagi ustawienia lub wyczyszczenia."
   },
   "^HV": {
     "hash": "6d4cead9",
@@ -3829,7 +3829,7 @@
     "hash": "624ddd80",
     "summary": "Zwraca listę zawartości katalogu dla urządzenia pamięci, wraz z pozostałą wolną przestrzenią.",
     "reference": {
-      "hash": "4589d283",
+      "hash": "3565027c",
       "params": [
         {
           "meaning": "urządzenie pamięci do wylistowania",
@@ -3843,7 +3843,7 @@
         },
         {
           "meaning": "filtr rozszerzenia",
-          "values": "każde rozszerzenie plików Zebra",
+          "values": "każde rozszerzenie plików",
           "default": "*"
         },
         {

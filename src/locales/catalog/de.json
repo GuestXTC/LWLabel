@@ -60,8 +60,8 @@
     }
   },
   "^LS": {
-    "hash": "12991cd1",
-    "summary": "Wendet zur Kompatibilität mit älteren Zebra-Formaten einen horizontalen Versatz auf Feldpositionen an.",
+    "hash": "e4a6b90a",
+    "summary": "Wendet zur Kompatibilität mit älteren Formaten einen horizontalen Versatz auf Feldpositionen an.",
     "reference": {
       "hash": "6a356728",
       "params": [
@@ -3160,8 +3160,8 @@
     "summary": "Führt eine Medienkalibrierung aus und druckt ein Sensorprofil-Diagramm für den Übergang an der Medienlücke."
   },
   "^JI": {
-    "hash": "06eabfbb",
-    "summary": "Startet den Zebra BASIC Interpreter auf dem Drucker und kann dabei optional ein gespeichertes Programm ausführen.",
+    "hash": "2cfae95c",
+    "summary": "Startet den BASIC Interpreter auf dem Drucker und kann dabei optional ein gespeichertes Programm ausführen.",
     "reference": {
       "hash": "95546a5f",
       "params": [
@@ -3280,8 +3280,8 @@
     "summary": "Bricht das nächste wartende Format ab und pausiert den Drucker, ein gepuffertes Format je Befehl."
   },
   "~JQ": {
-    "hash": "e7b46150",
-    "summary": "Beendet eine aktive Zebra BASIC Interpreter-Sitzung und stellt den Port auf ZPL-Verarbeitung zurück."
+    "hash": "15a0e41f",
+    "summary": "Beendet eine aktive BASIC Interpreter-Sitzung und stellt den Port auf ZPL-Verarbeitung zurück."
   },
   "~JR": {
     "hash": "4b7d74fb",
@@ -3309,7 +3309,7 @@
     "hash": "7fc83e36",
     "summary": "Konfiguriert alle Kommunikationsparameter der seriellen Schnittstelle in einem Befehl.",
     "reference": {
-      "hash": "9dbc12e3",
+      "hash": "e8528844",
       "params": [
         {
           "meaning": "Baudrate der seriellen Schnittstelle",
@@ -3337,8 +3337,8 @@
           "default": "muss angegeben werden"
         },
         {
-          "meaning": "Handshake des Zebra-Protokolls",
-          "values": "A ACK/NAK, N keine, Z Zebra",
+          "meaning": "Handshake des Protokolls",
+          "values": "A ACK/NAK, N keine, Z vendor-specific",
           "default": "muss angegeben werden"
         }
       ]
@@ -3378,8 +3378,8 @@
     }
   },
   "^SQ": {
-    "hash": "ce9e1949",
-    "summary": "Deaktiviert eine bestimmte ZebraNet-Alarmbedingung und ihr Ziel.",
+    "hash": "7cecfdd7",
+    "summary": "Deaktiviert eine bestimmte network-Alarmbedingung und ihr Ziel.",
     "reference": {
       "hash": "25195c87",
       "params": [
@@ -3468,8 +3468,8 @@
     }
   },
   "^SX": {
-    "hash": "c13a4455",
-    "summary": "Aktiviert einen ZebraNet-Alarm für eine bestimmte Bedingung und ein Ziel.",
+    "hash": "5c8929c0",
+    "summary": "Aktiviert einen network-Alarm für eine bestimmte Bedingung und ein Ziel.",
     "reference": {
       "hash": "cc5632f8",
       "params": [
@@ -3789,8 +3789,8 @@
     "summary": "Gibt die Schriftverknüpfungstabelle an den Host zurück und listet Grundschriften sowie Ausweichschriften auf."
   },
   "~HU": {
-    "hash": "753044eb",
-    "summary": "Gibt die konfigurierten ZebraNet-Alarme zurück, darunter Bedingungen, Ziele sowie gesetzte oder gelöschte Flags."
+    "hash": "e4c4592b",
+    "summary": "Gibt die konfigurierten network-Alarme zurück, darunter Bedingungen, Ziele sowie gesetzte oder gelöschte Flags."
   },
   "^HV": {
     "hash": "6d4cead9",
@@ -3829,7 +3829,7 @@
     "hash": "624ddd80",
     "summary": "Gibt eine Verzeichnisliste für ein Speichergerät zurück, einschließlich des verbleibenden freien Speicherplatzes.",
     "reference": {
-      "hash": "4589d283",
+      "hash": "3565027c",
       "params": [
         {
           "meaning": "aufzulistendes Speichergerät",
@@ -3843,7 +3843,7 @@
         },
         {
           "meaning": "Filter für Dateiendung",
-          "values": "beliebige Zebra-Dateiendung",
+          "values": "beliebige Dateiendung",
           "default": "*"
         },
         {

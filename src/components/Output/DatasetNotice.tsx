@@ -3,6 +3,7 @@ import { useT } from "../../hooks/useT";
 import { formatTemplate } from "../../lib/formatTemplate";
 import { useLabelStore, selectBatchInputs, selectBatchPrintCount, selectRecordsPerPrint } from "../../store/labelStore";
 import { printSpan, printSpanText, spansRecords } from "@lwlabel/core/lib/labelsAcross";
+import { printCopiesOf } from "../../lib/printCopies";
 
 const NoticeLine = ({ children }: { children: ReactNode }) => (
   <p className="px-3 py-1.5 border-b border-border font-mono text-[10px] text-amber-400">{children}</p>
@@ -12,7 +13,7 @@ export function DatasetNotice() {
   const t = useT();
   const rows = useLabelStore((s) => selectBatchInputs(s)?.dataset.rows.length ?? null);
   // A per-label ^PQ multiplies every recall, so the honest count is rows times quantity.
-  const printQuantity = useLabelStore((s) => s.label.printQuantity ?? 1);
+  const printQuantity = useLabelStore((s) => printCopiesOf(s.label));
   const batchCount = useLabelStore(selectBatchPrintCount);
   if (rows === null) return null;
   return (

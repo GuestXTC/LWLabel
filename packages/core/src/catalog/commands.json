@@ -192,7 +192,7 @@
       ],
       "section": "Layout & flow",
       "title": "label shift",
-      "summary": "Applies a horizontal offset to field positions for compatibility with older Zebra formats.",
+      "summary": "Applies a horizontal offset to field positions for compatibility with older formats.",
       "reference": {
         "syntax": "^LSa",
         "params": [
@@ -1453,7 +1453,7 @@
             "values": "hash code then height width offsets then hex data"
           }
         ],
-        "example": "~DBR:TST.FNT,N,5,5,3,2,1,ZEBRA,#0041.5.5.0.0.5.FF00FF00FF"
+        "example": "~DBR:TST.FNT,N,5,5,3,2,1,LABEL,#0041.5.5.0.0.5.FF00FF00FF"
       },
       "support": {
         "web": "yes",
@@ -4828,7 +4828,7 @@
             "default": "blank"
           }
         ],
-        "example": "^KNZebra1,desk_printer"
+        "example": "^KNPrinter1,desk_printer"
       },
       "support": {
         "web": "yes",
@@ -5188,7 +5188,7 @@
       ],
       "section": "Hardware control & calibration",
       "title": "start ZBI",
-      "summary": "Starts the Zebra BASIC Interpreter on the printer, optionally launching a stored program.",
+      "summary": "Starts the BASIC Interpreter on the printer, optionally launching a stored program.",
       "reference": {
         "syntax": "^JId:o.x,b,c,e",
         "params": [
@@ -5423,7 +5423,7 @@
       ],
       "section": "Hardware control & calibration",
       "title": "terminate ZBI",
-      "summary": "Exits an active Zebra BASIC Interpreter session and returns the port to ZPL processing.",
+      "summary": "Exits an active BASIC Interpreter session and returns the port to ZPL processing.",
       "reference": {
         "syntax": "~JQ",
         "params": [],
@@ -5542,8 +5542,8 @@
           },
           {
             "name": "f",
-            "meaning": "zebra protocol handshake",
-            "values": "A ACK/NAK, N none, Z zebra",
+            "meaning": "protocol handshake",
+            "values": "A ACK/NAK, N none, Z vendor-specific",
             "default": "must be specified"
           }
         ],
@@ -5616,8 +5616,8 @@
         "^"
       ],
       "section": "Hardware control & calibration",
-      "title": "halt ZebraNet alert",
-      "summary": "Disables a specific ZebraNet alert condition and destination.",
+      "title": "halt network alert",
+      "summary": "Disables a specific network alert condition and destination.",
       "reference": {
         "syntax": "^SQa,b,c",
         "params": [
@@ -5750,8 +5750,8 @@
         "^"
       ],
       "section": "Hardware control & calibration",
-      "title": "set ZebraNet alert",
-      "summary": "Enables a ZebraNet alert for a specific condition and destination.",
+      "title": "set network alert",
+      "summary": "Enables a network alert for a specific condition and destination.",
       "reference": {
         "syntax": "^SXa,b,c,d,e,f",
         "params": [
@@ -6370,8 +6370,8 @@
         "~"
       ],
       "section": "Host communication",
-      "title": "ZebraNet alert configuration",
-      "summary": "Returns the configured ZebraNet alerts, including conditions, destinations and set or clear flags.",
+      "title": "network alert configuration",
+      "summary": "Returns the configured network alerts, including conditions, destinations and set or clear flags.",
       "reference": {
         "syntax": "~HU",
         "params": [],
@@ -6458,7 +6458,7 @@
           {
             "name": "x",
             "meaning": "extension filter",
-            "values": "any Zebra file extension",
+            "values": "any file extension",
             "default": "*"
           },
           {
@@ -7201,7 +7201,7 @@
             "values": "domain name"
           }
         ],
-        "example": "^NT10.10.10.10,zebra.com"
+        "example": "^NT10.10.10.10,example.com"
       },
       "support": {
         "web": "no",

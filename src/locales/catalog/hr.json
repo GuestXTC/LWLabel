@@ -60,8 +60,8 @@
     }
   },
   "^LS": {
-    "hash": "12991cd1",
-    "summary": "Primjenjuje vodoravni pomak na položaje polja radi kompatibilnosti sa starijim Zebra formatima.",
+    "hash": "e4a6b90a",
+    "summary": "Primjenjuje vodoravni pomak na položaje polja radi kompatibilnosti sa starijim formatima.",
     "reference": {
       "hash": "6a356728",
       "params": [
@@ -3160,8 +3160,8 @@
     "summary": "Pokreće kalibraciju medija i ispisuje grafikon profila senzora za prijelaz razmaka između naljepnica."
   },
   "^JI": {
-    "hash": "06eabfbb",
-    "summary": "Pokreće Zebra BASIC Interpreter na pisaču, uz mogućnost pokretanja spremljenog programa.",
+    "hash": "2cfae95c",
+    "summary": "Pokreće BASIC Interpreter na pisaču, uz mogućnost pokretanja spremljenog programa.",
     "reference": {
       "hash": "95546a5f",
       "params": [
@@ -3280,8 +3280,8 @@
     "summary": "Otkazuje sljedeći format u redu čekanja i pauzira pisač, jedan format iz međuspremnika po naredbi."
   },
   "~JQ": {
-    "hash": "e7b46150",
-    "summary": "Napušta aktivnu sesiju Zebra BASIC Interpreter i vraća priključak na obradu ZPL-a."
+    "hash": "15a0e41f",
+    "summary": "Napušta aktivnu sesiju BASIC Interpreter i vraća priključak na obradu ZPL-a."
   },
   "~JR": {
     "hash": "4b7d74fb",
@@ -3309,7 +3309,7 @@
     "hash": "7fc83e36",
     "summary": "Konfigurira sve parametre komunikacije serijskog priključka jednom naredbom.",
     "reference": {
-      "hash": "9dbc12e3",
+      "hash": "e8528844",
       "params": [
         {
           "meaning": "brzina serijskog prijenosa",
@@ -3337,8 +3337,8 @@
           "default": "mora biti navedeno"
         },
         {
-          "meaning": "zebra protokol handshake",
-          "values": "A ACK/NAK, N nijedan, Z zebra",
+          "meaning": "protokol handshake",
+          "values": "A ACK/NAK, N nijedan, Z vendor-specific",
           "default": "mora biti navedeno"
         }
       ]
@@ -3378,8 +3378,8 @@
     }
   },
   "^SQ": {
-    "hash": "ce9e1949",
-    "summary": "Isključuje određeni uvjet i odredište upozorenja ZebraNet.",
+    "hash": "7cecfdd7",
+    "summary": "Isključuje određeni uvjet i odredište upozorenja network.",
     "reference": {
       "hash": "25195c87",
       "params": [
@@ -3468,8 +3468,8 @@
     }
   },
   "^SX": {
-    "hash": "c13a4455",
-    "summary": "Uključuje upozorenje ZebraNet za određeni uvjet i odredište.",
+    "hash": "5c8929c0",
+    "summary": "Uključuje upozorenje network za određeni uvjet i odredište.",
     "reference": {
       "hash": "cc5632f8",
       "params": [
@@ -3789,8 +3789,8 @@
     "summary": "Vraća tablicu poveznica fontova na računalo, s popisom osnovnih fontova i zamjenskih fontova."
   },
   "~HU": {
-    "hash": "753044eb",
-    "summary": "Vraća konfigurirana upozorenja ZebraNet, uključujući uvjete, odredišta te oznake postavljeno ili poništeno."
+    "hash": "e4c4592b",
+    "summary": "Vraća konfigurirana upozorenja network, uključujući uvjete, odredišta te oznake postavljeno ili poništeno."
   },
   "^HV": {
     "hash": "6d4cead9",
@@ -3829,7 +3829,7 @@
     "hash": "624ddd80",
     "summary": "Vraća popis sadržaja memorijskog uređaja, uključujući preostali slobodni prostor.",
     "reference": {
-      "hash": "4589d283",
+      "hash": "3565027c",
       "params": [
         {
           "meaning": "memorijski uređaj za popis",
@@ -3843,7 +3843,7 @@
         },
         {
           "meaning": "filtar ekstenzije",
-          "values": "bilo koja Zebra ekstenzija datoteke",
+          "values": "bilo koja ekstenzija datoteke",
           "default": "*"
         },
         {

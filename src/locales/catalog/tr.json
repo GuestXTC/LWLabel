@@ -60,8 +60,8 @@
     }
   },
   "^LS": {
-    "hash": "12991cd1",
-    "summary": "Eski Zebra biçimleriyle uyumluluk için alan konumlarına yatay bir kaydırma uygular.",
+    "hash": "e4a6b90a",
+    "summary": "Eski biçimleriyle uyumluluk için alan konumlarına yatay bir kaydırma uygular.",
     "reference": {
       "hash": "6a356728",
       "params": [
@@ -3160,8 +3160,8 @@
     "summary": "Medya kalibrasyonu çalıştırır ve medya boşluğu geçişi için bir sensör profil grafiği yazdırır."
   },
   "^JI": {
-    "hash": "06eabfbb",
-    "summary": "İsteğe bağlı olarak depolanmış bir programı başlatarak yazıcıda Zebra BASIC Yorumlayıcısını başlatır.",
+    "hash": "2cfae95c",
+    "summary": "İsteğe bağlı olarak depolanmış bir programı başlatarak yazıcıda BASIC Yorumlayıcısını başlatır.",
     "reference": {
       "hash": "95546a5f",
       "params": [
@@ -3280,8 +3280,8 @@
     "summary": "Komut başına bir arabellek biçimi olmak üzere, sıradaki bir sonraki biçimi iptal eder ve yazıcıyı duraklatır."
   },
   "~JQ": {
-    "hash": "e7b46150",
-    "summary": "Etkin bir Zebra BASIC Yorumlayıcısı oturumundan çıkar ve bağlantı noktasını ZPL işlemeye döndürür."
+    "hash": "15a0e41f",
+    "summary": "Etkin bir BASIC Yorumlayıcısı oturumundan çıkar ve bağlantı noktasını ZPL işlemeye döndürür."
   },
   "~JR": {
     "hash": "4b7d74fb",
@@ -3309,7 +3309,7 @@
     "hash": "7fc83e36",
     "summary": "Tüm seri bağlantı noktası iletişim parametrelerini tek bir komutta yapılandırır.",
     "reference": {
-      "hash": "9dbc12e3",
+      "hash": "e8528844",
       "params": [
         {
           "meaning": "seri baud hızı",
@@ -3337,8 +3337,8 @@
           "default": "belirtilmesi gerekir"
         },
         {
-          "meaning": "zebra protokolü el sıkışması",
-          "values": "A ACK/NAK, N yok, Z zebra",
+          "meaning": "protokolü el sıkışması",
+          "values": "A ACK/NAK, N yok, Z vendor-specific",
           "default": "belirtilmesi gerekir"
         }
       ]
@@ -3378,8 +3378,8 @@
     }
   },
   "^SQ": {
-    "hash": "ce9e1949",
-    "summary": "Belirli bir ZebraNet uyarı koşulunu ve hedefini devre dışı bırakır.",
+    "hash": "7cecfdd7",
+    "summary": "Belirli bir network uyarı koşulunu ve hedefini devre dışı bırakır.",
     "reference": {
       "hash": "25195c87",
       "params": [
@@ -3468,8 +3468,8 @@
     }
   },
   "^SX": {
-    "hash": "c13a4455",
-    "summary": "Belirli bir koşul ve hedef için bir ZebraNet uyarısını etkinleştirir.",
+    "hash": "5c8929c0",
+    "summary": "Belirli bir koşul ve hedef için bir network uyarısını etkinleştirir.",
     "reference": {
       "hash": "cc5632f8",
       "params": [
@@ -3789,8 +3789,8 @@
     "summary": "Temel yazı tiplerini ve yedek yüzlerini listeleyerek yazı tipi bağlantı tablosunu ana bilgisayara döndürür."
   },
   "~HU": {
-    "hash": "753044eb",
-    "summary": "Koşullar, hedefler ve ayarlama veya temizleme bayrakları dahil yapılandırılmış ZebraNet uyarılarını döndürür."
+    "hash": "e4c4592b",
+    "summary": "Koşullar, hedefler ve ayarlama veya temizleme bayrakları dahil yapılandırılmış network uyarılarını döndürür."
   },
   "^HV": {
     "hash": "6d4cead9",
@@ -3829,7 +3829,7 @@
     "hash": "624ddd80",
     "summary": "Kalan boş alan dahil bir bellek aygıtı için bir dizin listesi döndürür.",
     "reference": {
-      "hash": "4589d283",
+      "hash": "3565027c",
       "params": [
         {
           "meaning": "listelenecek bellek aygıtı",
@@ -3843,7 +3843,7 @@
         },
         {
           "meaning": "uzantı filtresi",
-          "values": "herhangi bir Zebra dosya uzantısı",
+          "values": "herhangi bir dosya uzantısı",
           "default": "*"
         },
         {

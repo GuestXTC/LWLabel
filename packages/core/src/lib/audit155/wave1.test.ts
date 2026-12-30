@@ -87,8 +87,8 @@ describe("labelGeometry", () => {
     expect(togglePositionLock([pLocked], [pLocked.id])[0]?.positionLocked).toBe(false);
     expect(dualSnapMm(12.34, 0.1, true, [], false)).toEqual({ valueMm: 12.3, source: "grid" });
     expect(dualSnapMm(12.34, 0.1, true, [12.35], true, 0.2).source).toBe("smart");
-    const o = { ...fixtureLeaf(), id: "m1", x: 80 };
-    expect(mirrorObjectsAcrossAxisMm([o], ["m1"], "vertical", 50, 8)[0]).toMatchObject({ x: 720, flipH: true });
+    const o = { ...fixtureLeaf(), id: "m1", type: "box", x: 80, props: { width: 160, height: 80 } } as unknown as LabelObject;
+    expect(mirrorObjectsAcrossAxisMm([o], ["m1"], "vertical", 50, 8)[0]).toMatchObject({ x: 560, flipH: true });
   });
 
   it("plans duplex sequence and hetero N-up cells + merged ZPL", () => {

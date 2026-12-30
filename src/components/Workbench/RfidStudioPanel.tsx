@@ -31,7 +31,7 @@ export function RfidStudioPanel({ subTab, onSubTabChange }: { subTab: string; on
 }
 
 function HfAndTabSection() {
-  const [printerModel, setPrinterModel] = useState("Zebra ZT411R");
+  const [printerModel, setPrinterModel] = useState("Generic RFID-203");
   const cap = useMemo(() => resolvePrinterRfidCapability(printerModel), [printerModel]);
   const [skipOnNonRfid, setSkipOnNonRfid] = useState(true);
   const [promptWhenUnsupported, setPromptWhenUnsupported] = useState(false);
@@ -49,7 +49,7 @@ function HfAndTabSection() {
 
   return (
     <>
-      <SectionCard title="按 RFID 打印机显示独立 RFID 选项卡 & 非 RFID 打印机跳过确认" desc="自动识别 Zebra ZTxxxR、TSC、佐藤 RFID 等机型；非 RFID 机型可配置为静默跳过写入不弹确认，避免普通标签机每次弹窗打断。">
+      <SectionCard title="按 RFID 打印机显示独立 RFID 选项卡 & 非 RFID 打印机跳过确认" desc="自动识别常见 ZPL、TSPL RFID 机型；非 RFID 机型可配置为静默跳过写入不弹确认，避免普通标签机每次弹窗打断。">
         <div className="flex flex-wrap items-center gap-2">
           <TextField label="目标打印机型号" value={printerModel} onChange={setPrinterModel} />
           <Badge tone={cap.supportsRfid ? "ok" : "neutral"}>{cap.supportsRfid ? `独立选项卡：${cap.rfidTabLabel}` : "非 RFID 机型（RFID 选项卡收起）"}</Badge>

@@ -121,7 +121,7 @@ export function PrinterMediaPanel({ subTab, onSubTabChange }: { subTab: string; 
       )}
 
       {activeSub === "media" && (
-        <SectionCard title="介质类型与传感器参数" desc="配置热敏/热转印打印方式、介质跟踪方式以及透射/间隙传感器阈值与亮度增益（Zebra 机型通过官方 SGD setvar 下发）。">
+        <SectionCard title="介质类型与传感器参数" desc="配置热敏/热转印打印方式、介质跟踪方式以及透射/间隙传感器阈值与亮度增益（兼容机型通过标准 SGD setvar 下发）。">
           <Row label="打印方式（^MT）" hint="T=热转印（需碳带），D=直热（热敏纸）">
             <SelectField label="" value={label.mediaType ?? "T"} onChange={(v) => setLabelConfig({ mediaType: v as "T" | "D" })} options={[{ value: "T", label: "热转印 (T)" }, { value: "D", label: "直热/热敏 (D)" }]} />
           </Row>
@@ -198,7 +198,7 @@ export function PrinterMediaPanel({ subTab, onSubTabChange }: { subTab: string; 
           </SectionCard>
           <SectionCard title="固件与硬件特性探测" desc="向打印机发送官方查询指令获取固件版本、打印头类型、DPI 与当前介质模式；将打印机返回的文本粘贴到下方可自动识别分辨率。">
             <CodePreview value={probeScript} />
-            <textarea value={probeResponse} onChange={(e) => setProbeResponse(e.target.value)} rows={4} placeholder="粘贴打印机返回内容，例如：Zebra ZT411-203dpi / head.dpi = 8 ..." className="w-full rounded-lg border border-border bg-surface-2 p-2.5 text-xs font-mono text-text" />
+            <textarea value={probeResponse} onChange={(e) => setProbeResponse(e.target.value)} rows={4} placeholder="粘贴打印机返回内容，例如：Printer P203-203dpi / head.dpi = 8 ..." className="w-full rounded-lg border border-border bg-surface-2 p-2.5 text-xs font-mono text-text" />
             <div className="flex items-center gap-3 flex-wrap">
               <ActionBtn variant="primary" onClick={() => {
                 const m = probeResponse.match(/head\.dpi[^0-9]*([0-9]{1,2})/i) ?? probeResponse.match(/\b(12|8|6)\b/);

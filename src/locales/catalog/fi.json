@@ -60,8 +60,8 @@
     }
   },
   "^LS": {
-    "hash": "12991cd1",
-    "summary": "Kohdistaa kenttien sijainteihin vaakasuoran siirtymän yhteensopivuuden vuoksi vanhempien Zebra-muotojen kanssa.",
+    "hash": "e4a6b90a",
+    "summary": "Kohdistaa kenttien sijainteihin vaakasuoran siirtymän yhteensopivuuden vuoksi vanhempien muotojen kanssa.",
     "reference": {
       "hash": "6a356728",
       "params": [
@@ -3160,8 +3160,8 @@
     "summary": "Suorittaa materiaalikalibroinnin ja tulostaa anturiprofiilikaavion materiaalivälin siirtymälle."
   },
   "^JI": {
-    "hash": "06eabfbb",
-    "summary": "Käynnistää Zebra BASIC -tulkin tulostimessa, valinnaisesti käynnistäen tallennetun ohjelman.",
+    "hash": "2cfae95c",
+    "summary": "Käynnistää BASIC -tulkin tulostimessa, valinnaisesti käynnistäen tallennetun ohjelman.",
     "reference": {
       "hash": "95546a5f",
       "params": [
@@ -3280,8 +3280,8 @@
     "summary": "Peruuttaa seuraavan jonossa olevan muodon ja keskeyttää tulostimen, yhden puskuroidun muodon per komento."
   },
   "~JQ": {
-    "hash": "e7b46150",
-    "summary": "Poistuu aktiivisesta Zebra BASIC -tulkkiistunnosta ja palauttaa portin ZPL-käsittelyyn."
+    "hash": "15a0e41f",
+    "summary": "Poistuu aktiivisesta BASIC -tulkkiistunnosta ja palauttaa portin ZPL-käsittelyyn."
   },
   "~JR": {
     "hash": "4b7d74fb",
@@ -3309,7 +3309,7 @@
     "hash": "7fc83e36",
     "summary": "Määrittää kaikki sarjaportin tietoliikenneparametrit yhdellä komennolla.",
     "reference": {
-      "hash": "9dbc12e3",
+      "hash": "e8528844",
       "params": [
         {
           "meaning": "sarjaportin siirtonopeus",
@@ -3337,8 +3337,8 @@
           "default": "on määritettävä"
         },
         {
-          "meaning": "Zebra-protokollan kättely",
-          "values": "A ACK/NAK, N ei mitään, Z zebra",
+          "meaning": "protokollan kättely",
+          "values": "A ACK/NAK, N ei mitään, Z vendor-specific",
           "default": "on määritettävä"
         }
       ]
@@ -3378,8 +3378,8 @@
     }
   },
   "^SQ": {
-    "hash": "ce9e1949",
-    "summary": "Poistaa käytöstä tietyn ZebraNet-hälytysehdon ja -kohteen.",
+    "hash": "7cecfdd7",
+    "summary": "Poistaa käytöstä tietyn network-hälytysehdon ja -kohteen.",
     "reference": {
       "hash": "25195c87",
       "params": [
@@ -3468,8 +3468,8 @@
     }
   },
   "^SX": {
-    "hash": "c13a4455",
-    "summary": "Ottaa käyttöön ZebraNet-hälytyksen tietylle ehdolle ja kohteelle.",
+    "hash": "5c8929c0",
+    "summary": "Ottaa käyttöön network-hälytyksen tietylle ehdolle ja kohteelle.",
     "reference": {
       "hash": "cc5632f8",
       "params": [
@@ -3789,8 +3789,8 @@
     "summary": "Palauttaa fonttilinkkitaulukon isäntäjärjestelmälle, luetellen peruskirjasimet ja niiden varafontit."
   },
   "~HU": {
-    "hash": "753044eb",
-    "summary": "Palauttaa määritetyt ZebraNet-hälytykset, mukaan lukien ehdot, kohteet sekä asetus- tai tyhjennyslippujen tilan."
+    "hash": "e4c4592b",
+    "summary": "Palauttaa määritetyt network-hälytykset, mukaan lukien ehdot, kohteet sekä asetus- tai tyhjennyslippujen tilan."
   },
   "^HV": {
     "hash": "6d4cead9",
@@ -3829,7 +3829,7 @@
     "hash": "624ddd80",
     "summary": "Palauttaa hakemistoluettelon muistilaitteelle, mukaan lukien jäljellä olevan vapaan tilan.",
     "reference": {
-      "hash": "4589d283",
+      "hash": "3565027c",
       "params": [
         {
           "meaning": "lueteltava muistilaite",
@@ -3843,7 +3843,7 @@
         },
         {
           "meaning": "tiedostopäätteen suodatin",
-          "values": "mikä tahansa Zebra-tiedostopääte",
+          "values": "mikä tahansa tiedostopääte",
           "default": "*"
         },
         {

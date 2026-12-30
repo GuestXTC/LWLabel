@@ -60,8 +60,8 @@
     }
   },
   "^LS": {
-    "hash": "12991cd1",
-    "summary": "Aplica un desplazamiento horizontal a las posiciones de los campos para mantener compatibilidad con formatos Zebra antiguos.",
+    "hash": "e4a6b90a",
+    "summary": "Aplica un desplazamiento horizontal a las posiciones de los campos para mantener compatibilidad con formatos antiguos.",
     "reference": {
       "hash": "6a356728",
       "params": [
@@ -3160,8 +3160,8 @@
     "summary": "Ejecuta la calibración del material e imprime un gráfico de perfil del sensor para la transición del hueco entre etiquetas."
   },
   "^JI": {
-    "hash": "06eabfbb",
-    "summary": "Inicia el Zebra BASIC Interpreter en la impresora, iniciando opcionalmente un programa almacenado.",
+    "hash": "2cfae95c",
+    "summary": "Inicia el BASIC Interpreter en la impresora, iniciando opcionalmente un programa almacenado.",
     "reference": {
       "hash": "95546a5f",
       "params": [
@@ -3280,8 +3280,8 @@
     "summary": "Cancela el siguiente formato en cola y pausa la impresora, un formato en búfer por comando."
   },
   "~JQ": {
-    "hash": "e7b46150",
-    "summary": "Sale de una sesión activa de Zebra BASIC Interpreter y devuelve el puerto al procesamiento ZPL."
+    "hash": "15a0e41f",
+    "summary": "Sale de una sesión activa de BASIC Interpreter y devuelve el puerto al procesamiento ZPL."
   },
   "~JR": {
     "hash": "4b7d74fb",
@@ -3309,7 +3309,7 @@
     "hash": "7fc83e36",
     "summary": "Configura todos los parámetros de comunicación del puerto serie en un solo comando.",
     "reference": {
-      "hash": "9dbc12e3",
+      "hash": "e8528844",
       "params": [
         {
           "meaning": "velocidad en baudios del puerto serie",
@@ -3337,8 +3337,8 @@
           "default": "debe especificarse"
         },
         {
-          "meaning": "negociación del protocolo zebra",
-          "values": "A ACK/NAK, N ninguno, Z zebra",
+          "meaning": "negociación del protocolo",
+          "values": "A ACK/NAK, N ninguno, Z vendor-specific",
           "default": "debe especificarse"
         }
       ]
@@ -3378,8 +3378,8 @@
     }
   },
   "^SQ": {
-    "hash": "ce9e1949",
-    "summary": "Deshabilita una condición y un destino específicos de alerta de ZebraNet.",
+    "hash": "7cecfdd7",
+    "summary": "Deshabilita una condición y un destino específicos de alerta de network.",
     "reference": {
       "hash": "25195c87",
       "params": [
@@ -3468,8 +3468,8 @@
     }
   },
   "^SX": {
-    "hash": "c13a4455",
-    "summary": "Habilita una alerta de ZebraNet para una condición y un destino específicos.",
+    "hash": "5c8929c0",
+    "summary": "Habilita una alerta de network para una condición y un destino específicos.",
     "reference": {
       "hash": "cc5632f8",
       "params": [
@@ -3789,8 +3789,8 @@
     "summary": "Devuelve al host la tabla de enlaces de fuentes, listando las fuentes base y los tipos de reserva."
   },
   "~HU": {
-    "hash": "753044eb",
-    "summary": "Devuelve las alertas de ZebraNet configuradas, incluyendo condiciones, destinos y marcas de activación o desactivación."
+    "hash": "e4c4592b",
+    "summary": "Devuelve las alertas de network configuradas, incluyendo condiciones, destinos y marcas de activación o desactivación."
   },
   "^HV": {
     "hash": "6d4cead9",
@@ -3829,7 +3829,7 @@
     "hash": "624ddd80",
     "summary": "Devuelve un listado de directorio de un dispositivo de memoria, incluyendo el espacio libre restante.",
     "reference": {
-      "hash": "4589d283",
+      "hash": "3565027c",
       "params": [
         {
           "meaning": "dispositivo de memoria a listar",
@@ -3843,7 +3843,7 @@
         },
         {
           "meaning": "filtro de extensión",
-          "values": "cualquier extensión de archivo Zebra",
+          "values": "cualquier extensión de archivo",
           "default": "*"
         },
         {

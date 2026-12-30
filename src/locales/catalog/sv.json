@@ -60,8 +60,8 @@
     }
   },
   "^LS": {
-    "hash": "12991cd1",
-    "summary": "Tillämpar en horisontell förskjutning på fältpositioner för kompatibilitet med äldre Zebra-format.",
+    "hash": "e4a6b90a",
+    "summary": "Tillämpar en horisontell förskjutning på fältpositioner för kompatibilitet med äldre format.",
     "reference": {
       "hash": "6a356728",
       "params": [
@@ -3160,8 +3160,8 @@
     "summary": "Kör mediekalibrering och skriver ut en sensorprofilgraf för övergången vid etikettmellanrummet."
   },
   "^JI": {
-    "hash": "06eabfbb",
-    "summary": "Startar Zebra BASIC Interpreter på skrivaren och kan valfritt starta ett lagrat program.",
+    "hash": "2cfae95c",
+    "summary": "Startar BASIC Interpreter på skrivaren och kan valfritt starta ett lagrat program.",
     "reference": {
       "hash": "95546a5f",
       "params": [
@@ -3280,8 +3280,8 @@
     "summary": "Avbryter nästa köade format och pausar skrivaren, ett buffrat format per kommando."
   },
   "~JQ": {
-    "hash": "e7b46150",
-    "summary": "Avslutar en aktiv session i Zebra BASIC Interpreter och återställer porten till ZPL-bearbetning."
+    "hash": "15a0e41f",
+    "summary": "Avslutar en aktiv session i BASIC Interpreter och återställer porten till ZPL-bearbetning."
   },
   "~JR": {
     "hash": "4b7d74fb",
@@ -3309,7 +3309,7 @@
     "hash": "7fc83e36",
     "summary": "Konfigurerar alla kommunikationsparametrar för serieporten i ett och samma kommando.",
     "reference": {
-      "hash": "9dbc12e3",
+      "hash": "e8528844",
       "params": [
         {
           "meaning": "baudhastighet för serieporten",
@@ -3337,8 +3337,8 @@
           "default": "måste anges"
         },
         {
-          "meaning": "handskakning för Zebra-protokollet",
-          "values": "A ACK/NAK, N ingen, Z zebra",
+          "meaning": "handskakning för protokollet",
+          "values": "A ACK/NAK, N ingen, Z vendor-specific",
           "default": "måste anges"
         }
       ]
@@ -3378,8 +3378,8 @@
     }
   },
   "^SQ": {
-    "hash": "ce9e1949",
-    "summary": "Inaktiverar ett specifikt ZebraNet-larmvillkor och dess mottagare.",
+    "hash": "7cecfdd7",
+    "summary": "Inaktiverar ett specifikt network-larmvillkor och dess mottagare.",
     "reference": {
       "hash": "25195c87",
       "params": [
@@ -3468,8 +3468,8 @@
     }
   },
   "^SX": {
-    "hash": "c13a4455",
-    "summary": "Aktiverar ett ZebraNet-larm för ett specifikt villkor och en specifik mottagare.",
+    "hash": "5c8929c0",
+    "summary": "Aktiverar ett network-larm för ett specifikt villkor och en specifik mottagare.",
     "reference": {
       "hash": "cc5632f8",
       "params": [
@@ -3789,8 +3789,8 @@
     "summary": "Returnerar typsnittslänktabellen till värddatorn, med en lista över bastypsnitt och reservtypsnitt."
   },
   "~HU": {
-    "hash": "753044eb",
-    "summary": "Returnerar de konfigurerade ZebraNet-larmen, inklusive villkor, mottagare och flaggor för aktiverat eller avaktiverat läge."
+    "hash": "e4c4592b",
+    "summary": "Returnerar de konfigurerade network-larmen, inklusive villkor, mottagare och flaggor för aktiverat eller avaktiverat läge."
   },
   "^HV": {
     "hash": "6d4cead9",
@@ -3829,7 +3829,7 @@
     "hash": "624ddd80",
     "summary": "Returnerar en kataloglistning för en minnesenhet, inklusive återstående ledigt utrymme.",
     "reference": {
-      "hash": "4589d283",
+      "hash": "3565027c",
       "params": [
         {
           "meaning": "minnesenhet att lista",
@@ -3843,7 +3843,7 @@
         },
         {
           "meaning": "filter för filtillägg",
-          "values": "valfritt Zebra-filtillägg",
+          "values": "valfritt filtillägg",
           "default": "*"
         },
         {

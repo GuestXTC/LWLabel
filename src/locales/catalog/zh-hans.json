@@ -60,8 +60,8 @@
     }
   },
   "^LS": {
-    "hash": "12991cd1",
-    "summary": "为字段位置施加水平偏移，以兼容早期的 Zebra 格式。",
+    "hash": "e4a6b90a",
+    "summary": "为字段位置施加水平偏移，以兼容早期的格式。",
     "reference": {
       "hash": "6a356728",
       "params": [
@@ -3160,8 +3160,8 @@
     "summary": "执行介质校准，并打印介质间隙过渡处的传感器曲线图。"
   },
   "^JI": {
-    "hash": "06eabfbb",
-    "summary": "在打印机上启动 Zebra BASIC Interpreter，并可同时运行已存储的程序。",
+    "hash": "2cfae95c",
+    "summary": "在打印机上启动 BASIC 解释器，并可同时运行已存储的程序。",
     "reference": {
       "hash": "95546a5f",
       "params": [
@@ -3280,8 +3280,8 @@
     "summary": "取消下一个排队的格式并暂停打印机，每条命令处理一个已缓冲的格式。"
   },
   "~JQ": {
-    "hash": "e7b46150",
-    "summary": "退出正在运行的 Zebra BASIC Interpreter 会话，使端口恢复处理 ZPL。"
+    "hash": "15a0e41f",
+    "summary": "退出正在运行的 BASIC 解释器会话，使端口恢复处理 ZPL。"
   },
   "~JR": {
     "hash": "4b7d74fb",
@@ -3309,7 +3309,7 @@
     "hash": "7fc83e36",
     "summary": "用一条命令配置全部串口通信参数。",
     "reference": {
-      "hash": "9dbc12e3",
+      "hash": "e8528844",
       "params": [
         {
           "meaning": "串口波特率",
@@ -3337,8 +3337,8 @@
           "default": "必须指定"
         },
         {
-          "meaning": "Zebra 协议握手",
-          "values": "A ACK/NAK，N 无，Z zebra",
+          "meaning": "协议握手",
+          "values": "A ACK/NAK，N 无，Z 厂商专用",
           "default": "必须指定"
         }
       ]
@@ -3378,8 +3378,8 @@
     }
   },
   "^SQ": {
-    "hash": "ce9e1949",
-    "summary": "禁用指定的 ZebraNet 警报条件及其接收目标。",
+    "hash": "7cecfdd7",
+    "summary": "禁用指定的打印机网络警报条件及其接收目标。",
     "reference": {
       "hash": "25195c87",
       "params": [
@@ -3468,8 +3468,8 @@
     }
   },
   "^SX": {
-    "hash": "c13a4455",
-    "summary": "为指定的条件和接收目标启用 ZebraNet 警报。",
+    "hash": "5c8929c0",
+    "summary": "为指定的条件和接收目标启用打印机网络警报。",
     "reference": {
       "hash": "cc5632f8",
       "params": [
@@ -3789,8 +3789,8 @@
     "summary": "将字体链接表回传给主机，列出基础字体及其后备字体。"
   },
   "~HU": {
-    "hash": "753044eb",
-    "summary": "返回已配置的 ZebraNet 警报，包括条件、接收目标以及设置或清除标志。"
+    "hash": "e4c4592b",
+    "summary": "返回已配置的打印机网络警报，包括条件、接收目标以及设置或清除标志。"
   },
   "^HV": {
     "hash": "6d4cead9",
@@ -3829,7 +3829,7 @@
     "hash": "624ddd80",
     "summary": "返回某个内存设备的目录列表，其中包含剩余可用空间。",
     "reference": {
-      "hash": "4589d283",
+      "hash": "3565027c",
       "params": [
         {
           "meaning": "要列出的内存设备",
@@ -3843,7 +3843,7 @@
         },
         {
           "meaning": "扩展名筛选条件",
-          "values": "任意 Zebra 文件扩展名",
+          "values": "任意文件扩展名",
           "default": "*"
         },
         {

@@ -91,6 +91,7 @@ function PwdMatrixSection() {
   const [tryModPwd, setTryModPwd] = useState("");
   const [decryptedText, setDecryptedText] = useState("");
   const [openInfo, setOpenInfo] = useState("");
+  const [openOk, setOpenOk] = useState<boolean | null>(null);
   const [canMod, setCanMod] = useState(false);
 
   const [role, setRole] = useState("printOperator");
@@ -102,14 +103,17 @@ function PwdMatrixSection() {
         <div className="space-y-2">
           <textarea value={plain} onChange={(e) => setPlain(e.target.value)} rows={2} className="w-full rounded-lg border border-border bg-surface-2 p-2 font-mono text-xs text-text" />
           <div className="flex flex-wrap items-center gap-2">
-            <TextField label="打开密码（≥4位）" value={openPwd} onChange={setOpenPwd} />
-            <TextField label="修改密码（可留空则打开即可改）" value={modPwd} onChange={setModPwd} />
+            <TextField label="打开密码（≥8位）" value={openPwd} onChange={setOpenPwd} />
+            <TextField label="修改密码（可选，填写时≥8位）" value={modPwd} onChange={setModPwd} />
             <ActionBtn variant="primary" onClick={() => {
               try {
                 const env = encryptLwDocumentWithPasswords(plain, openPwd, modPwd || undefined);
                 setEnvelope(env);
-                setDecryptedText(""); setCanMod(false); setOpenInfo("加密成功！已生成 .lw-aes-enc 密文信封");
-              } catch (e) { setOpenInfo(`加密失败：${e instanceof Error ? e.message : String(e)}`); }
+                setDecryptedText(""); setCanMod(false); setOpenOk(true); setOpenInfo("加密成功！已生成 .lw-aes-enc 密文信封");
+              } catch (e) {
+                setEnvelope(null); setDecryptedText(""); setCanMod(false); setOpenOk(false);
+                setOpenInfo(`加密失败：${e instanceof Error ? e.message : String(e)}`);
+              }
             }}>加密生成密文文档</ActionBtn>
             {envelope ? <ActionBtn onClick={() => downloadTextFile("encrypted-doc.lw", JSON.stringify(envelope, null, 2), "application/json")}>下载加密 .lw 文件</ActionBtn> : null}
           </div>
@@ -119,10 +123,10 @@ function PwdMatrixSection() {
                 <TextField label="测试输入打开密码" value={tryOpenPwd} onChange={setTryOpenPwd} />
                 <ActionBtn onClick={() => {
                   const r = openEncryptedLwDocument(envelope, tryOpenPwd);
+                  setOpenOk(r.ok);
                   if (r.ok && r.content !== undefined) { setDecryptedText(r.content); setCanMod(Boolean(r.canModify)); setOpenInfo(r.reason ?? "打开成功"); }
-                  else setOpenInfo(r.reason ?? "解密失败");
+                  else { setDecryptedText(""); setCanMod(false); setOpenInfo(r.reason ?? "解密失败"); }
                 }}>验证并打开</ActionBtn>
-                <Badge tone={openInfo.startsWith("已") || openInfo.startsWith("加密") ? "ok" : "warn"}>{openInfo}</Badge>
               </div>
               {decryptedText ? (
                 <>
@@ -132,7 +136,7 @@ function PwdMatrixSection() {
                     {!canMod ? (
                       <>
                         <TextField label="输入修改密码" value={tryModPwd} onChange={setTryModPwd} />
-                        <ActionBtn onClick={() => { const ok = verifyLwModifyPermission(envelope, tryModPwd); setCanMod(ok); setOpenInfo(ok ? "修改密码验证通过，已解锁修改权限" : "修改密码错误"); }}>解锁修改权限</ActionBtn>
+                        <ActionBtn onClick={() => { const ok = verifyLwModifyPermission(envelope, tryModPwd); setCanMod(ok); setOpenOk(ok); setOpenInfo(ok ? "修改密码验证通过，已解锁修改权限" : "修改密码错误"); }}>解锁修改权限</ActionBtn>
                       </>
                     ) : null}
                   </div>
@@ -140,6 +144,7 @@ function PwdMatrixSection() {
               ) : null}
             </div>
           ) : null}
+          {openInfo ? <Badge tone={openOk ? "ok" : openOk === false ? "warn" : "neutral"}>{openInfo}</Badge> : null}
         </div>
       </SectionCard>
       <SectionCard title="打印权限与编辑权限分离（SQL 数据源对打印员不可见）" desc="打印员允许正常下发标签打印，但禁止查看底层 SQL 语句、连接串密码，也禁止导出整张数据库表。">
@@ -247,7 +252,7 @@ function DepResFontSection() {
       <SectionCard title="嵌入式全局字体与授权合规检查" desc="解析字体 fsType 嵌入许可位：禁止嵌入的字体自动拦截并建议回退到免费开源的 Noto Sans SC。">
         <div className="flex flex-wrap items-center gap-2">
           <TextField label="字体名称" value={fontFamily} onChange={setFontFamily} />
-          <SelectField label="嵌入许可位 fsType" value={fontFlag} onChange={setFontFlag} options={[{ value: "installable", label: "installable 可安装嵌入" }, { value: "editable", label: "editable 可编辑嵌入" }, { value: "previewAndPrint", label: "previewAndPrint 仅预览打印嵌入" }, { value: "noEmbedding", label: "noEmbedding 禁止嵌入" }]} />
+          <SelectField label="嵌入许可位 fsType" value={fontFlag} onChange={setFontFlag} options={[{ value: "installable", label: "installable 可安装嵌入" }, { value: "editable", label: "editable 可编辑嵌入" }, { value: "previewAndPrint", label: "previewAndPrint 仅预览打印嵌入" }, { value: "noEmbedding", label: "noEmbedding 禁止嵌入" }, { value: "restricted", label: "restricted 受限嵌入" }]} />
           <SwitchRow label="已购商业嵌入授权" checked={licOwned} onChange={setLicOwned} />
         </div>
         <Badge tone={fa.embedAllowed ? "ok" : "warn"}>{fa.embedAllowed ? "允许嵌入" : `禁止嵌入 → 回退字体 ${fa.safeFallback}`}：{fa.note}</Badge>
@@ -261,6 +266,7 @@ function ArchivePackSection() {
   const [archiveMsg, setArchiveMsg] = useState("");
   const [packJson, setPackJson] = useState<TemplatePackage | null>(null);
   const [importInfo, setImportInfo] = useState("");
+  const [importOk, setImportOk] = useState<boolean | null>(null);
 
   return (
     <>
@@ -285,7 +291,7 @@ function ArchivePackSection() {
         </div>
         {archiveMsg ? <CodePreview value={archiveMsg} /> : null}
       </SectionCard>
-      <SectionCard title="模板导出 / 导入包（含外部图片、连接说明与命名数据源，安全防目录穿越）" desc="将多个文件连同内容 SHA-256 清单打包成单文件；导入逐文件校验哈希，并拒绝任何包含 .. 或绝对盘符的恶意路径。">
+      <SectionCard title="模板导出 / 导入包（含外部图片、连接说明与命名数据源，安全防目录穿越）" desc="将多个文件连同内容 SHA-256 清单打包成单文件；导入逐文件校验哈希，并拒绝 .. 路径段、绝对路径、盘符与 UNC，同时允许文件名中的连续点。">
         <div className="flex flex-wrap gap-2">
           <ActionBtn variant="primary" onClick={() => {
             const p = createTemplatePackage("UDI 标签迁移包", [
@@ -294,20 +300,28 @@ function ArchivePackSection() {
               { path: "datasources/connection.md", textContent: "数据库：ERP_SQL；服务器：192.168.1.10；命名数据源：GlobalOrders" },
             ], "打包模板、图片与数据源说明，方便跨工厂导入");
             setPackJson(p);
+            setImportInfo("");
+            setImportOk(null);
           }}>生成模板导出包</ActionBtn>
           {packJson ? (
             <>
               <ActionBtn onClick={() => downloadTextFile(`${packJson.name}.lwpack.json`, JSON.stringify(packJson, null, 2), "application/json")}>下载模板包</ActionBtn>
-              <ActionBtn onClick={() => { const r = importTemplatePackage(packJson); setImportInfo(`校验导入成功：解包 ${r.files.length} 个文件（${r.files.map((f) => f.path).join(", ")}）`); }}>模拟校验导入包</ActionBtn>
+              <ActionBtn onClick={() => {
+                const r = importTemplatePackage(packJson);
+                setImportOk(r.ok);
+                setImportInfo(r.ok ? `校验导入成功：解包 ${r.files.length} 个文件（${r.files.map((f) => f.path).join(", ")}）` : `导入被拦截：${r.errors.join("；")}`);
+              }}>模拟校验导入包</ActionBtn>
               <ActionBtn variant="ghost" onClick={() => {
                 const bad = { ...packJson, files: packJson.files.map((f) => ({ ...f, path: "../../Windows/system32/evil.txt" })) };
                 const r = importTemplatePackage(bad);
+                const blocked = !r.ok && r.files.length === 0;
+                setImportOk(blocked);
                 setImportInfo(`安全测试（植入 .. 目录穿越）：${r.ok ? "异常放行！" : `已被拦截 → ${r.errors.join("；")}`}`);
               }}>安全测试（恶意路径包）</ActionBtn>
             </>
           ) : null}
         </div>
-        {importInfo ? <Badge tone="ok">{importInfo}</Badge> : null}
+        {importInfo ? <Badge tone={importOk ? "ok" : importOk === false ? "warn" : "neutral"}>{importInfo}</Badge> : null}
       </SectionCard>
     </>
   );

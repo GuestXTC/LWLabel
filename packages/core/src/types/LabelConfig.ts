@@ -303,7 +303,7 @@ export const labelConfigSchema = z.object({
    *  anchors the right edge (variable data stays pinned). ZD230-verified;
    *  needs V50.14/V60.14+, older firmware would misplace x, hence opt-in. */
   emit1dZJustify: z.boolean().optional(),
-  printQuantity: z.number().optional(),
+  printQuantity: z.number().int().min(1).max(99999999).optional().catch(undefined),
   /** Copies actually sent by this label's last successful print. Saved in the
    *  label file and restored as the next print quantity; absent means 1. */
   lastPrintQuantity: z.number().int().min(1).max(99999999).optional().catch(undefined),

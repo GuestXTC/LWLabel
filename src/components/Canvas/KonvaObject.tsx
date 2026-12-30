@@ -5,6 +5,7 @@ import { Ellipse, Group, Rect, Shape, Text } from "react-konva";
 import { getObjectStringContent, shouldShowFallbackTint } from "@lwlabel/core/lib/variableBinding";
 import { lookupBoundVariable } from "@lwlabel/core/lib/variableField";
 import type { LabelObject } from "@lwlabel/core/types/Group";
+import { designAsPageLabel } from "@lwlabel/core/types/LabelConfig";
 import type { BarcodeAdvancedProps } from "@lwlabel/core/lib/barcodeAdvanced";
 import { BarcodeObject } from "./BarcodeObject";
 import { RasterBarcodeObject } from "./RasterBarcodeObject";
@@ -14,7 +15,7 @@ import { LineObject } from "./LineObject";
 import { TableObject } from "./TableObject";
 import { ImageObject } from "./ImageObject";
 import { dotsToPx, pxToDots } from "@lwlabel/core/lib/coordinates";
-import { rotatedFootprint } from "@lwlabel/core/lib/objectBounds";
+import { objectBoundsDots, rotatedFootprint } from "@lwlabel/core/lib/objectBounds";
 import { rightAnchorShift } from "./transformPosition";
 import { measureInkWidthPx } from "@lwlabel/core/lib/labelGeometry/measureTextDots";
 import { boxCornerRadii, outlineInset } from "@lwlabel/core/lib/shapeGeometry";
@@ -35,7 +36,7 @@ import { getTextRenderMetrics } from "@lwlabel/core/lib/labelGeometry/textRender
 import { editHandlers, selectionHandlers, shapeHitProps, useBlankFieldWarns, PLACEHOLDER_DASH, PLACEHOLDER_STROKE_PX, type KonvaObjectProps } from "./konvaObjectProps";
 import { CAPTURE_CHROME, CAPTURE_SELECTION } from "../../lib/canvasImage";
 import { useDrawnRenderMode } from "./canvasCapture";
-import { setMeasuredBounds, clearMeasuredBounds } from "../../lib/measuredBoundsCache";
+import { setMeasuredBounds, clearMeasuredBounds, measuredBoundsMap } from "../../lib/measuredBoundsCache";
 import { DEFAULT_GS_SYMBOL_META, GS_SYMBOLS, symbolCodeOf } from "@lwlabel/core/registry/symbol";
 import { GS_SYMBOL_PATHS, GS_VECTOR_CODES, type GsVectorCode } from "../../registry/gsSymbolPaths";
 import { isPrintedBlank, blockBoundsDots, blockJustifyWordPositions, blockLineStartDots, blockLineStepDots, EMPTY_TEXT_PLACEHOLDER_GLYPHS, isBlankText, tbBoundsDots, tbLineStepDots, wrapBlockLines, zebraAlignOffsetDots, zebraHangingIndentOffsetDots, zebraJustifyGapDots, zebraLineWidthDots, type ZplRotation } from "@lwlabel/core/lib/zebraTextLayout";
@@ -535,6 +536,7 @@ export function KonvaObject(props_: Props) {
   // Render dataset and mapping, like the binding above: the tint must classify the same
   // document the canvas is showing (a shadow remaps onto fresh variable ids).
   const dataset = useLabelStore(selectRenderDataset);
+  const designLabel = useLabelStore(selectRenderDesignLabel);
   const columnMapping = useLabelStore(selectRenderColumnMapping);
   const viewMode = useLabelStore((s) => s.canvasSettings.dataRenderMode);
   const drawnMode = useDrawnRenderMode(viewMode);
@@ -574,12 +576,14 @@ export function KonvaObject(props_: Props) {
     BARCODE_TYPES.has(obj.type) ? <BarcodeObject {...renderProps} preBindingContent={getObjectStringContent(props_.obj) ?? ""} /> :
     <KonvaObjectInner {...renderProps} />;
 
-  const pObj = obj.props as { width?: unknown; height?: unknown };
   const hasFlip = Boolean(obj.flipH || obj.flipV);
-  const flipWpx = typeof pObj.width === "number" ? dotsToPx(pObj.width, props_.scale, props_.dpmm) : 40;
-  const flipHpx = typeof pObj.height === "number" ? dotsToPx(pObj.height, props_.scale, props_.dpmm) : 20;
-  const flipCx = dotsToPx(obj.x, props_.scale, props_.dpmm) - props_.offsetX + flipWpx / 2;
-  const flipCy = dotsToPx(obj.y, props_.scale, props_.dpmm) - props_.offsetY + flipHpx / 2;
+  const flipBounds = hasFlip
+    ? objectBoundsDots(obj, { label: designAsPageLabel(designLabel), measured: measuredBoundsMap(), sources })
+    : undefined;
+  const flipCxDots = flipBounds ? flipBounds.x + flipBounds.width / 2 : obj.x;
+  const flipCyDots = flipBounds ? flipBounds.y + flipBounds.height / 2 : obj.y;
+  const flipCx = dotsToPx(flipCxDots, props_.scale, props_.dpmm) - props_.offsetX;
+  const flipCy = dotsToPx(flipCyDots, props_.scale, props_.dpmm) - props_.offsetY;
   const mirroredShape = hasFlip ? (
     <Group x={flipCx} y={flipCy} offsetX={flipCx} offsetY={flipCy} scaleX={obj.flipH ? -1 : 1} scaleY={obj.flipV ? -1 : 1}>
       {shape}
