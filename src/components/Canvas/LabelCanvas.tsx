@@ -34,6 +34,7 @@ import { barBoxDots, objectBoundsDots, selectionUnionDots, isBarcode, type BoxOf
 import { computePreflight, markerValueFindings, suppressPristineEmpty } from "@lwlabel/core/lib/preflight";
 import { barcodeEncodeFindings } from "./barcodePreflight";
 import { usePreviewBinding } from "../../store/usePreviewBinding";
+import { useWorkbenchHighlightStore } from "../../store/workbenchHighlightStore";
 import { useContextMenu } from "../../hooks/useContextMenu";
 import { rotateSelectionChanges } from "../../lib/groupRotation";
 import { registerBarcodeWidthProber, unregisterBarcodeWidthProber, type ProbeCtx } from "../../store/anchorRepin";
@@ -779,6 +780,7 @@ export const LabelCanvas = forwardRef<LabelCanvasHandle, Props>(function LabelCa
 
   // Snap math operates in stage-screen space, so the label rect must
   // reflect the rotation-aware visual bounds, not layout coords.
+  const errorHighlightIds = useWorkbenchHighlightStore((s) => s.errorObjectIds);
   const transformerSnapLabelRect = useMemo(
     () => ({
       id: "_lbl",
@@ -2287,6 +2289,30 @@ export const LabelCanvas = forwardRef<LabelCanvasHandle, Props>(function LabelCa
                   );
                 })
               )}
+
+              {errorHighlightIds.length > 0 ? (
+                <Group listening={false}>
+                  {viewportLeaves.filter((o) => errorHighlightIds.includes(o.id) || errorHighlightIds.includes(designIdOf(o.id))).map((o) => {
+                    const pr = o.props as unknown as Record<string, unknown>;
+                    const wDots = typeof pr["width"] === "number" ? Number(pr["width"]) : Number(pr["fontHeight"] ?? 30) * 4;
+                    const hDots = typeof pr["height"] === "number" ? Number(pr["height"]) : Number(pr["fontHeight"] ?? 30);
+                    return (
+                      <Rect
+                        key={"wb_err_" + o.id}
+                        x={objectsOffsetX + dotsToPx(o.x, scale, effDpmm)}
+                        y={labelOffsetY + dotsToPx(o.y, scale, effDpmm)}
+                        width={Math.max(8, dotsToPx(wDots, scale, effDpmm))}
+                        height={Math.max(8, dotsToPx(hDots, scale, effDpmm))}
+                        stroke="#ef4444"
+                        strokeWidth={2}
+                        dash={[6, 4]}
+                        cornerRadius={2}
+                        listening={false}
+                      />
+                    );
+                  })}
+                </Group>
+              ) : null}
 
               {/* 表格的内部分隔线抓手画在 TableObject 里（它们是同一个对象），此处不再挂浮层 */}
 

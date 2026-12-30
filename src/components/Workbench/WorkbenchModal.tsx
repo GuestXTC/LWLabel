@@ -4,12 +4,15 @@ import { WORKBENCH_CATEGORIES, WORKBENCH_ITEMS } from "./workbenchCatalog";
 import { LabelGeometryPanel } from "./LabelGeometryPanel";
 import { PrinterMediaPanel } from "./PrinterMediaPanel";
 import { DateShiftPanel } from "./DateShiftPanel";
+import { ResidentResourcePanel } from "./ResidentResourcePanel";
+import { BatchJobCenterPanel } from "./BatchJobCenterPanel";
+import { FormulaScriptPanel } from "./FormulaScriptPanel";
 
 export function WorkbenchModal({ onClose, initialCategory }: { onClose: () => void; initialCategory?: string }) {
   const defaultItem = WORKBENCH_ITEMS.find((i) => i.categoryId === initialCategory) ?? WORKBENCH_ITEMS[0];
   const [categoryId, setCategoryId] = useState(defaultItem?.categoryId ?? "geometry");
   const [subTab, setSubTab] = useState(defaultItem?.subTab ?? "stock");
-  const [expandedCats, setExpandedCats] = useState<Record<string, boolean>>({ geometry: true, printerMedia: true, dateTime: true });
+  const [expandedCats, setExpandedCats] = useState<Record<string, boolean>>({ geometry: true, printerMedia: true, dateTime: true, resident: true, batchJobs: true, formulaScript: true });
   const [query, setQuery] = useState("");
 
   const filtered = useMemo(() => {
@@ -33,7 +36,7 @@ export function WorkbenchModal({ onClose, initialCategory }: { onClose: () => vo
         <header className="flex items-center justify-between border-b border-border bg-surface px-5 py-3.5">
           <div>
             <h2 className="text-base font-semibold text-text">扩展功能工作台</h2>
-            <p className="text-xs text-muted mt-0.5">已上线 {itemCount} 项精细能力 · 设置实时持久化到标签文件，指令同步覆盖 ZPL / TSPL</p>
+            <p className="text-xs text-muted mt-0.5">已上线 {itemCount} 项精细能力 · 覆盖几何/介质/日期/驻留资源/批量打印/公式脚本，指令与画布实时生效</p>
           </div>
           <button type="button" onClick={onClose} aria-label="关闭工作台" className="rounded-lg p-1.5 text-muted hover:bg-surface-2 hover:text-text">
             <XMarkIcon className="h-5 w-5" />
@@ -117,6 +120,9 @@ export function WorkbenchModal({ onClose, initialCategory }: { onClose: () => vo
             {categoryId === "geometry" ? <LabelGeometryPanel subTab={subTab} onSubTabChange={setSubTab} /> : null}
             {categoryId === "printerMedia" ? <PrinterMediaPanel subTab={subTab} onSubTabChange={setSubTab} /> : null}
             {categoryId === "dateTime" ? <DateShiftPanel subTab={subTab} onSubTabChange={setSubTab} /> : null}
+            {categoryId === "resident" ? <ResidentResourcePanel subTab={subTab} onSubTabChange={setSubTab} /> : null}
+            {categoryId === "batchJobs" ? <BatchJobCenterPanel subTab={subTab} onSubTabChange={setSubTab} /> : null}
+            {categoryId === "formulaScript" ? <FormulaScriptPanel subTab={subTab} onSubTabChange={setSubTab} /> : null}
           </main>
         </div>
       </div>
