@@ -61,7 +61,7 @@ export default function AggregationPanel({ onInsertSscc }: { onInsertSscc?: (ssc
   return (
     <div className="p-5 space-y-4 text-xs text-text">
       <div>
-        <h3 className="text-sm font-semibold">{zh ? "包装父子层级聚合（SSCC 托盘 → 箱 → 内包）#168" : "Packaging Aggregation Hierarchy (#168)"}</h3>
+        <h3 className="text-sm font-semibold">{zh ? "包装父子层级聚合（SSCC 托盘 → 箱 → 内包）" : "Packaging Aggregation Hierarchy"}</h3>
         <p className="text-[11px] text-text-3 mt-1">{zh ? "校验 SSCC-18 GS1 Mod-10 校验位、全局唯一防循环挂接；支持导出 EPCIS 2.0 AggregationEvent JSON-LD 与 CSV 层级关系表。" : "SSCC-18 check & uniqueness validation; exports GS1 EPCIS 2.0 JSON-LD and CSV."}</p>
       </div>
 

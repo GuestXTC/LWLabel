@@ -448,7 +448,11 @@ export function IndustryCodesModal({ onClose }: { onClose: () => void }) {
         return (
           <div className="grid gap-3">
             <Field label={ts.compositeProfile}>
-              <select value={compProfile} onChange={(e) => setCompProfile(e.target.value)} className={inputCls}>
+              <select value={compProfile} onChange={(e) => {
+                const nextId = e.target.value;
+                setCompProfile(nextId);
+                setCompLinear(nextId === "ean13" ? "4006381333931" : nextId === "databar-omni" || nextId === "databar-expanded" ? "(01)04006381333931" : "(01)09501101530003(21)SERIAL1");
+              }} className={inputCls}>
                 {GS1_COMPOSITE_PROFILES.map((p) => (
                   <option key={p.id} value={p.id}>{p.standard}</option>
                 ))}

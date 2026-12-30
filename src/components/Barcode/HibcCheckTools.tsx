@@ -35,7 +35,7 @@ export default function HibcCheckTools({ onFillLic, onFillPas }: HibcFillCallbac
 
   return (
     <div className="mt-3 mb-2 rounded border border-border bg-surface-2/40 p-3 text-xs space-y-2">
-      <div className="font-medium text-text">{zh ? "HIBC 扫码解析回填与 Mod-43 校验位检查器（#169）" : "HIBC Scan Parse & Mod-43 Check Digit Verifier (#169)"}</div>
+      <div className="font-medium text-text">{zh ? "HIBC 扫码解析回填与 Mod-43 校验位检查器" : "HIBC Scan Parse & Mod-43 Check Digit Verifier"}</div>
 
       <div className="space-y-1">
         <div className="text-[11px] text-text-2">{zh ? "粘贴扫码枪回读的 HIBC 字符串（支持带 + / 不带 + 自动补全、GS 分隔符转换）" : "Paste scanned HIBC string"}</div>

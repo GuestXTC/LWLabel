@@ -19,7 +19,7 @@ export default function Gs1YearWindowCard() {
 
   return (
     <div className="rounded border border-border bg-surface-2/40 p-3 text-xs space-y-2">
-      <div className="font-medium text-text">{zh ? "GS1 两位年份滑动窗口（#161，作用于 AI(15)/(17) 效期解析与预检）" : "GS1 Two-Digit Year Sliding Window (#161)"}</div>
+      <div className="font-medium text-text">{zh ? "GS1 两位年份滑动窗口/(17) 效期解析与预检）" : "GS1 Two-Digit Year Sliding Window"}</div>
       <div className="grid grid-cols-3 gap-2">
         <label className="space-y-0.5 text-[11px] text-text-2">
           <span>{zh ? "基准年（0=今年）" : "Reference year (0=now)"}</span>

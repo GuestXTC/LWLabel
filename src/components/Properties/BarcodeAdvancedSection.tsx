@@ -10,6 +10,7 @@ import {
   contentLengthStatus,
   filterContentBySymbologyMask,
   itf14CompliancePatch,
+  buildMaxicodeScmContent,
   maxicodeModeAdvice,
   migrateSymbologyProps,
   pdf417EcLevelAdvice,
@@ -18,6 +19,7 @@ import {
   serializeQrLogoBitmap,
 } from "@lwlabel/core/lib/barcodeAdvanced";
 import { CODE128_SUBSET_OPTIONS } from "@lwlabel/core/lib/code128Manual";
+import { GS1_COMPOSITE_PROFILES, buildGs1Composite } from "@lwlabel/core/lib/gs1Industry";
 import { qrSaParity as computeQrSaParity } from "@lwlabel/core/lib/qrCustomEncoder";
 import { useLabelStore } from "../../store/labelStore";
 import { losslessConvertSymbologyMapper } from "../../lib/symbologySwitch";
@@ -85,6 +87,18 @@ export default function BarcodeAdvancedSection({ obj, onChange }: BarcodeAdvance
   const orient = barcodeOrientationAdvice(str("rotation", "N"));
   const itf = isItf14 ? assessItf14(content) : null;
   const pdfAdvice = isPdf ? pdf417EcLevelAdvice(content.length) : null;
+  const compositeProfile = str("gs1CompositeProfile", "gs1-128");
+  const ccContent = str("ccText");
+  const gs1CompositeOn = bool("gs1Composite");
+  const compositeCheck = useMemo(() => {
+    if (!gs1CompositeOn) return null;
+    const ci = content.indexOf("|");
+    const lin = (ci >= 0 ? content.slice(0, ci) : content).trim();
+    const cc = ((ci >= 0 ? content.slice(ci + 1).trim() : "") || ccContent).trim() || "(90)12345";
+    return buildGs1Composite({ profile: compositeProfile, linear: lin, composite: cc });
+  }, [gs1CompositeOn, content, ccContent, compositeProfile]);
+  const aztecRune = type === "aztec" && num("ecLevel", 0) === 300;
+  const aztecRuneInvalid = aztecRune && !(/^\d+$/.test(content.trim()) && Number(content.trim()) <= 255);
 
   const patch = (k: string, v: unknown) => onChange({ [k]: v });
 
@@ -169,7 +183,7 @@ export default function BarcodeAdvancedSection({ obj, onChange }: BarcodeAdvance
           {/* #110 Input mask filter */}
           <label className="flex items-center gap-2 cursor-pointer">
             <input type="checkbox" checked={bool("inputMaskFilter", true)} onChange={(e) => patch("inputMaskFilter", e.target.checked)} />
-            {rowLabel("输入掩码即时拦截非法字符（#110）", "Filter invalid chars on input (#110)", zh)}
+            {rowLabel("输入掩码即时拦截非法字符", "Filter invalid chars on input", zh)}
           </label>
           <div className="flex items-center justify-between gap-2">
             <div className="flex-1">{rowLabel("实时字符集过滤预览", "Charset filter preview", zh)}</div>
@@ -187,13 +201,13 @@ export default function BarcodeAdvancedSection({ obj, onChange }: BarcodeAdvance
               {type === "code128" && (
                 <>
                   <div className="flex items-center justify-between gap-2">
-                    {rowLabel("强制 Code 128 子集（#86）", "Forced Code 128 subset (#86)", zh)}
+                    {rowLabel("强制 Code 128 子集", "Forced Code 128 subset", zh)}
                     <select className="rounded border border-border bg-surface px-1.5 py-0.5" value={str("code128Subset", "auto")} onChange={(e) => patch("code128Subset", e.target.value)}>
                       {CODE128_SUBSET_OPTIONS.map((o) => <option key={o.value} value={o.value}>{zh ? o.label.replace(/\(.*\)/, "") : o.value}</option>)}
                     </select>
                   </div>
                   <div className="flex flex-wrap items-center gap-1">
-                    <span className="text-[11px] text-text-2">{zh ? "插入 FNC（#87）：" : "Insert FNC (#87):"}</span>
+                    <span className="text-[11px] text-text-2">{zh ? "插入 FNC：" : "Insert FNC:"}</span>
                     {["FNC1", "FNC2", "FNC3"].map((f) => (
                       <button key={f} type="button" onClick={() => insertFncMarker(`[${f}]`)} className="rounded bg-surface-2 px-1.5 py-0.5 text-[10px] hover:bg-accent/15">{f}</button>
                     ))}
@@ -212,7 +226,7 @@ export default function BarcodeAdvancedSection({ obj, onChange }: BarcodeAdvance
 
               {/* #90 wide/narrow ratio */}
               <div className="flex items-center justify-between gap-2">
-                {rowLabel("宽窄比（#90）", "Wide/narrow ratio (#90)", zh)}
+                {rowLabel("宽窄比", "Wide/narrow ratio", zh)}
                 <input className="w-24 rounded border border-border bg-surface px-1.5 py-0.5" {...numField("wideRatio", 2.5, 1.5, 3.5)} step={0.05} onChange={(e) => patch("wideRatio", Math.max(1.5, Math.min(3.5, Number(e.target.value) || 2.5)))} />
               </div>
               <div className="flex flex-wrap gap-1 justify-end">
@@ -221,7 +235,7 @@ export default function BarcodeAdvancedSection({ obj, onChange }: BarcodeAdvance
 
               {/* #91 narrow bar width multi-unit */}
               <div className="flex items-center justify-between gap-2">
-                {rowLabel("窄条宽度（#91）", "Narrow bar width (#91)", zh)}
+                {rowLabel("窄条宽度", "Narrow bar width", zh)}
                 <div className="flex items-center gap-1">
                   <input type="number" className="w-20 rounded border border-border bg-surface px-1.5 py-0.5" value={narrowDisplayValue()} onChange={(e) => handleNarrowUnitChange(Number(e.target.value) || 1)} />
                   <select className="rounded border border-border bg-surface px-1 py-0.5" value={unit} onChange={(e) => setUnit(e.target.value as "dots" | "mm" | "mil")}>
@@ -235,7 +249,7 @@ export default function BarcodeAdvancedSection({ obj, onChange }: BarcodeAdvance
               {/* #93 HRI position/alignment + #83 font */}
               <div className="grid grid-cols-2 gap-1.5 items-center">
                 <label className="flex items-center gap-1"><input type="checkbox" checked={bool("printInterpretation", true)} onChange={(e) => patch("printInterpretation", e.target.checked)} />{rowLabel("显示 HRI", "Show HRI", zh)}</label>
-                <label className="flex items-center gap-1"><input type="checkbox" checked={bool("printInterpretationAbove", false)} onChange={(e) => patch("printInterpretationAbove", e.target.checked)} />{rowLabel("置于上方（#93）", "Above bars (#93)", zh)}</label>
+                <label className="flex items-center gap-1"><input type="checkbox" checked={bool("printInterpretationAbove", false)} onChange={(e) => patch("printInterpretationAbove", e.target.checked)} />{rowLabel("置于上方", "Above bars", zh)}</label>
               </div>
               <div className="flex items-center justify-between gap-2">
                 {rowLabel("HRI 对齐与字体", "HRI alignment & font", zh)}
@@ -260,21 +274,21 @@ export default function BarcodeAdvancedSection({ obj, onChange }: BarcodeAdvance
 
               {/* #94 quiet zones */}
               <div className="space-y-1">
-                <div className="text-[11px] text-text-2">{zh ? "四边独立静区 dots（#94，左/右/上/下）" : "Per-side quiet zones dots (#94)"}</div>
+                <div className="text-[11px] text-text-2">{zh ? "四边独立静区 dots" : "Per-side quiet zones dots"}</div>
                 <div className="grid grid-cols-4 gap-1">
                   {(["quietZoneLeft", "quietZoneRight", "quietZoneTop", "quietZoneBottom"] as const).map((k) => (
                     <input key={k} title={k} type="number" min={0} max={400} className="w-full rounded border border-border bg-surface px-1 py-0.5 text-[11px]" {...numField(k, 0, 0, 400)} />
                   ))}
                 </div>
                 <div className="flex items-center justify-between">
-                  <label className="flex items-center gap-1">{rowLabel("静区 > / < 标记（#95）", "Quiet zone indicator (#95)", zh)}</label>
+                  <label className="flex items-center gap-1">{rowLabel("静区 > / < 标记", "Quiet zone indicator", zh)}</label>
                   <input type="checkbox" checked={bool("quietZoneIndicator")} onChange={(e) => patch("quietZoneIndicator", e.target.checked)} />
                 </div>
               </div>
 
               {/* #96 check digit mode */}
               <div className="flex items-center justify-between gap-2">
-                {rowLabel("校验位模式（#96）", "Check digit mode (#96)", zh)}
+                {rowLabel("校验位模式", "Check digit mode", zh)}
                 <select className="rounded border border-border bg-surface px-1.5 py-0.5" value={str("checkDigitMode", "")} onChange={(e) => patch("checkDigitMode", e.target.value || undefined)}>
                   <option value="">{zh ? "默认（码制固有）" : "Default"}</option>
                   <option value="both">{zh ? "编码+人读显示" : "Encode + show"}</option>
@@ -287,7 +301,7 @@ export default function BarcodeAdvancedSection({ obj, onChange }: BarcodeAdvance
               {/* #99 EAN/UPC addon */}
               {(type === "ean13" || type === "ean8" || type === "upca") && (
                 <div className="space-y-1 rounded bg-surface-2/60 p-1.5">
-                  <div className="text-[11px] text-text-2">{zh ? "EAN/UPC 附加补充码（#99）" : "EAN/UPC Add-on (#99)"}</div>
+                  <div className="text-[11px] text-text-2">{zh ? "EAN/UPC 附加补充码" : "EAN/UPC Add-on"}</div>
                   <div className="flex items-center justify-between gap-2">
                     <input className="w-28 rounded border border-border bg-surface px-1.5 py-0.5 font-mono" placeholder="2或5位数字" value={str("eanAddonDigits")} onChange={(e) => patch("eanAddonDigits", e.target.value.replace(/\D/g, "").slice(0, 5))} />
                     <div className="flex items-center gap-1">
@@ -300,7 +314,7 @@ export default function BarcodeAdvancedSection({ obj, onChange }: BarcodeAdvance
 
               {/* #100 Bearer bars & #101 ITF-14 compliance */}
               <div className="flex items-center justify-between gap-2">
-                {rowLabel("载体框宽 bearer bars dots（#100）", "Bearer bars width dots (#100)", zh)}
+                {rowLabel("载体框宽 bearer bars dots", "Bearer bars width dots", zh)}
                 <input className="w-20 rounded border border-border bg-surface px-1.5 py-0.5" {...numField("bearerBarWidth", 0, 0, 40)} />
               </div>
               {isItf14 && (
@@ -327,7 +341,7 @@ export default function BarcodeAdvancedSection({ obj, onChange }: BarcodeAdvance
                       }
                       onChange({ ...patchStd, content: nextContent });
                       setInfoMsg(zh ? "已应用 ITF-14 标准几何（X≥0.495mm、宽窄比2.5、静区10X、载体框）与14位校验。" : "ITF-14 compliance applied.");
-                    }} className="rounded bg-accent px-2 py-0.5 text-[11px] text-white">{zh ? "一键 ITF-14 合规（#101）" : "ITF-14 Comply (#101)"}</button>
+                    }} className="rounded bg-accent px-2 py-0.5 text-[11px] text-white">{zh ? "一键 ITF-14 合规" : "ITF-14 Comply"}</button>
                   </div>
                 </div>
               )}
@@ -335,7 +349,7 @@ export default function BarcodeAdvancedSection({ obj, onChange }: BarcodeAdvance
               {/* #105 DataBar */}
               {isDataBar && (
                 <div className="space-y-1 rounded bg-surface-2/60 p-1.5">
-                  <div className="text-[11px] font-medium text-text-2">{zh ? "DataBar 链接与分隔参数（#105）" : "DataBar parameters (#105)"}</div>
+                  <div className="text-[11px] font-medium text-text-2">{zh ? "DataBar 链接与分隔参数" : "DataBar parameters"}</div>
                   <label className="flex items-center justify-between"><span>{zh ? "组合连接 linkage" : "Composite linkage"}</span><input type="checkbox" checked={bool("databarLinkage")} onChange={(e) => patch("databarLinkage", e.target.checked)} /></label>
                   <div className="flex items-center justify-between gap-2">
                     <span className="text-[11px] text-text-2">{zh ? "层间分隔白区高 dots" : "Separator band height dots"}</span>
@@ -350,7 +364,7 @@ export default function BarcodeAdvancedSection({ obj, onChange }: BarcodeAdvance
 
               {/* #106 color + #116 pharmacode + #120 dotcode */}
               <div className="flex items-center justify-between gap-2">
-                {rowLabel("条码墨色 / 承印底色（#106/#140）", "Ink / substrate color (#106/#140)", zh)}
+                {rowLabel("条码墨色 / 承印底色", "Ink / substrate color", zh)}
                 <div className="flex gap-1">
                   <input type="color" value={str("barcodeInkColor", "#000000")} onChange={(e) => patch("barcodeInkColor", e.target.value)} className="h-6 w-8 cursor-pointer" />
                   <input type="color" value={str("barcodeBgColor", "#ffffff")} onChange={(e) => patch("barcodeBgColor", e.target.value)} className="h-6 w-8 cursor-pointer" />
@@ -361,7 +375,7 @@ export default function BarcodeAdvancedSection({ obj, onChange }: BarcodeAdvance
 
               {isPharma && (
                 <div className="flex items-center justify-between gap-2">
-                  {rowLabel("Pharmacode 指定条数 2–16（#116）", "Pharmacode bar count 2–16 (#116)", zh)}
+                  {rowLabel("Pharmacode 指定条数 2–16", "Pharmacode bar count 2–16", zh)}
                   <input className="w-20 rounded border border-border bg-surface px-1.5 py-0.5" {...numField("pharmacodeBarCount", 6, 2, 16)} onChange={(e) => {
                     const n = Math.max(2, Math.min(16, Number(e.target.value) || 2));
                     patch("pharmacodeBarCount", n);
@@ -378,7 +392,7 @@ export default function BarcodeAdvancedSection({ obj, onChange }: BarcodeAdvance
 
               {/* #118 ladder/fence orientation */}
               <div className={`rounded p-1.5 text-[11px] ${orient.kind === "ladder" ? "bg-emerald-500/10 text-emerald-700" : "bg-amber-500/10 text-amber-700"}`}>
-                {zh ? (orient.kind === "ladder" ? "梯向打印（#118）：横向扫描线穿过所有条，热敏纸运动方向与条平行，印迹精度最佳。" : "栅栏向打印（#118）：条垂直于走纸方向，出纸快但边缘易受打印头加热历史影响，建议提高速度/浓度补偿。") : orient.advice}
+                {zh ? (orient.kind === "ladder" ? "梯向打印：横向扫描线穿过所有条，热敏纸运动方向与条平行，印迹精度最佳。" : "栅栏向打印：条垂直于走纸方向，出纸快但边缘易受打印头加热历史影响，建议提高速度/浓度补偿。") : orient.advice}
               </div>
             </fieldset>
           )}
@@ -389,7 +403,7 @@ export default function BarcodeAdvancedSection({ obj, onChange }: BarcodeAdvance
 
               {/* #140 foreground/background color */}
               <div className="flex items-center justify-between gap-2">
-                {rowLabel("二维前景 / 背景色（#140）", "2D ink / background (#140)", zh)}
+                {rowLabel("二维前景 / 背景色", "2D ink / background", zh)}
                 <div className="flex gap-1">
                   <input type="color" value={str("barcodeInkColor", "#000000")} onChange={(e) => patch("barcodeInkColor", e.target.value)} className="h-6 w-8" />
                   <input type="color" value={str("barcodeBgColor", "#ffffff")} onChange={(e) => patch("barcodeBgColor", e.target.value)} className="h-6 w-8" />
@@ -401,11 +415,11 @@ export default function BarcodeAdvancedSection({ obj, onChange }: BarcodeAdvance
                 <>
                   <div className="grid grid-cols-2 gap-1.5 items-center">
                     <label className="space-y-0.5">
-                      <span className="text-[10px] text-text-2">{zh ? "QR 版本锁定 1–40（#122）" : "QR Version 1–40 (#122)"}</span>
+                      <span className="text-[10px] text-text-2">{zh ? "QR 版本锁定 1–40" : "QR Version 1–40"}</span>
                       <input type="number" min={0} max={40} className="w-full rounded border border-border bg-surface px-1 py-0.5" value={num("qrVersion", 0)} onChange={(e) => patch("qrVersion", Number(e.target.value) || undefined)} />
                     </label>
                     <label className="space-y-0.5">
-                      <span className="text-[10px] text-text-2">{zh ? "编码模式（#125）" : "Mode (#125)"}</span>
+                      <span className="text-[10px] text-text-2">{zh ? "编码模式" : "Mode"}</span>
                       <select className="w-full rounded border border-border bg-surface px-1 py-0.5" value={str("qrEncodingMode", "auto")} onChange={(e) => patch("qrEncodingMode", e.target.value)}>
                         <option value="auto">auto</option>
                         <option value="numeric">numeric</option>
@@ -416,19 +430,19 @@ export default function BarcodeAdvancedSection({ obj, onChange }: BarcodeAdvance
                     </label>
                   </div>
                   <div className="flex flex-wrap items-center gap-2">
-                    <label className="flex items-center gap-1 text-[11px]"><input type="checkbox" checked={bool("qrFnc1First")} onChange={(e) => patch("qrFnc1First", e.target.checked)} />{zh ? "FNC1 第一位（#144）" : "FNC1 1st"}</label>
+                    <label className="flex items-center gap-1 text-[11px]"><input type="checkbox" checked={bool("qrFnc1First")} onChange={(e) => patch("qrFnc1First", e.target.checked)} />{zh ? "FNC1 第一位" : "FNC1 1st"}</label>
                     <label className="flex items-center gap-1 text-[11px]"><input type="checkbox" checked={bool("qrFnc1Second")} onChange={(e) => patch("qrFnc1Second", e.target.checked)} />{zh ? "FNC1 第二位" : "FNC1 2nd"}</label>
-                    <button type="button" onClick={() => patch("eciNumber", 26)} className="rounded bg-surface-2 px-1.5 py-0.5 text-[10px]">{zh ? "插入 ECI UTF-8（#143）" : "Insert ECI 26"}</button>
+                    <button type="button" onClick={() => patch("eciNumber", 26)} className="rounded bg-surface-2 px-1.5 py-0.5 text-[10px]">{zh ? "插入 ECI UTF-8" : "Insert ECI 26"}</button>
                   </div>
                   <div className="flex items-center justify-between gap-2">
-                    {rowLabel("显式 ECI 字符集编号（#142/#143）", "ECI designator (#142/#143)", zh)}
+                    {rowLabel("显式 ECI 字符集编号", "ECI designator", zh)}
                     <div className="flex gap-1 items-center">
                       <input type="number" min={0} max={999} className="w-16 rounded border border-border bg-surface px-1 py-0.5" value={p.eciNumber === undefined ? "" : num("eciNumber")} placeholder="无" onChange={(e) => patch("eciNumber", e.target.value === "" ? undefined : Number(e.target.value))} />
                       <button type="button" onClick={() => patch("eciNumber", 20)} className="rounded bg-surface-2 px-1 py-0.5 text-[10px]" title="Shift-JIS ECI">SJIS(20)</button>
                     </div>
                   </div>
                   <div className="space-y-1 rounded bg-surface-2/60 p-1.5">
-                    <div className="text-[11px] text-text-2 font-medium">{zh ? "QR 结构化追加 Structured Append（#128）" : "QR Structured Append (#128)"}</div>
+                    <div className="text-[11px] text-text-2 font-medium">{zh ? "QR 结构化追加 Structured Append" : "QR Structured Append"}</div>
                     <div className="flex items-center justify-between">
                       <label className="flex items-center gap-1 text-[11px]"><input type="checkbox" checked={bool("qrSaEnabled")} onChange={(e) => patch("qrSaEnabled", e.target.checked)} />{zh ? "启用分段追加" : "Enable SA"}</label>
                       <button type="button" onClick={() => patch("qrSaParity", computeQrSaParity(content))} className="rounded bg-surface px-1.5 py-0.5 text-[10px]">{zh ? "自动计算校验和" : "Auto parity"}</button>
@@ -440,7 +454,7 @@ export default function BarcodeAdvancedSection({ obj, onChange }: BarcodeAdvance
                     </div>
                   </div>
                   <div className="space-y-1 rounded bg-surface-2/60 p-1.5">
-                    <div className="text-[11px] text-text-2 font-medium">{zh ? "二维码内嵌 Logo（#141）" : "QR Logo Overlay (#141)"}</div>
+                    <div className="text-[11px] text-text-2 font-medium">{zh ? "二维码内嵌 Logo" : "QR Logo Overlay"}</div>
                     <div className="flex items-center justify-between gap-2">
                       <span className="text-[11px]">{zh ? "纠错级别 L/M/Q/H" : "EC level"}</span>
                       <select className="rounded border border-border bg-surface px-1 py-0.5" value={ecLevelStr} onChange={(e) => patch("errorCorrection", e.target.value)}>
@@ -464,7 +478,7 @@ export default function BarcodeAdvancedSection({ obj, onChange }: BarcodeAdvance
               {/* Micro QR */}
               {type === "microqrcode" && (
                 <div className="flex items-center justify-between gap-2">
-                  {rowLabel("Micro QR 规格 M1–M4（#124）", "Micro QR Version (#124)", zh)}
+                  {rowLabel("Micro QR 规格 M1–M4", "Micro QR Version", zh)}
                   <select className="rounded border border-border bg-surface px-1.5 py-0.5" value={str("microQrVersion", "")} onChange={(e) => patch("microQrVersion", e.target.value || undefined)}>
                     <option value="">{zh ? "自动" : "Auto"}</option>
                     {["M1", "M2", "M3", "M4"].map((v) => <option key={v} value={v}>{v}</option>)}
@@ -476,7 +490,7 @@ export default function BarcodeAdvancedSection({ obj, onChange }: BarcodeAdvance
               {isPdf && (
                 <>
                   <div className="space-y-1 rounded bg-surface-2/60 p-1.5">
-                    <div className="text-[11px] font-medium text-text-2">{zh ? "PDF417 纠错建议（#132）：建议等级 " + pdfAdvice?.level : "EC level advice"} — {pdfAdvice?.reason}</div>
+                    <div className="text-[11px] font-medium text-text-2">{zh ? "PDF417 纠错建议：建议等级 " + pdfAdvice?.level : "EC level advice"} — {pdfAdvice?.reason}</div>
                     <div className="flex items-center justify-between gap-2">
                       <span className="text-[11px]">{zh ? "纠错等级 0–8" : "Security level"}</span>
                       <input className="w-20 rounded border border-border bg-surface px-1 py-0.5" {...numField("securityLevel", 2, 0, 8)} />
@@ -484,12 +498,12 @@ export default function BarcodeAdvancedSection({ obj, onChange }: BarcodeAdvance
                     <button type="button" onClick={() => patch("securityLevel", pdfAdvice?.level ?? 2)} className="rounded bg-surface px-2 py-0.5 text-[10px]">{zh ? "应用建议纠错等级" : "Apply advice"}</button>
                   </div>
                   <div className="grid grid-cols-3 gap-1.5">
-                    <label className="text-[10px] text-text-2">{zh ? "列数（#133）" : "Columns"}<input className="w-full rounded border border-border bg-surface px-1 py-0.5" {...numField("columns", 2, 1, 30)} /></label>
+                    <label className="text-[10px] text-text-2">{zh ? "列数" : "Columns"}<input className="w-full rounded border border-border bg-surface px-1 py-0.5" {...numField("columns", 2, 1, 30)} /></label>
                     <label className="text-[10px] text-text-2">{zh ? "行高 dots" : "Row height"}<input className="w-full rounded border border-border bg-surface px-1 py-0.5" {...numField("rowHeight", 10, 2, 60)} /></label>
                     <label className="text-[10px] text-text-2">{zh ? "目标横纵比" : "Aspect"}<input className="w-full rounded border border-border bg-surface px-1 py-0.5" value={num("pdfAspectTarget", 3)} step={0.5} onChange={(e) => patch("pdfAspectTarget", Number(e.target.value) || undefined)} type="number" /></label>
                   </div>
                   <div className="space-y-1 rounded bg-surface-2/60 p-1.5">
-                    <div className="text-[11px] font-medium text-text-2">{zh ? "PDF417 结构化追加 Macro PDF（#128）" : "Macro PDF417 (#128)"}</div>
+                    <div className="text-[11px] font-medium text-text-2">{zh ? "PDF417 结构化追加 Macro PDF" : "Macro PDF417"}</div>
                     <label className="flex items-center gap-1 text-[11px]"><input type="checkbox" checked={bool("macroSaEnabled")} onChange={(e) => patch("macroSaEnabled", e.target.checked)} />{zh ? "启用 Macro PDF417 分段" : "Enable Macro PDF417"}</label>
                     <div className="grid grid-cols-3 gap-1">
                       <input className="rounded border border-border bg-surface px-1 py-0.5 text-[11px]" placeholder="文件ID" title="File ID" value={str("macroFileId")} onChange={(e) => patch("macroFileId", e.target.value)} />
@@ -503,7 +517,7 @@ export default function BarcodeAdvancedSection({ obj, onChange }: BarcodeAdvance
               {/* Micro PDF417 */}
               {isMicroPdf && (
                 <div className="space-y-1 rounded bg-surface-2/60 p-1.5">
-                  <div className="text-[11px] font-medium text-text-2">{zh ? "MicroPDF417 行列与 File ID（#135）" : "MicroPDF417 dimensions (#135)"}</div>
+                  <div className="text-[11px] font-medium text-text-2">{zh ? "MicroPDF417 行列与 File ID" : "MicroPDF417 dimensions"}</div>
                   <div className="flex items-center justify-between gap-2">
                     <span className="text-[11px] text-text-2">{zh ? "行列规格 (列x行)" : "RxC"}</span>
                     <input className="w-28 rounded border border-border bg-surface px-1.5 py-0.5 font-mono" placeholder="如 2x11" value={str("microPdfVersion")} onChange={(e) => patch("microPdfVersion", e.target.value || undefined)} />
@@ -520,23 +534,33 @@ export default function BarcodeAdvancedSection({ obj, onChange }: BarcodeAdvance
 
               {/* Aztec */}
               {type === "aztec" && (
-                <div className="space-y-1 rounded bg-surface-2/60 p-1.5">
-                  <div className="text-[11px] font-medium text-text-2">{zh ? "Aztec 层数锁定与模式（#137）" : "Aztec layers & modes (#137)"}</div>
+                <div className="space-y-1.5 rounded bg-surface-2/60 p-1.5">
+                  <div className="text-[11px] font-medium text-text-2">{zh ? "Aztec 层数锁定与模式" : "Aztec layers & modes"}</div>
                   <div className="flex items-center justify-between gap-2">
                     <span className="text-[11px]">{zh ? "锁定层数 1–32（0=自动）" : "Layers"}</span>
-                    <input className="w-20 rounded border border-border bg-surface px-1 py-0.5" {...numField("aztecLayers", 0, 0, 32)} />
+                    <input aria-label={zh ? "Aztec 锁定层数" : "Aztec layers"} className="w-20 rounded border border-border bg-surface px-1 py-0.5" {...numField("aztecLayers", 0, 0, 32)} />
                   </div>
                   <label className="flex items-center justify-between gap-2 text-[11px]">
-                    <span>{zh ? "Reader Init 菜单符号" : "Reader Init menu symbol"}</span>
-                    <input type="checkbox" checked={bool("aztecReaderInit")} onChange={(e) => patch("aztecReaderInit", e.target.checked)} />
+                    <span>{zh ? "Reader Init 菜单符号（自动选可容纳层数）" : "Reader Init menu symbol"}</span>
+                    <input aria-label={zh ? "Reader Init 菜单符号" : "Reader Init"} type="checkbox" checked={bool("aztecReaderInit")} onChange={(e) => patch("aztecReaderInit", e.target.checked)} />
                   </label>
-                  <button type="button" onClick={() => { patch("aztecLayers", undefined); patch("ecLevel", 300); }} className={`rounded px-2 py-0.5 text-[11px] ${num("ecLevel", 0) === 300 ? "bg-accent text-white" : "bg-surface"}`}>{zh ? "Rune 模式（13位数据）" : "Rune mode"}</button>
+                  <div className="flex flex-wrap gap-1">
+                    <button type="button" onClick={() => { patch("aztecLayers", undefined); patch("ecLevel", 300); }} className={`rounded px-2 py-0.5 text-[11px] ${num("ecLevel", 0) === 300 ? "bg-accent text-white" : "bg-surface"}`}>{zh ? "Rune 模式（0–255 整数）" : "Rune mode (0–255)"}</button>
+                    <button type="button" onClick={() => { patch("aztecLayers", undefined); patch("ecLevel", 102); }} className={`rounded px-2 py-0.5 text-[11px] ${num("ecLevel", 0) >= 101 && num("ecLevel", 0) <= 104 ? "bg-accent text-white" : "bg-surface"}`}>{zh ? "紧凑模式 Compact" : "Compact"}</button>
+                    <button type="button" onClick={() => { patch("aztecLayers", undefined); patch("ecLevel", 0); }} className={`rounded px-2 py-0.5 text-[11px] ${num("ecLevel", 0) === 0 ? "bg-accent text-white" : "bg-surface"}`}>{zh ? "全尺寸自动" : "Full auto"}</button>
+                  </div>
+                  {aztecRuneInvalid && (
+                    <div className="rounded bg-red-50 p-1.5 text-[10px] text-red-700 space-y-1" data-testid="aztec-rune-warning">
+                      <p>{zh ? "Rune 模式仅支持 0–255 整数（非 ASCII 字符串），当前内容无法编码。" : "Rune mode only encodes integer values 0–255."}</p>
+                      <button type="button" onClick={() => patch("content", "123")} className="rounded bg-accent px-2 py-0.5 text-white">{zh ? "填入示例值 123" : "Use 123"}</button>
+                    </div>
+                  )}
                 </div>
               )}
 
               {/* #127 2D quiet zones & #146 white fill */}
               <div className="space-y-1">
-                <div className="text-[11px] text-text-2">{zh ? "二维码四边静区 dots（#127：左/右/上/下）+ 模块数基准" : "2D quiet zones (#127)"}</div>
+                <div className="text-[11px] text-text-2">{zh ? "二维码四边静区 dots+ 模块数基准" : "2D quiet zones"}</div>
                 <div className="grid grid-cols-4 gap-1">
                   {(["quietZoneLeft", "quietZoneRight", "quietZoneTop", "quietZoneBottom"] as const).map((k) => (
                     <input key={k} title={k} type="number" min={0} max={400} className="w-full rounded border border-border bg-surface px-1 py-0.5 text-[11px]" {...numField(k, 0, 0, 400)} />
@@ -547,31 +571,58 @@ export default function BarcodeAdvancedSection({ obj, onChange }: BarcodeAdvance
                   <input className="w-20 rounded border border-border bg-surface px-1 py-0.5" {...numField("quietZoneModules", 4, 0, 20)} />
                 </div>
                 <label className="flex items-center justify-between text-[11px]">
-                  <span>{zh ? "静区白底实心垫底（#146）" : "Opaque white quiet zone (#146)"}</span>
+                  <span>{zh ? "静区白底实心垫底" : "Opaque white quiet zone"}</span>
                   <input type="checkbox" checked={bool("quietZoneWhiteFill")} onChange={(e) => patch("quietZoneWhiteFill", e.target.checked)} />
                 </label>
               </div>
 
               {/* MaxiCode */}
               {type === "maxicode" && (
-                <div className="space-y-1 rounded bg-surface-2/60 p-1.5">
-                  <div className="text-[11px] font-medium text-text-2">{zh ? "MaxiCode 模式 2/3/4/5（#138）" : "MaxiCode Mode (#138)"}</div>
+                <div className="space-y-1.5 rounded bg-surface-2/60 p-1.5">
+                  <div className="text-[11px] font-medium text-text-2">{zh ? "MaxiCode 模式 2/3/4/5" : "MaxiCode Mode"}</div>
                   <div className="flex gap-1">
                     {[2, 3, 4, 5].map((m) => (
                       <button key={m} type="button" onClick={() => patch("mode", m)} className={`rounded px-2 py-0.5 text-[11px] ${num("mode", 4) === m ? "bg-accent text-white" : "bg-surface"}`}>Mode {m}</button>
                     ))}
                   </div>
                   <div className="text-[10px] text-text-3">{maxicodeModeAdvice(num("mode", 4))}</div>
+                  <MaxicodeScmBuilder zh={zh} onApply={(built) => { patch("content", built); setInfoMsg(zh ? "已填入带 GS 分隔符的模式载体内容" : "SCM content applied"); }} />
                 </div>
               )}
             </fieldset>
           )}
 
+          {/* GS1 Composite composite barcode card */}
+          <div className="space-y-1.5 rounded border border-border bg-surface-2/40 p-1.5">
+            <label className="flex items-center justify-between text-[11px] font-medium text-text-2">
+              <span>{zh ? "GS1 Composite 复合码（线性主码 + CC-A/B/C 副码）" : "GS1 Composite symbol"}</span>
+              <input aria-label={zh ? "启用复合码" : "Enable composite"} type="checkbox" checked={gs1CompositeOn} onChange={(e) => patch("gs1Composite", e.target.checked)} />
+            </label>
+            {gs1CompositeOn && (
+              <>
+                <div className="flex items-center gap-1">
+                  <span className="text-[10px] text-text-2">{zh ? "复合配置" : "Profile"}</span>
+                  <select aria-label={zh ? "复合码配置" : "Composite profile"} className="flex-1 rounded border border-border bg-surface px-1 py-0.5 text-[11px]" value={compositeProfile} onChange={(e) => patch("gs1CompositeProfile", e.target.value)}>
+                    {GS1_COMPOSITE_PROFILES.map((pr) => <option key={pr.id} value={pr.id}>{pr.standard}</option>)}
+                  </select>
+                </div>
+                <input aria-label={zh ? "复合副码内容" : "Composite component text"} className="w-full rounded border border-border bg-surface px-1 py-0.5 text-[11px]" placeholder="(10)LOT1(17)271231" value={ccContent} onChange={(e) => patch("ccText", e.target.value)} />
+                <p className="text-[10px] text-text-3">{zh ? "主码用上方条码内容框；也可在内容框输入 主码|副码 一起指定（EAN-13 主码填 12/13 位数字，DataBar 主码填 GTIN）。" : "Primary symbol from content; you may also enter linear|composite."}</p>
+                {compositeCheck && !compositeCheck.ok && (
+                  <p className="text-[10px] text-red-600" data-testid="composite-check-error">{zh ? "复合码校验：" : "Composite check: "}{compositeCheck.errors[0]}</p>
+                )}
+                {compositeCheck?.ok && (
+                  <p className="text-[10px] text-emerald-600">{zh ? "复合码参数有效，将按光栅叠加输出" : "Composite parameters valid"}</p>
+                )}
+              </>
+            )}
+          </div>
+
           {/* #113 lossless switch selector */}
           <LosslessSwitchRow currentType={type} objId={obj.id} />
           {/* #113 symbology mapping info */}
           <div className="rounded bg-surface-2/50 p-1.5 text-[10px] text-text-3 space-y-1">
-            <div>{zh ? "跨大类码制切换（#113）：工具栏切换码制时已自动保留宽窄比、模块宽、四边静区、墨色/HRI 字体与颜色等高级几何参数。" : "Cross-family parameter migration (#113) is active on symbology switch."}</div>
+            <div>{zh ? "跨大类码制切换：工具栏切换码制时已自动保留宽窄比、模块宽、四边静区、墨色/HRI 字体与颜色等高级几何参数。" : "Cross-family parameter migration is active on symbology switch."}</div>
             <div className="flex flex-wrap gap-1">
               {["code128", "code39", "qrcode", "pdf417"].map((target) => (
                 <button key={target} type="button" onClick={() => {
@@ -588,17 +639,48 @@ export default function BarcodeAdvancedSection({ obj, onChange }: BarcodeAdvance
   );
 }
 
+const LOSSLESS_BARCODE_TYPES = [
+  "code128", "gs1_128", "code39", "code93", "code11", "codabar", "interleaved2of5", "industrial2of5",
+  "standard2of5", "msi", "plessey", "telepen", "telepenNumeric", "code16k", "pharmacode", "pharmacode2",
+  "identcode", "leitcode", "ean13", "ean8", "upca", "upce", "gs1databar", "itf14", "logmars", "codablock",
+  "tlc39", "code49", "qrcode", "microqrcode", "pdf417", "micropdf417", "datamatrix", "aztec", "dotcode",
+  "maxicode", "hanxin",
+];
+
+function MaxicodeScmBuilder({ zh, onApply }: { zh: boolean; onApply: (built: string) => void }) {
+  const [postal, setPostal] = useState("10001");
+  const [country, setCountry] = useState("840");
+  const [service, setService] = useState("001");
+  const [message, setMessage] = useState("LWLABEL");
+  const built = buildMaxicodeScmContent(postal || "0", country || "840", service || "001", message || "X");
+  return (
+    <div className="mt-1 space-y-1 rounded border border-border bg-surface p-1.5">
+      <div className="text-[10px] font-medium text-text-2">{zh ? "模式 2/3 结构化载体（自动插入 GS 分隔符）" : "Mode 2/3 SCM builder"}</div>
+      <div className="grid grid-cols-3 gap-1">
+        <input aria-label={zh ? "MaxiCode 邮编" : "MaxiCode postal"} className="rounded border border-border px-1 py-0.5 text-[10px]" placeholder={zh ? "邮编" : "Postal"} value={postal} onChange={(e) => setPostal(e.target.value)} />
+        <input aria-label={zh ? "MaxiCode 国家码" : "MaxiCode country"} className="rounded border border-border px-1 py-0.5 text-[10px]" placeholder="ISO 国家码" value={country} onChange={(e) => setCountry(e.target.value)} />
+        <input aria-label={zh ? "MaxiCode 服务等级" : "MaxiCode service"} className="rounded border border-border px-1 py-0.5 text-[10px]" placeholder="001" value={service} onChange={(e) => setService(e.target.value)} />
+      </div>
+      <input aria-label={zh ? "MaxiCode 主消息" : "MaxiCode message"} className="w-full rounded border border-border px-1 py-0.5 text-[10px]" value={message} onChange={(e) => setMessage(e.target.value)} />
+      <div className="flex items-center justify-between gap-1">
+        <span className="truncate font-mono text-[9px] text-text-3">{built.replace(/\u001d/g, "␝")}</span>
+        <button type="button" onClick={() => onApply(built)} className="shrink-0 rounded bg-accent px-2 py-0.5 text-[10px] text-white">{zh ? "生成并填入" : "Build & apply"}</button>
+      </div>
+    </div>
+  );
+}
+
 function LosslessSwitchRow({ currentType, objId }: { currentType: string; objId: string }) {
   const zh = useLabelStore((s) => String(s.locale ?? "zh").startsWith("zh"));
   const convertObjectType = useLabelStore((s) => s.convertObjectType);
   const [target, setTarget] = useState("code128");
-  const candidates = ["code128", "code39", "code93", "interleaved2of5", "gs1databar", "qrcode", "datamatrix", "pdf417", "aztec", "micropdf417"].filter((t) => t !== currentType);
+  const candidates = LOSSLESS_BARCODE_TYPES.filter((t) => t !== currentType);
   return (
     <div className="rounded border border-border bg-surface-2/40 p-1.5 space-y-1">
-      <div className="text-[11px] text-text-2">{zh ? "跨大类无损切换并保留高级参数（#113）" : "Lossless switch (#113)"}</div>
+      <div className="text-[11px] text-text-2">{zh ? "跨大类无损切换并保留高级参数" : "Lossless switch"}</div>
       <div className="flex gap-1">
         <select className="flex-1 rounded border border-border bg-surface px-1 py-0.5 text-[11px]" value={candidates.includes(target) ? target : candidates[0]} onChange={(e) => setTarget(e.target.value)}>
-          {(candidates.includes(target) ? candidates : [candidates[0]!, ...candidates]).map((t) => <option key={t} value={t}>{t}</option>)}
+          {candidates.map((t) => <option key={t} value={t}>{t}</option>)}
         </select>
         <button type="button" onClick={() => convertObjectType(objId, losslessConvertSymbologyMapper((candidates.includes(target) ? target : candidates[0]) as never))} className="rounded bg-accent px-2 py-0.5 text-[11px] text-white">{zh ? "切换" : "Convert"}</button>
       </div>

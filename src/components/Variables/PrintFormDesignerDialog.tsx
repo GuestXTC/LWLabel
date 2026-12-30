@@ -19,6 +19,7 @@ import { useLabelStore } from '../../store/labelStore';
 import { DialogShell } from '../ui/DialogShell';
 import { inputCls, primaryButtonCls } from '../ui/formStyles';
 import { printFormStrings } from '../../locales/printFormStrings';
+import { FormLayoutGridCanvas, reorderFieldIds } from './FormLayoutGridCanvas';
 
 const TYPE_LABEL_KEYS: Partial<Record<PrintFormFieldType, keyof ReturnType<typeof printFormStrings>>> = {
   text: 'typeText',
@@ -258,6 +259,25 @@ export function PrintFormDesignerDialog({ onClose }: { onClose: () => void }) {
             </select>
             {formTrigger === 'perRecord' && <p className="text-[10px] leading-snug text-muted">{t.triggerPerRecordHint}</p>}
           </div>
+        )}
+
+        {fields.length > 0 && (
+          <FormLayoutGridCanvas
+            fields={fields}
+            gridCols={gridCols}
+            labelsById={labelsById}
+            zh={zh}
+            onMoveTo={(fieldId, targetId, position) => {
+              const ids = reorderFieldIds(fields.map((f) => f.id), fieldId, targetId, position);
+              const from = fields.findIndex((f) => f.id === fieldId);
+              const dest = ids.indexOf(fieldId);
+              if (from < 0 || dest < 0 || from === dest) return;
+              const dir = dest < from ? 'up' : 'down';
+              const steps = Math.abs(dest - from);
+              for (let k = 0; k < steps; k++) moveFormField(fieldId, dir);
+            }}
+            onChangeColSpan={(id, colSpan) => updateFormField(id, { colSpan })}
+          />
         )}
 
         {fields.map((field, index) => (

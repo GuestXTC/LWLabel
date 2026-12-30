@@ -29,7 +29,8 @@ export function SerialAdvancedBatchOne({
   const [unlocked, setUnlocked] = useState(false);
   const [lockMsg, setLockMsg] = useState<string | null>(null);
 
-  const patchSchedule = (patch: Partial<Schedule>) =>
+  const patchSchedule = (patch: Partial<Schedule>) => {
+    if (locked && !("ruleLocked" in patch)) return;
     onChange({
       serial: {
         ...serial,
@@ -41,6 +42,7 @@ export function SerialAdvancedBatchOne({
         },
       },
     });
+  };
 
   const locked = schedule?.ruleLocked === true && !unlocked;
   const carryMode = schedule?.carryMode ?? (schedule?.adaptiveWidth ? "expand" : "wrap");
@@ -93,23 +95,23 @@ export function SerialAdvancedBatchOne({
       {scheduleEnabled && (
         <>
           {/* #288 custom charset */}
-          <div className={`flex flex-col gap-1 ${locked ? "opacity-60 pointer-events-none" : ""}`}>
+          <fieldset disabled={locked} className={`m-0 flex flex-col gap-1 border-0 p-0 ${locked ? "opacity-60" : ""}`}>
             <span className={labelCls}>{zh ? "自定义进制字符集（#288）" : "Custom base charset (#288)"}</span>
-            <input className={inputCls} placeholder={zh ? "留空=十进制；如 0123456789ABCDEF" : "Leave blank for base-10"} value={schedule?.customCharset ?? ""} onChange={(e) => patchSchedule({ customCharset: cleanCustomCharset(e.target.value) || undefined })} />
+            <input disabled={locked} className={inputCls} placeholder={zh ? "留空=十进制；如 0123456789ABCDEF" : "Leave blank for base-10"} value={schedule?.customCharset ?? ""} onChange={(e) => patchSchedule({ customCharset: cleanCustomCharset(e.target.value) || undefined })} />
             <div className="flex flex-wrap gap-1">
               {CUSTOM_CHARSET_PRESETS.map((c) => (
-                <button key={c.id} type="button" onClick={() => patchSchedule({ customCharset: c.charset })} className={`rounded px-1.5 py-0.5 text-[10px] ${schedule?.customCharset === c.charset ? "bg-accent text-white" : "bg-surface-2 text-text-2"}`}>{c.label}</button>
+                <button disabled={locked} key={c.id} type="button" onClick={() => patchSchedule({ customCharset: c.charset })} className={`rounded px-1.5 py-0.5 text-[10px] ${schedule?.customCharset === c.charset ? "bg-accent text-white" : "bg-surface-2 text-text-2"}`}>{c.label}</button>
               ))}
               {schedule?.customCharset && <button type="button" onClick={() => patchSchedule({ customCharset: undefined })} className="rounded px-1.5 py-0.5 text-[10px] text-red-500">{zh ? "清除" : "Clear"}</button>}
             </div>
-          </div>
+          </fieldset>
 
           {/* #289 carry mode */}
-          <div className={`flex flex-col gap-1 ${locked ? "opacity-60 pointer-events-none" : ""}`}>
+          <fieldset disabled={locked} className={`m-0 flex flex-col gap-1 border-0 p-0 ${locked ? "opacity-60" : ""}`}>
             <span className={labelCls}>{zh ? "进位与回绕模式（#289）" : "Carry / rollover mode (#289)"}</span>
-            <select className={inputCls} value={carryMode} onChange={(e) => {
+            <select disabled={locked} className={inputCls} value={carryMode} onChange={(e) => {
               const m = e.target.value as "wrap" | "expand" | "letterCarry";
-              patchSchedule({ carryMode: m, adaptiveWidth: m === "expand" ? true : m === "wrap" ? false : undefined });
+              patchSchedule({ carryMode: m });
             }}>
               <option value="wrap">{zh ? "固定位宽回绕（Z999→Z000）" : "Fixed width wrap"}</option>
               <option value="expand">{zh ? "自适应扩位（999→1000）" : "Adaptive width expand"}</option>
@@ -119,11 +121,15 @@ export function SerialAdvancedBatchOne({
               <p className="text-[10px] text-indigo font-mono">{zh ? "规则示例：Z0001 → Z9999 → ZA01 … ZA99 → ZB01" : "Z0001 → Z9999 → ZA01 … ZA99 → ZB01"}</p>
             )}
             <label className="flex items-center justify-between text-xs text-text">
-              <span>{zh ? "负值递减允许跨 0 进入负数（#284）" : "Allow negative values below zero (#284)"}</span>
-              <input type="checkbox" checked={serial.increment < 0} onChange={(e) => onChange({ serial: { ...serial, increment: e.target.checked ? -1 : 1 } })} />
+              <span>{zh ? "宽度随数据位数自适应扩展" : "Adaptive width with digit count"}</span>
+              <input type="checkbox" disabled={locked} aria-label="宽度随数据位数自适应扩展" checked={schedule?.adaptiveWidth === true} onChange={(e) => patchSchedule({ adaptiveWidth: e.target.checked })} />
+            </label>
+            <label className="flex items-center justify-between text-xs text-text">
+              <span>{zh ? "负值递减允许跨 0 进入负数" : "Allow negative values below zero"}</span>
+              <input type="checkbox" disabled={locked} checked={serial.increment < 0} onChange={(e) => onChange({ serial: { ...serial, increment: e.target.checked ? -1 : 1 } })} />
             </label>
             {seed && <p className="text-[10px] text-text-3">{zh ? "提示：开启「排程模式」后完整支持自定义进制、扩位与字母进位（固件 ^SN 原生仅十进制）。" : "Full custom base support applies in Schedule mode."}</p>}
-          </div>
+          </fieldset>
         </>
       )}
 

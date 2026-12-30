@@ -325,7 +325,7 @@ export function buildGs1Composite(input: Gs1CompositeInput): BuildResult & { bwi
   const profile = GS1_COMPOSITE_PROFILES.find((p) => p.id === input.profile);
   if (!profile) return fail([`Unknown GS1 Composite profile: ${input.profile}`]);
   const errors: string[] = [];
-  const linear = input.linear.trim();
+  let linear = input.linear.trim();
   const composite = input.composite.trim();
   if (linear === "" || linear.includes("|")) errors.push("Linear component is required and cannot contain |");
   if (composite === "") errors.push("Composite 2D component is required");
@@ -335,6 +335,23 @@ export function buildGs1Composite(input: Gs1CompositeInput): BuildResult & { bwi
   } else if (profile.id === "gs1-128") {
     if (!linear.startsWith("(") || parseGs1ToSegments(linear) === null) {
       errors.push("GS1-128 linear component must be a valid GS1 element string like (01)09501101530003(21)SERIAL");
+    }
+  } else if (profile.id === "databar-omni" || profile.id === "databar-expanded") {
+    const onlyDigits = linear.replace(/[\s()\-]/g, "");
+    if (/^\d{12,14}$/.test(onlyDigits) && /^\d+$/.test(onlyDigits)) {
+      const body13 = (onlyDigits.length === 14 ? onlyDigits.slice(0, 13) : onlyDigits.padStart(13, "0")).padStart(13, "0");
+      linear = `(01)${body13}${mod10CheckDigit(body13)}`;
+    } else if (linear.startsWith("(01)")) {
+      const segs = parseGs1ToSegments(linear);
+      if (!segs || segs.length === 0 || segs[0]?.ai !== "01") {
+        errors.push("DataBar linear component must start with a (01) GTIN");
+      } else if (profile.id === "databar-omni" && segs.length !== 1) {
+        errors.push("DataBar Omni linear component must contain only a (01) GTIN (12-14 digits or (01)GTIN)");
+      } else {
+        linear = segmentsToElementString(segs);
+      }
+    } else {
+      errors.push("DataBar linear component must be a 12-14 digit GTIN or (01) element string");
     }
   }
   if (composite !== "" && (!composite.startsWith("(") || parseGs1ToSegments(composite) === null)) {

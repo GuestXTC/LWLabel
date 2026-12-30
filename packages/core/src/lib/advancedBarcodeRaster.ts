@@ -217,9 +217,10 @@ export function buildAdvancedBarcodeBox(input: AdvancedBarcodeRenderInput): Adva
 
   try {
     if (p.gs1Composite === true) {
-      const parts = rawContent.split("|");
-      const linear = (parts[0] ?? rawContent).trim();
-      const cc = (p.ccText ?? parts[1] ?? "(90)12345").trim();
+      const pipeIdx = rawContent.indexOf("|");
+      const linear = (pipeIdx >= 0 ? rawContent.slice(0, pipeIdx) : rawContent).trim();
+      const inlineCc = pipeIdx >= 0 ? rawContent.slice(pipeIdx + 1).trim() : "";
+      const cc = (inlineCc || p.ccText || "(90)12345").trim();
       const built = buildGs1Composite({
         profile: p.gs1CompositeProfile ?? "gs1-128",
         linear,
@@ -508,12 +509,33 @@ export function buildAdvancedBarcodeBox(input: AdvancedBarcodeRenderInput): Adva
         if (p.shape === "rectangular") opts.format = "rectangular";
       } else if (typeKey === "aztec") {
         const el = Number(p.ecLevel ?? 0);
-        if (el === 300) opts.format = "rune";
-        else if (el >= 101 && el <= 104) opts.format = "compact";
-        else if (el >= 201 && el <= 232) { opts.format = "full"; opts.layers = el - 200; }
-        else if (el >= 1 && el <= 99) opts.eclevel = el;
-        if (p.aztecReaderInit) opts.readerinit = true;
-        if (p.aztecLayers && Number(p.aztecLayers) > 0) { opts.format = el <= 99 ? "full" : opts.format; opts.layers = Number(p.aztecLayers); }
+        if (el === 300) {
+          opts.format = "rune";
+        } else {
+          if (el >= 101 && el <= 104) opts.format = "compact";
+          else if (el >= 201 && el <= 232) { opts.format = "full"; opts.layers = el - 200; }
+          else if (el >= 1 && el <= 99) { opts.eclevel = el; opts.format = "full"; }
+          else opts.format = "full";
+          if (p.aztecLayers && Number(p.aztecLayers) > 0 && opts.format !== "compact") {
+            opts.format = "full";
+            opts.layers = Math.max(1, Math.min(32, Math.round(Number(p.aztecLayers))));
+          }
+          if (p.aztecReaderInit) {
+            let chosen = opts.layers ? Math.max(1, Math.min(22, Number(opts.layers))) : 0;
+            if (!chosen) {
+              for (let l = 1; l <= 22; l++) {
+                try {
+                  rawOne({ bcid: "azteccode", text: rawContent, format: "full", layers: l, readerinit: true });
+                  chosen = l;
+                  break;
+                } catch { /* try next layer count */ }
+              }
+            }
+            opts.format = "full";
+            opts.layers = chosen || 1;
+            opts.readerinit = true;
+          }
+        }
       } else if (typeKey === "dotcode") {
         if (p.dotcodeMask !== undefined) opts.mask = Math.max(0, Math.min(3, Math.round(p.dotcodeMask)));
         if (p.dotcodeRatio !== undefined) opts.ratio = p.dotcodeRatio;

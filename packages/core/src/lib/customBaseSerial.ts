@@ -136,10 +136,10 @@ export function formatCustomCharsetSerial(
   if (!Number.isFinite(value)) return null;
   if (value < 0) {
     value = ((value % capacity) + capacity) % capacity;
-  } else if (mode === 'wrap') {
+  } else if (mode === 'wrap' && options.adaptiveWidth !== true) {
     value %= capacity;
   }
-  const outRun = indexToCharsetChars(value, options.adaptiveWidth ? width : width, parts.charset);
+  const outRun = indexToCharsetChars(value, width, parts.charset);
   return `${parts.prefix}${outRun}${parts.suffix}`;
 }
 
