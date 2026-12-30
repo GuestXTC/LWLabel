@@ -254,10 +254,10 @@ Printer-side control, calibration and device actions; most need a connection or 
 | `^SC` | set serial communications | `[x]` | `[x]` | `[x]` |
 | `^SI` | set sensor intensity | `[x]` | `[x]` | `[x]` |
 | `^SP` | start print at dot row, throughput hint only | `[ ]` | `[ ]` | `[ ]` |
-| `^SQ` | halt ZebraNet alert | `[ ]` | `[~]` | `[~]` |
+| `^SQ` | halt network alert | `[ ]` | `[~]` | `[~]` |
 | `^SR` | set printhead resistance | `[x]` | `[x]` | `[x]` |
 | `^SS` | set media sensors | `[x]` | `[x]` | `[x]` |
-| `^SX` | set ZebraNet alert | `[ ]` | `[~]` | `[~]` |
+| `^SX` | set network alert | `[ ]` | `[~]` | `[~]` |
 | `^TO` | transfer object | `[ ]` | `[~]` | `[~]` |
 | `~WC` | print configuration label | `[ ]` | `[~]` | `[~]` |
 | `^WD` | print directory label | `[ ]` | `[~]` | `[~]` |
@@ -283,7 +283,7 @@ Printer-side control, calibration and device actions; most need a connection or 
 | `~HQ` | host query | `[ ]` | `[x]` | `[x]` |
 | `~HS` | host status return | `[ ]` | `[x]` | `[x]` |
 | `^HT` | host linked fonts list | `[ ]` | `[x]` | `[x]` |
-| `~HU` | ZebraNet alert configuration | `[ ]` | `[x]` | `[x]` |
+| `~HU` | network alert configuration | `[ ]` | `[x]` | `[x]` |
 | `^HV` | host verification | `[ ]` | `[~]` | `[~]` |
 | `^HW` | host directory | `[ ]` | `[x]` | `[x]` |
 | `^HY` | upload graphics | `[ ]` | `[x]` | `[x]` |
