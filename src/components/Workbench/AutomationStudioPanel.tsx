@@ -11,7 +11,7 @@ import { SectionCard, NumField, TextField, SelectField, ActionBtn, Badge, SubTab
 import { downloadTextFile, parseDatasetText } from "./workbenchDownload";
 
 const TABS = [
-  { id: "comBtxml", label: "COM 接口 / 脚本 / BTXML" },
+  { id: "comBtxml", label: "Format 脚本 / XML 兼容" },
   { id: "subTcpEmail", label: "子程序 / TCP监听 / 邮件触发" },
   { id: "ftpDbPoll", label: "FTP拉取与数据库轮询回写" },
   { id: "ibGraphFlow", label: "图形化编排 DAG 与消息协议" },
@@ -25,7 +25,7 @@ export function AutomationStudioPanel({ subTab, onSubTabChange }: { subTab: stri
   return (
     <div className="space-y-4">
       <div className="rounded-lg border border-accent/25 bg-accent/5 px-3 py-2 text-xs text-text">
-        集成边界说明：BTXML、XML/CSV、条件表达式、子程序、端口分包重组、MIME 附件解析、XSLT 模板映射、审批与权限策略均在本地 100% 执行；TCP 监听端口常驻、真实 SMTP/IMAP 收信、FTP 登录、JMS/IBM MQ 连接由集成服务宿主或命令行集成代理接收网络 I/O 后调用本协议层处理。
+        集成边界说明：本页是协议层的本地演练与解析面板，不创建真实 ActiveX/COM 对象，也不常驻监听 TCP/IMAP/FTP/JMS/IBM MQ 网络连接；真实网络 I/O 需由外部集成宿主或命令行集成代理完成后再调用本协议层。LWLabel XML 导出使用自有 LWLabelDocument 架构，BTXML 仅作为旧版/外部样本兼容解析。
       </div>
       <SubTabBar tabs={TABS} active={active} onChange={onSubTabChange} />
       {active === "comBtxml" ? <ComBtxmlSection /> : null}
@@ -55,9 +55,9 @@ function ComBtxmlSection() {
 
   return (
     <>
-      <SectionCard title="ActiveX Automation COM 接口模拟器（白名单方法分发）" desc="模拟桌面 COM 接口调用序列：Formats.Open、Format.NamedSubStrings、Format.Printer、Format.PrintQuantity、Format.Print；未在白名单中的方法一律拒绝执行。">
+      <SectionCard title="Format 自动化脚本协议（进程内模拟，非 ActiveX COM 组件）" desc="在本地模拟 Format 对象调用序列：Formats.Open、Format.NamedSubStrings、Format.Printer、Format.PrintQuantity、Format.Print；未在白名单中的方法一律拒绝执行。仅用于脚本语法验证与流程演练，不暴露系统 COM/ActiveX 接口。">
         <div className="flex flex-wrap items-center gap-2">
-          <SelectField label="COM 方法" value={comMethod} onChange={setComMethod} options={[
+          <SelectField label="格式脚本方法" value={comMethod} onChange={setComMethod} options={[
             { value: "Formats.Open", label: "Formats.Open(File, ReadOnly)" }, { value: "Format.NamedSubStrings", label: "NamedSubStrings(Name).Value" },
             { value: "Format.Printer", label: "Format.Printer" }, { value: "Format.PrintQuantity", label: "Format.PrintQuantity" }, { value: "Format.Print", label: "Format.Print()" },
           ]} />
@@ -68,7 +68,7 @@ function ComBtxmlSection() {
             const r = invokeComAutomation(sessionState, comMethod, args);
             setSessionState(r.session);
             setComOut(JSON.stringify({ ok: r.ok, result: r.result ?? null, error: r.error ?? null, state: { printer: r.session.printerName, copies: r.session.copies, variables: r.session.variables, jobs: r.session.printedLog.length } }, null, 2));
-          }}>执行 COM 调用</ActionBtn>
+          }}>执行脚本调用</ActionBtn>
         </div>
         <CodePreview value={comOut} />
       </SectionCard>
@@ -81,11 +81,11 @@ function ComBtxmlSection() {
         </div>
         <div className="text-xs text-muted">变量表：{JSON.stringify(scRes.ctx.namedSubStrings)} · 轨迹：{scRes.ctx.trace.join(" → ")}</div>
       </SectionCard>
-      <SectionCard title="BTXML 指令脚本协议解析（PrintJob / Print / 参数 / 数据库覆盖安全校验）" desc="粘贴或导入标准 XMLScript BTXML 文件，解析作业列表、打印机、数量、命名数据源参数；内置 SQL 覆盖仅允许只读 SELECT，DROP/DELETE/UPDATE 自动拒绝。">
+      <SectionCard title="LWLabel XML / 旧版 BTXML 脚本解析（PrintJob / Print / 参数 / 数据库覆盖安全校验）" desc="粘贴或导入 XMLScript 文件，解析作业列表、打印机、数量、命名数据源参数；内置 SQL 覆盖仅允许只读 SELECT，DROP/DELETE/UPDATE 自动拒绝。本面板仅做解析与安全校验，不会自动派发打印作业。">
         <div className="flex flex-wrap gap-2 items-center">
           <input type="file" accept=".xml,.btxml,.txt" className="text-xs text-text" onChange={async (e) => { const f = e.target.files?.[0]; if (f) { setBtxXml(await f.text()); setBtxFileMsg(`已载入 ${f.name}`); } }} />
           {btxFileMsg ? <Badge>{btxFileMsg}</Badge> : null}
-          <ActionBtn onClick={() => downloadTextFile("sample-btxml.xml", btxXml, "application/xml")}>导出当前 BTXML 样本</ActionBtn>
+          <ActionBtn onClick={() => downloadTextFile("sample-xmlscript.xml", btxXml, "application/xml")}>导出当前 XML 样本</ActionBtn>
         </div>
         <textarea value={btxXml} onChange={(e) => setBtxXml(e.target.value)} rows={8} className="w-full rounded-lg border border-border bg-surface-2 p-2 font-mono text-xs text-text" />
         {btxRes.ok ? (
@@ -394,17 +394,17 @@ function MaestroSection() {
                     <ActionBtn onClick={() => {
                       const r = buildRemotePrinterActionCommand("pause", "ZPL", false);
                       setPrinters((list) => list.map((x) => x.id === p.id ? { ...x, statusCode: "MEDIA_LOW" } : x));
-                      setActionMsg(`${p.name}：已下发暂停指令 ${r.commands}（${r.operatorNote}）`);
+                      setActionMsg(`${p.name}：已生成模拟暂停指令 ${r.commands}（本地演练，未发送到打印机；${r.operatorNote}）`);
                     }}>暂停</ActionBtn>
                     <ActionBtn onClick={() => {
                       const r = buildRemotePrinterActionCommand("resume", "ZPL", false);
                       setPrinters((list) => list.map((x) => x.id === p.id ? { ...x, statusCode: "READY", ribbonRemainingPct: x.ribbonRemainingPct === 0 ? 100 : x.ribbonRemainingPct, mediaRemainingPct: x.mediaRemainingPct < 15 ? 100 : x.mediaRemainingPct, online: true } : x));
-                      setActionMsg(`${p.name}：已下发恢复/换料复位指令 ${r.commands}，状态恢复就绪`);
+                      setActionMsg(`${p.name}：已生成模拟恢复/换料复位指令 ${r.commands}，本地状态恢复就绪（未发送到打印机）`);
                     }}>恢复</ActionBtn>
                     <ActionBtn variant="ghost" onClick={() => {
                       const r = buildRemotePrinterActionCommand("purgeQueue", "ZPL", true);
                       setPrinters((list) => list.map((x) => x.id === p.id ? { ...x, queuedJobs: 0 } : x));
-                      setActionMsg(`${p.name}：确认清空队列成功（下发 ${r.commands}），已清除 ${p.queuedJobs} 个排队任务`);
+                      setActionMsg(`${p.name}：已模拟清空队列（生成 ${r.commands}），本地模型清除 ${p.queuedJobs} 个排队任务，未发送到打印机`);
                     }}>清队列</ActionBtn>
                   </div>
                 </div>
@@ -423,7 +423,7 @@ function MaestroSection() {
             const big = filterQueueLargeJobs([{ id: "J-881", name: "10万序列号批次", pages: 100000, owner: "MES", status: "spooling" }, { id: "J-902", name: "补标20张", pages: 20, owner: "operator1", status: "ready" }], 1000);
             setActionMsg(`大任务过滤结果：${big.map((b) => `${b.id}「${b.name}」共 ${b.pages} 页（提交者 ${b.owner}）`).join("；")}`);
           }}>筛选大任务 (&gt;1000页)</ActionBtn>
-          <ActionBtn onClick={() => setActionMsg("远程配置分发包已构建：TSPL 基准速度 4ips / 浓度 10 / 间隙 2mm / 剥离开启（可对接 9100 端口下发）")}>一键分发标准机型配置</ActionBtn>
+          <ActionBtn onClick={() => setActionMsg("已生成标准机型配置建议包：TSPL 基准速度 4ips / 浓度 10 / 间隙 2mm / 剥离开启（本地预览，未连接打印机或 9100 端口下发）")}>生成标准机型配置建议</ActionBtn>
         </div>
       </SectionCard>
     </>

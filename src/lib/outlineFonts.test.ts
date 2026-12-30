@@ -13,8 +13,6 @@ const FONT_FILES: Record<string, string> = {
   "PrintLabZPL-Bold.ttf": path.join(fontsDir, "PrintLabZPL-Bold.ttf"),
   "PrintLabMono.ttf": path.join(fontsDir, "PrintLabMono.ttf"),
   "VeraMono-Bold.ttf": path.join(fontsDir, "VeraMono-Bold.ttf"),
-  "OCRA.ttf": path.join(fontsDir, "OCRA.ttf"),
-  "OCRB.ttf": path.join(fontsDir, "OCRB.ttf"),
   "NotoSansSC-Medium.ttf": path.join(resourcesDir, "NotoSansSC-Medium.ttf"),
 };
 const bytesOf = (file: string) => new Uint8Array(readFileSync(FONT_FILES[file] as string));

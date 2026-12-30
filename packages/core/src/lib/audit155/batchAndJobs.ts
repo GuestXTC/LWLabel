@@ -148,10 +148,12 @@ export interface PrintCenterItem {
 }
 
 function repeatInsideZpl(zpl: string, copies: number): string {
-  const n = Math.max(1, Math.floor(copies));
+  const n = Math.max(1, Math.floor(Number.isFinite(copies) ? copies : 1));
   if (n === 1) return zpl;
-  // 对每个 ^XA...^XZ 块内已有 ^PQ 则保留，否则追加 ^PQn 再发 ^XZ
-  return zpl.replace(/\^XZ/gi, `^PQ${n}\n^XZ`);
+  // 对每个 ^XA...^XZ 块：先移除已有 ^PQ，再在 ^XZ 前写入唯一的 ^PQn，避免出现 ^PQ2^PQ3 这类重复份数指令。
+  const applyBlock = (block: string) => block.replace(/\^PQ\d+/gi, "").replace(/\^XZ/i, `^PQ${n}\n^XZ`);
+  if (!/\^XA[\s\S]*?\^XZ/i.test(zpl)) return `^XA\n${zpl}\n^PQ${n}\n^XZ`;
+  return zpl.replace(/\^XA[\s\S]*?\^XZ/gi, applyBlock);
 }
 
 export function composePrintCenterZpl(items: readonly PrintCenterItem[]): string {
@@ -259,16 +261,21 @@ export function incrementTrailingNumber(text: string, step: number): string {
   return `${head}${padded}${tail}`;
 }
 
-/** 对 ZPL 文本中 ^FD...^FS 字段的数据尾部流水号按策略处理（保留原样或步进/加水印）。 */
+/** 对 ZPL 文本中 ^FD...^FS 字段的数据尾部流水号按策略处理（保留原样、步进，或在标签顶部叠加可见的重印水印字段）。 */
 export function applyReprintSerialToZpl(zpl: string, opts: ReprintSerialOptions): string {
   if (opts.mode === "keep") return zpl;
+  if (opts.mode === "watermark") {
+    const wmRaw = (opts.watermarkText ?? "重印").replace(/[\^~]/g, "").trim() || "重印";
+    const wmField = `^FO12,12^A0N,28,28^FD${wmRaw}^FS`;
+    const xa = zpl.search(/\^XA/i);
+    if (xa >= 0) return `${zpl.slice(0, xa + 3)}\n${wmField}${zpl.slice(xa + 3)}`;
+    return `${wmField}\n${zpl}`;
+  }
   let firstField = true;
   return zpl.replace(/\^FD([\s\S]*?)\^FS/gi, (_all, body: string) => {
     if (!firstField) return _all;
     firstField = false;
-    if (opts.mode === "increment") return `^FD${incrementTrailingNumber(body, opts.step ?? 1)}^FS`;
-    const wm = (opts.watermarkText ?? "重印").replace(/\^/g, "");
-    return `^FX 重印标识 ${wm}\n^FD${body}^FS`;
+    return `^FD${incrementTrailingNumber(body, opts.step ?? 1)}^FS`;
   });
 }
 

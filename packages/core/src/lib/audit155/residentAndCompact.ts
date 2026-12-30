@@ -137,7 +137,8 @@ export function printheadAlignmentInfo(nominalDpmm: number, dpi?: number): Print
     physicalDotsPerMm,
     mmPerNominalDot: 1 / safeNominal,
     mmPerPhysicalDot: 25.4 / physicalDpi,
-    driftMmPer100Mm: 100 * (physicalDotsPerMm / safeNominal - 1) / (physicalDotsPerMm / safeNominal),
+    // 标称 8 dots/mm 驱动实际 203 dpi 打印头（7.992 dots/mm）：每个点略宽，100mm 坐标实际印出约 100.0985mm（偏长）。
+    driftMmPer100Mm: 100 * (safeNominal / physicalDotsPerMm - 1),
     dotOffsetAtPositionMm: (posMm: number) => Math.round(posMm * physicalDotsPerMm - posMm * safeNominal),
   };
 }
@@ -155,59 +156,92 @@ export function compactZplDetailed(
 ): { output: string; originalBytes: number; compactBytes: number; savedBytes: number } {
   const stripComments = opts.stripComments ?? true;
   const dedupeFont = opts.dedupeFont ?? true;
-  const inlineFormat = opts.inlineFormat ?? true;
   const originalBytes = new TextEncoder().encode(zpl).length;
-
-  // Tokenize into commands starting at ^ or ~ outside ^FD...^FS blocks
-  const tokens: string[] = [];
-  let i = 0;
+  const parts: string[] = [];
   let cur = "";
-  const pushCur = () => { if (cur.trim()) tokens.push(cur.trim()); cur = ""; };
-  while (i < zpl.length) {
+  let lineStandalone = false;
+  const flush = () => {
+    if (cur.trim()) parts.push(cur);
+    cur = "";
+    lineStandalone = false;
+  };
+  let lastFont = "";
+
+  const appendToken = (tok: string) => {
+    const trimmed = tok.trim();
+    if (!trimmed) return;
+    const upper = trimmed.toUpperCase();
+    if (stripComments && upper.startsWith("^FX")) return;
+    if (upper.startsWith("^XA")) lastFont = "";
+    if (dedupeFont && upper.startsWith("^CF")) {
+      const normalized = trimmed.replace(/\s+/g, "");
+      if (normalized === lastFont) return;
+      lastFont = normalized;
+    }
+    cur += trimmed;
+  };
+
+  let i = 0;
+  const n = zpl.length;
+  while (i < n) {
     const ch = zpl.charAt(i);
-    const next2 = zpl.slice(i, i + 2).toUpperCase();
-    if (next2 === "^FD") {
-      pushCur();
-      // read until ^FS (inclusive)
-      let end = zpl.indexOf("^FS", i + 3);
-      if (end === -1) end = zpl.length; else end += 3;
-      tokens.push(zpl.slice(i, end).replace(/\r?\n/g, ""));
+    if (ch === "\r") { i++; continue; }
+    if (ch === "\n") {
+      i++;
+      if (lineStandalone) flush();
+      continue;
+    }
+    // 物理行首为 SGD（!）指令：保持整行原样并保留换行，不与后续 ZPL 指令拼接（允许行首缩进空白）。
+    if (i === 0 || zpl.charAt(i - 1) === "\n") {
+      const sgdMatch = /^[ \t]*!/.exec(zpl.slice(i));
+      if (sgdMatch) {
+        flush();
+        let end = i + sgdMatch[0].length;
+        while (end < n && zpl.charAt(end) !== "\n" && zpl.charAt(end) !== "\r") end++;
+        const line = zpl.slice(i, end).trimEnd();
+        if (line) parts.push(line);
+        i = end;
+        if (i < n && zpl.charAt(i) === "\r") i++;
+        if (i < n && zpl.charAt(i) === "\n") i++;
+        continue;
+      }
+    }
+    if (ch === " " || ch === "\t") { i++; continue; }
+    if (ch !== "^" && ch !== "~") {
+      // 未知前缀字符（非 ZPL 命令）：按原始文本保留到下一命令/换行。
+      let j = i;
+      while (j < n && zpl.charAt(j) !== "^" && zpl.charAt(j) !== "~" && zpl.charAt(j) !== "\n" && zpl.charAt(j) !== "\r") j++;
+      const raw = zpl.slice(i, j).trim();
+      if (raw) cur += raw;
+      i = j;
+      continue;
+    }
+    if (ch === "^" && zpl.slice(i, i + 3).toUpperCase() === "^FD") {
+      // ^FD...^FS 数据段整段保护：内部空格与大小写不变，去掉换行以保持单条内联指令。
+      const fsMatch = /\^FS/ig;
+      fsMatch.lastIndex = i + 3;
+      const m = fsMatch.exec(zpl);
+      const end = m ? m.index + 3 : n;
+      appendToken(zpl.slice(i, end).replace(/\r?\n/g, ""));
       i = end;
       continue;
     }
-    if ((ch === "^" || ch === "~") && cur.trim().length > 0) pushCur();
-    if (ch === "\r" || ch === "\n") {
-      if (cur.trim()) pushCur();
-      cur = "";
-      i++;
+    if (ch === "^" && zpl.slice(i, i + 3).toUpperCase() === "^FX" && stripComments) {
+      // 注释从 ^FX 到下一个 ^/~ 或行尾；不吞掉同行的后续命令。
+      i += 3;
+      while (i < n && zpl.charAt(i) !== "^" && zpl.charAt(i) !== "~" && zpl.charAt(i) !== "\n" && zpl.charAt(i) !== "\r") i++;
       continue;
     }
-    cur += ch;
+    if (ch === "~") lineStandalone = true;
+    const start = i;
     i++;
+    while (i < n && zpl.charAt(i) !== "^" && zpl.charAt(i) !== "~" && zpl.charAt(i) !== "\n" && zpl.charAt(i) !== "\r") i++;
+    appendToken(zpl.slice(start, i).trimEnd());
   }
-  pushCur();
+  flush();
 
-  const kept: string[] = [];
-  let lastFont = "";
-  for (const tok of tokens) {
-    const upper = tok.toUpperCase();
-    if (stripComments && upper.startsWith("^FX")) continue;
-    if (upper.startsWith("^XA")) { lastFont = ""; }
-    if (dedupeFont && upper.startsWith("^CF")) {
-      const normalized = tok.replace(/\s+/g, "");
-      if (normalized === lastFont) continue;
-      lastFont = normalized;
-    }
-    if (upper.startsWith("^FS")) {
-      kept.push(upper);
-      continue;
-    }
-    kept.push(tok);
-  }
-
-  // Collapse pure-whitespace tokens and merge lines when inlineFormat requested (separator "" between ^ commands is ZPL-safe)
-  const cleaned = kept.map((t) => t.trim()).filter(Boolean);
-  const output = inlineFormat ? cleaned.join("") : cleaned.join("\n");
+  // 纯 ^ 指令行合并为单段内联输出；SGD（!）与 ~ 控制行各自成段并用换行隔离，避免把整行设置粘到 ^XA 上。
+  const output = parts.join("\n");
   const compactBytes = new TextEncoder().encode(output).length;
   return { output, originalBytes, compactBytes, savedBytes: Math.max(0, originalBytes - compactBytes) };
 }

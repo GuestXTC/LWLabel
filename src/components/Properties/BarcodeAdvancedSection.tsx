@@ -157,7 +157,7 @@ export default function BarcodeAdvancedSection({ obj, onChange }: BarcodeAdvance
   return (
     <div className="mt-2 border-t border-border pt-2 text-xs">
       <button type="button" onClick={() => setOpen(!open)} className="flex w-full items-center justify-between px-1 py-1 font-medium text-text-1 hover:text-accent">
-        <span>{zh ? "条码高级参数（BarTender 对标 5/6 域）" : "Advanced Barcode Parameters (Domains 5/6)"}</span>
+        <span>{zh ? "条码高级参数（扩展 5/6 域）" : "Advanced Barcode Parameters (Domains 5/6)"}</span>
         <span>{open ? "▾" : "▸"}</span>
       </button>
 

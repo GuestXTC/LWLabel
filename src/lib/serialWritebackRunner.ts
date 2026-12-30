@@ -3,6 +3,8 @@ import { useLabelStore } from '../store/labelStore';
 import { serialFieldsForSend } from './sendZpl';
 import { plannedSerialStrings } from './serialPrint';
 import { triggerDownload } from './triggerDownload';
+import { recordSerialWritebackStatus } from './documentTabs';
+import type { SerialWritebackSnapshot } from './localPrint';
 
 const STATUS_KEY = 'lwlabel.serial.writeback.status';
 
@@ -12,35 +14,39 @@ export async function runSerialWritebackAfterPrint(input: {
   title?: string;
   count: number;
   copies: number;
+  /** Originating document tab; background tabs receive their own status instead of the active one. */
+  documentId?: string;
+  /** Bookkeeping captured when the job was queued (serials + config from the originating label). */
+  snapshot?: SerialWritebackSnapshot;
 }): Promise<void> {
   const state = useLabelStore.getState();
-  const cfg = state.label.serialWriteback;
+  const cfg = input.snapshot?.cfg ?? state.label.serialWriteback;
   if (!cfg?.enabled) return;
   const setStatus = (status: string) => {
-    const latest = useLabelStore.getState().label.serialWriteback;
-    if (!latest) return;
-    useLabelStore.getState().setLabelConfig({
-      serialWriteback: { ...latest, lastStatus: status, lastAt: new Date().toISOString() },
-    });
+    recordSerialWritebackStatus(status, input.documentId);
     try {
       const prev = JSON.parse(window.localStorage.getItem(STATUS_KEY) ?? '[]') as unknown[];
       window.localStorage.setItem(STATUS_KEY, JSON.stringify([{ status, at: new Date().toISOString() }, ...prev].slice(0, 50)));
     } catch { /* optional localStorage */ }
   };
 
-  const fields = serialFieldsForSend(state);
-  const stringsByField = plannedSerialStrings(fields, {
-    count: input.count,
-    copies: input.copies,
-    counters: state.label.serialCounters,
-    resetStates: state.label.serialResetState,
-    startSerial: state.runtimeStartSerial,
-    autoResume: state.label.serialAutoContinue === true,
-  });
-  const groups: SerialWritebackGroup[] = Object.entries(stringsByField).map(([fieldId, serials]) => {
-    const f = fields.find((x) => x.id === fieldId);
-    return { fieldId, seed: f?.seed ?? '', serials };
-  });
+  const groups: SerialWritebackGroup[] = input.snapshot
+    ? input.snapshot.groups.map((g) => ({ fieldId: g.fieldId, seed: g.seed, serials: [...g.serials] }))
+    : (() => {
+        const fields = serialFieldsForSend(state);
+        const stringsByField = plannedSerialStrings(fields, {
+          count: input.count,
+          copies: input.copies,
+          counters: state.label.serialCounters,
+          resetStates: state.label.serialResetState,
+          startSerial: state.runtimeStartSerial,
+          autoResume: state.label.serialAutoContinue === true,
+        });
+        return Object.entries(stringsByField).map(([fieldId, serials]) => {
+          const f = fields.find((x) => x.id === fieldId);
+          return { fieldId, seed: f?.seed ?? '', serials };
+        });
+      })();
   const payload = buildSerialWritebackPayload({
     groups,
     printer: input.printer,

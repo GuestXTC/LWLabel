@@ -24,7 +24,7 @@ export function GraphicsColorPanel({ subTab, onSubTabChange }: { subTab: string;
   return (
     <div className="space-y-4">
       <div className="rounded-lg border border-accent/25 bg-accent/5 px-3 py-2 text-xs text-text">
-        色彩与图形说明：专色（Pantone）、CMYK/ICC 软打样、白墨底涂与陷印已在设计/分色规划与软件预览层完整实现；实际彩色机分色打印与 Pantone 油墨色准需在彩色标签印刷设备上联调验证。
+        色彩与图形说明：通用专色调色板、CMYK/ICC 软打样、白墨底涂与陷印已提供设计/分色规划与软件预览；本模块不连接真实 RIP 或印刷机，实际彩色机分色打印与油墨色准需在彩色标签印刷设备上联调验证。
       </div>
       <SubTabBar tabs={TABS} active={active} onChange={onSubTabChange} />
       {active === "drawDash" ? <DrawDashSection /> : null}
@@ -356,7 +356,7 @@ function DualImgColorSection() {
           }} />
         </div>
       </SectionCard>
-      <SectionCard title="彩色机专色 Pantone 调色板" desc="内置标准参考专色色卡；每个专色映射为独立命名油墨通道（如 Spot1_Red186），不参与普通四色合并，供 RIP/印刷机独立挂版。" right={<Badge>{spots.length} 款</Badge>}>
+      <SectionCard title="彩色机通用专色调色板" desc="内置常用专色参考色样（屏幕近似值，印刷请以印厂色样或 ICC 校色为准）；每个专色映射为独立命名油墨通道（如 Spot1_Red186），不参与普通四色合并，供 RIP/印刷机独立挂版；不含任何厂商色卡数据库或商标色号映射。" right={<Badge>{spots.length} 款</Badge>}>
         <div className="flex flex-wrap items-center gap-2">
           <TextField label="搜索色号或中文名" value={spotQuery} onChange={setSpotQuery} placeholder="如 186、286、橙、灰" />
           {chosenSpot ? <Badge tone="ok">已选专色：{chosenSpot.code}（{chosenSpot.hex}）→ 独立分色通道 {chosenSpot.channel}</Badge> : null}

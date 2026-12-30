@@ -307,31 +307,52 @@ export function runSqlAuditQuery(table: readonly AuditRow[], sql: string): SqlQu
   try {
     const cleaned = sql.replace(/;+\s*$/, "").trim();
     if (!/^\s*select\b/i.test(cleaned)) return { ok: false, columns: [], rows: [], error: "只允许执行 SELECT 只读查询", executionMs: Date.now() - t0 };
-    // 拦截危险关键字
-    if (/\b(insert|update|delete|drop|alter|create|attach|pragma|exec|execute)\b/i.test(cleaned)) {
-      return { ok: false, columns: [], rows: [], error: "SQL 包含非只读关键字，已拦截以保护审计数据", executionMs: Date.now() - t0 };
-    }
 
-    // Tokenize respecting single-quoted strings and parens
+    // 词法扫描：字符串字面量内支持 '' 转义；字符串外拆出括号/逗号/比较运算符；
+    // 字符串外的分号或注释一律拦截（防止多语句与注释绕过只读检查）。
     const tokens: string[] = [];
-    let i = 0, cur = "";
-    const push = () => { if (cur.trim()) tokens.push(cur.trim()); cur = ""; };
+    let i = 0;
     while (i < cleaned.length) {
       const ch = cleaned.charAt(i);
+      if (/\s/.test(ch)) { i++; continue; }
       if (ch === "'") {
-        cur += ch; i++;
-        while (i < cleaned.length) {
-          cur += cleaned.charAt(i);
-          if (cleaned.charAt(i) === "'") { i++; break; }
-          i++;
+        let j = i + 1;
+        let closed = false;
+        while (j < cleaned.length) {
+          if (cleaned.charAt(j) === "'") {
+            if (cleaned.charAt(j + 1) === "'") { j += 2; continue; }
+            j++; closed = true; break;
+          }
+          j++;
         }
+        if (!closed) return { ok: false, columns: [], rows: [], error: "SQL 字符串字面量未闭合", executionMs: Date.now() - t0 };
+        tokens.push(cleaned.slice(i, j));
+        i = j;
         continue;
       }
-      if (ch === "(" || ch === ")" || ch === ",") { push(); tokens.push(ch); i++; continue; }
-      if (/\s/.test(ch)) { push(); i++; continue; }
-      cur += ch; i++;
+      if (ch === ";" || cleaned.startsWith("--", i) || cleaned.startsWith("/*", i)) {
+        return { ok: false, columns: [], rows: [], error: "SQL 包含分号或注释，已拦截以保护审计数据", executionMs: Date.now() - t0 };
+      }
+      if (ch === "(" || ch === ")" || ch === ",") { tokens.push(ch); i++; continue; }
+      const two = cleaned.slice(i, i + 2);
+      if (["!=", "<>", ">=", "<=", "=="].includes(two)) { tokens.push(two); i += 2; continue; }
+      if (ch === "=" || ch === ">" || ch === "<") { tokens.push(ch); i++; continue; }
+      let j = i;
+      while (j < cleaned.length) {
+        const c = cleaned.charAt(j);
+        if (/\s/.test(c) || c === "'" || c === "(" || c === ")" || c === "," || c === ";" || c === "=" || c === ">" || c === "<" || c === "!" || cleaned.startsWith("--", j) || cleaned.startsWith("/*", j)) break;
+        j++;
+      }
+      if (j === i) return { ok: false, columns: [], rows: [], error: `SQL 无法识别的字符 ${ch}`, executionMs: Date.now() - t0 };
+      tokens.push(cleaned.slice(i, j));
+      i = j;
     }
-    push();
+
+    // 只读关键字检查只针对字符串字面量之外的 token，避免把 'delete' 这类数据值误判为 SQL 关键字。
+    const forbidden = new Set(["INSERT", "UPDATE", "DELETE", "DROP", "ALTER", "CREATE", "ATTACH", "DETACH", "PRAGMA", "EXEC", "EXECUTE", "MERGE", "TRUNCATE", "GRANT", "REVOKE", "REPLACE", "VACUUM", "REINDEX", "CALL", "LOAD_EXTENSION"]);
+    if (tokens.some((t) => !t.startsWith("'") && forbidden.has(t.toUpperCase()))) {
+      return { ok: false, columns: [], rows: [], error: "SQL 包含非只读关键字，已拦截以保护审计数据", executionMs: Date.now() - t0 };
+    }
 
     const upper = tokens.map((t) => t.toUpperCase());
     const findKw = (kw: string, from = 0) => upper.findIndex((t, idx) => idx >= from && t === kw);

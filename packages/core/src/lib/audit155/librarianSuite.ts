@@ -1,5 +1,5 @@
 /** BarTender 466 审计第 5 波：Librarian 模板库、版本与权限（#402–#420 共 15 项）。 */
-import { encryptTextWithPassword, decryptTextWithPassword } from "./docCrypto";
+import { encryptTextWithPassword, decryptTextWithPassword, DOC_CRYPTO_MIN_PASSWORD_LENGTH } from "./docCrypto";
 import { sha256Hex, saltedPasswordHash, randomSaltHex } from "./sha256";
 
 // ---------------- #402 审批状态徽标、横幅与打印强制水印 ----------------
@@ -55,18 +55,18 @@ export function guardCanvasMutation(policy: CanvasEditPolicy, op: "move" | "resi
 }
 
 // ---------------- #406 文档级密码加密（打开密码 + 修改密码，AES） ----------------
-export interface EncryptedLwEnvelope { format: "lw-aes-enc"; version: 1; cipherBlob: string; modifySalt: string; modifyHash: string; hint: string }
+export interface EncryptedLwEnvelope { format: "lw-aes-gcm"; version: 2; cipherBlob: string; modifySalt: string; modifyHash: string; hint: string }
 
 export function encryptLwDocumentWithPasswords(plainLwJson: string, openPassword: string, modifyPassword?: string): EncryptedLwEnvelope {
-  if (openPassword.length < 4) throw new Error("打开密码长度至少 4 位");
+  if (openPassword.length < DOC_CRYPTO_MIN_PASSWORD_LENGTH) throw new Error(`打开密码长度至少 ${DOC_CRYPTO_MIN_PASSWORD_LENGTH} 位`);
   const modifySalt = modifyPassword ? randomSaltHex(16) : "";
   return {
-    format: "lw-aes-enc",
-    version: 1,
+    format: "lw-aes-gcm",
+    version: 2,
     cipherBlob: encryptTextWithPassword(plainLwJson, openPassword),
     modifySalt,
     modifyHash: modifyPassword ? saltedPasswordHash(modifyPassword, modifySalt) : "",
-    hint: "本文件已使用 LWLabel 文档级 AES 加密保护",
+    hint: "本文件已使用 LWLabel 文档级 AES-256-GCM 加密保护",
   };
 }
 
@@ -87,7 +87,9 @@ export interface SeparationMatrix { roleName: string; canPrint: boolean; canEdit
 export function resolvePermissionSeparation(role: string): SeparationMatrix {
   if (role === "admin" || role === "designer") return { roleName: role, canPrint: true, canEditTemplate: true, canViewSqlConnection: true, canExportDatabaseRows: true, canApprove: role === "admin" };
   if (role === "approver") return { roleName: role, canPrint: true, canEditTemplate: false, canViewSqlConnection: true, canExportDatabaseRows: true, canApprove: true };
-  return { roleName: "printOperator", canPrint: true, canEditTemplate: false, canViewSqlConnection: false, canExportDatabaseRows: false, canApprove: false };
+  if (role === "printOperator") return { roleName: role, canPrint: true, canEditTemplate: false, canViewSqlConnection: false, canExportDatabaseRows: false, canApprove: false };
+  // viewer 以及任何未知角色默认按最小权限处理：只读查看，不允许打印 / 编辑 / 导出。
+  return { roleName: role === "viewer" ? "viewer" : (role || "viewer"), canPrint: false, canEditTemplate: false, canViewSqlConnection: false, canExportDatabaseRows: false, canApprove: false };
 }
 
 export function maskSqlForRole(sqlText: string, matrix: SeparationMatrix): string {

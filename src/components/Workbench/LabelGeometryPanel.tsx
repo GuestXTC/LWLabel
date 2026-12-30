@@ -234,7 +234,7 @@ export function LabelGeometryPanel({ subTab, onSubTabChange }: { subTab: string;
               options={[{ value: "0", label: "0°（纵向页）" }, { value: "90", label: "90° 横向页" }, { value: "180", label: "180°" }, { value: "270", label: "270°" }]}
             />
           </Row>
-          <Row label="标签级打印方向（^PO / 打印机翻转）" hint="与 BarTender 页方向独立对应 ZPL 原生方向或画布方向">
+          <Row label="标签级打印方向（^PO / 打印机翻转）" hint="对应 ZPL 原生打印方向或画布方向，与页面内对象方向独立">
             <SelectField
               label="" value={label.printOrientation ?? "N"}
               onChange={(v) => applyLabel({ printOrientation: v as "N" | "I" })}

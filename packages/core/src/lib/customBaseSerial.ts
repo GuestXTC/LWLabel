@@ -51,7 +51,7 @@ export function customCharsetSeedParts(
   let prefix = chars.slice(0, bestStart).join('');
   let run = chars.slice(bestStart, bestStart + bestLen).join('');
   // Single leading letter directly on a digit run acts as serial prefix (Z9999 -> Z + 9999).
-  if (/^[A-Za-z]d+$/.test(run)) {
+  if (/^[A-Za-z]\d+$/.test(run)) {
     prefix += run[0];
     run = run.slice(1);
   }

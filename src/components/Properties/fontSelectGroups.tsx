@@ -26,19 +26,14 @@ export function fontPrimaryGroup(
 }
 
 /**
- * Display name for a built-in ZPL font. Per the spec's Font Matrices only a
- * few are named typefaces: 0 = default scalable, E = OCR-B, H = OCR-A. A–G are
- * unnamed sized bitmap fonts, so they fall back to a generic label and lean on
- * the letter badge to tell them apart.
+ * Display name for a built-in ZPL font. 0 = default scalable; A–H are printer
+ * ROM bitmap fonts, so they fall back to a generic label and lean on the
+ * letter badge to tell them apart.
  */
 function builtinFontName(id: string, t: Translations): string {
   switch (id) {
     case '0':
       return t.registry.text.fontDefault;
-    case 'E':
-      return 'OCR-B';
-    case 'H':
-      return 'OCR-A';
     default:
       return t.registry.text.fontBitmap;
   }

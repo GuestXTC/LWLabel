@@ -20,11 +20,11 @@ import { pageLabelConfig, type Page } from "@lwlabel/core/types/Group";
 import { useT } from "./useT";
 import { renderLabelImageUrl, renderLabelMono } from "../lib/labelImage";
 import { tsplFromMono } from "../lib/tspl";
-import { dotsAt, packDibRows, scaleMono, bytesToBase64 } from "../lib/localBitmap";
+import { dotsAt, packDibRows, scaleMono } from "../lib/localBitmap";
 import { sendGdiLocal } from "../lib/localPrint";
 import { currentPrintOrigin } from "../lib/printOrigin";
 import { printQueue } from "../lib/printQueue";
-import { recordPrintJob } from "../lib/reprintHistory";
+import { noteRawPrintSuccess, recordPrintBookkeeping } from "../lib/printSuccess";
 import { pickChannel, resolvePrinterProfile, type LocalChannel } from "../lib/printChannel";
 import { dpmmForDpi } from "../lib/printDpi";
 import { applyZplOffset, getPrinterOverride, localPrinterOverrideKey, mmToDotsAtDpi, shiftMono } from "../lib/printerOverrides";
@@ -119,10 +119,11 @@ export function useZplImportExport(canvasRef: RefObject<LabelCanvasHandle | null
       setUserError(errorMessage(e));
       return;
     }
+    const origin = currentPrintOrigin();
+    const copies = origin.copies ?? printCopiesOf(useLabelStore.getState().label);
     try {
-      const copies = printCopiesOf(useLabelStore.getState().label);
       await printLabel(image, { widthMm: page.widthMm, heightMm: page.heightMm }, copies);
-      useLabelStore.getState().commitLastPrintQuantity(copies);
+      recordPrintBookkeeping(origin, { printer: "system" });
       clearUserError();
     } catch (e) {
       if (e !== printReplaced) setUserError(printErrorMessage);
@@ -185,20 +186,17 @@ export function useZplImportExport(canvasRef: RefObject<LabelCanvasHandle | null
     const shifted = shiftMono(raster, mmToDotsAtDpi(override.offsetXMm, dpi), mmToDotsAtDpi(override.offsetYMm, dpi));
     const dots = dotsAt(dpi, page.widthMm, page.heightMm);
     const packed = packDibRows(scaleMono(shifted, dots.width, dots.height));
-    const copies = printCopiesOf(useLabelStore.getState().label);
-    const result = await sendGdiLocal(printerSystemName, packed, dots.width, dots.height, dpi, currentPrintOrigin());
+    const origin = currentPrintOrigin();
+    const result = await sendGdiLocal(printerSystemName, packed, dots.width, dots.height, dpi, origin);
     if (result.kind === "error") throw new Error(result.message);
-    useLabelStore.getState().commitLastPrintQuantity(copies);
-    // Keep the exact DIB bits so the job can be reprinted through the GDI channel.
-    recordPrintJob({
+    // Keep the exact DIB bits (raw history) and record full bookkeeping on the originating label.
+    noteRawPrintSuccess({
       title: `GDI ${page.widthMm}×${page.heightMm} mm @ ${dpi} dpi`,
       printer: printerSystemName,
-      kind: "raw",
-      payload: "",
+      payload: packed,
       format: "gdi",
-      binaryBase64: bytesToBase64(packed),
       bitmap: { width: dots.width, height: dots.height, dpi },
-      channel: "local",
+      source: origin,
     });
   };
 

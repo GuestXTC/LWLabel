@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>标签设计打印软件 - LWLabel 开源免费标签设计与批量打印（ZPL/TSPL）</title>
 <meta name="description" content="LWLabel 是开源免费（MIT）的标签设计打印软件：拖拽式标签排版、28 种条码与二维码、Excel/数据库批量打印、ZPL/TSPL 原生指令直发、打印预检、内置 AI 助手与 MCP。支持 Windows、macOS、Linux 与 Web，36 种界面语言，源码与安装包均在 GitHub 与 Gitee。">
-<meta name="keywords" content="标签设计打印软件,标签设计软件,标签打印软件,条码标签设计打印软件,条码标签打印软件,免费标签设计打印软件,开源标签设计软件,开源标签打印软件,Windows 标签打印软件,macOS 标签打印软件,Linux 标签打印软件,Web 标签设计,ZPL 标签设计软件,TSPL 标签打印软件,ZPL 标签编辑器,批量标签打印,Excel 批量标签打印,可变数据打印,二维码标签制作,GS1-128 标签,GS1 DataMatrix,UDI 标签,表格标签设计,仓储库位标签,物流面单打印,商品价签打印,AI 标签设计,BarTender 免费替代,NiceLabel 替代,ZebraDesigner 替代">
+<meta name="keywords" content="标签设计打印软件,标签设计软件,标签打印软件,条码标签设计打印软件,条码标签打印软件,免费标签设计打印软件,开源标签设计软件,开源标签打印软件,Windows 标签打印软件,macOS 标签打印软件,Linux 标签打印软件,Web 标签设计,ZPL 标签设计软件,TSPL 标签打印软件,ZPL 标签编辑器,批量标签打印,Excel 批量标签打印,可变数据打印,二维码标签制作,GS1-128 标签,GS1 DataMatrix,UDI 标签,表格标签设计,仓储库位标签,物流面单打印,商品价签打印,AI 标签设计,标签模板迁移">
 <meta name="author" content="LWLabel">
 <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1">
 <link rel="canonical" href="https://lwlabel.cn/">
@@ -212,8 +212,8 @@
         },
         {
           "@type": "Question",
-          "name": "如何从 BarTender / NiceLabel 迁移？",
-          "acceptedAnswer": { "@type": "Answer", "text": "支持通过 ZPL 源码与 .ddl / .xtc 模板迁移；若原模板为 BarTender 的 .btw 文件，可在原软件中导出 ZPL 或按 PDF 样张在 LWLabel 中重绘。具体步骤见官网的 BarTender 免费替代方案指南。" }
+          "name": "如何迁移旧标签模板？",
+          "acceptedAnswer": { "@type": "Answer", "text": "支持通过 ZPL 源码与 .ddl / .xtc 模板迁移；若原模板为无法解析的商业软件私有二进制模板，可在原软件中导出 ZPL 或按 PDF 样张在 LWLabel 中重绘。具体步骤见官网的标签模板迁移指南。" }
         }
       ]
     }
@@ -464,7 +464,7 @@
           <tr>
             <th scope="col">对比项</th>
             <th scope="col" class="hl">LWLabel</th>
-            <th scope="col">商业标签软件（如 BarTender / NiceLabel）</th>
+            <th scope="col">常见商业标签软件（通用描述）</th>
           </tr>
         </thead>
         <tbody>
@@ -516,7 +516,7 @@
         </tbody>
       </table>
     </div>
-    <p class="cmp-note">注：商业软件功能与价格以各厂商最新版本为准；本表为公开信息层面的概览，完整迁移思路见 <a href="bartender-alternative.html" style="color:#5b50f0;font-weight:600">《BarTender 免费替代方案》</a>。</p>
+    <p class="cmp-note">注：商业软件功能与价格以各厂商最新版本为准；本表为公开信息层面的概览，完整迁移思路见 <a href="template-migration.html" style="color:#5b50f0;font-weight:600">《标签模板迁移指南》</a>。</p>
   </div>
 </section>
 
@@ -605,10 +605,10 @@
         <p>用 Excel / CSV 驱动可变数据标签：准备字段、绑定变量、序列号与日期、打印预检，最后直发 ZPL / TSPL 或导出 PDF。</p>
         <span class="guide-more">阅读全文 →</span>
       </a>
-      <a class="guide-card reveal" href="bartender-alternative.html">
-        <span class="guide-tag">选型对比</span>
-        <h3>BarTender 免费替代方案：迁移成本与能力清单</h3>
-        <p>对比授权模式、平台与 ZPL / TSPL 支持，给出 .btw / .ddl / ZPL 模板的迁移路径，判断 LWLabel 是否适合你的产线。</p>
+      <a class="guide-card reveal" href="template-migration.html">
+        <span class="guide-tag">迁移指南</span>
+        <h3>标签模板迁移指南：格式导入、步骤与检查清单</h3>
+        <p>从 ZPL、.ddl / .xtc 与通用 XML 模板平滑迁到 LWLabel：格式能力、迁移路径与首件核对清单。</p>
         <span class="guide-more">阅读全文 →</span>
       </a>
     </div>
@@ -797,8 +797,8 @@
         <p>支持。LWLabel 基于 Tauri 2 构建，提供 Windows、macOS 与 Linux 桌面端，同时提供 Web 版；同一份模板在不同平台保持一致。</p>
       </details>
       <details>
-        <summary>如何从 BarTender / NiceLabel 迁移？</summary>
-        <p>支持通过 ZPL 源码与 .ddl / .xtc 模板迁移；若原模板为 BarTender 的 .btw 文件，可在原软件中导出 ZPL 或按 PDF 样张在 LWLabel 中重绘。具体步骤见 <a href="bartender-alternative.html">BarTender 免费替代方案</a>。</p>
+        <summary>如何迁移旧标签模板？</summary>
+        <p>支持通过 ZPL 源码与 .ddl / .xtc 模板迁移；若原模板为无法解析的商业软件私有二进制模板，可在原软件中导出 ZPL 或按 PDF 样张在 LWLabel 中重绘。具体步骤见 <a href="template-migration.html">标签模板迁移指南</a>。</p>
       </details>
     </div>
   </div>
@@ -812,7 +812,7 @@
       <div>
         <div class="ft-brand"><img src="assets/logo.png" alt="LWLabel Logo" width="30" height="30" loading="lazy">LWLabel</div>
         <p class="ft-desc">开源免费的标签设计打印软件。拖拽排版、条码二维码、批量数据与打印机直发，一条流水线完成。</p>
-        <p class="ft-seo">标签设计打印软件 · 标签设计软件 · 标签打印软件 · 条码标签打印软件 · 免费标签设计打印软件 · 开源标签打印软件 · ZPL 标签设计 · TSPL 标签打印 · 批量打印标签 · Excel 批量标签打印 · 二维码标签制作 · GS1-128 标签 · 仓储库位标签 · BarTender 免费替代</p>
+        <p class="ft-seo">标签设计打印软件 · 标签设计软件 · 标签打印软件 · 条码标签打印软件 · 免费标签设计打印软件 · 开源标签打印软件 · ZPL 标签设计 · TSPL 标签打印 · 批量打印标签 · Excel 批量标签打印 · 二维码标签制作 · GS1-128 标签 · 仓储库位标签 · 标签模板迁移</p>
       </div>
       <div>
         <h5>产品</h5>
@@ -834,7 +834,7 @@
           <li><a href="docs.html">使用文档</a></li>
           <li><a href="guide-zpl-label-design.html">ZPL 标签设计指南</a></li>
           <li><a href="guide-excel-batch-label-print.html">Excel 批量打印教程</a></li>
-          <li><a href="bartender-alternative.html">BarTender 替代方案</a></li>
+          <li><a href="template-migration.html">模板迁移指南</a></li>
           <li><a href="sitemap.html">网站地图</a></li>
           <li><a href="https://github.com/GuestXTC/LWLabel" target="_blank" rel="noopener">GitHub 仓库</a></li>
           <li><a href="https://gitee.com/GuestXTC/LWLabel" target="_blank" rel="noopener">Gitee 镜像</a></li>

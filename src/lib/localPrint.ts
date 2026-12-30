@@ -1,6 +1,7 @@
 import { isDesktopShell } from "./platform";
 import { errorMessage } from "./errorMessage";
 import { bytesToBase64 } from "./localBitmap";
+import type { SerialResetState } from "@lwlabel/core/registry/serialField";
 
 /** Mirrors the Rust LocalPrinter DTO (one OS print queue). */
 export interface LocalPrinter {
@@ -12,6 +13,31 @@ export interface LocalPrinter {
 
 export type LocalPrintResult = { kind: "sent" } | { kind: "error"; message: string };
 
+/** Snapshot of one post-print hook row, captured when the job is queued. */
+export interface PostPrintEventSnapshot {
+  record: Record<string, string>;
+  variables: Record<string, string>;
+  index: number;
+}
+export interface PostPrintSnapshot {
+  source: string;
+  events: PostPrintEventSnapshot[];
+}
+export interface SerialWritebackSnapshot {
+  cfg: { enabled: boolean; url?: string; token?: string; downloadCsv?: boolean };
+  groups: { fieldId: string; seed: string; serials: string[] }[];
+}
+/** Print bookkeeping captured at click/queue time so a delayed background job
+ *  finishes against its own document's serial counters, hooks and writeback,
+ *  not whatever tab happens to be open when the printer replies. */
+export interface PrintBookkeepingSnapshot {
+  labelTitle?: string;
+  serialCounters?: Record<string, number>;
+  serialResetStates?: Record<string, SerialResetState>;
+  postPrint?: PostPrintSnapshot;
+  serialWriteback?: SerialWritebackSnapshot;
+}
+
 /** What the print log shows next to the device: the design being printed and
  *  how many copies one send asked for. All fields optional — a resend of an old
  *  payload, or a design that was never saved, has nothing to point at. */
@@ -22,6 +48,8 @@ export interface PrintOrigin {
   /** Tab the send came from; used to write last-print metadata back to the
    *  right document when a queued job finishes after a tab switch. */
   documentId?: string;
+  /** Frontend-only snapshot; ignored by native commands (see originArgs). */
+  bookkeeping?: PrintBookkeepingSnapshot;
 }
 
 /** Tauri maps this camelCase object onto the command's `Option<PrintOrigin>`. */

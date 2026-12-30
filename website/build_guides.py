@@ -54,7 +54,7 @@ $ld
     <nav class="nav-links" id="navLinks" aria-label="主导航">
       <a href="index.html#features">功能</a>
       <a href="index.html#scenarios">场景</a>
-      <a href="bartender-alternative.html">对比</a>
+      <a href="template-migration.html">迁移</a>
       <a href="index.html#guides" aria-current="page">指南</a>
       <a href="changelog.html">更新</a>
       <a href="download.html">下载</a>
@@ -109,7 +109,7 @@ $toc
           <li><a href="index.html#features">功能特性</a></li>
           <li><a href="features.html">功能大全</a></li>
           <li><a href="index.html#scenarios">应用场景</a></li>
-          <li><a href="bartender-alternative.html">选型对比</a></li>
+          <li><a href="template-migration.html">模板迁移指南</a></li>
           <li><a href="changelog.html">更新日志</a></li>
           <li><a href="download.html">下载中心</a></li>
           <li><a href="docs.html">使用文档</a></li>
@@ -239,7 +239,7 @@ GUIDES = [
 ''' + CTA,
         "related": [
             ("guide-excel-batch-label-print.html", "Excel 批量标签打印教程：从字段映射到打印机直发"),
-            ("bartender-alternative.html", "BarTender 免费替代方案：迁移成本与能力清单"),
+            ("template-migration.html", "标签模板迁移指南：导入格式、步骤与检查清单"),
         ],
     },
     {
@@ -328,28 +328,28 @@ GUIDES = [
 ''' + CTA,
         "related": [
             ("guide-zpl-label-design.html", "ZPL 标签设计入门：从 ^XA 到可编辑的 ZPL 源码"),
-            ("bartender-alternative.html", "BarTender 免费替代方案：迁移成本与能力清单"),
+            ("template-migration.html", "标签模板迁移指南：导入格式、步骤与检查清单"),
         ],
     },
     {
-        "file": "bartender-alternative.html",
-        "crumb": "BarTender 免费替代方案",
-        "h1": "BarTender 免费替代方案：LWLabel 的能力、差距与迁移路径",
-        "title": "BarTender 免费替代方案：开源标签设计打印软件 LWLabel 对比与迁移指南",
-        "desc": "对比 LWLabel 与 BarTender、NiceLabel 的授权模式、平台支持、ZPL/TSPL 直发与批量打印能力，附 .btw / .ddl / ZPL 模板迁移步骤与检查清单。",
-        "keywords": "BarTender 免费替代,BarTender 替代方案,BarTender 开源替代,NiceLabel 替代,免费标签设计打印软件,开源标签打印软件,标签设计打印软件,ZPL 标签软件,标签软件迁移,LWLabel",
-        "lead": "BarTender、NiceLabel 是成熟的商业标签软件，但授权费用、闭源与 Windows 绑定让不少团队开始评估替代方案。本文尽量客观地对比能力，说明 LWLabel 适合谁、不适合谁，以及模板怎样迁移。",
-        "minutes": "10",
+        "file": "template-migration.html",
+        "crumb": "标签模板迁移指南",
+        "h1": "标签模板迁移指南：从旧模板到 LWLabel 的完整路径",
+        "title": "标签模板迁移指南：ZPL、DDL/XTC 与通用 XML 导入 - LWLabel",
+        "desc": "介绍 LWLabel 的模板导入方式（ZPL、TSPL、DDL/XTC、通用 XML 与 Excel/CSV 数据），给出迁移步骤、检查清单与选型建议。",
+        "keywords": "标签模板迁移,标签设计打印软件,开源标签打印软件,ZPL 标签软件,标签软件迁移,LWLabel,DDL 标签导入,XTC 标签导入",
+        "lead": "从旧标签软件或旧项目迁移到 LWLabel，不需要一次性推翻现有流程。本文按可导入格式、迁移步骤、检查清单与适用范围，说明如何平滑完成模板迁移。",
+        "minutes": "9",
         "toc": [
             ("fit", "一、先判断你的核心需求"),
-            ("compare", "二、LWLabel 与商业软件对比"),
+            ("compare", "二、LWLabel 能力概览"),
             ("who", "三、哪些团队适合 LWLabel"),
             ("migrate", "四、模板迁移路径"),
             ("checklist", "五、迁移检查清单"),
             ("when", "六、什么时候仍应选择商业软件"),
         ],
         "body": '''
-    <p>选标签设计打印软件时，真正影响成本的不只是“能不能画标签”，还包括<strong>授权方式、打印机协议、数据源、二次开发与迁移成本</strong>。下面的对比以 BarTender、NiceLabel 等主流商业软件为参照，具体功能与价格请以厂商最新版本为准。</p>
+    <p>选标签设计打印软件时，真正影响成本的不只是“能不能画标签”，还包括<strong>授权方式、打印机协议、数据源、二次开发与迁移成本</strong>。下面的能力说明以通用标签软件的常见形态为参照，具体功能以 LWLabel 当前版本与文档为准。</p>
 
     <h2 id="fit">一、先判断你的核心需求</h2>
     <ul>
@@ -359,16 +359,16 @@ GUIDES = [
       <li>是否需要<strong>Excel / 数据库批量打印</strong>、序列号、日期与运行时表单？</li>
       <li>是否必须依赖<strong>企业级审批、集中权限、全球多站点管控</strong>或厂商 SLA？</li>
     </ul>
-    <p>前四项越明确，LWLabel 越值得优先评估；最后一项越重，商业软件的价值越明显。</p>
+    <p>前四项越明确，LWLabel 越值得优先评估；最后一项越重，成熟商业产品的价值越明显。</p>
 
-    <h2 id="compare">二、LWLabel 与商业软件对比</h2>
+    <h2 id="compare">二、LWLabel 能力概览</h2>
     <table>
-      <thead><tr><th>对比项</th><th>LWLabel</th><th>商业标签软件（如 BarTender / NiceLabel）</th></tr></thead>
+      <thead><tr><th>对比项</th><th>LWLabel</th><th>常见商业标签软件（通用描述）</th></tr></thead>
       <tbody>
         <tr><td>授权费用</td><td>MIT 开源，个人与企业均可免费使用、修改、商用</td><td>按版本 / 席位 / 年订阅购买许可证</td></tr>
         <tr><td>源码与二开</td><td>源码公开，可自行修改、集成与私有部署</td><td>闭源，定制与集成受许可限制</td></tr>
         <tr><td>运行平台</td><td>Windows / macOS / Linux / Web</td><td>多为 Windows，部分提供 Web / 服务端</td></tr>
-        <tr><td>ZPL / TSPL</td><td>ZPL II 与 TSPL 原生直发；132 / 225 条 ZPL 命令可视化建模</td><td>支持，具体能力与驱动视版本 / 模块</td></tr>
+        <tr><td>ZPL / TSPL</td><td>ZPL II 与 TSPL 原生直发；内置 ZPL 命令可视化建模</td><td>支持，具体能力与驱动视版本 / 模块</td></tr>
         <tr><td>离线可用</td><td>桌面端完全离线，数据不出本机</td><td>通常支持离线，取决于授权方式</td></tr>
         <tr><td>批量数据</td><td>Excel、CSV、SQLite、PostgreSQL、MySQL + 运行时表单</td><td>支持，高级数据源与自动化视版本</td></tr>
         <tr><td>AI 助手</td><td>在线模型 + LM Studio / Ollama 本地模型 + MCP</td><td>部分版本提供 AI 能力</td></tr>
@@ -379,7 +379,7 @@ GUIDES = [
 
     <h2 id="who">三、哪些团队适合 LWLabel</h2>
     <ul>
-      <li><strong>预算敏感的工厂与仓库</strong>：多台电脑、多条产线需要装标签软件，商业授权按席位计费成本高。</li>
+      <li><strong>预算敏感的工厂与仓库</strong>：多台电脑、多条产线需要装标签软件，按席位购买商业授权的成本较高。</li>
       <li><strong>需要二开与系统集成的团队</strong>：要把标签能力嵌进 ERP / MES / WMS，或需要自定义打印流程与界面。</li>
       <li><strong>以 ZPL / TSPL 热敏机为主</strong>：Zebra、TSC、启锐 QR-588 等机型直发，配合打印预检与任务队列。</li>
       <li><strong>重视离线与数据合规</strong>：桌面端本地运行，AI 可接 LM Studio / Ollama，不需要把数据发到云端。</li>
@@ -388,11 +388,11 @@ GUIDES = [
 
     <h2 id="migrate">四、模板迁移路径</h2>
     <h3>1. ZPL 源码（最推荐）</h3>
-    <p>在原系统或原软件中把模板导出为 ZPL，然后在 LWLabel 中粘贴或导入。已建模的 132 条 ZPL II 命令可以直接在画布上编辑，未建模的命令保留在可编辑源码中；配合实时预览逐项核对。</p>
+    <p>在原系统或原软件中把模板导出为 ZPL，然后在 LWLabel 中粘贴或导入。已建模的 ZPL II 命令可以直接在画布上编辑，未建模的命令保留在可编辑源码中；配合实时预览逐项核对。</p>
     <h3>2. .ddl / .xtc 旧模板</h3>
     <p>LWLabel 支持打开旧 .ddl / .xtc 模板，逐项还原文字、线条、边框、条码、二维码与表格网格，再另存为 .lw 设计文件。</p>
-    <h3>3. BarTender .btw 文件</h3>
-    <p>LWLabel 不直接解析 .btw 文件。可行做法有三种：</p>
+    <h3>3. 其他外部模板与样张</h3>
+    <p>对于不能直接导入的私有二进制模板，可行做法有三种：</p>
     <ol>
       <li>在原软件中导出该模板对应的 <strong>ZPL 指令</strong>，导入 LWLabel；</li>
       <li>打印或导出 <strong>PDF / 图片样张</strong>，在 LWLabel 中按尺寸与字体重建；</li>
@@ -412,7 +412,7 @@ GUIDES = [
     </ul>
 
     <h2 id="when">六、什么时候仍应选择商业软件</h2>
-    <p>如果企业需要严格的多站点中央管控、审批流、复杂的模板版本治理、成熟的全球技术支持与 SLA，或者大量依赖厂商行业模板库，那么 BarTender、NiceLabel 等商业产品仍然更合适。LWLabel 的定位是<strong>开源免费、轻量可控、对开发者友好</strong>的标签设计打印平台——它不承诺替代所有企业能力，但能覆盖大多数中小团队与产线的核心打印需求。</p>
+    <p>如果企业需要严格的多站点中央管控、审批流、复杂的模板版本治理、成熟的全球技术支持与 SLA，或者大量依赖厂商行业模板库，成熟的商业标签产品仍然更合适。LWLabel 的定位是<strong>开源免费、轻量可控、对开发者友好</strong>的标签设计打印平台——它不承诺替代所有企业能力，但能覆盖大多数中小团队与产线的核心打印需求。</p>
     <p>延伸阅读：<a href="guide-zpl-label-design.html">ZPL 标签设计入门</a>、<a href="guide-excel-batch-label-print.html">Excel 批量标签打印教程</a>。</p>
 ''' + CTA,
         "related": [

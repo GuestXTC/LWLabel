@@ -22,13 +22,15 @@ export function ocrbEanHriGapDots(mw: number): number {
 
 // Default HRI font (Labelary's Font A); also the generic 1D fallback.
 export const HRI_FONT_A = "'Vera Mono', 'Courier New', monospace";
-// OCR-B HRI face, used by EAN/UPC at wider modules.
-export const HRI_FONT_OCRB = "'OCRB', 'Vera Mono', monospace";
+// EAN/UPC wider-module HRI face. Previously mapped to the separately licensed
+// OCR-B webfont; LWLabel now uses the bundled PrintLab Mono face for this slot
+// while keeping the same sizing table.
+export const HRI_FONT_OCRB = "'PrintLab Mono', 'Vera Mono', monospace";
 // Zebra Font 0 (CG Triumvirate): the GS1-128 HRI face, not OCR-B.
 export const HRI_FONT_0 = "'PrintLab ZPL', sans-serif";
 
 // Labelary renders small EAN/UPC HRI (mw 1-2) in Font A (Vera) and
-// switches to OCR-B at mw 3+. Applies to the main HRI and ^BS alike.
+// switches to the wider mono face at mw 3+. Applies to the main HRI and ^BS alike.
 export function eanUpcHriFontFamily(mw: number): string {
   return clampMw10(mw) <= 2 ? HRI_FONT_A : HRI_FONT_OCRB;
 }

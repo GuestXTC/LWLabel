@@ -14,7 +14,6 @@ import { QueryHints } from "./QueryHints";
 import type { DocumentQueryFacts } from "../../lib/outputChoice";
 import { useLabelStore, selectEffectivePreviewProvider, selectPrinterReading } from "../../store/labelStore";
 import { printerKind } from "../../lib/localPrint";
-import { printCopiesOf } from "../../lib/printCopies";
 import { printQueue } from "../../lib/printQueue";
 import { printQueueStrings } from "../../locales/printQueueStrings";
 import { printAuditStrings } from "../../locales/printAuditStrings";
@@ -22,8 +21,7 @@ import type { LocalChannel } from "../../lib/printChannel";
 import { applyZplOffset, getPrinterOverride, localPrinterOverrideKey, mmToDotsAtDpi, networkPrinterOverrideKey } from "../../lib/printerOverrides";
 import { printerCommandSet } from "../../lib/tspl";
 import { sendZplServer } from "../../lib/serverPrint";
-import { notePrintSuccess } from "../../lib/printSuccess";
-import { recordLastPrintQuantity } from "../../lib/documentTabs";
+import { notePrintSuccess, recordPrintBookkeeping } from "../../lib/printSuccess";
 import { requestWebDirectPrinter, sendZplUsb, setupUsbAccess } from "../../lib/usbPrint";
 import { pickerOptions } from "../../hooks/usePrintDevices";
 import type { PrintDeviceLists } from "../../hooks/usePrintWays";
@@ -123,7 +121,7 @@ export function ZebraWayPanel({ zpl, way, devices, query, onBeforeSend, onPrintI
       mmToDotsAtDpi(override.offsetYMm, 203),
     );
     const result = await sendViaNetwork(target.host, target.port, payload, origin);
-    const success = { payload, printer: `${target.host}:${target.port}`, channel: "network" as const, host: target.host, port: target.port, ...(origin.copies !== undefined ? { copies: origin.copies } : {}), ...(origin.documentId ? { documentId: origin.documentId } : {}) };
+    const success = { payload, printer: `${target.host}:${target.port}`, channel: "network" as const, host: target.host, port: target.port, origin, ...(origin.copies !== undefined ? { copies: origin.copies } : {}), ...(origin.documentId ? { documentId: origin.documentId } : {}) };
     switch (result.kind) {
       case "sent":
         notePrintSuccess(success);
@@ -168,7 +166,7 @@ export function ZebraWayPanel({ zpl, way, devices, query, onBeforeSend, onPrintI
     const origin = currentPrintOrigin();
     try {
       await sendViaBrowserPrint(device, zpl());
-      recordLastPrintQuantity(origin.copies ?? printCopiesOf(useLabelStore.getState().label), origin.documentId);
+      recordPrintBookkeeping(origin, { printer: device.name });
       setBpStatus({ type: "success", message: t.zebraPrint.success });
     } catch (e) {
       setBpStatus({
@@ -187,9 +185,8 @@ export function ZebraWayPanel({ zpl, way, devices, query, onBeforeSend, onPrintI
       setLocalStatus({ type: "sending" });
       try {
         const outcome = await onPrintChannel(local.selectedId, printTarget.localChannel, printTarget.profileId);
-        if (outcome === "sent") {
-          notePrintSuccess({ payload: zpl(), printer: local.selectedId, channel: "local" });
-        }
+        // "sent" channels (GDI bitmap) record their own raw history + bookkeeping on success;
+        // queued ZPL/TSPL jobs record theirs when the queue confirms the send.
         setLocalStatus({
           type: "success",
           message: outcome === "queued" ? printQueueStrings(useLabelStore.getState().locale).queuedFmt : t.zebraPrint.success,
@@ -253,7 +250,7 @@ export function ZebraWayPanel({ zpl, way, devices, query, onBeforeSend, onPrintI
     const usbPayload = zpl();
     const origin = currentPrintOrigin();
     const result = await sendZplUsb(usb.selectedId, usbPayload);
-    const success = { payload: usbPayload, printer: usb.selectedId, channel: "usb" as const, ...(origin.copies !== undefined ? { copies: origin.copies } : {}), ...(origin.documentId ? { documentId: origin.documentId } : {}) };
+    const success = { payload: usbPayload, printer: usb.selectedId, channel: "usb" as const, origin, ...(origin.copies !== undefined ? { copies: origin.copies } : {}), ...(origin.documentId ? { documentId: origin.documentId } : {}) };
     switch (result.kind) {
       case "sent":
         notePrintSuccess(success);
@@ -287,7 +284,7 @@ export function ZebraWayPanel({ zpl, way, devices, query, onBeforeSend, onPrintI
     const origin = currentPrintOrigin();
     const result = await sendZplServer(server.selectedId, serverPayload);
     if (result.kind === "sent") {
-      notePrintSuccess({ payload: serverPayload, printer: server.selectedId, channel: "server", ...(origin.copies !== undefined ? { copies: origin.copies } : {}), ...(origin.documentId ? { documentId: origin.documentId } : {}) });
+      notePrintSuccess({ payload: serverPayload, printer: server.selectedId, channel: "server", origin, ...(origin.copies !== undefined ? { copies: origin.copies } : {}), ...(origin.documentId ? { documentId: origin.documentId } : {}) });
     }
     setServerStatus(result.kind === "sent" ? { type: "success", message: t.zebraPrint.success } : { type: "error", message: failureText(t.printerSettings.printerStatus, result) });
   }

@@ -12,7 +12,7 @@ LASTMOD = "2026-12-29"
 GUIDES = [
     ("guide-zpl-label-design.html", "ZPL 标签设计入门指南：ZPL II 核心命令与可视化编辑"),
     ("guide-excel-batch-label-print.html", "Excel 批量标签打印教程：可变数据、字段映射与 ZPL/TSPL 直发"),
-    ("bartender-alternative.html", "BarTender 免费替代方案：能力对比与迁移指南"),
+    ("template-migration.html", "标签模板迁移指南：导入格式、步骤与检查清单"),
 ]
 
 PAGES = [

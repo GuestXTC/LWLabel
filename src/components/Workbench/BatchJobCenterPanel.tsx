@@ -426,7 +426,7 @@ export function BatchJobCenterPanel({ subTab, onSubTabChange }: { subTab: string
         <>
           <SectionCard
             title="打印队列暂停 / 继续 / 取消与失败处理 (#360 / #364)"
-            desc="通过队列控制器在每条记录下发前挂起等待，暂停后可无损恢复（或向打印机发送 ~PS 暂停 / ~PP 恢复指令），取消立即终止后续任务；失败策略支持中止整批、跳过、重试后跳过或重试后中止。"
+            desc="本地模拟队列控制器：演练每条记录下发前挂起、暂停后恢复（对应打印机 ~PS 暂停 / ~PP 恢复指令）、取消终止后续任务，以及失败策略（中止整批、跳过、重试后跳过或重试后中止）。该演练不向真实打印机发送任务。"
           >
             <div className="flex flex-wrap items-center gap-2">
               <Badge tone={queueState.status === "running" ? "ok" : queueState.status === "paused" || queueState.status === "aborted" ? "warn" : "neutral"}>状态：{queueState.status}</Badge>
@@ -437,7 +437,7 @@ export function BatchJobCenterPanel({ subTab, onSubTabChange }: { subTab: string
               <div className="h-full bg-accent transition-all" style={{ width: `${Math.min(100, Math.round(queueState.done / Math.max(1, queueState.total) * 100))}%` }} />
             </div>
             <div className="flex flex-wrap gap-2">
-              <ActionBtn variant="primary" disabled={queueRunning} onClick={() => { void runSimulatedQueue(); }}>运行批次演示</ActionBtn>
+              <ActionBtn variant="primary" disabled={queueRunning} onClick={() => { void runSimulatedQueue(); }}>演练队列控制（本地模拟）</ActionBtn>
               <ActionBtn disabled={!queueRunning} onClick={() => { getCtrl().pause(); setQueueState((s) => ({ ...s, status: "paused" })); }}>暂停队列</ActionBtn>
               <ActionBtn disabled={!queueRunning} onClick={() => { getCtrl().resume(); setQueueState((s) => ({ ...s, status: "running" })); }}>继续队列</ActionBtn>
               <ActionBtn disabled={!queueRunning} onClick={() => { getCtrl().cancel(); setQueueState((s) => ({ ...s, status: "cancelled" })); }}>取消队列</ActionBtn>
@@ -453,7 +453,7 @@ export function BatchJobCenterPanel({ subTab, onSubTabChange }: { subTab: string
             <TextField label="模拟失败张号（逗号分隔，如 2,4）" value={failIndexText} onChange={setFailIndexText} />
           </SectionCard>
 
-          <SectionCard title="打印完成后动作 (#363)" desc="批次完成（或按失败策略结束）后自动执行蜂鸣提醒、回调 Webhook 通知产线 MES 等收尾动作。">
+          <SectionCard title="打印完成后动作 (#363)" desc="批次完成（或按失败策略结束）后执行本地提示（蜂鸣日志）以及可选的回调 Webhook 通知；Webhook 会在本机发起 HTTPS 请求。">
             <SwitchRow label="完成后打印机/电脑蜂鸣提示 2 声" checked={postBeep} onChange={setPostBeep} />
             <TextField label="MES Webhook 回调地址（可选，https）" value={postWebhook} onChange={setPostWebhook} placeholder="https://mes.example.com/api/print-done" />
             {postLog.length > 0 ? (

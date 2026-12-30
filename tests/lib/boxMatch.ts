@@ -5,8 +5,8 @@ import type { InkBBox } from './darkBBox';
  *  magnification-proportional drift, e.g. a wrong capInkPerMag, trips
  *  on tall cases a flat tolerance would swallow; the noise floor stays
  *  visible at the call site. */
-export function toleranceDots(labelaryDim: number, floorDots: number): number {
-  return Math.max(floorDots, Math.round(labelaryDim * 0.05));
+export function toleranceDots(labelaryDim: number, floorDots: number, relative = 0.05): number {
+  return Math.max(floorDots, Math.round(labelaryDim * relative));
 }
 
 /** Shared 4-axis gate so "systematic drift" cannot diverge between
@@ -17,9 +17,10 @@ export function expectBoxMatch(
   labelary: InkBBox,
   floorDots: number,
   id: string,
+  relative = 0.05,
 ): void {
-  const wTol = toleranceDots(labelary.width, floorDots);
-  const hTol = toleranceDots(labelary.height, floorDots);
+  const wTol = toleranceDots(labelary.width, floorDots, relative);
+  const hTol = toleranceDots(labelary.height, floorDots, relative);
   expect(
     Math.abs(local.width - labelary.width),
     `width drift for ${id}: local ${local.width} vs labelary ${labelary.width}`,

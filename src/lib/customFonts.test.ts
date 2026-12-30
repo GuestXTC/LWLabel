@@ -80,8 +80,8 @@ describe("builtinFontFamily", () => {
   it("maps device fonts to their Labelary-matching faces", () => {
     expect(builtinFontFamily("A")).toContain("Vera Mono");
     expect(builtinFontFamily("B")).toContain("Vera Mono Bold");
-    expect(builtinFontFamily("E")).toContain("OCRB");
-    expect(builtinFontFamily("H")).toContain("OCRA");
+    expect(builtinFontFamily("E")).toContain("PrintLab Mono");
+    expect(builtinFontFamily("H")).toContain("PrintLab Mono");
   });
 
   it("leaves Font 0 on the default face (no override)", () => {

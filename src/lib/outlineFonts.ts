@@ -12,8 +12,6 @@ import type { LabelConfig } from "@lwlabel/core/types/LabelConfig";
 import printLabZplUrl from "../assets/fonts/PrintLabZPL-Bold.ttf?url";
 import printLabMonoUrl from "../assets/fonts/PrintLabMono.ttf?url";
 import veraMonoBoldUrl from "../assets/fonts/VeraMono-Bold.ttf?url";
-import ocraUrl from "../assets/fonts/OCRA.ttf?url";
-import ocrbUrl from "../assets/fonts/OCRB.ttf?url";
 import notoSansScUrl from "../../src-tauri/resources/fonts/NotoSansSC-Medium.ttf?url";
 import { ensureSystemFontByName } from "./systemFontPick";
 
@@ -21,24 +19,24 @@ const ASSET_URLS = {
   zpl: printLabZplUrl,
   mono: printLabMonoUrl,
   veraBold: veraMonoBoldUrl,
-  ocra: ocraUrl,
-  ocrb: ocrbUrl,
   cjk: notoSansScUrl,
 } as const;
 
 type OutlineAsset = keyof typeof ASSET_URLS;
 
-/** Canvas substitute faces for the built-in ZPL device fonts (A–H). */
+/** Canvas substitute faces for the built-in ZPL device fonts (A–H).
+ *  E/H use the bundled PrintLab Mono face (the separately licensed OCR-A/B
+ *  fonts were removed from distribution). */
 const BUILTIN_ASSET: Record<string, OutlineAsset> = {
   "0": "zpl",
   A: "mono",
   B: "veraBold",
   C: "mono",
   D: "mono",
-  E: "ocrb",
+  E: "mono",
   F: "mono",
   G: "mono",
-  H: "ocra",
+  H: "mono",
 };
 
 export interface OutlineFontProps {

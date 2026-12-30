@@ -1,5 +1,6 @@
 import { serializeDesign, designFileErrors } from '@lwlabel/core/lib/designFile';
 import type { LabelConfig } from '@lwlabel/core/types/LabelConfig';
+import type { SerialResetState } from '@lwlabel/core/registry/serialField';
 import { printerBindingForSave } from './printerBinding';
 import { useLabelStore } from '../store/labelStore';
 import { openZoomForMode } from '../store/slices/uiSlice';
@@ -280,6 +281,25 @@ export function activeDocument(): DocumentTab | null {
   return tabs.find((t) => t.id === activeId) ?? null;
 }
 
+/** Patch one label field group inside a background tab's saved design JSON.
+ *  The active tab is never patched here (callers use store actions instead). */
+function patchBackgroundLabel(documentId: string, mutate: (label: Record<string, unknown>) => void): boolean {
+  const tab = tabs.find((t) => t.id === documentId);
+  if (!tab || documentId === activeId) return false;
+  try {
+    const design = JSON.parse(tab.design) as { label?: Record<string, unknown> };
+    if (!design.label) return false;
+    mutate(design.label);
+    tab.design = JSON.stringify(design, null, 2);
+    tab.dirty = true;
+    emit();
+    return true;
+  } catch {
+    // An unreadable background snapshot is left untouched rather than corrupting the tab.
+    return false;
+  }
+}
+
 /** Store the copies of a successful print on the label that sent it. A queued
  *  job can finish after the user switched tabs, so a non-active tab's saved
  *  design is patched in place instead of touching the open canvas. */
@@ -290,20 +310,59 @@ export function recordLastPrintQuantity(copies: number, documentId?: string): vo
     useLabelStore.getState().commitLastPrintQuantity(quantity);
     return;
   }
-  const tab = tabs.find((t) => t.id === targetId);
-  if (!tab) return;
-  try {
-    const design = JSON.parse(tab.design) as { label?: Record<string, unknown> };
-    if (!design.label) return;
-    design.label.lastPrintQuantity = quantity;
-    if (quantity > 1) design.label.printQuantity = quantity;
-    else delete design.label.printQuantity;
-    tab.design = JSON.stringify(design, null, 2);
-    tab.dirty = true;
-    emit();
-  } catch {
-    // An unreadable background snapshot is left untouched rather than corrupting the tab.
+  patchBackgroundLabel(targetId, (label) => {
+    label.lastPrintQuantity = quantity;
+    if (quantity > 1) label.printQuantity = quantity;
+    else delete label.printQuantity;
+  });
+}
+
+/** Persist serial resume counters / reset-cycle state on the document that sent
+ *  the job, even when its tab is no longer active. */
+export function recordSerialBookkeeping(
+  counters: Record<string, number> | undefined,
+  resetStates: Record<string, SerialResetState> | undefined,
+  documentId?: string,
+): void {
+  const counterKeys = counters ? Object.keys(counters) : [];
+  const resetKeys = resetStates ? Object.keys(resetStates) : [];
+  if (counterKeys.length === 0 && resetKeys.length === 0) return;
+  const targetId = documentId ?? activeId;
+  if (!targetId || targetId === activeId) {
+    const store = useLabelStore.getState();
+    if (counterKeys.length > 0 && counters) store.commitSerialCounters(counters);
+    if (resetKeys.length > 0 && resetStates) store.commitSerialResetStates(resetStates);
+    return;
   }
+  patchBackgroundLabel(targetId, (label) => {
+    if (counterKeys.length > 0 && counters) {
+      const existing = (label.serialCounters && typeof label.serialCounters === "object" ? label.serialCounters : {}) as Record<string, unknown>;
+      label.serialCounters = { ...existing, ...counters };
+    }
+    if (resetKeys.length > 0 && resetStates) {
+      const existing = (label.serialResetState && typeof label.serialResetState === "object" ? label.serialResetState : {}) as Record<string, unknown>;
+      label.serialResetState = { ...existing, ...resetStates };
+    }
+  });
+}
+
+/** Record the last serial-writeback status on the originating label without touching another open tab. */
+export function recordSerialWritebackStatus(status: string, documentId?: string): void {
+  const at = new Date().toISOString();
+  const targetId = documentId ?? activeId;
+  if (!targetId || targetId === activeId) {
+    const latest = useLabelStore.getState().label.serialWriteback;
+    if (latest) {
+      useLabelStore.getState().setLabelConfig({ serialWriteback: { ...latest, lastStatus: status, lastAt: at } });
+    }
+    return;
+  }
+  patchBackgroundLabel(targetId, (label) => {
+    const wb = label.serialWriteback;
+    if (wb && typeof wb === "object") {
+      label.serialWriteback = { ...(wb as Record<string, unknown>), lastStatus: status, lastAt: at };
+    }
+  });
 }
 
 /** 保存对话框的默认文件名：沿用标签名，把后缀统一成 .lw（本应用默认格式）。 */

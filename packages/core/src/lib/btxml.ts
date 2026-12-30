@@ -1,11 +1,12 @@
 /**
- * BarTender XML (BTXML) subset interchange for LWLabel.
+ * LWLabel XML script interchange (legacy BTXML naming kept on exported API
+ * names for source compatibility).
  *
- * The export writes a human-readable BTXML document (Format geometry,
- * NamedSubString variables, Object entries) plus a lossless base64 design
- * payload. Import accepts documents produced by LWLabel and reconstructs the
- * exact design; foreign BTXML files without the payload are rejected with a
- * clear error rather than silently guessed.
+ * Export writes LWLabel's own schema: root <LWLabelDocument>, <Design>
+ * geometry, <Variable> entries, <Element> entries and a lossless base64
+ * design payload. Import accepts LWLabel files (including legacy documents
+ * exported by older LWLabel versions) and reconstructs the exact design;
+ * foreign XML without the payload is rejected with a clear error.
  */
 import { parseDesignFile } from "./designFile";
 
@@ -47,36 +48,36 @@ interface BtXmlShape {
   variables?: { name?: string; defaultValue?: string }[];
 }
 
-/** Convert a LWLabel design JSON string (`serializeDesign` output) to BTXML. */
+/** Convert a LWLabel design JSON string (`serializeDesign` output) to LWLabel XML. */
 export function designJsonToBtxml(designJson: string): string {
   const design = JSON.parse(designJson) as BtXmlShape;
   const label = design.label ?? {};
   const lines: string[] = [
     '<?xml version="1.0" encoding="UTF-8"?>',
-    '<BarTenderDocument Version="1.0" Generator="LWLabel" Subset="LWLabel-1">',
-    `  <Format Name="LWLabel" Width="${xmlEscape(String(label.widthMm ?? 0))}" Height="${xmlEscape(String(label.heightMm ?? 0))}" Dpmm="${xmlEscape(String(label.dpmm ?? 8))}" Units="mm">`,
+    '<LWLabelDocument Schema="lwlabel-xml-1" Version="1.0" Generator="LWLabel">',
+    `  <Design Name="LWLabel" Width="${xmlEscape(String(label.widthMm ?? 0))}" Height="${xmlEscape(String(label.heightMm ?? 0))}" Dpmm="${xmlEscape(String(label.dpmm ?? 8))}" Units="mm">`,
   ];
   for (const variable of design.variables ?? []) {
     if (!variable.name) continue;
     lines.push(
-      `    <NamedSubString Name="${xmlEscape(variable.name)}" Value="${xmlEscape(variable.defaultValue ?? "")}" />`,
+      `    <Variable Name="${xmlEscape(variable.name)}" Value="${xmlEscape(variable.defaultValue ?? "")}" />`,
     );
   }
   for (const page of design.pages ?? []) {
     for (const object of page.objects ?? []) {
       if (!object.type) continue;
       lines.push(
-        `    <Object Type="${xmlEscape(object.type)}" X="${xmlEscape(String(object.x ?? 0))}" Y="${xmlEscape(String(object.y ?? 0))}">`,
+        `    <Element Type="${xmlEscape(object.type)}" X="${xmlEscape(String(object.x ?? 0))}" Y="${xmlEscape(String(object.y ?? 0))}">`,
       );
       for (const [key, value] of Object.entries(object.props ?? {})) {
         if (value === undefined || typeof value === "object") continue;
         lines.push(`      <Property Name="${xmlEscape(key)}">${xmlEscape(String(value))}</Property>`);
       }
-      lines.push("    </Object>");
+      lines.push("    </Element>");
     }
   }
   lines.push(`    <Payload Encoding="base64">${encodeUtf8Base64(designJson)}</Payload>`);
-  lines.push("  </Format>", "</BarTenderDocument>");
+  lines.push("  </Design>", "</LWLabelDocument>");
   return lines.join("\n");
 }
 
@@ -84,9 +85,9 @@ export type BtxmlImportResult =
   | { ok: true; json: string }
   | { ok: false; error: "not_btxml" | "missing_payload" | "invalid_payload" | "invalid_design"; issues?: string[] };
 
-/** Parse a BTXML document produced by LWLabel back into design JSON. */
+/** Parse an LWLabel XML document (or legacy LWLabel export) back into design JSON. */
 export function btxmlToDesignJson(xml: string): BtxmlImportResult {
-  if (!/<BarTenderDocument\b/i.test(xml)) return { ok: false, error: "not_btxml" };
+  if (!/<(LWLabelDocument|BarTenderDocument)\b/i.test(xml)) return { ok: false, error: "not_btxml" };
   const payload = /<Payload\s+Encoding="base64">([\s\S]*?)<\/Payload>/i.exec(xml);
   if (!payload?.[1]) return { ok: false, error: "missing_payload" };
   let json: string;

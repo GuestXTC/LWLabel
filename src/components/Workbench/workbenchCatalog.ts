@@ -23,9 +23,9 @@ export const WORKBENCH_CATEGORIES: WorkbenchCategory[] = [
   { id: "dataSources", title: "数据源与数据库连接", summary: "定长解析、字段别名、多文件绑定、多表 Join、容错策略、查询构建器、ODBC/Oracle/Access、Excel 命名区域、XPath、字段重映射、快照嵌入与全局数据源库" },
   { id: "rfidStudio", title: "RFID 高级编码", summary: "HF ISO14443/15693 块读写、按机型显示 RFID 选项卡、多内存区同时读写、Permalock 安全守卫、TID 回填、VOID 废标与补标流程" },
   { id: "auditCompliance", title: "审计、电子签名与合规", summary: "打印完整留痕哈希链、序列号防重追踪、双人/多人签名审批链、合规密码策略、账户锁定与自定义 SQL 审计报表" },
-  { id: "graphicsColor", title: "图形、图片与色彩管理", summary: "多段线节点编辑、虚线节距、TIFF多页与SVG转原生、缩放裁剪去底、动态图、Pantone专色/CMYK/ICC/白墨/陷印与整点微移" },
+  { id: "graphicsColor", title: "图形、图片与色彩管理", summary: "多段线节点编辑、虚线节距、TIFF多页与SVG转原生、缩放裁剪去底、动态图、通用专色调色板/CMYK/ICC/白墨/陷印与整点微移" },
   { id: "previewOps", title: "实时预览、监控与企业部署", summary: "真数据预览、作业进度与队列角标、并行渲染、断点续传、驱动.dat与GPO分发、备份还原、ZIP诊断包、沙箱熔断与模板克隆" },
-  { id: "automationStudio", title: "自动化集成与外部触发", summary: "COM/BTXML、打印脚本、子程序、TCP/邮件/FTP/数据库轮询、IBM MQ 消息桥、DAG 条件循环 XSL、运行日志重投、Web 打印门户与 Maestro 监控" },
+  { id: "automationStudio", title: "自动化集成与外部触发", summary: "Format 自动化脚本协议（本地模拟）、LWLabel XML / 旧版 BTXML 兼容解析、打印脚本、子程序、TCP/邮件/FTP/数据库轮询协议演练、IBM MQ 消息桥、DAG 条件循环 XSL、运行日志重投、Web 打印门户与打印机监控模型" },
   { id: "librarianStudio", title: "Library 审批管理与协作库", summary: "审批状态徽标水印、角色画布锁定、文档双密码与权限分离、全文检索、站点复制离线策略、依赖字体授权追踪、冷归档与模板包、继承/缓存/维护" },
 ];
 
@@ -126,7 +126,7 @@ export const WORKBENCH_ITEMS: WorkbenchItem[] = [
   { code: "#201", label: "指定颜色透明处理 (Color transparency)", keywords: "颜色透明 去底 容差 color transparency PNG", categoryId: "graphicsColor", subTab: "imgFitCrop" },
   { code: "#203", label: "图片嵌入与外部链接双模式", keywords: "嵌入 外链 图片 模式 体积 linked embedded", categoryId: "graphicsColor", subTab: "dualImgColor" },
   { code: "#204", label: "数据库字段绑定动态图片", keywords: "动态图片 字段 路径 URL 变量 图片", categoryId: "graphicsColor", subTab: "dualImgColor" },
-  { code: "#206", label: "彩色机专色 Pantone 调色板", keywords: "专色 Pantone 潘通 色卡 彩色机", categoryId: "graphicsColor", subTab: "dualImgColor" },
+  { code: "#206", label: "彩色机通用专色调色板", keywords: "专色 色板 调色板 彩色机 分色 油墨通道", categoryId: "graphicsColor", subTab: "dualImgColor" },
   { code: "#207", label: "CMYK 与 RGB 双色彩空间", keywords: "CMYK RGB 色彩空间 互转 四色", categoryId: "graphicsColor", subTab: "dualImgColor" },
   { code: "#208", label: "ICC 色彩特性文件嵌入", keywords: "ICC ICM 色彩特性 文件 校验 嵌入", categoryId: "graphicsColor", subTab: "spotIccTrap" },
   { code: "#209", label: "多通道白色底墨 White underbase", keywords: "白墨 底涂 白色底墨 underbase 深底纸 内缩", categoryId: "graphicsColor", subTab: "spotIccTrap" },

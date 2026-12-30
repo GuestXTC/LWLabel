@@ -30,11 +30,13 @@ export function isValidSscc(sscc: string): boolean {
   return gs1Mod10CheckDigit(sscc.slice(0, 17)) === sscc.slice(17);
 }
 
-/** 18-digit SSCC to GS1 SSCC EPC URI (7-digit company prefix assumed; serial as integer). */
+/** 18-digit SSCC to GS1 SSCC EPC URI (7-digit company prefix assumed; SerialReference = extension digit + 9-digit serial reference, preserving leading zeros). */
 export function ssccToEpcUri(sscc: string): string {
-  const companyPrefix = sscc.slice(1, 8);
-  const serial = BigInt(sscc.slice(8, 17)).toString(10);
-  return `urn:epc:id:sscc:${companyPrefix}.${serial}`;
+  const digits = sscc.replace(/\s+/g, "");
+  if (!isValidSscc(digits)) throw new Error("SSCC 必须是 18 位数字且校验位正确");
+  const companyPrefix = digits.slice(1, 8);
+  const serialReference = digits.slice(0, 1) + digits.slice(8, 17);
+  return `urn:epc:id:sscc:${companyPrefix}.${serialReference}`;
 }
 
 export function cloneAggregationNodes(roots: readonly AggregationNode[]): AggregationNode[] {

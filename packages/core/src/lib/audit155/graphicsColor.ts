@@ -312,58 +312,114 @@ export function describeImageRef(ref: ImageAssetRef): string {
     : `外链模式：仅保存路径 ${ref.externalPath ?? ""}（文档更小，移动原图文件会导致找不到图片）`;
 }
 
-/** #204 数据库字段绑定动态图片（路径 / URL） */
+function normalizeImagePath(input: string): { path: string; escaped: boolean } {
+  const p = input.replace(/\\/g, "/");
+  let prefix = "";
+  let rest = p;
+  if (p.startsWith("//")) { prefix = "//"; rest = p.slice(2); }
+  else if (/^[A-Za-z]:\//.test(p)) { prefix = `${p.slice(0, 2)}/`; rest = p.slice(3); }
+  else if (p.startsWith("/")) { prefix = "/"; rest = p.slice(1); }
+  const stack: string[] = [];
+  let escaped = false;
+  for (const seg of rest.split("/")) {
+    if (!seg || seg === ".") continue;
+    if (seg === "..") {
+      if (stack.length === 0) { escaped = true; break; }
+      stack.pop();
+    } else stack.push(seg);
+  }
+  return { path: prefix + stack.join("/"), escaped };
+}
+
+/** #204 数据库字段绑定动态图片（路径 / URL）：拒绝目录穿越、脚本协议、默认 SVG 与默认明文 HTTP 外链。 */
 export function resolveDynamicImage(fieldValue: string, opts: { baseDir?: string; urlPrefix?: string; allowRemoteHttp?: boolean; allowedExtensions?: string[] } = {}): { url: string; ok: boolean; reason?: string } {
   const raw = fieldValue.trim();
   if (!raw) return { url: "", ok: false, reason: "字段值为空，使用默认占位图" };
   if (/^(javascript|vbscript|filescript):/i.test(raw) || /^data:(?!image\/)/i.test(raw)) {
     return { url: "", ok: false, reason: "安全拦截：字段包含非图片脚本协议" };
   }
-  const exts = opts.allowedExtensions ?? ["png", "jpg", "jpeg", "gif", "bmp", "webp", "svg"];
-  const ext = raw.split(/[?#]/)[0]?.split(".").pop()?.toLowerCase() ?? "";
-  if (raw.startsWith("data:image/")) return { url: raw, ok: true };
+  const exts = (opts.allowedExtensions ?? ["png", "jpg", "jpeg", "gif", "bmp", "webp"]).map((e) => e.toLowerCase());
+  if (/^data:image\//i.test(raw)) {
+    if (/^data:image\/svg\+xml/i.test(raw)) return { url: "", ok: false, reason: "安全拦截：不允许 data:image/svg+xml（SVG 可内嵌脚本）" };
+    const dataMime = /^data:image\/([a-z0-9.+-]+)/i.exec(raw)?.[1]?.toLowerCase() ?? "";
+    if (!exts.includes(dataMime === "jpeg" ? "jpg" : dataMime) && !(dataMime === "jpg" && exts.includes("jpeg"))) {
+      return { url: "", ok: false, reason: "data URL 图片类型不在允许的图片格式内" };
+    }
+    return { url: raw, ok: true };
+  }
   if (/^https?:\/\//i.test(raw)) {
     if (opts.allowRemoteHttp === false) return { url: "", ok: false, reason: "策略禁止远程 HTTP 图片下载（已禁用外网访问）" };
+    if (/^http:\/\//i.test(raw) && opts.allowRemoteHttp !== true) {
+      return { url: "", ok: false, reason: "安全拦截：默认禁止明文 HTTP 远程图片，请改用 HTTPS 或显式开启 allowRemoteHttp" };
+    }
+    let parsed: URL;
+    try { parsed = new URL(raw); } catch { return { url: "", ok: false, reason: "远程图片 URL 格式无效" }; }
+    if (!parsed.hostname) return { url: "", ok: false, reason: "远程图片 URL 缺少主机名" };
+    const ext = parsed.pathname.split(".").pop()?.toLowerCase() ?? "";
     if (!exts.includes(ext)) return { url: "", ok: false, reason: `远程 URL 扩展名 .${ext} 不在允许的图片格式内` };
     return { url: raw, ok: true };
   }
-  // 本地路径拼接
+  if (/[\0\r\n]/.test(raw)) return { url: "", ok: false, reason: "安全拦截：图片路径包含非法控制字符" };
+  let decodedRaw: string;
+  try { decodedRaw = decodeURIComponent(raw); } catch { return { url: "", ok: false, reason: "安全拦截：图片路径编码无效" }; }
+  const segments = decodedRaw.replace(/\\/g, "/").split("/");
+  if (segments.some((s) => s === "..")) return { url: "", ok: false, reason: "安全拦截：图片路径不允许包含 .. 目录穿越" };
+  const ext = segments[segments.length - 1]?.split("?")[0]?.split(".").pop()?.toLowerCase() ?? "";
   if (ext && !exts.includes(ext)) return { url: "", ok: false, reason: `扩展名 .${ext} 不是支持的图片格式` };
   const base = (opts.urlPrefix ?? opts.baseDir ?? "").trim();
-  let path = raw;
-  if (base && !/^[A-Za-z]:[\\/]/.test(raw) && !raw.startsWith("\\\\")) {
-    const cleanBase = base.replace(/[\\/]+$/, "");
-    path = `${cleanBase}/${raw.replace(/^[/\\]+/, "")}`;
+  const rawNorm = normalizeImagePath(decodedRaw);
+  if (rawNorm.escaped) return { url: "", ok: false, reason: "安全拦截：图片路径越界" };
+  let path: string;
+  if (base) {
+    const baseNorm = normalizeImagePath(base);
+    if (baseNorm.escaped) return { url: "", ok: false, reason: "配置的图片根目录无效" };
+    const baseCmp = baseNorm.path.replace(/\/+$/, "").toLowerCase();
+    const isAbsoluteRaw = /^(?:[A-Za-z]:\/|\/\/|\/)/.test(decodedRaw.replace(/\\/g, "/"));
+    if (isAbsoluteRaw) {
+      const cmp = rawNorm.path.toLowerCase();
+      if (cmp !== baseCmp && !cmp.startsWith(`${baseCmp}/`)) {
+        return { url: "", ok: false, reason: "安全拦截：绝对图片路径不在允许的根目录内" };
+      }
+      path = rawNorm.path;
+    } else {
+      const joined = normalizeImagePath(`${baseNorm.path.replace(/\/+$/, "")}/${decodedRaw.replace(/\\/g, "/").replace(/^\/+/, "")}`);
+      const cmp = joined.path.toLowerCase();
+      if (joined.escaped || (cmp !== baseCmp && !cmp.startsWith(`${baseCmp}/`))) {
+        return { url: "", ok: false, reason: "安全拦截：图片路径越出允许的根目录" };
+      }
+      path = joined.path;
+    }
+  } else {
+    path = rawNorm.path;
   }
-  if (!path.startsWith("data:") && !path.startsWith("blob:")) path = encodeURI(path).replace(/%5C/g, "\\");
-  return { url: path, ok: true };
+  return { url: encodeURI(path), ok: true };
 }
 
-/** #206 彩色机专色 Pantone 调色板 */
+/** #206 彩色机专色参考调色板（通用命名色样，屏幕近似值；不含任何厂商色卡数据库或商标色号映射）。 */
 export interface SpotColor { code: string; name: string; hex: string; cmyk: [number, number, number, number]; channel: string }
-export const PANTONE_SPOT_LIBRARY: readonly SpotColor[] = [
-  { code: "PMS 186 C", name: "国旗正红", hex: "#C8102E", cmyk: [0, 92, 77, 22], channel: "Spot1_Red186" },
-  { code: "PMS 485 C", name: "鲜红色", hex: "#DA291C", cmyk: [0, 82, 88, 15], channel: "Spot2_Red485" },
-  { code: "PMS 286 C", name: "标准蓝", hex: "#0033A0", cmyk: [100, 67, 0, 37], channel: "Spot3_Blue286" },
-  { code: "PMS 2728 C", name: "群青蓝", hex: "#0047BB", cmyk: [97, 62, 0, 27], channel: "Spot4_Blue2728" },
-  { code: "PMS Reflex Blue", name: "墨蓝", hex: "#001489", cmyk: [100, 89, 0, 46], channel: "Spot5_Reflex" },
-  { code: "PMS 101 C", name: "柠檬黄", hex: "#F7EA48", cmyk: [0, 5, 70, 3], channel: "Spot6_Yellow101" },
-  { code: "PMS 109 C", name: "铬黄", hex: "#FFD100", cmyk: [0, 18, 100, 0], channel: "Spot7_Yellow109" },
-  { code: "PMS 021 C", name: "标准橙", hex: "#FE5000", cmyk: [0, 69, 100, 0], channel: "Spot8_Orange021" },
-  { code: "PMS 347 C", name: "翠绿", hex: "#009A44", cmyk: [85, 0, 88, 6], channel: "Spot9_Green347" },
-  { code: "PMS 2592 C", name: "紫罗兰", hex: "#9B26B6", cmyk: [54, 96, 0, 0], channel: "Spot10_Purple" },
-  { code: "PMS 419 C", name: "深咖啡棕", hex: "#3E2A14", cmyk: [20, 55, 78, 80], channel: "Spot11_Brown" },
-  { code: "PMS Black 6 C", name: "特黑", hex: "#101820", cmyk: [80, 75, 70, 95], channel: "Spot12_Black6" },
-  { code: "PMS Cool Gray 4 C", name: "冷灰4号", hex: "#BBBCBC", cmyk: [0, 0, 0, 26], channel: "Spot13_Gray4" },
-  { code: "PMS Cool Gray 11 C", name: "冷灰11号", hex: "#53565A", cmyk: [0, 0, 0, 67], channel: "Spot14_Gray11" },
-  { code: "PMS Process Cyan C", name: "专青 CYAN", hex: "#00AEEF", cmyk: [100, 0, 0, 0], channel: "Spot15_Cyan" },
-  { code: "PMS Process Magenta C", name: "专洋红 MAGENTA", hex: "#EC008C", cmyk: [0, 100, 0, 0], channel: "Spot16_Magenta" },
+export const SPOT_COLOR_LIBRARY: readonly SpotColor[] = [
+  { code: "SPOT-RED-186", name: "专红 186", hex: "#C8102E", cmyk: [0, 92, 77, 22], channel: "Spot1_Red186" },
+  { code: "SPOT-RED-485", name: "鲜红 485", hex: "#DA291C", cmyk: [0, 82, 88, 15], channel: "Spot2_Red485" },
+  { code: "SPOT-BLUE-286", name: "专蓝 286", hex: "#0033A0", cmyk: [100, 67, 0, 37], channel: "Spot3_Blue286" },
+  { code: "SPOT-BLUE-2728", name: "群青 2728", hex: "#0047BB", cmyk: [97, 62, 0, 27], channel: "Spot4_Blue2728" },
+  { code: "SPOT-REFLEX", name: "深蓝 Reflex", hex: "#001489", cmyk: [100, 89, 0, 46], channel: "Spot5_Reflex" },
+  { code: "SPOT-YELLOW-101", name: "柠檬黄 101", hex: "#F7EA48", cmyk: [0, 5, 70, 3], channel: "Spot6_Yellow101" },
+  { code: "SPOT-YELLOW-109", name: "铬黄 109", hex: "#FFD100", cmyk: [0, 18, 100, 0], channel: "Spot7_Yellow109" },
+  { code: "SPOT-ORANGE-021", name: "标准橙 021", hex: "#FE5000", cmyk: [0, 69, 100, 0], channel: "Spot8_Orange021" },
+  { code: "SPOT-GREEN-347", name: "翠绿 347", hex: "#009A44", cmyk: [85, 0, 88, 6], channel: "Spot9_Green347" },
+  { code: "SPOT-PURPLE-2592", name: "紫罗兰 2592", hex: "#9B26B6", cmyk: [54, 96, 0, 0], channel: "Spot10_Purple" },
+  { code: "SPOT-BROWN-419", name: "深棕 419", hex: "#3E2A14", cmyk: [20, 55, 78, 80], channel: "Spot11_Brown" },
+  { code: "SPOT-BLACK", name: "特黑", hex: "#101820", cmyk: [80, 75, 70, 95], channel: "Spot12_Black" },
+  { code: "SPOT-GRAY-4", name: "冷灰 4", hex: "#BBBCBC", cmyk: [0, 0, 0, 26], channel: "Spot13_Gray4" },
+  { code: "SPOT-GRAY-11", name: "冷灰 11", hex: "#53565A", cmyk: [0, 0, 0, 67], channel: "Spot14_Gray11" },
+  { code: "SPOT-CYAN", name: "专青 CYAN", hex: "#00AEEF", cmyk: [100, 0, 0, 0], channel: "Spot15_Cyan" },
+  { code: "SPOT-MAGENTA", name: "专洋红 MAGENTA", hex: "#EC008C", cmyk: [0, 100, 0, 0], channel: "Spot16_Magenta" },
 ];
 
 export function searchSpotColors(query: string): SpotColor[] {
   const q = query.trim().toLowerCase();
-  if (!q) return PANTONE_SPOT_LIBRARY.slice();
-  return PANTONE_SPOT_LIBRARY.filter((s) => s.code.toLowerCase().includes(q) || s.name.toLowerCase().includes(q) || s.channel.toLowerCase().includes(q) || s.hex.toLowerCase() === q);
+  if (!q) return SPOT_COLOR_LIBRARY.slice();
+  return SPOT_COLOR_LIBRARY.filter((s) => s.code.toLowerCase().includes(q) || s.name.toLowerCase().includes(q) || s.channel.toLowerCase().includes(q) || s.hex.toLowerCase() === q);
 }
 
 /** #207 CMYK 与 RGB 双色彩空间 */

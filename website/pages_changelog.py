@@ -48,10 +48,10 @@ RELEASES = [
         "升级 <code>zbus</code> 5.17 → 5.18，修复 <code>RUSTSEC-2026-0724</code>（D-Bus 未知头部字段可导致连接中断）。",
         "0.0.91 因安全门禁未生成正式 Release；本版本包含 0.0.91 的外部模板迁移增强并重新走完整发布链路。",
     ]),
-    ("0.0.91", "2026-12-27", False, "外部模板迁移增强：BarTender 外部 XML 常用子集", [
-        "新增零依赖 XML 解析器，支持 <code>&lt;BarTenderDocument&gt;&lt;Format&gt;</code> 的 mm / cm / inch 单位、Dpmm / Dpi 分辨率与宽高。",
+    ("0.0.91", "2026-12-27", False, "外部模板迁移增强：通用外部 XML 常用子集", [
+        "新增零依赖 XML 解析器，支持外部模板文档中 Format 的 mm / cm / inch 单位、Dpmm / Dpi 分辨率与宽高。",
         "转换 Text / Textbox 与 Code 128、Code 39、EAN-13、QR、DataMatrix 对象，按 Format 单位换算坐标与高度，旋转映射为 ZPL 方向。",
-        "字段数据经 <code>^FH_</code> 十六进制转义，可原样读回；不直接解析 <code>.btw</code> 二进制模板。",
+        "字段数据经 <code>^FH_</code> 十六进制转义，可原样读回；不直接解析商业软件私有二进制模板。",
     ]),
     ("0.0.90", "2026-12-27", False, "打印表单增强：签名、图片、扫码自动流转与全局序列号计数器", [
         "新增手写签名控件（鼠标 / 手指 / 手写笔），签名以 PNG 存入本次打印答案并进入标签图片对象动态字段。",

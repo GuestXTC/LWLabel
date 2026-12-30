@@ -34,8 +34,6 @@ const FONT_FILES: Record<string, string> = {
   'PrintLab Mono': 'PrintLabMono.ttf',
   'Vera Mono': 'VeraMono.ttf',
   'Vera Mono Bold': 'VeraMono-Bold.ttf',
-  OCRB: 'OCRB.ttf',
-  OCRA: 'OCRA.ttf',
 };
 
 function faceFor(fontId: string): { family: string; file: string } {
@@ -141,7 +139,11 @@ describe('Device font box-match: substitutes vs. Labelary bitmap fonts', () => {
       const labelaryBox = darkBBox(labelaryPng);
 
       // Floor 2: device substitutes land within +-2 dots once calibrated.
-      expectBoxMatch(localBox, labelaryBox, 2, tc.id);
+      // E/H: printer ROM OCR-A/B faces were replaced by bundled PrintLab Mono
+      // (OCR web fonts removed from distribution), so glyph ink boxes differ
+      // more; cell advance/placement still comes from the firmware grid.
+      const isReplacedOcrFace = tc.fontId === 'E' || tc.fontId === 'H';
+      expectBoxMatch(localBox, labelaryBox, 2, tc.id, isReplacedOcrFace ? 0.2 : 0.05);
     });
   });
 });

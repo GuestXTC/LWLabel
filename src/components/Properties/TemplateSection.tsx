@@ -56,7 +56,7 @@ export function TemplateSection({ locked }: { locked: boolean }) {
     const text = await file.text();
     const result = btxmlToDesignJson(text);
     if (!result.ok) {
-      // Real BarTender BTXML has no LWLabel payload; try the foreign subset
+      // Legacy/external BTXML files have no LWLabel payload; try the foreign subset
       // conversion through the shared open pipeline before reporting failure.
       if (result.error === "missing_payload") {
         openLabelFileText(text);

@@ -233,16 +233,15 @@ export function runNamedSubroutine(reg: SubroutineRegistry, name: string, args: 
       }
       const sub = runNamedSubroutine(reg, call[1] ?? "", passVars, localVars, depth + 1);
       if (!sub.ok) return { ok: false, variables, error: sub.error };
-      for (const [k, v] of Object.entries(sub.variables)) if (k in args) localVars[k] = v;
+      // 子程序内的新变量、被修改的 caller 变量以及 with 传入参数的结果全部回写到当前作用域。
+      Object.assign(localVars, sub.variables);
       continue;
     }
     const assign = /^Set\s+([A-Za-z_]\w*)\s*=\s*(.+)$/i.exec(line);
     if (assign) { localVars[assign[1] ?? ""] = expand(assign[2] ?? ""); continue; }
     return { ok: false, variables, error: `子程序语句不支持：${line}` };
   }
-  const merged = { ...variables };
-  for (const k of Object.keys(variables)) if (k in localVars) merged[k] = localVars[k] ?? "";
-  return { ok: true, variables: merged, returned };
+  return { ok: true, variables: { ...localVars }, returned };
 }
 
 // ---------------- #377 TCP/IP 网络端口监听（分包粘包重组 + 帧解析） ----------------

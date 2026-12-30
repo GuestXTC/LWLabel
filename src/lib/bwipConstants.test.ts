@@ -6,15 +6,15 @@ import {
   upcSuppTextZoneDots,
 } from "@lwlabel/core/lib/bwipConstants";
 
-// Labelary uses Font A (Vera) for small EAN/UPC HRI and OCR-B from mw 3 up.
+// Labelary uses Font A (Vera) for small EAN/UPC HRI and a wider mono face from mw 3 up.
 describe("eanUpcHriFontFamily", () => {
   it("uses Vera (Font A) at module width 1-2", () => {
     expect(eanUpcHriFontFamily(1)).toContain("Vera Mono");
     expect(eanUpcHriFontFamily(2)).toContain("Vera Mono");
-    expect(eanUpcHriFontFamily(2)).not.toContain("OCRB");
+    expect(eanUpcHriFontFamily(2)).not.toContain("PrintLab Mono");
   });
-  it("switches to OCR-B at module width 3 and above", () => {
-    for (const mw of [3, 5, 10]) expect(eanUpcHriFontFamily(mw)).toContain("OCRB");
+  it("switches to the wider bundled mono face at module width 3 and above", () => {
+    for (const mw of [3, 5, 10]) expect(eanUpcHriFontFamily(mw)).toContain("PrintLab Mono");
   });
 });
 

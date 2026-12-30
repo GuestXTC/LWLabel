@@ -84,7 +84,7 @@
     <nav class="nav-links" id="navLinks" aria-label="主导航">
       <a href="features.html">功能</a>
       <a href="index.html#scenarios">场景</a>
-      <a href="bartender-alternative.html">对比</a>
+      <a href="template-migration.html">迁移</a>
       <a href="ai-assistant.html">AI 助手</a>
       <a href="printers.html">打印机</a>
       <a href="docs.html" aria-current="page">文档</a>
@@ -129,7 +129,7 @@
     <div class="doc-grid">
       <a class="doc-card" href="guide-zpl-label-design.html"><b>ZPL 标签设计入门</b><span>理解 ZPL II 坐标与核心命令，用发件标签示例演示导入、预览与可视化编辑。</span><em>阅读指南 →</em></a>
       <a class="doc-card" href="guide-excel-batch-label-print.html"><b>Excel 批量标签打印教程</b><span>准备数据、映射字段、序列号与日期、打印预检，直发 ZPL / TSPL 或导出 PDF。</span><em>阅读教程 →</em></a>
-      <a class="doc-card" href="bartender-alternative.html"><b>BarTender 免费替代方案</b><span>对比授权、平台与打印能力，给出 ZPL、.ddl / .xtc 与 .btw 的迁移路径。</span><em>阅读对比 →</em></a>
+      <a class="doc-card" href="template-migration.html"><b>标签模板迁移指南</b><span>从 ZPL、.ddl / .xtc 与通用 XML 到 LWLabel 的迁移步骤、检查清单与选型建议。</span><em>阅读指南 →</em></a>
       <a class="doc-card" href="changelog.html"><b>更新日志</b><span>v1.0.1、v1.0.0 与历史每个版本的变更要点。</span><em>查看更新 →</em></a>
     </div>
 
@@ -147,7 +147,7 @@
       <a class="doc-card" href="https://github.com/GuestXTC/LWLabel/blob/main/README.md" target="_blank" rel="noopener"><b>README（总览与构建）</b><span>功能亮点、各平台构建命令、测试门禁、ZPL 覆盖率、版权与署名。</span><em>GitHub →</em></a>
       <a class="doc-card" href="https://github.com/GuestXTC/LWLabel/blob/main/docs/development.md" target="_blank" rel="noopener"><b>开发指南 docs/development.md</b><span>本地开发环境、代码结构、测试与提交流程。</span><em>GitHub →</em></a>
       <a class="doc-card" href="https://github.com/GuestXTC/LWLabel/blob/main/docs/erp-device-integration.md" target="_blank" rel="noopener"><b>ERP 与设备集成</b><span>REST API、CLI、OpenAPI、ERP 适配器与设备触发规则。</span><em>GitHub →</em></a>
-      <a class="doc-card" href="https://github.com/GuestXTC/LWLabel/blob/main/docs/btxml-com.md" target="_blank" rel="noopener"><b>BTXML / COM 集成</b><span>与外部系统通过标签 XML 与自动化接口交换数据。</span><em>GitHub →</em></a>
+      <a class="doc-card" href="https://github.com/GuestXTC/LWLabel/blob/main/docs/btxml-com.md" target="_blank" rel="noopener"><b>XML 脚本 / Format 自动化协议</b><span>与外部系统通过 LWLabel XML 脚本与 Format 自动化脚本协议交换数据。</span><em>GitHub →</em></a>
       <a class="doc-card" href="https://github.com/GuestXTC/LWLabel/blob/main/docs/wps-addin.md" target="_blank" rel="noopener"><b>WPS 加载项 docs/wps-addin.md</b><span>WPS 表格读取选区、本地桥 127.0.0.1:17878、安装与安全校验。</span><em>GitHub →</em></a>
       <a class="doc-card" href="https://github.com/GuestXTC/LWLabel/blob/main/docs/printing-channels.md" target="_blank" rel="noopener"><b>打印通道 docs/printing-channels.md</b><span>ZPL / TSPL / RAW / GDI 通道、USB / 蓝牙 / 网络与队列行为。</span><em>GitHub →</em></a>
       <a class="doc-card" href="https://github.com/GuestXTC/LWLabel/blob/main/docs/preflight-rules.md" target="_blank" rel="noopener"><b>预检规则 docs/preflight-rules.md</b><span>越界、裁切、变量、条码、字体与对比度等预检规则说明。</span><em>GitHub →</em></a>
@@ -172,7 +172,7 @@
 
     <h2 id="help">获取帮助</h2>
     <ul>
-      <li>常见问题：<a href="index.html#faq">官网 FAQ</a>（是否免费、支持打印机、旧模板导入、Excel 批量、AI 离线、Web 版、macOS / Linux、BarTender 迁移）。</li>
+      <li>常见问题：<a href="index.html#faq">官网 FAQ</a>（是否免费、支持打印机、旧模板导入、Excel 批量、AI 离线、Web 版、macOS / Linux、模板迁移）。</li>
       <li>问题反馈与功能建议：<a href="https://github.com/GuestXTC/LWLabel/issues" target="_blank" rel="noopener">GitHub Issues</a>。</li>
       <li>用户 QQ 群：69909136。</li>
       <li>源码与发布：<a href="https://github.com/GuestXTC/LWLabel" target="_blank" rel="noopener">GitHub</a> · <a href="https://gitee.com/GuestXTC/LWLabel" target="_blank" rel="noopener">Gitee 镜像</a>。</li>
@@ -211,14 +211,14 @@
       <div>
         <div class="ft-brand"><img src="assets/logo.png" alt="LWLabel Logo" width="30" height="30" loading="lazy">LWLabel</div>
         <p class="ft-desc">开源免费的标签设计打印软件。拖拽排版、条码二维码、批量数据与打印机直发，一条流水线完成。</p>
-        <p class="ft-seo">标签设计打印软件 · 标签设计软件 · 标签打印软件 · 条码标签打印软件 · 免费标签设计打印软件 · 开源标签打印软件 · ZPL 标签设计 · TSPL 标签打印 · 批量打印标签 · Excel 批量标签打印 · 二维码标签制作 · GS1-128 标签 · 仓储库位标签 · BarTender 免费替代</p>
+        <p class="ft-seo">标签设计打印软件 · 标签设计软件 · 标签打印软件 · 条码标签打印软件 · 免费标签设计打印软件 · 开源标签打印软件 · ZPL 标签设计 · TSPL 标签打印 · 批量打印标签 · Excel 批量标签打印 · 二维码标签制作 · GS1-128 标签 · 仓储库位标签 · 标签模板迁移</p>
       </div>
       <div>
         <h5>产品</h5>
         <ul>
           <li><a href="features.html">功能大全</a></li>
           <li><a href="index.html#scenarios">应用场景</a></li>
-          <li><a href="bartender-alternative.html">选型对比</a></li>
+          <li><a href="template-migration.html">模板迁移指南</a></li>
           <li><a href="ai-assistant.html">AI 助手</a></li>
           <li><a href="printers.html">打印机兼容</a></li>
           <li><a href="web.html">Web 版</a></li>
@@ -232,7 +232,7 @@
           <li><a href="docs.html">使用文档</a></li>
           <li><a href="guide-zpl-label-design.html">ZPL 标签设计指南</a></li>
           <li><a href="guide-excel-batch-label-print.html">Excel 批量打印教程</a></li>
-          <li><a href="bartender-alternative.html">BarTender 替代方案</a></li>
+          <li><a href="template-migration.html">模板迁移指南</a></li>
           <li><a href="sitemap.html">网站地图</a></li>
           <li><a href="https://github.com/GuestXTC/LWLabel" target="_blank" rel="noopener">GitHub 仓库</a></li>
           <li><a href="https://gitee.com/GuestXTC/LWLabel" target="_blank" rel="noopener">Gitee 镜像</a></li>

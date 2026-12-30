@@ -47,10 +47,14 @@ const DEVICE_FONTS: Record<string, DeviceFontSpec> = {
   B: { magStep: 11, magWidthStep: 7, advancePerMag: 9, capInkPerMag: 11.5, capPerEm: 0.762, advPerEm: 0.602, xOffEm: -0.040 },
   C: { magStep: 18, magWidthStep: 10, advancePerMag: 12, capInkPerMag: 14.75, capPerEm: 0.757, advPerEm: 0.602, yOffEm: 0.026, xOffEm: -0.043 },
   D: { magStep: 18, magWidthStep: 10, advancePerMag: 12, capInkPerMag: 14.75, capPerEm: 0.757, advPerEm: 0.602, yOffEm: 0.026, xOffEm: -0.043 },
-  E: { magStep: 28, magWidthStep: 15, advancePerMag: 20, capInkPerMag: 21.875, capPerEm: 0.787, advPerEm: 0.723, yOffEm: 0.198, xOffEm: -0.114 },
+  // E/H historically shipped OCR-B/OCR-A web faces; those fonts were removed and
+  // both now render with the bundled PrintLab Mono face. Cell advance stays on
+  // the firmware grid (advPerEm is PrintLab Mono's), while the visual ink box
+  // is approximate (the box-match test uses a wider tolerance for E/H).
+  E: { magStep: 28, magWidthStep: 15, advancePerMag: 20, capInkPerMag: 21.875, capPerEm: 0.757, advPerEm: 0.602, yOffEm: 0.033, xOffEm: -0.045 },
   F: { magStep: 26, magWidthStep: 13, advancePerMag: 16, capInkPerMag: 22, capPerEm: 0.757, advPerEm: 0.602, yOffEm: 0.034, xOffEm: -0.060 },
   G: { magStep: 60, magWidthStep: 40, advancePerMag: 48, capInkPerMag: 49, capPerEm: 0.757, advPerEm: 0.602, yOffEm: 0.025, widthCorr: 0.817, letterSpacingEm: 0.142 },
-  H: { magStep: 21, magWidthStep: 13, advancePerMag: 19, capInkPerMag: 21, capPerEm: 0.731, advPerEm: 0.715, yOffEm: 0.080, xOffEm: -0.117 },
+  H: { magStep: 21, magWidthStep: 13, advancePerMag: 19, capInkPerMag: 21, capPerEm: 0.757, advPerEm: 0.602, yOffEm: 0.025, xOffEm: -0.045 },
 };
 
 const magnify = (requested: number, step: number) =>

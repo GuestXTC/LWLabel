@@ -70,50 +70,6 @@ Upstream source:
 https://github.com/google/fonts/tree/main/ofl/robotocondensed
 ```
 
-#### OCRA-NOTICE.md
-
-```
-# OCR-A
-
-OCR-A TrueType font by John Sauter (2004), built with FontForge and potrace from
-the OCR-A METAFONT definitions by Tor Lillqvist and Richard B. Wales.
-The font is released into the public domain.
-
-Source: https://sourceforge.net/projects/ocr-a-font/
-
-## License
-
-Public domain (SourceForge project page and Debian `fonts-ocr-a` copyright file:
-"This software is released into the public domain."). No restriction on
-commercial use, modification or redistribution applies to this bundled file.
-```
-
-#### OCRB-NOTICE.md
-
-```
-# OCR-B
-
-OCR-B TrueType font by Matthew Skala (2011, 2021), derived from METAFONT
-definitions by Norbert Schwarz.
-
-Source: https://tsukurimashou.org/ocr.php.en
-
-## License
-
-The font carries no embedded license record. The author's documentation
-("OCR-A and OCR-B fonts version 0.4pre", Matthew Skala, 2021-07-01,
-https://tsukurimashou.org/ocr.pdf, section 3) states:
-
-> He [Schwarz] originally distributed it under a "non-commercial use
-> only" restriction but has since released it for unrestricted use and
-> distribution.
-
-> I make no copyright claim on these fonts myself. I do not believe
-> anyone else makes a copyright claim that would conflict with the use
-> of these fonts in a commercial project, but I cannot speak for any
-> party other than myself.
-```
-
 #### PrintLabMono-NOTICE.md
 
 ```
@@ -245,12 +201,6 @@ Zhuque Fangsong
   License: SIL Open Font License 1.1
   Source:  https://github.com/TrionesType/zhuque
 
-ZCOOL QingKe HuangYou
-  Authors: ZCOOL / QingKe
-  Copyright 2018 The ZCOOL QingKe HuangYou Project Authors
-  License: SIL Open Font License 1.1
-  Source:  https://github.com/google/fonts/tree/main/ofl/zcoolqingkehuangyou
-
 SIL OFL 1.1 notices and full text for all bundled fonts: OFL.txt.
 ```
 
@@ -279,9 +229,6 @@ Portions Copyright (c) 2012 Google Inc.
 
 Zhuque Fangsong
 Copyright (c) 2023, Zhejiang JadeFoci Techonology Co. LTD (https://www.jadefoci.com/)
-
-ZCOOL QingKe HuangYou
-Copyright 2018 The ZCOOL QingKe HuangYou Project Authors (https://www.github.com/googlefonts/zcool-qingke-huangyou)
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
 This license is copied below, and is also available with a FAQ at:
@@ -397,9 +344,31 @@ Licensed under the Apache License, Version 2.0. The full license text is
 reproduced in the npm section of this document (several bundled packages carry
 the same license). Source: https://github.com/gs1/gs1-syntax-dictionary
 ```
+
+#### LWLABEL-CATALOG-SOURCE-NOTICE.md
+
+```
+Source notice: LWLabel ZPL command catalog (`packages/core/src/catalog/commands.json`)
+=====================================================================================
+
+This catalog is maintained as part of the LWLabel repository. Its git history
+starts in the initial LWLabel 0.0.1 import (derived from the MIT-licensed ZPLab
+project); entries have since been reviewed and extended for LWLabel's command
+editor, help and validation features.
+
+Command names and syntax are based on publicly documented ZPL/ZPL II command
+reference material and on LWLabel's own field/parameter modeling. No vendor
+manuals, proprietary tables or vendor source code are bundled. ZPL and Zebra
+are trademarks of Zebra Technologies Corp.; the catalog is used only for
+descriptive interoperability with printers that implement the ZPL command set.
+LWLabel is not affiliated with or endorsed by Zebra Technologies Corp.
+
+If you contribute catalog entries, please add a note describing the public
+source or original authorship of the new entries.
+```
 ## npm dependencies
 
-166 production packages ship in the bundle, each listed with its
+168 production packages ship in the bundle, each listed with its
 SPDX license and the verbatim license text from its package.
 
 ### @asteasolutions/zod-to-openapi 9.3.0
@@ -2294,6 +2263,67 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+```
+
+### @noble/ciphers 2.5.0
+
+- License: MIT
+- Author: Paul Miller
+- Homepage: https://paulmillr.com/noble/
+
+```
+The MIT License (MIT)
+
+Copyright (c) 2022 Paul Miller (https://paulmillr.com)
+Copyright (c) 2016 Thomas Pornin <pornin@bolet.org>
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the “Software”), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED “AS IS”, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
+```
+
+### @noble/hashes 2.5.1
+
+- License: MIT
+- Author: Paul Miller
+- Homepage: https://paulmillr.com/noble/
+
+```
+The MIT License (MIT)
+
+Copyright (c) 2022 Paul Miller (https://paulmillr.com)
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the “Software”), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED “AS IS”, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
 ```
 
 ### @react-aria/focus 3.22.1

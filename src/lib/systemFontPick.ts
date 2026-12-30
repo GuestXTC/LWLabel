@@ -37,7 +37,6 @@ const CURATED_BUNDLED: readonly { file: string; label: string }[] = [
   { file: 'ResourceHanRoundedCN-Regular.ttf', label: 'Resource Han Rounded CN Regular' },
   { file: 'ResourceHanRoundedCN-Bold.ttf', label: 'Resource Han Rounded CN Bold' },
   { file: 'ZhuqueFangsong-Regular.ttf', label: 'Zhuque Fangsong Regular' },
-  { file: 'ZCOOLQingKeHuangYou-Regular.ttf', label: 'ZCOOL QingKe HuangYou' },
 ];
 
 const LABELS_BY_FILE = new Map(CURATED_BUNDLED.map((c) => [c.file.toLowerCase(), c.label]));

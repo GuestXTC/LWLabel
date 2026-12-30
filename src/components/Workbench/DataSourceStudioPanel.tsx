@@ -7,7 +7,7 @@ import {
   parsePrinterClockCounterData, loadGlobalNamedDataSources, upsertGlobalNamedDataSource, removeGlobalNamedDataSource,
   type Row, type GlobalNamedDataSource,
 } from "@lwlabel/core/lib/audit155/dataSources";
-import { encryptTextWithPassword, decryptTextWithPassword, isEncryptedBlob } from "@lwlabel/core/lib/audit155/docCrypto";
+import { encryptTextWithPassword, decryptTextWithPassword, isEncryptedBlob, DOC_CRYPTO_MIN_PASSWORD_LENGTH } from "@lwlabel/core/lib/audit155/docCrypto";
 import { SectionCard, NumField, TextField, SelectField, SwitchRow, ActionBtn, Badge, SubTabBar, CodePreview } from "./workbenchUi";
 import { downloadTextFile, parseDatasetText } from "./workbenchDownload";
 
@@ -212,13 +212,13 @@ function DbConnSection() {
 
   const connStr = buildDbConnectionString(kind, { ...p, password: encPw && isEncryptedBlob(encPw) ? "【已嵌入加密密码】" : p.password });
   const encryptedPreview = useMemo(() => {
-    if (!p.password) return "";
-    try { return encryptTextWithPassword(p.password, masterPw || "lwlabel-default"); } catch { return ""; }
+    if (!p.password || masterPw.length < DOC_CRYPTO_MIN_PASSWORD_LENGTH) return "";
+    try { return encryptTextWithPassword(p.password, masterPw); } catch { return ""; }
   }, [p.password, masterPw]);
 
   return (
     <>
-      <SectionCard title="ODBC / OLE DB / Oracle / Access 直连连接串" desc="生成参数化、单引号与大括号安全转义的连接串；直连数据库需本机安装对应 ODBC 驱动或 Oracle 客户端（TNS）。">
+      <SectionCard title="ODBC / OLE DB / Oracle / Access 连接串生成器" desc="生成参数化、分号/大括号/Oracle 括号安全转义的连接串；本工具只生成配置文本，实际连接与查询需由本机 ODBC 驱动、Oracle 客户端或 ERP/外部数据桥接执行。">
         <div className="flex flex-wrap gap-2">
           <SelectField label="驱动类型" value={kind} onChange={(v) => setKind(v as typeof kind)} options={[
             { value: "odbc", label: "ODBC (SQL Server / 通用)" },
@@ -235,15 +235,16 @@ function DbConnSection() {
         </div>
         <CodePreview value={connStr} />
       </SectionCard>
-      <SectionCard title="数据库密码加密嵌入文档保存" desc="用主密码对数据库口令做带完整性校验的加密（LWENC1 格式），嵌入 .lw 文档或连接配置后无明文泄露；换电脑打开时输入主密码还原。">
+      <SectionCard title="数据库密码加密嵌入文档保存" desc={`用主密码对数据库口令做真正的 AES-256-GCM 加密（LWGCM1 格式，PBKDF2-SHA256 派生密钥、GCM 认证标签防篡改；主密码至少 ${DOC_CRYPTO_MIN_PASSWORD_LENGTH} 位），嵌入 .lw 文档或连接配置后无明文泄露；换电脑打开时输入主密码还原。`}>
         <div className="flex flex-wrap items-center gap-2">
-          <TextField label="主密码（保护密码）" value={masterPw} onChange={setMasterPw} />
-          <ActionBtn variant="primary" disabled={!encryptedPreview} onClick={() => { setEncPw(encryptedPreview); setDecResult("已生成密文"); }}>加密嵌入密码</ActionBtn>
-          <ActionBtn onClick={() => {
+          <TextField label={`主密码（保护密码，至少 ${DOC_CRYPTO_MIN_PASSWORD_LENGTH} 位）`} value={masterPw} onChange={setMasterPw} />
+          <ActionBtn variant="primary" disabled={!encryptedPreview} onClick={() => { setEncPw(encryptedPreview); setDecResult("已生成 AES-256-GCM 密文"); }}>加密嵌入密码</ActionBtn>
+          <ActionBtn disabled={!encPw && !encryptedPreview} onClick={() => {
             const r = decryptTextWithPassword(encPw || encryptedPreview, masterPw);
             setDecResult(r.ok ? `解密验证成功：口令长度 ${(r.text ?? "").length} 位（内容已隐藏）` : `失败：${r.error}`);
           }}>用主密码测试解密</ActionBtn>
         </div>
+        {masterPw.length > 0 && masterPw.length < DOC_CRYPTO_MIN_PASSWORD_LENGTH ? <div className="text-xs text-amber-500">{`主密码长度至少 ${DOC_CRYPTO_MIN_PASSWORD_LENGTH} 位，当前 ${masterPw.length} 位，暂不生成密文。`}</div> : null}
         {encPw ? <CodePreview value={encPw} /> : null}
         {decResult ? <div className="text-xs text-muted">{decResult}</div> : null}
         <TextField label="也可粘贴外部密文验证" value={encPw} onChange={setEncPw} />

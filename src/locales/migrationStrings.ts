@@ -8,9 +8,9 @@ interface Tri {
 const S = {
   title: { en: 'Migrate external templates', 'zh-hans': '迁移外部模板', 'zh-hant': '遷移外部範本' },
   hint: {
-    en: 'Batch import BarTender BTXML/XML, ZPL, EPL, DDL, legacy XTC and LWLabel files. Every file gets a kept / converted / needs-review report before you open it.',
-    'zh-hans': '批量导入 BarTender BTXML/XML、ZPL、EPL、DDL、旧 XTC 与 LWLabel 文件，每个文件先给出“保留 / 已转换 / 需人工确认”三栏报告，再决定是否打开。',
-    'zh-hant': '批次匯入 BarTender BTXML/XML、ZPL、EPL、DDL、舊 XTC 與 LWLabel 檔案，每個檔案先給出「保留 / 已轉換 / 需人工確認」三欄報告，再決定是否開啟。',
+    en: 'Batch import external BTXML/XML templates, ZPL, EPL, DDL, legacy XTC and LWLabel files. Every file gets a kept / converted / needs-review report before you open it.',
+    'zh-hans': '批量导入外部 BTXML/XML 模板、ZPL、EPL、DDL、旧 XTC 与 LWLabel 文件，每个文件先给出“保留 / 已转换 / 需人工确认”三栏报告，再决定是否打开。',
+    'zh-hant': '批次匯入外部 BTXML/XML 範本、ZPL、EPL、DDL、舊 XTC 與 LWLabel 檔案，每個檔案先給出「保留 / 已轉換 / 需人工確認」三欄報告，再決定是否開啟。',
   },
   chooseFiles: { en: 'Choose files', 'zh-hans': '选择文件', 'zh-hant': '選擇檔案' },
   dropHint: {

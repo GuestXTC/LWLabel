@@ -41,7 +41,8 @@ export function resolveTextOverflow(input: TextOverflowInput): { content: string
   if (strategy === 'ellipsis') {
     const lines = wrapBlockLines(input.content, input.blockWidth, (l) => measureAt(input.fontHeight, l));
     if (lines.length <= maxLines) {
-      return { content: lines.join('\n'), fontHeight: input.fontHeight, changed: false };
+      const wrapped = lines.join('\n');
+      return { content: wrapped, fontHeight: input.fontHeight, changed: wrapped !== input.content };
     }
     const kept = lines.slice(0, maxLines);
     const lastIdx = kept.length - 1;
