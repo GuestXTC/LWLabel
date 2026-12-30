@@ -9,6 +9,7 @@ import {
   newDocument,
   openDocument,
   recordLastPrintQuantity,
+  recordSerialBookkeeping,
   renameActive,
   shouldShowCanvas,
   suggestSaveName,
@@ -106,6 +107,34 @@ describe('documentTabs', () => {
     expect(printCopiesOf(useLabelStore.getState().label)).toBe(6);
     expect(useLabelStore.getState().label.lastPrintQuantity).toBe(6);
     expect(activeTab()?.dirty).toBe(true);
+  });
+
+  it('keeps an unprinted session quantity when switching tabs and back', () => {
+    useLabelStore.getState().commitLastPrintQuantity(6);
+    useLabelStore.getState().setLabelConfig({ printQuantity: 9 });
+    const first = state().activeId;
+    newDocument();
+    switchDocument(first);
+    expect(useLabelStore.getState().label.lastPrintQuantity).toBe(6);
+    expect(useLabelStore.getState().label.printQuantity).toBe(9);
+  });
+
+  it('does not lose writeback when a background tab closes before an async print finishes', () => {
+    const path = 'C:\\labels\\orphan-writeback-test.lw';
+    const saved = serializeDesign({ widthMm: 80, heightMm: 50, dpmm: 8, lastPrintQuantity: 2, printQuantity: 2 }, []);
+    openDocument('orphan.lw', (t) => { useLabelStore.getState().loadDesignText(t); }, saved, path);
+    const printedTabId = state().activeId;
+    openDocument('other.lw', (t) => { useLabelStore.getState().loadDesignText(t); }, saved, 'C:\\labels\\other.lw');
+    closeDocument(printedTabId);
+    expect(state().tabs.some((t) => t.id === printedTabId)).toBe(false);
+
+    recordLastPrintQuantity(11, printedTabId, path);
+    recordSerialBookkeeping({ serialA: 42 }, undefined, printedTabId, path);
+
+    openDocument('orphan.lw', (t) => { useLabelStore.getState().loadDesignText(t); }, saved, path);
+    expect(useLabelStore.getState().label.lastPrintQuantity).toBe(11);
+    expect(useLabelStore.getState().label.printQuantity).toBe(11);
+    expect(useLabelStore.getState().label.serialCounters?.serialA).toBe(42);
   });
 
   it('marks the active tab dirty after an edit and clean after save', () => {

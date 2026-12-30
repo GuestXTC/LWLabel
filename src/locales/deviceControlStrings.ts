@@ -88,9 +88,9 @@ const S = {
     'zh-hant': '傳輸時壓縮點陣圖（:Z64:）',
   },
   bitmapCompressionHint: {
-    en: 'Converts inline ^GFA hex into Zebra zlib+base64 before sending to the local print queue. Saved ZPL and previews stay unchanged; use only with printers that support :Z64:.',
-    'zh-hans': '发送到本机打印队列前，把内联 ^GFA 十六进制转为 Zebra zlib+base64 压缩格式；保存的 ZPL 与预览保持不变，仅用于支持 :Z64: 的打印机。',
-    'zh-hant': '傳送至本機列印佇列前，把內嵌 ^GFA 十六進位轉為 Zebra zlib+base64 壓縮格式；儲存的 ZPL 與預覽保持不變，僅用於支援 :Z64: 的印表機。',
+    en: 'Converts inline ^GFA hex into :Z64: zlib+base64 before sending to the local print queue. Saved ZPL and previews stay unchanged; use only with printers that support :Z64:.',
+    'zh-hans': '发送到本机打印队列前，把内联 ^GFA 十六进制转为 :Z64:（zlib+base64）压缩格式；保存的 ZPL 与预览保持不变，仅用于支持 :Z64: 的打印机。',
+    'zh-hant': '傳送至本機列印佇列前，把內嵌 ^GFA 十六進位轉為 :Z64:（zlib+base64）壓縮格式；儲存的 ZPL 與預覽保持不變，僅用於支援 :Z64: 的印表機。',
   },
   langProbeTitle: {
     en: 'Language probe',

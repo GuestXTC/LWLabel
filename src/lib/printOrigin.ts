@@ -11,6 +11,7 @@ import { plannedSerialStrings, plannedSerialUpdates } from "./serialPrint";
  *  payload of the currently open document at click/queue time. */
 export function buildPrintBookkeepingSnapshot(
   state: ReturnType<typeof useLabelStore.getState> = useLabelStore.getState(),
+  labelTitle?: string,
 ): PrintBookkeepingSnapshot {
   const label = state.label;
   const copies = printCopiesOf(label);
@@ -29,7 +30,7 @@ export function buildPrintBookkeepingSnapshot(
   };
   const updates = fields.length > 0 ? plannedSerialUpdates(fields, updateOptions) : { counters: {}, resetStates: {} };
   const snapshot: PrintBookkeepingSnapshot = {
-    labelTitle: `${label.widthMm}×${label.heightMm} mm`,
+    labelTitle: labelTitle?.trim() || activeDocument()?.name || `${label.widthMm}×${label.heightMm} mm`,
   };
   if (Object.keys(updates.counters).length > 0) snapshot.serialCounters = updates.counters;
   if (Object.keys(updates.resetStates).length > 0) snapshot.serialResetStates = updates.resetStates;
@@ -88,6 +89,6 @@ export function currentPrintOrigin(): PrintOrigin {
     ...(tab?.name ? { fileName: tab.name } : {}),
     ...(tab?.path ? { filePath: tab.path } : {}),
     copies,
-    bookkeeping: buildPrintBookkeepingSnapshot(state),
+    bookkeeping: buildPrintBookkeepingSnapshot(state, tab?.name),
   };
 }

@@ -135,6 +135,9 @@ $toc
       <span>© 2026 LWLabel · MIT License · Tauri 2 / React / Rust</span>
       <span>标签设计打印软件 · 开源免费 · 支持 36 种语言</span>
     </div>
+    <div class="ft-bottom" style="margin-top:6px;opacity:.75">
+      <span style="font-size:12px">商标与兼容性声明：LWLabel 为独立开源项目，未获任何第三方打印机品牌赞助或背书；文中提及的第三方品牌与产品名称仅用于说明硬件兼容性，其商标归各自所有者所有。</span>
+    </div>
   </div>
 </footer>
 

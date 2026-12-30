@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import { parseDesignFile, serializeDesign } from "@lwlabel/core/lib/designFile";
 import { useLabelStore } from "../store/labelStore";
 import { printCopiesOf, withLastPrintedQuantity } from "./printCopies";
-import { notePrintSuccess } from "./printSuccess";
+import { notePrintSuccess, noteRawPrintSuccess } from "./printSuccess";
 
 const base = { widthMm: 100, heightMm: 70, dpmm: 8 };
 
@@ -51,9 +51,20 @@ describe("last print quantity remembered on the label", () => {
     expect(useLabelStore.getState().label.printQuantity).toBe(6);
   });
 
-  it("keeps legacy labels that only have printQuantity, and prefers the last-print record when both exist", () => {
-    expect(withLastPrintedQuantity({ ...base, printQuantity: 4 }).printQuantity).toBe(4);
+  it("defaults labels without a print record to 1, and prefers the last-print record when present", () => {
+    expect(printCopiesOf(withLastPrintedQuantity({ ...base, printQuantity: 4 }))).toBe(1);
     expect(withLastPrintedQuantity({ ...base, printQuantity: 9, lastPrintQuantity: 5 }).printQuantity).toBe(5);
     expect(withLastPrintedQuantity({ ...base, lastPrintQuantity: 1 }).printQuantity).toBeUndefined();
+  });
+
+  it("records quantity for raw jobs without a source snapshot and keeps reprints out of quantity history", () => {
+    useLabelStore.setState({ label: { ...base, printQuantity: 1 } });
+    noteRawPrintSuccess({ title: "raw", printer: "test", payload: "raw-bytes" });
+    expect(useLabelStore.getState().label.lastPrintQuantity).toBe(1);
+    useLabelStore.setState({ label: { ...useLabelStore.getState().label, printQuantity: 4 } });
+    noteRawPrintSuccess({ title: "raw4", printer: "test", payload: "raw-bytes", source: { copies: 4 } });
+    expect(useLabelStore.getState().label.lastPrintQuantity).toBe(4);
+    noteRawPrintSuccess({ title: "reprint", printer: "test", payload: "raw-bytes", reprintOf: "old", source: { copies: 99 } });
+    expect(useLabelStore.getState().label.lastPrintQuantity).toBe(4);
   });
 });

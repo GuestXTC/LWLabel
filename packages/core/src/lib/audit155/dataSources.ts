@@ -138,39 +138,57 @@ export interface DbConnectionParams {
   filePath?: string; oracleService?: string; odbcDriver?: string; useTrusted?: boolean; encrypt?: boolean;
 }
 function stripConnControl(v: string): string {
-  return v.replace(/[\r\n\0]/g, "");
+  // NUL is never valid inside a driver connection string; keep all other password characters intact.
+  const NUL = String.fromCharCode(0);
+  return v.split(NUL).join("");
 }
-function escapeConnValue(v: string): string {
+/** 仅 ODBC 驱动使用 {} 括号语法：含分号、大括号或首尾空白时整体包 {}，内部 } 双写。 */
+function escapeOdbcValue(v: string): string {
   const clean = stripConnControl(v);
-  // OLEDB / ODBC / Access / SQL Server / MySQL 通用引号规则：分号、大括号或首尾空白时整体包 {}，内部 } 双写。
   if (/[;{}]/.test(clean) || /^\s|\s$/.test(clean)) return `{${clean.replace(/\}/g, "}}")}}`;
   return clean;
 }
-function escapeOracleValue(v: string): string {
-  // Oracle TNS 描述符使用括号嵌套；反斜杠转义分隔符，防止通过括号/分号提前闭合描述符或注入新参数。
+/** ADO.NET（SqlClient / MySqlConnector）与 OLE DB 使用双引号包裹，内部双引号双写。 */
+function escapeQuotedConnValue(v: string): string {
+  const clean = stripConnControl(v);
+  if (/[\s;"'{}=]/.test(clean) || clean === "") return `"${clean.replace(/"/g, '""')}"`;
+  return clean;
+}
+/** 仅用于 Oracle TNS 描述符内部的 HOST / SERVICE_NAME，不用于连接串 User Id / Password。 */
+function escapeTnsValue(v: string): string {
   return stripConnControl(v).replace(/\\/g, "\\\\").replace(/\(/g, "\\(").replace(/\)/g, "\\)").replace(/;/g, "\\;").replace(/=/g, "\\=");
+}
+function validPort(port: number | undefined, fallback: number): number {
+  const value = port ?? fallback;
+  if (!Number.isInteger(value) || value < 1 || value > 65535) {
+    throw new Error(`数据库端口无效：${String(value)}`);
+  }
+  return value;
 }
 export function buildDbConnectionString(kind: "odbc" | "oledb" | "oracle" | "access" | "mssql" | "mysql", p: DbConnectionParams): string {
   const server = p.server ?? "127.0.0.1";
   if (kind === "oracle") {
-    const port = p.port ?? 1521;
+    const port = validPort(p.port, 1521);
     const svc = p.oracleService ?? p.database ?? "ORCL";
-    return `Data Source=(DESCRIPTION=(ADDRESS=(PROTOCOL=TCP)(HOST=${escapeOracleValue(server)})(PORT=${port}))(CONNECT_DATA=(SERVICE_NAME=${escapeOracleValue(svc)})));User Id=${escapeOracleValue(p.user ?? "")};Password=${escapeOracleValue(p.password ?? "")};`;
+    return `Data Source=(DESCRIPTION=(ADDRESS=(PROTOCOL=TCP)(HOST=${escapeTnsValue(server)})(PORT=${port}))(CONNECT_DATA=(SERVICE_NAME=${escapeTnsValue(svc)})));User Id=${escapeQuotedConnValue(p.user ?? "")};Password=${escapeQuotedConnValue(p.password ?? "")};`;
   }
   if (kind === "access") {
-    return `Provider=Microsoft.ACE.OLEDB.12.0;Data Source=${escapeConnValue(p.filePath ?? "")};Persist Security Info=False;${p.password ? `Jet OLEDB:Database Password=${escapeConnValue(p.password)};` : ""}`;
+    return `Provider=Microsoft.ACE.OLEDB.12.0;Data Source=${escapeQuotedConnValue(p.filePath ?? "")};Persist Security Info=False;${p.password ? `Jet OLEDB:Database Password=${escapeQuotedConnValue(p.password)};` : ""}`;
   }
   if (kind === "oledb") {
-    return `Provider=SQLNCLI11;Data Source=${escapeConnValue(server)}${p.port ? `,${p.port}` : ""};Initial Catalog=${escapeConnValue(p.database ?? "")};${p.useTrusted ? "Integrated Security=SSPI;" : `User ID=${escapeConnValue(p.user ?? "")};Password=${escapeConnValue(p.password ?? "")};`}`;
+    const port = p.port === undefined ? "" : `,${validPort(p.port, 1433)}`;
+    return `Provider=SQLNCLI11;Data Source=${escapeQuotedConnValue(`${server}${port}`)};Initial Catalog=${escapeQuotedConnValue(p.database ?? "")};${p.useTrusted ? "Integrated Security=SSPI;" : `User ID=${escapeQuotedConnValue(p.user ?? "")};Password=${escapeQuotedConnValue(p.password ?? "")};`}`;
   }
   if (kind === "odbc") {
-    const drv = stripConnControl(p.odbcDriver ?? "ODBC Driver 17 for SQL Server").replace(/\}/g, "}}");
-    return `Driver={${drv}};Server=${escapeConnValue(server)}${p.port ? `,${p.port}` : ""};Database=${escapeConnValue(p.database ?? "")};${p.useTrusted ? "Trusted_Connection=yes;" : `UID=${escapeConnValue(p.user ?? "")};PWD=${escapeConnValue(p.password ?? "")};`}`;
+    const safeDriver = stripConnControl(p.odbcDriver ?? "ODBC Driver 17 for SQL Server").replace(/[{}]/g, "");
+    const port = p.port === undefined ? "" : `,${validPort(p.port, 1433)}`;
+    return `Driver={${safeDriver}};Server=${escapeOdbcValue(`${server}${port}`)};Database=${escapeOdbcValue(p.database ?? "")};${p.useTrusted ? "Trusted_Connection=yes;" : `UID=${escapeOdbcValue(p.user ?? "")};PWD=${escapeOdbcValue(p.password ?? "")};`}`;
   }
   if (kind === "mysql") {
-    return `Server=${escapeConnValue(server)};Port=${p.port ?? 3306};Database=${escapeConnValue(p.database ?? "")};Uid=${escapeConnValue(p.user ?? "")};Pwd=${escapeConnValue(p.password ?? "")};`;
+    return `Server=${escapeQuotedConnValue(server)};Port=${validPort(p.port, 3306)};Database=${escapeQuotedConnValue(p.database ?? "")};Uid=${escapeQuotedConnValue(p.user ?? "")};Pwd=${escapeQuotedConnValue(p.password ?? "")};`;
   }
-  return `Server=${escapeConnValue(server)};Database=${escapeConnValue(p.database ?? "")};${p.useTrusted ? "Integrated Security=True;" : `User Id=${escapeConnValue(p.user ?? "")};Password=${escapeConnValue(p.password ?? "")};`}TrustServerCertificate=True;${p.encrypt ? "Encrypt=True;" : ""}`;
+  const port = p.port === undefined ? "" : `,${validPort(p.port, 1433)}`;
+  return `Server=${escapeQuotedConnValue(`${server}${port}`)};Database=${escapeQuotedConnValue(p.database ?? "")};${p.useTrusted ? "Integrated Security=True;" : `User Id=${escapeQuotedConnValue(p.user ?? "")};Password=${escapeQuotedConnValue(p.password ?? "")};`}TrustServerCertificate=True;${p.encrypt ? "Encrypt=True;" : ""}`;
 }
 
 /** #225 Excel 命名区域（Named range）数据源：解析 A1 地址与区域坐标并按单元矩阵切片。 */

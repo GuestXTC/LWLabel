@@ -218,7 +218,7 @@ function DbConnSection() {
 
   return (
     <>
-      <SectionCard title="ODBC / OLE DB / Oracle / Access 连接串生成器" desc="生成参数化、分号/大括号/Oracle 括号安全转义的连接串；本工具只生成配置文本，实际连接与查询需由本机 ODBC 驱动、Oracle 客户端或 ERP/外部数据桥接执行。">
+      <SectionCard title="ODBC / OLE DB / Oracle / Access 连接串生成器" desc="按驱动规则安全转义连接串（ODBC 大括号、SQL Server/MySQL/OLE DB/Access 双引号、Oracle TNS 描述符与凭据引号转义，并校验端口范围）；本工具只生成配置文本，实际连接与查询需由本机 ODBC 驱动、Oracle 客户端或 ERP/外部数据桥接执行。">
         <div className="flex flex-wrap gap-2">
           <SelectField label="驱动类型" value={kind} onChange={(v) => setKind(v as typeof kind)} options={[
             { value: "odbc", label: "ODBC (SQL Server / 通用)" },

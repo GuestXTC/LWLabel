@@ -21,7 +21,7 @@ import { useT } from "./useT";
 import { renderLabelImageUrl, renderLabelMono } from "../lib/labelImage";
 import { tsplFromMono } from "../lib/tspl";
 import { dotsAt, packDibRows, scaleMono } from "../lib/localBitmap";
-import { sendGdiLocal } from "../lib/localPrint";
+import { sendGdiLocal, type PrintOrigin } from "../lib/localPrint";
 import { currentPrintOrigin } from "../lib/printOrigin";
 import { printQueue } from "../lib/printQueue";
 import { noteRawPrintSuccess, recordPrintBookkeeping } from "../lib/printSuccess";
@@ -105,22 +105,27 @@ export function useZplImportExport(canvasRef: RefObject<LabelCanvasHandle | null
   // 打印一律抓画布：打印机回读会拿 ZPL 重新排版，内置字模没有汉字，中文会乱码或消失。
   const handlePrint = async () => {
     const renderer = "none" as const;
+    // 点击瞬间冻结标签与打印快照；渲染耗时期间用户改份数/切标签都不影响本次打印。
+    const origin = currentPrintOrigin();
+    const rendererState = useLabelStore.getState();
+    const page = currentPageLabel(rendererState);
+    const objects = currentObjects(rendererState);
+    const variables = printDocumentOf(rendererState).variables;
+    const activeRow = buildActiveRow(rendererState.dataset, rendererState.columnMapping, page);
+    const printTarget = rendererState.printTarget;
     // Two stages with two kinds of failure: the renderer may be out of reach, or no print may start.
     let image: string;
-    const page = currentPageLabel(useLabelStore.getState());
     try {
-      const s = useLabelStore.getState();
-      const job = { label: page, objects: currentObjects(s), variables: printDocumentOf(s).variables, active: buildActiveRow(s.dataset, s.columnMapping, page) };
+      const job = { label: page, objects, variables, active: activeRow };
       image = await renderLabelImageUrl(renderer, job, {
-        printTarget: s.printTarget,
+        printTarget,
         captureCanvas: async (dots) => (await canvasRef.current?.captureLabelDots(dots)) ?? null,
       });
     } catch (e) {
       setUserError(errorMessage(e));
       return;
     }
-    const origin = currentPrintOrigin();
-    const copies = origin.copies ?? printCopiesOf(useLabelStore.getState().label);
+    const copies = origin.copies ?? printCopiesOf(page);
     try {
       await printLabel(image, { widthMm: page.widthMm, heightMm: page.heightMm }, copies);
       recordPrintBookkeeping(origin, { printer: "system" });
@@ -133,8 +138,9 @@ export function useZplImportExport(canvasRef: RefObject<LabelCanvasHandle | null
   // TSPL 直发（二次开发）：QR-588 等 TSPL 标签机不认 ZPL。按目标机型档案的
   // 真实打印头 DPI 渲染 1-bit 位图（无档案时回退 203dpi），再发 TSPL 原始流，
   // 避免 300/600dpi 机器上尺寸缩小或被二次缩放。几何与中文都按所见打印。
-  const handlePrintTspl = async (printerSystemName: string) => {
+  const handlePrintTspl = async (printerSystemName: string, preCapturedOrigin?: PrintOrigin) => {
     const s = useLabelStore.getState();
+    const origin = preCapturedOrigin ?? currentPrintOrigin();
     const resolution = await resolvePrinterProfile(printerSystemName);
     const reportedDpi = resolution.profile?.dpi?.[0] ?? 203;
     const dpmm = dpmmForDpi(reportedDpi);
@@ -152,7 +158,7 @@ export function useZplImportExport(canvasRef: RefObject<LabelCanvasHandle | null
     const script = tsplFromMono(shifted, {
       widthMm: label.widthMm,
       heightMm: label.heightMm,
-      copies: printCopiesOf(s.label),
+      copies: origin.copies ?? printCopiesOf(s.label),
       density: override.density,
       ...deriveTsplMediaOptions(label),
     });
@@ -161,14 +167,15 @@ export function useZplImportExport(canvasRef: RefObject<LabelCanvasHandle | null
       printer: printerSystemName,
       kind: "raw",
       payload: script,
-      source: currentPrintOrigin(),
+      source: origin,
       format: "tspl",
     });
   };
 
   // GDI 通道（T4.4）：按目标打印机 dpi 画成 1-bit 位图，行按 4 字节对齐后交给
   // Windows 驱动。用于只认驱动位图、不认原始指令流的队列（如 Brother QL 系列）。
-  const handlePrintGdi = async (printerSystemName: string, dpi: number) => {
+  const handlePrintGdi = async (printerSystemName: string, dpi: number, preCapturedOrigin?: PrintOrigin) => {
+    const origin = preCapturedOrigin ?? currentPrintOrigin();
     const s = useLabelStore.getState();
     const page = currentPageLabel(s);
     const label = { ...page, dpmm: dpi / 25.4 };
@@ -186,7 +193,6 @@ export function useZplImportExport(canvasRef: RefObject<LabelCanvasHandle | null
     const shifted = shiftMono(raster, mmToDotsAtDpi(override.offsetXMm, dpi), mmToDotsAtDpi(override.offsetYMm, dpi));
     const dots = dotsAt(dpi, page.widthMm, page.heightMm);
     const packed = packDibRows(scaleMono(shifted, dots.width, dots.height));
-    const origin = currentPrintOrigin();
     const result = await sendGdiLocal(printerSystemName, packed, dots.width, dots.height, dpi, origin);
     if (result.kind === "error") throw new Error(result.message);
     // Keep the exact DIB bits (raw history) and record full bookkeeping on the originating label.
@@ -203,6 +209,8 @@ export function useZplImportExport(canvasRef: RefObject<LabelCanvasHandle | null
   // T4.6 通道分派：手动选择优先，auto 由设备能力表决定。
   // native → ZPL 文本走现有路径；raw → TSPL 位图直发或原始字节；gdi → 驱动位图。
   const handlePrintChannel = async (printerSystemName: string, asked: LocalChannel, profileId: string): Promise<"queued" | "sent"> => {
+    const origin = currentPrintOrigin();
+    const zplSnapshot = currentZpl();
     const resolution = await resolvePrinterProfile(printerSystemName, profileId || undefined);
     const channel = pickChannel(asked, resolution.channel);
     const override = getPrinterOverride(localPrinterOverrideKey(printerSystemName));
@@ -210,7 +218,7 @@ export function useZplImportExport(canvasRef: RefObject<LabelCanvasHandle | null
     const applyOffset = (zpl: string): string =>
       applyZplOffset(zpl, mmToDotsAtDpi(override.offsetXMm, dpi), mmToDotsAtDpi(override.offsetYMm, dpi));
     if (channel === "gdi") {
-      await handlePrintGdi(printerSystemName, resolution.profile?.dpi?.[0] ?? 203);
+      await handlePrintGdi(printerSystemName, resolution.profile?.dpi?.[0] ?? 203, origin);
       return "sent";
     }
     // ZPL 文本与原始字节都只带一个快照，交给本机队列串行发送：点一下即入队，
@@ -220,15 +228,15 @@ export function useZplImportExport(canvasRef: RefObject<LabelCanvasHandle | null
     if (channel === "raw") {
       const pdl = resolution.profile?.pdl ?? [];
       if (pdl.includes("tspl")) {
-        await handlePrintTspl(printerSystemName);
+        await handlePrintTspl(printerSystemName, origin);
         return "queued";
       }
       printQueue.enqueue({
         title,
         printer: printerSystemName,
         kind: "raw",
-        payload: new TextEncoder().encode(applyOffset(currentZpl())),
-        source: currentPrintOrigin(),
+        payload: new TextEncoder().encode(applyOffset(zplSnapshot)),
+        source: origin,
         format: "raw",
       });
       return "queued";
@@ -237,8 +245,8 @@ export function useZplImportExport(canvasRef: RefObject<LabelCanvasHandle | null
       title,
       printer: printerSystemName,
       kind: "zpl",
-      payload: applyOffset(currentZpl()),
-      source: currentPrintOrigin(),
+      payload: applyOffset(zplSnapshot),
+      source: origin,
     });
     return "queued";
   };

@@ -20,10 +20,10 @@ export const DESIGN_JSON_FILTER: FileFilter = { name: 'JSON', extensions: ['json
 // 旧版 LabelGuestXTC 的工程 JSON。只存 .xtc：.ddl 仍可打开，但不再从本应用写回
 // （XML 里的属性一改就可能被旧打印机驱动读不懂，写坏别人的源文件不如不写）。
 export const XTC_FILTER: FileFilter = { name: '旧版 XTC 标签 (.xtc)', extensions: ['xtc'], mimeType: 'application/x-ddl' };
-// Zebra tools and print spoolers expect the same bytes under a .prn name.
+// Print spoolers and command-line tools expect the same bytes under a .prn name.
 export const PRN_FILTER: FileFilter = { name: 'PRN', extensions: ['prn'], mimeType: 'text/plain' };
 export const DESIGN_SAVE_FILTERS: [FileFilter, ...FileFilter[]] = [DESIGN_FILTER, PRN_FILTER, XTC_FILTER];
-/** 打开设计文件：本应用的 .lw、旧 .prn/.zpl/.json，.ddl / .xtc / .epl，以及 BarTender BTXML/XML（含 .btw/.nlbl 指引）。 */
+/** 打开设计文件：本应用的 .lw、旧 .prn/.zpl/.json，.ddl / .xtc / .epl，以及外部 XML 文件（含 .btw/.nlbl 迁移指引）。 */
 export const DESIGN_OPEN_FILTER: FileFilter = {
   name: 'LWLabel 设计文件 / 外部模板',
   extensions: ['lw', 'prn', 'zpl', 'json', 'ddl', 'xtc', 'epl', 'btxml', 'xml', 'btw', 'nlbl'],

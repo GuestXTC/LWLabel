@@ -419,7 +419,7 @@ PRINTERS = {
     "h1_short": "打印机兼容",
     "title": "支持哪些标签打印机 - ZPL / TSPL 直发、30 款设备档案与打印诊断 | LWLabel",
     "desc": "LWLabel 支持 Zebra（ZPL）、TSC 与启锐 QR-588（TSPL）、EPL/EPL2、CPCL 与任意系统打印队列；内置 30 款打印机档案，覆盖网络 9100、免驱 USB、蓝牙 SPP、WebUSB / Web Bluetooth，并提供测试页、校准、打印机医生与打印预检。",
-    "keywords": "标签打印机软件,ZPL 打印软件,TSPL 打印软件,Zebra 标签软件,TSC 标签软件,启锐 QR-588,标签打印机驱动,打印机校准,标签打印预检,热敏标签打印机,条码打印机软件",
+    "keywords": "标签打印机软件,ZPL 打印软件,TSPL 打印软件,标签打印机连接,启锐 QR-588,标签打印机驱动,打印机校准,标签打印预检,热敏标签打印机,条码打印机软件",
     "h1": "支持哪些标签打印机",
     "lead": "Zebra 用 ZPL、TSC 与启锐 QR-588 用 TSPL，其他品牌走系统打印队列——LWLabel 按机型能力自动选择原生指令、RAW 透传或 GDI 位图通道，并内置 30 款设备档案、测试页、校准与诊断工具。",
     "meta": ["更新于 2026-12-29", "当前版本 v1.0.1", "约 7 分钟阅读"],
@@ -766,7 +766,7 @@ ABOUT = {
     <h2 id="privacy">五、隐私与商标</h2>
     <ul>
       <li><strong>隐私</strong>：除非用户主动配置或请求（AI 服务、数据源、打印服务器、GitHub 更新检查等），程序不会向其他联网系统传输信息，详见 <a href="%sPRIVACY.md" target="_blank" rel="noopener">PRIVACY.md</a>。API Key 存入系统凭据库。</li>
-      <li><strong>商标</strong>：Zebra 是 Zebra Technologies Corp. 的商标；本项目与 Zebra 无关联，也未获其背书。其他品牌与商标归各自所有者。</li>
+      <li><strong>商标</strong>：LWLabel 为独立开源项目，与页面或文档中提及的任何第三方公司、品牌或产品均无关联，亦未获得其赞助、授权或背书。ZPL、TSPL、EPL、CPCL 及相关指令集名称仅用于说明兼容的打印协议或语言；Zebra、TSC、启锐（QIRUI）等品牌与产品名称归各自商标所有者所有，提及这些名称仅出于硬件兼容说明目的。其他品牌与商标同样归各自所有者。</li>
       <li><strong>合规工具</strong>：提供 Part 11 证据包模板、GHS 标签模板、审计哈希链与电子签名等工具，但最终合规责任由使用方按其质量与法规体系确认。</li>
     </ul>
 

@@ -10,11 +10,13 @@ export function printCopiesOf(label: { printQuantity?: number } | null | undefin
   return Math.min(MAX_PRINT_COPIES, Math.round(raw));
 }
 
-/** A saved label reopens with the count of its last successful print; labels
- *  saved before that record existed keep their configured quantity. */
+/** Opening a saved label from disk restores the last successfully printed count;
+ *  a label without that record defaults to 1. Session-only edits inside an open
+ *  tab are preserved by documentTabs passing restoreLastPrintQuantity=false. */
 export function withLastPrintedQuantity(label: LabelConfig): LabelConfig {
-  if (label.lastPrintQuantity === undefined) return label;
-  const copies = printCopiesOf({ printQuantity: label.lastPrintQuantity });
+  const copies = label.lastPrintQuantity === undefined
+    ? 1
+    : printCopiesOf({ printQuantity: label.lastPrintQuantity });
   return { ...label, printQuantity: copies > 1 ? copies : undefined };
 }
 

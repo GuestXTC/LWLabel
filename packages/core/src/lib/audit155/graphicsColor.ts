@@ -331,68 +331,124 @@ function normalizeImagePath(input: string): { path: string; escaped: boolean } {
   return { path: prefix + stack.join("/"), escaped };
 }
 
-/** #204 数据库字段绑定动态图片（路径 / URL）：拒绝目录穿越、脚本协议、默认 SVG 与默认明文 HTTP 外链。 */
+/** #204 数据库字段绑定动态图片（路径 / URL）：拒绝目录穿越、脚本/本地 file 协议、协议相对 // 地址、默认 SVG 与默认明文 HTTP 外链。 */
 export function resolveDynamicImage(fieldValue: string, opts: { baseDir?: string; urlPrefix?: string; allowRemoteHttp?: boolean; allowedExtensions?: string[] } = {}): { url: string; ok: boolean; reason?: string } {
   const raw = fieldValue.trim();
   if (!raw) return { url: "", ok: false, reason: "字段值为空，使用默认占位图" };
-  if (/^(javascript|vbscript|filescript):/i.test(raw) || /^data:(?!image\/)/i.test(raw)) {
-    return { url: "", ok: false, reason: "安全拦截：字段包含非图片脚本协议" };
-  }
   const exts = (opts.allowedExtensions ?? ["png", "jpg", "jpeg", "gif", "bmp", "webp"]).map((e) => e.toLowerCase());
-  if (/^data:image\//i.test(raw)) {
-    if (/^data:image\/svg\+xml/i.test(raw)) return { url: "", ok: false, reason: "安全拦截：不允许 data:image/svg+xml（SVG 可内嵌脚本）" };
-    const dataMime = /^data:image\/([a-z0-9.+-]+)/i.exec(raw)?.[1]?.toLowerCase() ?? "";
-    if (!exts.includes(dataMime === "jpeg" ? "jpg" : dataMime) && !(dataMime === "jpg" && exts.includes("jpeg"))) {
-      return { url: "", ok: false, reason: "data URL 图片类型不在允许的图片格式内" };
-    }
-    return { url: raw, ok: true };
-  }
-  if (/^https?:\/\//i.test(raw)) {
-    if (opts.allowRemoteHttp === false) return { url: "", ok: false, reason: "策略禁止远程 HTTP 图片下载（已禁用外网访问）" };
-    if (/^http:\/\//i.test(raw) && opts.allowRemoteHttp !== true) {
+  const checkRemoteUrl = (candidate: string, expectedBasePath?: string): { url: string; ok: boolean; reason?: string } => {
+    if (opts.allowRemoteHttp === false) return { url: "", ok: false, reason: "策略禁止远程图片外链" };
+    if (/^http:\/\//i.test(candidate) && opts.allowRemoteHttp !== true) {
       return { url: "", ok: false, reason: "安全拦截：默认禁止明文 HTTP 远程图片，请改用 HTTPS 或显式开启 allowRemoteHttp" };
     }
     let parsed: URL;
-    try { parsed = new URL(raw); } catch { return { url: "", ok: false, reason: "远程图片 URL 格式无效" }; }
+    try { parsed = new URL(candidate); } catch { return { url: "", ok: false, reason: "远程图片 URL 格式无效" }; }
+    if (parsed.protocol !== "https:" && parsed.protocol !== "http:") {
+      return { url: "", ok: false, reason: "安全拦截：仅允许 http/https 远程图片 URL" };
+    }
     if (!parsed.hostname) return { url: "", ok: false, reason: "远程图片 URL 缺少主机名" };
-    const ext = parsed.pathname.split(".").pop()?.toLowerCase() ?? "";
-    if (!exts.includes(ext)) return { url: "", ok: false, reason: `远程 URL 扩展名 .${ext} 不在允许的图片格式内` };
+    if (parsed.username || parsed.password) return { url: "", ok: false, reason: "安全拦截：远程图片 URL 不允许携带内嵌账号密码" };
+    let decodedPath: string;
+    try { decodedPath = decodeURIComponent(parsed.pathname); } catch { return { url: "", ok: false, reason: "远程图片 URL 路径编码无效" }; }
+    if (expectedBasePath) {
+      const prefix = expectedBasePath.endsWith("/") ? expectedBasePath : `${expectedBasePath}/`;
+      if (!parsed.pathname.startsWith(prefix)) {
+        return { url: "", ok: false, reason: "安全拦截：远程图片路径越出允许的 URL 前缀" };
+      }
+    }
+    const lastSegment = decodedPath.split("/").pop() ?? "";
+    const ext = /\.([a-z0-9]+)$/i.exec(lastSegment)?.[1]?.toLowerCase() ?? "";
+    if (!ext || lastSegment.slice(0, -(ext.length + 1)).length === 0 || !exts.includes(ext)) {
+      return { url: "", ok: false, reason: `扩展名 ${ext ? `.${ext}` : "(无)"} 不是支持的图片格式` };
+    }
+    return { url: parsed.toString(), ok: true };
+  };
+
+  if (/^data:/i.test(raw)) {
+    const mimeMatch = /^data:image\/([a-z0-9.+-]+)/i.exec(raw);
+    const dataMime = mimeMatch?.[1]?.toLowerCase() ?? "";
+    if (!dataMime || dataMime === "svg+xml" || dataMime === "xml") {
+      return { url: "", ok: false, reason: "安全拦截：不允许非位图 data:image（SVG 可内嵌脚本）" };
+    }
+    const mimeAllowed = exts.includes(dataMime) || (dataMime === "jpeg" && exts.includes("jpg")) || (dataMime === "jpg" && exts.includes("jpeg"));
+    if (!mimeAllowed || !/^data:image\/[a-z0-9.+-]+(?:;charset=[a-z0-9-]+)?;base64,[a-z0-9+/=\s]+$/i.test(raw)) {
+      return { url: "", ok: false, reason: "data URL 必须是受支持位图格式的合法 base64 数据" };
+    }
     return { url: raw, ok: true };
   }
+  if (/^https?:\/\//i.test(raw)) return checkRemoteUrl(raw);
+
   if (/[\0\r\n]/.test(raw)) return { url: "", ok: false, reason: "安全拦截：图片路径包含非法控制字符" };
   let decodedRaw: string;
   try { decodedRaw = decodeURIComponent(raw); } catch { return { url: "", ok: false, reason: "安全拦截：图片路径编码无效" }; }
-  const segments = decodedRaw.replace(/\\/g, "/").split("/");
+  if (/[\0\r\n]/.test(decodedRaw)) return { url: "", ok: false, reason: "安全拦截：图片路径包含非法控制字符" };
+
+  const isUncInput = /^\\\\/.test(decodedRaw);
+  const normalizedInput = decodedRaw.replace(/\\/g, "/");
+  // file:、blob:、vbscript:、javascript:、data: 等任何非盘符协议一律拒绝；同时拦截编码后的协议头。
+  if (/^[A-Za-z][A-Za-z0-9+.-]*:/.test(decodedRaw) && !/^[A-Za-z]:\//.test(normalizedInput)) {
+    return { url: "", ok: false, reason: "安全拦截：不允许 file/脚本等本地或危险协议" };
+  }
+  // 原始 // 或解码后由 %2F%2F 变成的 // 都视为协议相对 URL 并拒绝；Windows 反斜杠 UNC 网络路径单独按显式网络路径处理。
+  if (normalizedInput.startsWith("//") && !isUncInput) {
+    return { url: "", ok: false, reason: "安全拦截：不允许 // 开头的协议相对地址，请写完整 https:// URL" };
+  }
+  if (decodedRaw.includes("?") || decodedRaw.includes("#")) {
+    return { url: "", ok: false, reason: "安全拦截：本地图片路径不支持查询串或 # 片段" };
+  }
+
+  const segments = normalizedInput.split("/");
   if (segments.some((s) => s === "..")) return { url: "", ok: false, reason: "安全拦截：图片路径不允许包含 .. 目录穿越" };
-  const ext = segments[segments.length - 1]?.split("?")[0]?.split(".").pop()?.toLowerCase() ?? "";
-  if (ext && !exts.includes(ext)) return { url: "", ok: false, reason: `扩展名 .${ext} 不是支持的图片格式` };
-  const base = (opts.urlPrefix ?? opts.baseDir ?? "").trim();
-  const rawNorm = normalizeImagePath(decodedRaw);
+  const lastSegment = segments[segments.length - 1] ?? "";
+  const ext = /\.([a-z0-9]+)$/i.exec(lastSegment)?.[1]?.toLowerCase() ?? "";
+  if (!ext || lastSegment.slice(0, -(ext.length + 1)).length === 0 || !exts.includes(ext)) {
+    return { url: "", ok: false, reason: ext ? `扩展名 .${ext} 不是支持的图片格式` : "本地图片路径缺少有效扩展名" };
+  }
+
+  const explicitUrlPrefix = opts.urlPrefix?.trim() ?? "";
+  const configuredBase = explicitUrlPrefix || (opts.baseDir ?? "").trim();
+  const isAbsoluteLocal = isUncInput || /^[A-Za-z]:\//.test(normalizedInput) || normalizedInput.startsWith("/");
+  if (isUncInput && !/^\\\\[^\\/]+\\[^\\/]+/.test(decodedRaw)) {
+    return { url: "", ok: false, reason: "安全拦截：UNC 网络路径必须包含服务器与共享目录" };
+  }
+  if (configuredBase && /^[A-Za-z][A-Za-z0-9+.-]*:/.test(configuredBase) && !/^[A-Za-z]:[\\/]/.test(configuredBase) && !/^https?:\/\//i.test(configuredBase)) {
+    return { url: "", ok: false, reason: "配置的图片根目录协议无效" };
+  }
+
+  if (configuredBase && /^https?:\/\//i.test(configuredBase)) {
+    if (isAbsoluteLocal) {
+      // 绝对本地路径不拼到 URL 根目录下（如 C:/... 或 //nas/...），直接拒绝混用。
+      return { url: "", ok: false, reason: "安全拦截：本地绝对路径不能与远程 urlPrefix/baseDir 混用" };
+    }
+    try {
+      const baseUrl = new URL(configuredBase.endsWith("/") ? configuredBase : `${configuredBase}/`);
+      const target = new URL(normalizedInput, baseUrl);
+      return checkRemoteUrl(target.toString(), baseUrl.pathname);
+    } catch {
+      return { url: "", ok: false, reason: "远程 urlPrefix/baseDir 格式无效" };
+    }
+  }
+
+  const rawNorm = normalizeImagePath(normalizedInput);
   if (rawNorm.escaped) return { url: "", ok: false, reason: "安全拦截：图片路径越界" };
   let path: string;
-  if (base) {
-    const baseNorm = normalizeImagePath(base);
+  if (configuredBase) {
+    const baseNorm = normalizeImagePath(configuredBase.replace(/\\/g, "/"));
     if (baseNorm.escaped) return { url: "", ok: false, reason: "配置的图片根目录无效" };
     const baseCmp = baseNorm.path.replace(/\/+$/, "").toLowerCase();
-    const isAbsoluteRaw = /^(?:[A-Za-z]:\/|\/\/|\/)/.test(decodedRaw.replace(/\\/g, "/"));
-    if (isAbsoluteRaw) {
-      const cmp = rawNorm.path.toLowerCase();
-      if (cmp !== baseCmp && !cmp.startsWith(`${baseCmp}/`)) {
-        return { url: "", ok: false, reason: "安全拦截：绝对图片路径不在允许的根目录内" };
-      }
-      path = rawNorm.path;
-    } else {
-      const joined = normalizeImagePath(`${baseNorm.path.replace(/\/+$/, "")}/${decodedRaw.replace(/\\/g, "/").replace(/^\/+/, "")}`);
-      const cmp = joined.path.toLowerCase();
-      if (joined.escaped || (cmp !== baseCmp && !cmp.startsWith(`${baseCmp}/`))) {
-        return { url: "", ok: false, reason: "安全拦截：图片路径越出允许的根目录" };
-      }
-      path = joined.path;
+    const joined = isAbsoluteLocal
+      ? rawNorm
+      : normalizeImagePath(`${baseNorm.path.replace(/\/+$/, "")}/${normalizedInput.replace(/^\/+/, "")}`);
+    const cmp = joined.path.toLowerCase();
+    if (joined.escaped || (cmp !== baseCmp && !cmp.startsWith(`${baseCmp}/`))) {
+      return { url: "", ok: false, reason: "安全拦截：图片路径越出允许的根目录" };
     }
+    path = joined.path;
   } else {
     path = rawNorm.path;
   }
-  return { url: encodeURI(path), ok: true };
+  // 反斜杠 UNC 保持 Windows 网络路径形式，绝不返回 // 协议相对 URL。
+  return { url: isUncInput ? `\\\\${path.replace(/^\/+/, "").replace(/\//g, "\\")}` : encodeURI(path), ok: true };
 }
 
 /** #206 彩色机专色参考调色板（通用命名色样，屏幕近似值；不含任何厂商色卡数据库或商标色号映射）。 */

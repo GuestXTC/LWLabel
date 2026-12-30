@@ -48,6 +48,9 @@ export function classifyLabelFile(text: string): LabelFileKind {
   if (isEplDocument(text)) return 'epl';
   if (head.startsWith('<')) {
     const sample = head.slice(0, 4000);
+    if (/<LWLabelDocument\b/i.test(sample)) {
+      return 'btxml';
+    }
     if (/<BarTenderDocument\b/i.test(sample)) {
       return /<Payload\b/i.test(text) ? 'btxml' : 'bartender-xml';
     }

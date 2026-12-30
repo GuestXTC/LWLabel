@@ -33,6 +33,82 @@ let activeId = '';
 let version = 0;
 let seq = 0;
 let loading = false;
+
+/** 异步打印完成时原标签页已被关闭的兜底：按文件路径暂存回写，下次打开该文件时消费一次。
+ *  仅处理“标签页已不存在”的孤儿回写；正常打开的标签仍写回标签并提示未保存。 */
+interface OrphanPrintWriteback {
+  lastPrintQuantity?: number;
+  serialCounters?: Record<string, number>;
+  serialResetStates?: Record<string, SerialResetState>;
+}
+const ORPHAN_WRITEBACK_STORAGE_KEY = 'lwlabel.orphanPrintWriteback.v1';
+const MAX_ORPHAN_WRITEBACKS = 200;
+
+function canonicalFileKey(path: string): string {
+  const trimmed = path.trim();
+  return /^[A-Za-z]:[\\/]/.test(trimmed) || /^\\\\/.test(trimmed)
+    ? trimmed.replace(/\//g, '\\').toLowerCase()
+    : trimmed;
+}
+
+function storageOrNull(): Storage | null {
+  try {
+    return (globalThis as { localStorage?: Storage }).localStorage ?? null;
+  } catch {
+    return null;
+  }
+}
+
+const orphanWritebacks = new Map<string, OrphanPrintWriteback>();
+try {
+  const raw = storageOrNull()?.getItem(ORPHAN_WRITEBACK_STORAGE_KEY);
+  if (raw) {
+    const parsed = JSON.parse(raw) as Record<string, OrphanPrintWriteback>;
+    for (const [key, value] of Object.entries(parsed)) {
+      if (value && typeof value === 'object') orphanWritebacks.set(key, value);
+    }
+  }
+} catch {
+  // 本地缓存损坏时忽略，不影响正常文档标签。
+}
+
+function saveOrphanWritebacks(): void {
+  const storage = storageOrNull();
+  if (!storage) return;
+  try {
+    storage.setItem(ORPHAN_WRITEBACK_STORAGE_KEY, JSON.stringify(Object.fromEntries(orphanWritebacks)));
+  } catch {
+    // 配额不足时保留内存映射即可。
+  }
+}
+
+function mergeOrphanWriteback(path: string, patch: OrphanPrintWriteback): void {
+  const key = canonicalFileKey(path);
+  if (!key) return;
+  const prev = orphanWritebacks.get(key) ?? {};
+  orphanWritebacks.delete(key);
+  orphanWritebacks.set(key, {
+    ...prev,
+    ...patch,
+    serialCounters: patch.serialCounters ? { ...prev.serialCounters, ...patch.serialCounters } : prev.serialCounters,
+    serialResetStates: patch.serialResetStates ? { ...prev.serialResetStates, ...patch.serialResetStates } : prev.serialResetStates,
+  });
+  while (orphanWritebacks.size > MAX_ORPHAN_WRITEBACKS) {
+    const oldest = orphanWritebacks.keys().next().value;
+    if (oldest === undefined) break;
+    orphanWritebacks.delete(oldest);
+  }
+  saveOrphanWritebacks();
+}
+
+function consumeOrphanWriteback(path: string): OrphanPrintWriteback | undefined {
+  const key = canonicalFileKey(path);
+  const found = orphanWritebacks.get(key);
+  if (!found) return undefined;
+  orphanWritebacks.delete(key);
+  saveOrphanWritebacks();
+  return found;
+}
 /** 本会话是否已经从 localStorage 恢复完上次的设计（恢复本身不算一次编辑）。 */
 let hydrated = useLabelStore.persist.hasHydrated();
 const listeners = new Set<() => void>();
@@ -90,7 +166,7 @@ function writeActive(): void {
 function loadDesign(design: string): void {
   loading = true;
   try {
-    useLabelStore.getState().loadDesignText(design);
+    useLabelStore.getState().loadDesignText(design, { restoreLastPrintQuantity: false });
   } finally {
     // loadDesignText 是同步的：它一返回，后续变化才算用户编辑。
     loading = false;
@@ -174,14 +250,26 @@ export function openDocument(name: string, open: (text: string) => void, text: s
     loading = false;
   }
   const errAfter = useLabelStore.getState().userError;
-  const design = snapshot();
-  // 载入失败（不是有效文件）时不添标签，让调用方的错误提示留在原文档上。
+  // 载入失败（不是有效文件）时不添标签，也不消费孤儿回写或污染原文档。
   if (errAfter && errAfter !== errBefore) {
     const active = tabs.find((t) => t.id === activeId);
     if (active) active.design = snapshot();
     emit();
     return;
   }
+  loading = true;
+  try {
+    const deferred = path ? consumeOrphanWriteback(path) : undefined;
+    if (deferred) {
+      const store = useLabelStore.getState();
+      if (deferred.lastPrintQuantity !== undefined) store.commitLastPrintQuantity(deferred.lastPrintQuantity);
+      if (deferred.serialCounters) store.commitSerialCounters(deferred.serialCounters);
+      if (deferred.serialResetStates) store.commitSerialResetStates(deferred.serialResetStates);
+    }
+  } finally {
+    loading = false;
+  }
+  const design = snapshot();
   const id = newId();
   tabs = [...tabs, { id, name, path, openedDir, design, dirty: false }];
   activeId = id;
@@ -303,18 +391,19 @@ function patchBackgroundLabel(documentId: string, mutate: (label: Record<string,
 /** Store the copies of a successful print on the label that sent it. A queued
  *  job can finish after the user switched tabs, so a non-active tab's saved
  *  design is patched in place instead of touching the open canvas. */
-export function recordLastPrintQuantity(copies: number, documentId?: string): void {
+export function recordLastPrintQuantity(copies: number, documentId?: string, filePath?: string): void {
   const quantity = printCopiesOf({ printQuantity: copies });
   const targetId = documentId ?? activeId;
   if (!targetId || targetId === activeId) {
     useLabelStore.getState().commitLastPrintQuantity(quantity);
     return;
   }
-  patchBackgroundLabel(targetId, (label) => {
+  const patched = patchBackgroundLabel(targetId, (label) => {
     label.lastPrintQuantity = quantity;
     if (quantity > 1) label.printQuantity = quantity;
     else delete label.printQuantity;
   });
+  if (!patched && filePath) mergeOrphanWriteback(filePath, { lastPrintQuantity: quantity });
 }
 
 /** Persist serial resume counters / reset-cycle state on the document that sent
@@ -323,6 +412,7 @@ export function recordSerialBookkeeping(
   counters: Record<string, number> | undefined,
   resetStates: Record<string, SerialResetState> | undefined,
   documentId?: string,
+  filePath?: string,
 ): void {
   const counterKeys = counters ? Object.keys(counters) : [];
   const resetKeys = resetStates ? Object.keys(resetStates) : [];
@@ -334,7 +424,7 @@ export function recordSerialBookkeeping(
     if (resetKeys.length > 0 && resetStates) store.commitSerialResetStates(resetStates);
     return;
   }
-  patchBackgroundLabel(targetId, (label) => {
+  const patched = patchBackgroundLabel(targetId, (label) => {
     if (counterKeys.length > 0 && counters) {
       const existing = (label.serialCounters && typeof label.serialCounters === "object" ? label.serialCounters : {}) as Record<string, unknown>;
       label.serialCounters = { ...existing, ...counters };
@@ -344,6 +434,12 @@ export function recordSerialBookkeeping(
       label.serialResetState = { ...existing, ...resetStates };
     }
   });
+  if (!patched && filePath) {
+    mergeOrphanWriteback(filePath, {
+      ...(counters ? { serialCounters: counters } : {}),
+      ...(resetStates ? { serialResetStates: resetStates } : {}),
+    });
+  }
 }
 
 /** Record the last serial-writeback status on the originating label without touching another open tab. */

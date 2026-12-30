@@ -63,7 +63,7 @@ const KINDS: Record<PrintDiagnosisKind, { title: Tri; hint: Tri }> = {
   refused: {
     title: { en: "The printer refused the connection", "zh-hans": "打印机拒绝连接", "zh-hant": "印表機拒絕連線" },
     hint: {
-      en: "Check that the printer is on with the right IP and port (Zebra commonly uses 9100), and that the firewall allows it.",
+      en: "Check that the printer is on with the right IP and port (RAW network printing commonly uses port 9100), and that the firewall allows it.",
       "zh-hans": "确认打印机已开机、IP 和端口正确（Zebra 常用 9100），并检查防火墙是否拦截。",
       "zh-hant": "確認印表機已開機、IP 和連接埠正確（Zebra 常用 9100），並檢查防火牆是否攔截。",
     },

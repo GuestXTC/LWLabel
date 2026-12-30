@@ -8,9 +8,9 @@ interface Tri {
 const S = {
   title: { en: 'Migrate external templates', 'zh-hans': '迁移外部模板', 'zh-hant': '遷移外部範本' },
   hint: {
-    en: 'Batch import external BTXML/XML templates, ZPL, EPL, DDL, legacy XTC and LWLabel files. Every file gets a kept / converted / needs-review report before you open it.',
-    'zh-hans': '批量导入外部 BTXML/XML 模板、ZPL、EPL、DDL、旧 XTC 与 LWLabel 文件，每个文件先给出“保留 / 已转换 / 需人工确认”三栏报告，再决定是否打开。',
-    'zh-hant': '批次匯入外部 BTXML/XML 範本、ZPL、EPL、DDL、舊 XTC 與 LWLabel 檔案，每個檔案先給出「保留 / 已轉換 / 需人工確認」三欄報告，再決定是否開啟。',
+    en: 'Batch import external XML templates, ZPL, EPL, DDL, legacy XTC and LWLabel files. Every file gets a kept / converted / needs-review report before you open it.',
+    'zh-hans': '批量导入外部 XML 模板、ZPL、EPL、DDL、旧 XTC 与 LWLabel 文件，每个文件先给出“保留 / 已转换 / 需人工确认”三栏报告，再决定是否打开。',
+    'zh-hant': '批次匯入外部 XML 範本、ZPL、EPL、DDL、舊 XTC 與 LWLabel 檔案，每個檔案先給出「保留 / 已轉換 / 需人工確認」三欄報告，再決定是否開啟。',
   },
   chooseFiles: { en: 'Choose files', 'zh-hans': '选择文件', 'zh-hant': '選擇檔案' },
   dropHint: {
@@ -58,34 +58,34 @@ const S = {
     'zh-hant': '已遷移，其中 {manual} 項需人工確認，請開啟「遷移外部範本」核對報告。',
   },
   // Guidance for formats we deliberately do not parse
-  btwTitle: { en: 'BarTender .btw is a proprietary binary', 'zh-hans': 'BarTender .btw 是私有二进制格式', 'zh-hant': 'BarTender .btw 是私有二進位格式' },
+  btwTitle: { en: '.btw is a proprietary binary template', 'zh-hans': '.btw 是私有二进制模板格式', 'zh-hant': '.btw 是私有二進位範本格式' },
   btwHint: {
-    en: 'LWLabel does not parse .btw binaries. In BarTender export the template as BTXML, ZPL, PDF or a PNG image and migrate that file instead.',
-    'zh-hans': 'LWLabel 不解析 .btw 二进制。请在 BarTender 中把模板导出为 BTXML、ZPL、PDF 或 PNG 图片，再用导出的文件迁移。',
-    'zh-hant': 'LWLabel 不解析 .btw 二進位。請在 BarTender 中把範本匯出為 BTXML、ZPL、PDF 或 PNG 圖片，再用匯出的檔案遷移。',
+    en: 'LWLabel does not parse .btw binaries. In your original label software, export the template as XML, ZPL, PDF or a PNG image and migrate that file instead.',
+    'zh-hans': 'LWLabel 不解析 .btw 二进制。请在原标签软件中把模板导出为 XML、ZPL、PDF 或 PNG 图片，再用导出的文件迁移。',
+    'zh-hant': 'LWLabel 不解析 .btw 二進位。請在原標籤軟體中把範本匯出為 XML、ZPL、PDF 或 PNG 圖片，再用匯出的檔案遷移。',
   },
-  nlblTitle: { en: 'NiceLabel .nlbl is a proprietary template', 'zh-hans': 'NiceLabel .nlbl 是私有模板格式', 'zh-hant': 'NiceLabel .nlbl 是私有範本格式' },
+  nlblTitle: { en: '.nlbl is a proprietary template', 'zh-hans': '.nlbl 是私有模板格式', 'zh-hant': '.nlbl 是私有範本格式' },
   nlblHint: {
-    en: 'NiceLabel .nlbl templates are not parsed. In NiceLabel export the label as ZPL (or a PDF/PNG proof) and migrate that file instead.',
-    'zh-hans': 'NiceLabel .nlbl 模板不解析。请在 NiceLabel 中把标签导出为 ZPL（或 PDF/PNG 样张），再用导出的文件迁移。',
-    'zh-hant': 'NiceLabel .nlbl 範本不解析。請在 NiceLabel 中把標籤匯出為 ZPL（或 PDF/PNG 樣張），再用匯出的檔案遷移。',
+    en: 'LWLabel does not parse .nlbl templates. In your original label software, export the label as ZPL (or a PDF/PNG proof) and migrate that file instead.',
+    'zh-hans': 'LWLabel 不解析 .nlbl 模板。请在原标签软件中把标签导出为 ZPL（或 PDF/PNG 样张），再用导出的文件迁移。',
+    'zh-hant': 'LWLabel 不解析 .nlbl 範本。請在原標籤軟體中把標籤匯出為 ZPL（或 PDF/PNG 樣張），再用匯出的檔案遷移。',
   },
-  niceLabelDataTitle: { en: 'NiceLabel print data XML', 'zh-hans': 'NiceLabel 打印数据 XML', 'zh-hant': 'NiceLabel 列印資料 XML' },
+  niceLabelDataTitle: { en: 'External print data XML', 'zh-hans': '外部打印数据 XML', 'zh-hant': '外部列印資料 XML' },
   niceLabelDataHint: {
-    en: 'This XML is NiceLabel print data (variables, {n} field(s)), not a layout template. Its values can drive LWLabel variables, but geometry must come from a ZPL/BTXML/design export.',
-    'zh-hans': '这是 NiceLabel 的打印数据 XML（含 {n} 个变量字段），不是版式模板。其数据可作为 LWLabel 变量数据源，但版式仍需来自 ZPL/BTXML/设计文件导出。',
-    'zh-hant': '這是 NiceLabel 的列印資料 XML（含 {n} 個變數欄位），不是版式範本。其資料可作為 LWLabel 變數資料來源，但版式仍需來自 ZPL/BTXML/設計檔匯出。',
+    en: 'This XML is external print data (variables, {n} field(s)), not a layout template. Its values can drive LWLabel variables, but geometry must come from a ZPL/XML/design export.',
+    'zh-hans': '这是外部打印数据 XML（含 {n} 个变量字段），不是版式模板。其数据可作为 LWLabel 变量数据源，但版式仍需来自 ZPL/XML/设计文件导出。',
+    'zh-hant': '這是外部列印資料 XML（含 {n} 個變數欄位），不是版式範本。其資料可作為 LWLabel 變數資料來源，但版式仍需來自 ZPL/XML/設計檔匯出。',
   },
-  niceLabelTemplateTitle: { en: 'NiceLabel XML template', 'zh-hans': 'NiceLabel XML 模板', 'zh-hant': 'NiceLabel XML 範本' },
+  niceLabelTemplateTitle: { en: 'External private XML template', 'zh-hans': '外部私有 XML 模板', 'zh-hant': '外部私有 XML 範本' },
   niceLabelTemplateHint: {
-    en: 'Private NiceLabel template XML is not mapped without a verified sample. Export ZPL or BTXML from NiceLabel, or supply a sample for a reviewed mapping.',
-    'zh-hans': 'NiceLabel 私有模板 XML 在没有真实样例前不做猜测映射。请从 NiceLabel 导出 ZPL 或 BTXML，或提供样例后再做受控映射。',
-    'zh-hant': 'NiceLabel 私有範本 XML 在沒有真實樣例前不做猜測映射。請從 NiceLabel 匯出 ZPL 或 BTXML，或提供樣例後再做受控映射。',
+    en: 'Private XML templates are not mapped by guesswork without a verified sample. Export ZPL or XML from the original label software, or supply a sample for a reviewed mapping.',
+    'zh-hans': '私有 XML 模板在没有真实样例前不做猜测映射。请从原标签软件导出 ZPL 或 XML，或提供样例后再做受控映射。',
+    'zh-hant': '私有 XML 範本在沒有真實樣例前不做猜測映射。請從原標籤軟體匯出 ZPL 或 XML，或提供樣例後再做受控映射。',
   },
   unrecognizedXml: {
-    en: 'Unrecognized XML: only LWLabel BTXML, the BarTender BTXML subset, ZPL and design files can be migrated.',
-    'zh-hans': '无法识别的 XML：仅支持 LWLabel BTXML、BarTender BTXML 常用子集、ZPL 与设计文件。',
-    'zh-hant': '無法識別的 XML：僅支援 LWLabel BTXML、BarTender BTXML 常用子集、ZPL 與設計檔。',
+    en: 'Unrecognized XML: only LWLabel XML, the common external XML subset, ZPL and design files can be migrated.',
+    'zh-hans': '无法识别的 XML：支持 LWLabel XML、常见外部 XML 子集、ZPL 与设计文件。',
+    'zh-hant': '無法識別的 XML：支援 LWLabel XML、常見外部 XML 子集、ZPL 與設計檔。',
   },
   noObjects: {
     en: 'No importable objects were found (unsupported types are listed in the report).',
@@ -99,9 +99,9 @@ const S = {
   },
   readError: { en: 'Read failed', 'zh-hans': '读取失败', 'zh-hant': '讀取失敗' },
   btXmlNoPayload: {
-    en: 'BTXML has no LWLabel payload and no supported objects.',
-    'zh-hans': 'BTXML 缺少 LWLabel 负载，也没有支持的对象。',
-    'zh-hant': 'BTXML 缺少 LWLabel 負載，也沒有支援的物件。',
+    en: 'The XML file has no LWLabel payload and no supported objects.',
+    'zh-hans': 'XML 文件缺少 LWLabel 负载，也没有支持的对象。',
+    'zh-hant': 'XML 檔案缺少 LWLabel 負載，也沒有支援的物件。',
   },
 } satisfies Record<string, Tri>;
 

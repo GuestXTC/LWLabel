@@ -1,6 +1,9 @@
 // @vitest-environment jsdom
 import { beforeEach, describe, expect, it } from "vitest";
 import { classifyLabelFile, editableOpenedPath, openLabelFileText } from "./openLabelFile";
+import { serializeDesign } from "@lwlabel/core/lib/designFile";
+import { designJsonToBtxml } from "@lwlabel/core/lib/btxml";
+import { previewMigration } from "./migration/preview";
 import { useLabelStore } from "../store/labelStore";
 
 const XTC_JSON = JSON.stringify({ width: 100, height: 60, elements: [] });
@@ -17,6 +20,26 @@ describe("classifyLabelFile", () => {
     expect(classifyLabelFile("^XA^FDx^FS^XZ")).toBe("zpl");
     expect(classifyLabelFile("hello world")).toBe("unknown");
     expect(classifyLabelFile("   ")).toBe("unknown");
+  });
+
+  it("round-trips exported LWLabelDocument XML through open, migration preview and openLabelFileText", () => {
+    const designJson = serializeDesign(
+      { widthMm: 100, heightMm: 60, dpmm: 8, printQuantity: 1 },
+      [{ objects: [{ id: "t1", type: "text", x: 10, y: 10, rotation: 0,
+        props: { content: "HI", fontHeight: 30, fontWidth: 0, rotation: "N", reverse: false } }] }] as unknown as Parameters<typeof serializeDesign>[1],
+    );
+    const xml = designJsonToBtxml(designJson);
+    expect(xml).toContain("<LWLabelDocument");
+    expect(classifyLabelFile(xml)).toBe("btxml");
+
+    const preview = previewMigration("label.btxml", xml);
+    expect(preview.status).toBe("ready");
+    expect(preview.kind).toBe("btxml");
+    expect(preview.objectCount).toBe(1);
+
+    useLabelStore.getState().clearUserError();
+    expect(openLabelFileText(xml)).toBe("btxml");
+    expect(useLabelStore.getState().userError).toBeNull();
   });
 });
 
@@ -122,7 +145,7 @@ describe("openLabelFileText", () => {
   it("refuses NiceLabel XML with guidance instead of importing an empty canvas", () => {
     openLabelFileText(`<labels _FORMAT="x"><label><variable name="SN"/></label></labels>`);
     const err = useLabelStore.getState().userError?.message ?? "";
-    expect(err).toContain("NiceLabel");
+    expect(err).toContain("print data");
     expect(err).toContain("1");
     expect(useLabelStore.getState().pages[0]!.objects.length).toBe(0);
   });

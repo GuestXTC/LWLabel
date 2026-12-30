@@ -189,7 +189,7 @@ export function ResidentResourcePanel({ subTab, onSubTabChange }: { subTab: stri
         <>
           <SectionCard
             title="打印指令精简开关"
-            desc="安全状态机精简器：去除 ^FX 注释、重复 ^CF 字体声明和指令间换行，绝不修改 ^FD…^FS 数据内容内部的空格或文本。"
+            desc="安全状态机精简器：去除 ^FX 注释与重复 ^CF 字体声明；开启“压缩指令间换行”时同时去除 ^FD…^FS 内的换行控制符（保留空格与可见文本），关闭时保留命令换行与 ^FD 内换行。"
             right={<Badge tone="ok">节省 {compactResult.originalBytes > 0 ? Math.round(compactResult.savedBytes / compactResult.originalBytes * 100) : 0}%（{compactResult.savedBytes} B）</Badge>}
           >
             <SwitchRow label="去除 ^FX 注释段" checked={stripComments} onChange={setStripComments} />

@@ -1,4 +1,6 @@
-/** BarTender 466 审计第 5 波：Librarian 模板库、版本与权限（#402–#420 共 15 项）。 */
+/** 模板库版本、审批与文档级权限：#402–#420 共 15 项，纯 TS 可单测实现。 */
+import { pbkdf2 } from "@noble/hashes/pbkdf2.js";
+import { sha256 } from "@noble/hashes/sha2.js";
 import { encryptTextWithPassword, decryptTextWithPassword, DOC_CRYPTO_MIN_PASSWORD_LENGTH } from "./docCrypto";
 import { sha256Hex, saltedPasswordHash, randomSaltHex } from "./sha256";
 
@@ -57,15 +59,49 @@ export function guardCanvasMutation(policy: CanvasEditPolicy, op: "move" | "resi
 // ---------------- #406 文档级密码加密（打开密码 + 修改密码，AES） ----------------
 export interface EncryptedLwEnvelope { format: "lw-aes-gcm"; version: 2; cipherBlob: string; modifySalt: string; modifyHash: string; hint: string }
 
+const MODIFY_KDF_PREFIX = "LWKDF1";
+const MODIFY_KDF_ITERATIONS = 210_000;
+const MIN_MODIFY_KDF_ITERATIONS = 10_000;
+const MAX_MODIFY_KDF_ITERATIONS = 2_000_000;
+
+function hexToBytes(hex: string): Uint8Array | null {
+  if (hex.length === 0 || hex.length % 2 !== 0 || !/^[0-9a-f]+$/i.test(hex)) return null;
+  const out = new Uint8Array(hex.length / 2);
+  for (let i = 0; i < out.length; i++) out[i] = parseInt(hex.slice(i * 2, i * 2 + 2), 16);
+  return out;
+}
+
+function deriveModifyVerifier(password: string, saltHex: string, iterations: number): string {
+  const salt = hexToBytes(saltHex);
+  if (!salt) throw new Error("修改密码盐值无效");
+  const bytes = pbkdf2(sha256, new TextEncoder().encode(password), salt, { c: iterations, dkLen: 32 });
+  return Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+function equalHexConstantTime(a: string, b: string): boolean {
+  if (a.length !== b.length) return false;
+  let diff = 0;
+  for (let i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  return diff === 0;
+}
+
 export function encryptLwDocumentWithPasswords(plainLwJson: string, openPassword: string, modifyPassword?: string): EncryptedLwEnvelope {
   if (openPassword.length < DOC_CRYPTO_MIN_PASSWORD_LENGTH) throw new Error(`打开密码长度至少 ${DOC_CRYPTO_MIN_PASSWORD_LENGTH} 位`);
-  const modifySalt = modifyPassword ? randomSaltHex(16) : "";
+  const mp = modifyPassword ?? "";
+  const hasModifyPassword = mp.length > 0;
+  if (hasModifyPassword && mp.length < DOC_CRYPTO_MIN_PASSWORD_LENGTH) {
+    throw new Error(`修改密码长度至少 ${DOC_CRYPTO_MIN_PASSWORD_LENGTH} 位`);
+  }
+  const modifySalt = hasModifyPassword ? randomSaltHex(16) : "";
+  const modifyVerifier = hasModifyPassword
+    ? deriveModifyVerifier(mp, modifySalt, MODIFY_KDF_ITERATIONS)
+    : "";
   return {
     format: "lw-aes-gcm",
     version: 2,
     cipherBlob: encryptTextWithPassword(plainLwJson, openPassword),
     modifySalt,
-    modifyHash: modifyPassword ? saltedPasswordHash(modifyPassword, modifySalt) : "",
+    modifyHash: modifyVerifier ? [MODIFY_KDF_PREFIX, String(MODIFY_KDF_ITERATIONS), modifySalt, modifyVerifier].join("$") : "",
     hint: "本文件已使用 LWLabel 文档级 AES-256-GCM 加密保护",
   };
 }
@@ -79,7 +115,22 @@ export function openEncryptedLwDocument(envelope: EncryptedLwEnvelope, openPassw
 
 export function verifyLwModifyPermission(envelope: EncryptedLwEnvelope, modifyPassword: string): boolean {
   if (!envelope.modifyHash) return true;
-  return saltedPasswordHash(modifyPassword, envelope.modifySalt) === envelope.modifyHash;
+  const parts = envelope.modifyHash.split("$");
+  if (parts[0] === MODIFY_KDF_PREFIX) {
+    if (parts.length !== 4) return false;
+    const iterations = Number(parts[1]);
+    if (!Number.isInteger(iterations) || iterations < MIN_MODIFY_KDF_ITERATIONS || iterations > MAX_MODIFY_KDF_ITERATIONS) return false;
+    const saltHex = parts[2] ?? "";
+    if (!hexToBytes(saltHex) || !/^[0-9a-f]{64}$/i.test(parts[3] ?? "")) return false;
+    try {
+      const candidate = deriveModifyVerifier(modifyPassword, saltHex, iterations);
+      return equalHexConstantTime(candidate, (parts[3] ?? "").toLowerCase());
+    } catch {
+      return false;
+    }
+  }
+  // 兼容 v1.1.3 及更早版本生成的单轮加盐哈希。
+  return equalHexConstantTime(saltedPasswordHash(modifyPassword, envelope.modifySalt), envelope.modifyHash.toLowerCase());
 }
 
 // ---------------- #407 打印权限与编辑权限分离（SQL 可见性隔离） ----------------

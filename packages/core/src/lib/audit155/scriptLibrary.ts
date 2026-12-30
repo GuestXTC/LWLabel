@@ -62,7 +62,7 @@ export function compileSharedScriptLibrary(
   return { source: expand(entrySource, ["__main__"]), includedNames, warnings };
 }
 
-/** #257 多事件触发点：BarTender 风格的事件列表映射到引擎原生 hook 并透传 event 参数。 */
+/** #257 多事件触发点：主流标签软件风格的事件列表映射到引擎原生 hook 并透传 event 参数。 */
 export interface ScriptEventDef {
   id: string;
   label: string;

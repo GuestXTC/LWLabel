@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { decryptTextWithPassword, encryptTextWithPassword, isEncryptedBlob } from "./docCrypto";
-import { encryptLwDocumentWithPasswords, openEncryptedLwDocument, resolvePermissionSeparation } from "./librarianSuite";
+import { encryptLwDocumentWithPasswords, openEncryptedLwDocument, resolvePermissionSeparation, verifyLwModifyPermission } from "./librarianSuite";
+import { saltedPasswordHash } from "./sha256";
 import { buildDbConnectionString } from "./dataSources";
 import { resolveDynamicImage, searchSpotColors } from "./graphicsColor";
 import { runSqlAuditQuery } from "./complianceAudit";
@@ -37,18 +38,36 @@ describe("audit bug fixes regression", () => {
     expect(resolvePermissionSeparation("unknown-role").canEditTemplate).toBe(false);
   });
 
-  it("DB connection builders quote injection payloads", () => {
+  it("DB connection builders quote values with driver-specific rules", () => {
     const odbc = buildDbConnectionString("odbc", { server: "db.local", database: "x;Extra=1", user: "u", password: "p};UID=admin" });
     expect(odbc).toContain("Database={x;Extra=1}");
     expect(odbc).toContain("PWD={p}};UID=admin}");
+    expect(odbc).not.toContain("Password=");
+
+    // Oracle：HOST 用 TNS 转义，账号密码用 ADO 引号规则而非反斜杠改写密码内容。
     const oracle = buildDbConnectionString("oracle", { server: "srv)(HOST=evil", user: "u", password: "p;x=y" });
     expect(oracle).toContain("HOST=srv\\)\\(HOST\\=evil");
-    expect(oracle).toContain("Password=p\\;x\\=y");
-    const mssql = buildDbConnectionString("mssql", { server: "s", database: "d", user: "u", password: "a;b" });
-    expect(mssql).toContain("Password={a;b}");
+    expect(oracle).toContain('Password="p;x=y"');
+    expect(oracle).not.toContain("p\\;x");
+
+    const mssql = buildDbConnectionString("mssql", { server: "s", database: "d", user: "u", password: 'a;b"c' });
+    expect(mssql).toContain('Password="a;b""c"');
+    expect(mssql).not.toContain("Password={");
+    expect(mssql).toContain("TrustServerCertificate=True;");
+
+    const mysql = buildDbConnectionString("mysql", { server: "db", database: "erp", user: "u", password: "p';DROP TABLE x;--" });
+    expect(mysql).toContain('Pwd="p\';DROP TABLE x;--"');
+    expect(mysql).not.toContain("{");
+    const oledb = buildDbConnectionString("oledb", { server: "s", database: "a;b", password: "x}y" });
+    expect(oledb).toContain('Initial Catalog="a;b";');
+    expect(oledb).toContain('Password="x}y";');
+    const access = buildDbConnectionString("access", { filePath: "C:\\Data\\a;b.accdb", password: "p\"q" });
+    expect(access).toContain('Data Source="C:\\Data\\a;b.accdb";');
+    expect(access).toContain('Jet OLEDB:Database Password="p""q";');
+    expect(() => buildDbConnectionString("mysql", { port: 70000 })).toThrow();
   });
 
-  it("dynamic image resolver blocks traversal, script URIs, SVG and plain HTTP", () => {
+  it("dynamic image resolver blocks traversal, file URIs, protocol-relative URLs and URL prefix escapes", () => {
     expect(resolveDynamicImage("../../secret.png", { baseDir: "/srv/images" }).ok).toBe(false);
     expect(resolveDynamicImage("sub/%2e%2e/%2e%2e/secret.png", { baseDir: "/srv/images" }).ok).toBe(false);
     expect(resolveDynamicImage("/etc/secret.png", { baseDir: "/srv/images" }).ok).toBe(false);
@@ -58,6 +77,39 @@ describe("audit bug fixes regression", () => {
     expect(resolveDynamicImage("https://example.com/a.png").ok).toBe(true);
     expect(resolveDynamicImage("sub/a.png", { baseDir: "/srv/images" })).toMatchObject({ ok: true });
     expect(resolveDynamicImage("sub/a.svg", { baseDir: "/srv/images" }).ok).toBe(false);
+
+    expect(resolveDynamicImage("a.png", { urlPrefix: "https://cdn.example.com/img" })).toEqual({
+      url: "https://cdn.example.com/img/a.png",
+      ok: true,
+    });
+    expect(resolveDynamicImage("a.png", { baseDir: "https://cdn.example.com/img/" })).toEqual({
+      url: "https://cdn.example.com/img/a.png",
+      ok: true,
+    });
+    expect(resolveDynamicImage("//evil.example/a.png").ok).toBe(false);
+    expect(resolveDynamicImage("%2F%2Fevil.example%2Fa.png").ok).toBe(false);
+    expect(resolveDynamicImage("file:///etc/passwd.png").ok).toBe(false);
+    expect(resolveDynamicImage("file%3A%2F%2F%2Fetc%2Fpasswd.png").ok).toBe(false);
+    expect(resolveDynamicImage("file.png", { urlPrefix: "file:///tmp/" }).ok).toBe(false);
+    expect(resolveDynamicImage("../outside.png", { urlPrefix: "https://cdn.example.com/img" }).ok).toBe(false);
+    expect(resolveDynamicImage("https://user:pw@example.com/a.png").ok).toBe(false);
+
+    const unc = resolveDynamicImage("\\\\nas\\share\\a.png");
+    expect(unc.ok).toBe(true);
+    expect(unc.url.startsWith("\\\\nas\\share\\")).toBe(true);
+  });
+
+  it("librarian modify password enforces minimum length and PBKDF2 verifier (with legacy verify fallback)", () => {
+    expect(() => encryptLwDocumentWithPasswords("{\"a\":1}", "OpenPass!234", "short")).toThrow(/修改密码长度/);
+    const env = encryptLwDocumentWithPasswords("{\"a\":1}", "OpenPass!234", "ModPass!234");
+    expect(env.modifyHash.startsWith("LWKDF1$210000$")).toBe(true);
+    expect(env.modifyHash).not.toContain("ModPass!234");
+    expect(openEncryptedLwDocument(env, "OpenPass!234")).toMatchObject({ ok: true, canModify: false });
+    expect(verifyLwModifyPermission(env, "ModPass!234")).toBe(true);
+    expect(verifyLwModifyPermission(env, "WrongMod!234")).toBe(false);
+    const legacySalt = "00112233445566778899aabbccddeeff";
+    expect(verifyLwModifyPermission({ ...env, modifySalt: legacySalt, modifyHash: saltedPasswordHash("OldPass!234", legacySalt) }, "OldPass!234")).toBe(true);
+    expect(verifyLwModifyPermission({ ...env, modifySalt: legacySalt, modifyHash: saltedPasswordHash("OldPass!234", legacySalt) }, "bad")).toBe(false);
   });
 
   it("SQL audit query allows keyword literals and tight operators while rejecting stacked statements", () => {
@@ -104,6 +156,16 @@ describe("audit bug fixes regression", () => {
     const out = compactZplDetailed(src).output;
     expect(out).toContain("! DFOn\n^XA");
     expect(out).toContain("^FDHello World^FS");
+  });
+
+  it("compact ZPL honors inlineFormat while preserving field spaces and command boundaries", () => {
+    const src = "^XA\n^FO10,10^FDLine1\nLine2  End^FS\n^FO10,40^FDNext^FS\n^XZ";
+    const inline = compactZplDetailed(src, { inlineFormat: true }).output;
+    expect(inline).toContain("Line1Line2  End");
+    expect(inline).not.toContain("Line1\nLine2");
+    const formatted = compactZplDetailed(src, { inlineFormat: false }).output;
+    expect(formatted).toContain("Line1\nLine2  End");
+    expect(formatted).toContain("^FS\n^FO10,40^FDNext^FS");
   });
 
   it("named subroutines propagate new and modified variables back to the caller", () => {

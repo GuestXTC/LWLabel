@@ -30,7 +30,7 @@ function applyPrintBookkeeping(params: {
     if (!documentId || documentId === activeDocument()?.id) snapshot = buildPrintBookkeepingSnapshot(state);
   }
   if (snapshot) {
-    recordSerialBookkeeping(snapshot.serialCounters, snapshot.serialResetStates, documentId);
+    recordSerialBookkeeping(snapshot.serialCounters, snapshot.serialResetStates, documentId, origin?.filePath);
     if (snapshot.postPrint) {
       runPostPrintSnapshot(snapshot.postPrint, params.printer, params.title, snapshot.labelTitle, params.copies);
     }
@@ -45,7 +45,7 @@ function applyPrintBookkeeping(params: {
       });
     }
   }
-  if (!params.skipLastPrintQuantity) recordLastPrintQuantity(params.copies, documentId);
+  if (!params.skipLastPrintQuantity) recordLastPrintQuantity(params.copies, documentId, origin?.filePath);
 }
 
 /** Called after a non-queued channel (system print / browser print) succeeded.
@@ -134,14 +134,14 @@ export function noteRawPrintSuccess(job: {
   source?: PrintOrigin;
 }): void {
   const state = useLabelStore.getState();
-  if (!job.reprintOf && job.source) {
-    const copies = job.source.copies === undefined
+  if (!job.reprintOf) {
+    const copies = job.source?.copies === undefined
       ? printCopiesOf(state.label)
       : printCopiesOf({ printQuantity: job.source.copies });
     applyPrintBookkeeping({
       state,
-      origin: job.source,
-      documentId: job.source.documentId,
+      ...(job.source ? { origin: job.source } : {}),
+      documentId: job.source?.documentId,
       copies,
       printer: job.printer,
       title: job.title,

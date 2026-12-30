@@ -220,13 +220,21 @@ function Station({ zpl, facts, onPrintImage, onPrintTspl, onPrintChannel, captur
     setPreflightGate({ report: outcome.report, resolve });
   };
 
-  const requestSystemPrint = () => {
+  const runSystemPrint = useCallback(async (): Promise<void> => {
+    setRendering(true);
+    try {
+      await onPrintImage();
+    } finally {
+      setRendering(false);
+    }
+  }, [onPrintImage]);
+
+  const requestSystemPrint = useCallback(() => {
     void askPreflight().then((ok) => {
       if (!ok) return;
-      setRendering(true);
-      void onPrintImage().finally(() => setRendering(false));
+      return runSystemPrint();
     });
-  };
+  }, [askPreflight, runSystemPrint]);
 
   const jumpToIssue = (objectId: string, pageIndex?: number) => {
     preflightGate?.resolve(false);
@@ -372,7 +380,7 @@ function Station({ zpl, facts, onPrintImage, onPrintTspl, onPrintChannel, captur
                     devices={ways.devices}
                     query={query}
                     onBeforeSend={askPreflight}
-                    onPrintImage={requestSystemPrint}
+                    onPrintImage={runSystemPrint}
                     onPrintTspl={onPrintTspl}
                     onPrintChannel={onPrintChannel}
                   />

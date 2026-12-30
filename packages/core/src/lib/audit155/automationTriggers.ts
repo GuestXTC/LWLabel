@@ -1,4 +1,4 @@
-/** BarTender 466 审计第 5 波：自动化、集成与外部触发（#365–#394 共 22 项，纯 TS 可单测实现）。 */
+/** 工业标签软件功能对标 审计第 5 波：自动化、集成与外部触发（#365–#394 共 22 项，纯 TS 可单测实现）。 */
 
 // ---------------- 通用 XML 解析器（无 DOM 依赖，支持属性/实体/嵌套/自闭合） ----------------
 export interface XmlNode { tag: string; attrs: Record<string, string>; children: XmlNode[]; text: string }

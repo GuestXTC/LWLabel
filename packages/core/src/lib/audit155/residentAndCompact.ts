@@ -149,13 +149,14 @@ export interface CompactZplOptions {
   inlineFormat?: boolean;
 }
 
-/** #58 打印指令精简：状态机扫描，保护 ^FD...^FS 数据段内所有空格与换行不被改动。 */
+/** #58 打印指令精简：状态机扫描；inlineFormat=true 合并指令间换行，false 保留命令行换行及 ^FD 内换行。 */
 export function compactZplDetailed(
   zpl: string,
   opts: CompactZplOptions = {},
 ): { output: string; originalBytes: number; compactBytes: number; savedBytes: number } {
   const stripComments = opts.stripComments ?? true;
   const dedupeFont = opts.dedupeFont ?? true;
+  const inlineFormat = opts.inlineFormat ?? true;
   const originalBytes = new TextEncoder().encode(zpl).length;
   const parts: string[] = [];
   let cur = "";
@@ -188,7 +189,7 @@ export function compactZplDetailed(
     if (ch === "\r") { i++; continue; }
     if (ch === "\n") {
       i++;
-      if (lineStandalone) flush();
+      if (lineStandalone || !inlineFormat) flush();
       continue;
     }
     // 物理行首为 SGD（!）指令：保持整行原样并保留换行，不与后续 ZPL 指令拼接（允许行首缩进空白）。
@@ -217,12 +218,15 @@ export function compactZplDetailed(
       continue;
     }
     if (ch === "^" && zpl.slice(i, i + 3).toUpperCase() === "^FD") {
-      // ^FD...^FS 数据段整段保护：内部空格与大小写不变，去掉换行以保持单条内联指令。
+      // ^FD...^FS 数据段保护空格与大小写；inlineFormat=true 时按内联模式去除换行，false 时保留数据换行。
       const fsMatch = /\^FS/ig;
       fsMatch.lastIndex = i + 3;
       const m = fsMatch.exec(zpl);
       const end = m ? m.index + 3 : n;
-      appendToken(zpl.slice(i, end).replace(/\r?\n/g, ""));
+      const fieldSegment = zpl.slice(i, end);
+      const normalizedSegment = fieldSegment.replace(/\r\n/g, "\n");
+      appendToken(inlineFormat ? normalizedSegment.replace(/\n/g, "") : normalizedSegment);
+      if (!inlineFormat && fieldSegment.includes("\n")) lineStandalone = true;
       i = end;
       continue;
     }

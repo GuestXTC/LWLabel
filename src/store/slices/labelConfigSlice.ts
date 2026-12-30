@@ -61,7 +61,7 @@ export interface LabelConfigSlice {
   /** Parse serialized design-file text and load it, routing a parse failure to
    *  userError; every text source (file open, MCP push) shares this path. False
    *  on a text that is no design file, so the MCP bridge can report it back. */
-  loadDesignText: (text: string) => boolean;
+  loadDesignText: (text: string, opts?: { restoreLastPrintQuantity?: boolean }) => boolean;
   /** Lands imported pages and profile in one step, like opening a file.
    *  Null when refused, else what the profile merge changed. */
   applyZplImport: (input: ImportInput) => { fonts: number; graphics: number; settings: number } | null;
@@ -207,7 +207,7 @@ export const createLabelConfigSlice: StateCreator<LabelState, [], [], LabelConfi
     api.setState({
       // Scrub legacy path-less font bindings at the load boundary so no
       // component logic or extra undo step is needed.
-      label: withLastPrintedQuantity({ ...label, customFonts: dropLegacyFontBindings(label.customFonts) }),
+      label: { ...label, customFonts: dropLegacyFontBindings(label.customFonts) },
       pages: pages.length > 0 ? pages : [{ objects: [] }],
       currentPageIndex: 0,
       selectedIds: [],
@@ -238,15 +238,18 @@ export const createLabelConfigSlice: StateCreator<LabelState, [], [], LabelConfi
     (api as unknown as WithTemporal).temporal.getState().clear();
   },
 
-  loadDesignText: (text) => {
+  loadDesignText: (text, opts) => {
     const result = parseDesignFile(text);
     if (!result.ok) {
       get().setUserError(designFileErrors[result.error]);
       return false;
     }
     get().clearUserError();
+    const loadedLabel = opts?.restoreLastPrintQuantity === false
+      ? result.value.label
+      : withLastPrintedQuantity(result.value.label);
     get().loadDesign(
-      result.value.label,
+      loadedLabel,
       result.value.pages,
       result.value.variables,
       result.value.columnMapping,
