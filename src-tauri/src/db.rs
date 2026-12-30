@@ -1131,17 +1131,10 @@ fn format_fraction(fraction: u64, scale: u8) -> String {
 }
 
 fn format_time_increments(increments: u64, scale: u8) -> String {
-  let per_second = 10u64.saturating_pow(scale as u32);
-  let secs = if per_second > 0 {
-    increments / per_second
-  } else {
-    0
-  };
-  let frac = if per_second > 0 {
-    increments % per_second
-  } else {
-    0
-  };
+  // 10^scale saturates instead of overflowing, and never reaches zero.
+  let per_second = 10u64.saturating_pow(scale as u32).max(1);
+  let secs = increments / per_second;
+  let frac = increments % per_second;
   let h = (secs / 3600) % 24;
   let m = (secs / 60) % 60;
   let s = secs % 60;
