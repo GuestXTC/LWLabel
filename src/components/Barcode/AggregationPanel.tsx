@@ -92,7 +92,7 @@ export default function AggregationPanel({ onInsertSscc }: { onInsertSscc?: (ssc
               if (!r.ok) { setErr(r.error ?? ""); return; }
               setErr("");
               setRoots(r.roots);
-              if (!selected && r.roots.length > 0) setSelected(r.roots[0]!.sscc);
+              const firstRoot = r.roots[0]; if (!selected && firstRoot) setSelected(firstRoot.sscc);
               setInputSscc(""); setInputLabel("");
             }} className="rounded bg-accent px-3 py-1 text-xs text-white">{zh ? "添加 / 挂接节点" : "Add / Attach"}</button>
             {selected && (

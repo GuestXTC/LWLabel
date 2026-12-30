@@ -102,8 +102,9 @@ const _ObjectPanels = {
 
 /** Per-type PropertiesPanel components. Literal-key access catches typos; use
  *  {@link getPanel} for dynamic lookups. UI-only import; lib/parser never pulls a `.panel.tsx`. */
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
+ 
 const _BARCODE_KEYS = ["code128","ean13","upca","code39","interleaved2of5","gs1databar","ean8","upce","upcEanExtension","code49","logmars","code93","codabar","code11","industrial2of5","standard2of5","msi","plessey","qrcode","datamatrix","pdf417","aztec","maxicode","micropdf417","codablock","tlc39","planet","postal","telepen","telepenNumeric","code16k","pharmacode","pharmacode2","identcode","leitcode","imb","rm4scc","auspost","japanpost","microqrcode","hanxin","dotcode"];
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
 const _WrappedPanels: Record<string, ObjectTypeUi<any>> = { ..._ObjectPanels };
 for (const k of _BARCODE_KEYS) {
   const entry = _WrappedPanels[k];
@@ -111,6 +112,7 @@ for (const k of _BARCODE_KEYS) {
     _WrappedPanels[k] = { ...entry, PropertiesPanel: withBarcodeAdvancedExtras(entry.PropertiesPanel) };
   }
 }
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
 export const ObjectPanels: Record<LeafType, ObjectTypeUi<any>> = _WrappedPanels as Record<LeafType, ObjectTypeUi<any>>;
 
 /** Dynamic lookup for `LabelObject['type']`; undefined for non-leaf. */

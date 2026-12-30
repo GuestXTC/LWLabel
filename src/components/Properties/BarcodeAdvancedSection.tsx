@@ -63,12 +63,12 @@ export default function BarcodeAdvancedSection({ obj, onChange }: BarcodeAdvance
   const content = str("content");
   const lenStatus = useMemo(() => contentLengthStatus(type, content), [type, content]);
   const bounds = BARCODE_LENGTH_BOUNDS[type as keyof typeof BARCODE_LENGTH_BOUNDS];
-  const contrast = useMemo(() => assessBarcodeContrast(str("barcodeInkColor", "#000000"), str("barcodeBgColor", "#ffffff")), [str("barcodeInkColor", "#000000"), str("barcodeBgColor", "#ffffff")]);
-  const barSummary = useMemo(() => barcodeBarSummary(type, content, { ...p, moduleWidth: num("moduleWidth", 3), height: num("height", 80), magnification: num("magnification", 3) }, dpmm), [type, content, p, dpmm]);
-  const capacity = useMemo(() => barcodeCapacityInfo(type, content, { ...p, errorCorrection: str("errorCorrection", str("ecLevel", "M")), securityLevel: num("securityLevel", 2) }), [type, content, p]);
-  const grade = useMemo(() => barSummary
+  const contrast = assessBarcodeContrast(str("barcodeInkColor", "#000000"), str("barcodeBgColor", "#ffffff"));
+  const barSummary = barcodeBarSummary(type, content, { ...p, moduleWidth: num("moduleWidth", 3), height: num("height", 80), magnification: num("magnification", 3) }, dpmm);
+  const capacity = barcodeCapacityInfo(type, content, { ...p, errorCorrection: str("errorCorrection", str("ecLevel", "M")), securityLevel: num("securityLevel", 2) });
+  const grade = barSummary
     ? barcodeGradeEstimate({ narrowBarMm: barSummary.narrowBarMm, quietZoneOk: num("quietZoneLeft", 0) >= 0, contrast, dotsPerModule: Math.max(1, Math.round(num("moduleWidth", 3) / num("moduleWidth", 3))) })
-    : null, [barSummary, contrast, p]);
+    : null;
 
   const isQR = type === "qrcode";
   const is2D = TWO_D.has(type);
@@ -598,7 +598,7 @@ function LosslessSwitchRow({ currentType, objId }: { currentType: string; objId:
       <div className="text-[11px] text-text-2">{zh ? "跨大类无损切换并保留高级参数（#113）" : "Lossless switch (#113)"}</div>
       <div className="flex gap-1">
         <select className="flex-1 rounded border border-border bg-surface px-1 py-0.5 text-[11px]" value={candidates.includes(target) ? target : candidates[0]} onChange={(e) => setTarget(e.target.value)}>
-          {(candidates.includes(target) ? candidates : [candidates[0]!, ...candidates]).map((t) => <option key={t} value={t}>{t}</option>)}
+          {(candidates.includes(target) ? candidates : [(candidates[0] ?? ""), ...candidates]).map((t) => <option key={t} value={t}>{t}</option>)}
         </select>
         <button type="button" onClick={() => convertObjectType(objId, losslessConvertSymbologyMapper((candidates.includes(target) ? target : candidates[0]) as never))} className="rounded bg-accent px-2 py-0.5 text-[11px] text-white">{zh ? "切换" : "Convert"}</button>
       </div>
@@ -607,8 +607,9 @@ function LosslessSwitchRow({ currentType, objId }: { currentType: string; objId:
 }
 
 /** Wraps an existing barcode panel with #110 immediate content mask filter and #98 live length red-border. */
-export function withBarcodeAdvancedExtras(Panel: React.ComponentType<any>): React.ComponentType<any> {
-  const Wrapped = (props: Record<string, any>) => {
+// eslint-disable-next-line react-refresh/only-export-components
+export function withBarcodeAdvancedExtras<P extends object>(Panel: React.ComponentType<P>): React.ComponentType<P> {
+  const Wrapped = (props: P) => {
     const zh = useLabelStore((s) => String(s.locale ?? "zh").startsWith("zh"));
     const objProp = (props as { obj?: { type: string; props?: Record<string, unknown> } }).obj;
     const onChangeProp = (props as { onChange?: (patch: Record<string, unknown>) => void }).onChange;
@@ -616,7 +617,7 @@ export function withBarcodeAdvancedExtras(Panel: React.ComponentType<any>): Reac
     const maskEnabled = objProp?.props?.inputMaskFilter !== false;
     const status = objProp && content !== null ? contentLengthStatus(objProp.type, content) : null;
 
-    const merged: Record<string, unknown> = { ...props };
+    const merged: Record<string, unknown> = { ...(props as unknown as Record<string, unknown>) };
     if (onChangeProp && objProp && content !== null) {
       merged.onChange = (patch: Record<string, unknown>) => {
         if (patch && typeof patch.content === "string" && maskEnabled) {

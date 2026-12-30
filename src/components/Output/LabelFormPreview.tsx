@@ -26,7 +26,7 @@ function hashString(s: string): number {
 }
 
 function BarcodeSvgGraphic({ x, y, w, h, content, showHri }: { x: number; y: number; w: number; h: number; content: string; showHri: boolean }) {
-  const bars: Array<{ x: number; bw: number; k: number }> = [];
+  const bars: { x: number; bw: number; k: number }[] = [];
   const seed = hashString(content || 'SAMPLE');
   let cx = 6;
   let s = seed || 1;

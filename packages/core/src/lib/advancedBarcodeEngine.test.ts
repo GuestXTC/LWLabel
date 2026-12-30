@@ -109,7 +109,7 @@ describe("custom QR encoder (ZXing verified)", () => {
   it("supports FNC1 and structured append header with auto parity", () => {
     const fnc1 = encodeCustomQr({ content: "0104912345678904", ecLevel: "L", mode: "numeric", fnc1First: true });
     const res = new z.QRCodeReader().decode(matrixToBitmap(fnc1.matrix));
-    expect(res.getText().replace(/\u001d/g, "")).toContain("0104912345678904");
+    expect(res.getText().replaceAll("\u001d", "")).toContain("0104912345678904");
     const sa = encodeCustomQr({
       content: "SEGMENT-1",
       ecLevel: "M",

@@ -303,7 +303,7 @@ export function resolveCheckDigitFlags(mode: CheckDigitMode | undefined, default
 function hexToRgb(hex: string): { r: number; g: number; b: number } | null {
   const m = /^#?([0-9a-f]{6})$/i.exec((hex ?? "").trim());
   if (!m) return null;
-  const n = parseInt(m[1]!, 16);
+  const n = parseInt(m[1] ?? "", 16);
   return { r: (n >> 16) & 255, g: (n >> 8) & 255, b: n & 255 };
 }
 
@@ -457,7 +457,7 @@ export function filterContentBySymbologyMask(type: string, raw: string): { value
   const re = NUMERIC_CHARSET_TYPES.has(type)
     ? /[^0-9]/g
     : type === "code39"
-      ? /[^A-Z0-9 \-.$\/+%]/gi
+      ? /[^A-Z0-9 $./+%-]/gi
       : type === "gs1databar"
         ? /[^0-9()]/g
         : /[^\x20-\x7E]/g;
@@ -665,7 +665,7 @@ export function migrateSymbologyProps(
 
 /** PDF417 error-correction level suggestion 0–8 (#132). */
 export function pdf417EcLevelAdvice(textLength: number): { level: number; reason: string; ecCodewords: number } {
-  let level = 2;
+  let level: number;
   if (textLength <= 20) level = 2;
   else if (textLength <= 50) level = 3;
   else if (textLength <= 110) level = 4;

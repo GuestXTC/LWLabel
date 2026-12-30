@@ -143,13 +143,16 @@ const _ObjectRegistry = {
 
 /** Per-type Core entries. Literal-key access catches typos; use
  *  {@link getEntry} for dynamic `LabelObject['type']` lookups. */
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
+ 
 const _wrappedObjectRegistry = Object.fromEntries(
   Object.entries(_ObjectRegistry).map(([k, entry]) =>
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     ADVANCED_BARCODE_TYPES.has(k) ? [k, wrapAdvancedBarcodeEmit(entry as ObjectTypeCore<any>)] : [k, entry],
   ),
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
 ) as Record<LeafType, ObjectTypeCore<any>>;
 
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
 export const ObjectRegistry: Record<LeafType, ObjectTypeCore<any>> = _wrappedObjectRegistry;
 
 /** Dimensional truth for emit/rotation/bounds consumers, derived from each

@@ -154,17 +154,16 @@ export function applyInputMask(raw: string, mask: string): string {
     if (tok === "N" || tok === "X") return /[A-Za-z0-9]/.test(ch);
     return ch === tok;
   };
-  for (let mi = 0; mi < mask.length; mi++) {
-    const tok = mask[mi]!;
+  for (const tok of mask) {
     const isSpecial = tok === "A" || tok === "9" || tok === "N" || tok === "X";
     if (!isSpecial) {
       if (ri < raw.length && raw[ri] === tok) ri++;
       out += tok;
       continue;
     }
-    while (ri < raw.length && !fits(tok, raw[ri]!)) ri++;
+    while (ri < raw.length && !fits(tok, raw[ri] ?? "")) ri++;
     if (ri >= raw.length) break;
-    out += raw[ri]!;
+    out += raw.charAt(ri);
     ri++;
   }
   return out;

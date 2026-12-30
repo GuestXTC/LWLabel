@@ -4,7 +4,7 @@ import { useLabelStore } from "../../store/labelStore";
 
 export interface HibcFillCallbacks {
   onFillLic?: (f: { lic: string; pcn: string; uom: string; lot: string; expiry: string; expiryFormat: HibcExpiryFormat }) => void;
-  onFillPas?: (where: string, fields: Array<{ what: string; data: string }>) => void;
+  onFillPas?: (where: string, fields: { what: string; data: string }[]) => void;
 }
 
 function parseLicSecondary(seg: string): { lot: string; expiry: string; expiryFormat: HibcExpiryFormat } | null {
@@ -23,7 +23,7 @@ export default function HibcCheckTools({ onFillLic, onFillPas }: HibcFillCallbac
   const [scanInput, setScanInput] = useState("");
   const [checkBodyInput, setCheckBodyInput] = useState("");
 
-  const cleanScan = useMemo(() => scanInput.trim().replace(/^\]C0|^\]d2|^\^FNC1/i, "").replace(/\u001d/g, "/"), [scanInput]);
+  const cleanScan = useMemo(() => scanInput.trim().replace(/^\]C0|^\]d2|^\^FNC1/i, "").replaceAll("\u001d", "/"), [scanInput]);
   const parsed = useMemo(() => (cleanScan ? parseHibc(cleanScan) : null), [cleanScan]);
   const expectedCheck = useMemo(() => (parsed ? hibcCheckCharacter(parsed.body) : null), [parsed]);
   const invalidChars = useMemo(() => {

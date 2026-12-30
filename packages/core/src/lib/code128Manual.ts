@@ -64,20 +64,21 @@ export function buildForcedCode128(content: string, subset: Code128ForcedSubset,
   fd: string;
   bwipRaw: string;
 } | null {
-  const tokens: Array<{ kind: 'char'; ch: string } | { kind: 'fnc'; value: number }> = [];
+  const tokens: ({ kind: 'char'; ch: string } | { kind: 'fnc'; value: number })[] = [];
   let i = 0;
   while (i < content.length) {
     const m = /^\[FNC([123])\]/i.exec(content.slice(i));
     if (m) {
-      tokens.push({ kind: 'fnc', value: FNC_MAP[m[1]!.toUpperCase()] ?? 102 });
+      tokens.push({ kind: 'fnc', value: FNC_MAP[(m[1] ?? "").toUpperCase()] ?? 102 });
       i += m[0].length;
     } else {
-      tokens.push({ kind: 'char', ch: content[i]! });
+      tokens.push({ kind: 'char', ch: content.charAt(i) });
       i += 1;
     }
   }
   const values: number[] = [START[subset]];
-  if (fncInsertCode && FNC_MAP[fncInsertCode] !== undefined) values.push(FNC_MAP[fncInsertCode]!);
+  const fncVal = fncInsertCode ? FNC_MAP[fncInsertCode] : undefined;
+  if (fncVal !== undefined) values.push(fncVal);
   let cur: Code128ForcedSubset = subset;
 
   const switchTo = (target: Code128ForcedSubset) => {
@@ -88,7 +89,8 @@ export function buildForcedCode128(content: string, subset: Code128ForcedSubset,
 
   let pos = 0;
   while (pos < tokens.length) {
-    const t = tokens[pos]!;
+    const t = tokens[pos];
+    if (!t) { pos++; continue; }
     if (t.kind === 'fnc') {
       values.push(t.value);
       pos++;
@@ -99,8 +101,8 @@ export function buildForcedCode128(content: string, subset: Code128ForcedSubset,
       // Gather consecutive digits; encode pairs in C, odd leftover via temporary B switch.
       let run = '';
       while (pos + run.length < tokens.length) {
-        const tk = tokens[pos + run.length]!;
-        if (tk.kind !== 'char' || !/\d/.test(tk.ch)) break;
+        const tk = tokens[pos + run.length];
+        if (!tk || tk.kind !== 'char' || !/\d/.test(tk.ch)) break;
         run += tk.ch;
       }
       if (run.length >= 2) {
@@ -113,7 +115,8 @@ export function buildForcedCode128(content: string, subset: Code128ForcedSubset,
         }
       }
       switchTo('B');
-      values.push(valInB(code)!);
+      const vb = valInB(code);
+      if (typeof vb === 'number') values.push(vb);
       pos++;
       continue;
     }

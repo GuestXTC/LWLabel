@@ -50,7 +50,7 @@ function typeLabel(type: PrintFormFieldType, t: ReturnType<typeof printFormStrin
 }
 
 function fieldLabel(field: PrintFormField, t: ReturnType<typeof printFormStrings>, variableName: Map<string, string>, locale: string): string {
-  if (isBuiltinFormFieldType(field.type)) return String(t[TYPE_LABEL_KEYS[field.type]!]);
+  if (isBuiltinFormFieldType(field.type)) return String(t[TYPE_LABEL_KEYS[field.type] ?? 'typeText']);
   if (field.caption && NON_VALUE_FORM_TYPES.has(field.type)) return field.caption;
   if (field.buttonLabel && field.type === 'button') return field.buttonLabel;
   return variableName.get(field.variableId) ?? typeLabel(field.type, t, locale);
@@ -289,7 +289,7 @@ export function PrintFormDesignerDialog({ onClose }: { onClose: () => void }) {
                 onClick={() => addBuiltinFormField(type as PrintFormBuiltinType)}
                 className="rounded border border-border px-2.5 py-1.5 text-[11px] text-text hover:bg-surface-2 disabled:opacity-40 disabled:cursor-not-allowed"
               >
-                + {String(t[TYPE_LABEL_KEYS[type]!])}
+                + {String(t[TYPE_LABEL_KEYS[type] ?? 'typeText'])}
               </button>
             ))}
           </div>
@@ -337,8 +337,8 @@ export function PrintFormDesignerDialog({ onClose }: { onClose: () => void }) {
 interface CardProps {
   field: PrintFormField;
   label: string;
-  variableOptions: Array<{ id: string; name: string }>;
-  columnOptions: Array<{ value: string; label: string }>;
+  variableOptions: { id: string; name: string }[];
+  columnOptions: { value: string; label: string }[];
   otherFields: { id: string; label: string }[];
   t: ReturnType<typeof printFormStrings>;
   isFirst: boolean;
