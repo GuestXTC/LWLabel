@@ -7,6 +7,8 @@ import { serialFieldsForSend } from './sendZpl';
 import { plannedSerialUpdates } from './serialPrint';
 import { recordPrintJob, type PrintHistoryBitmap, type PrintHistoryEntry, type PrintHistoryFormat } from './reprintHistory';
 import { bytesToBase64 } from './localBitmap';
+import { recordLastPrintQuantity } from './documentTabs';
+import type { PrintOrigin } from './localPrint';
 import { runSerialWritebackAfterPrint } from './serialWritebackRunner';
 
 /** Called only after a send actually succeeded. Persists serial resume state
@@ -20,15 +22,22 @@ export function notePrintSuccess(input: {
   title?: string;
   reprintOf?: string;
   reprintReason?: string;
+  /** Copies snapshotted when the job was queued; defaults to the open label. */
+  copies?: number;
+  /** Tab that queued the job, so delayed completion updates its own label. */
+  documentId?: string;
+  /** Reprints replay old bytes and must not rewrite the label's quantity. */
+  skipLastPrintQuantity?: boolean;
 }): void {
   const state = useLabelStore.getState();
+  const copies = input.copies === undefined ? printCopiesOf(state.label) : printCopiesOf({ printQuantity: input.copies });
   const fields = serialFieldsForSend(state);
   if (fields.length > 0) {
     const batch = selectBatchInputs(state);
     const count = batch?.dataset.rows.length ?? 1;
     const updates = plannedSerialUpdates(fields, {
       count,
-      copies: printCopiesOf(state.label),
+      copies,
       counters: state.label.serialCounters,
       resetStates: state.label.serialResetState,
       startSerial: state.runtimeStartSerial,
@@ -38,7 +47,8 @@ export function notePrintSuccess(input: {
     if (Object.keys(updates.counters).length > 0) state.commitSerialCounters(updates.counters);
     if (Object.keys(updates.resetStates).length > 0) state.commitSerialResetStates(updates.resetStates);
   }
-  runPostPrintHook(state, input);
+  runPostPrintHook(state, input, copies);
+  if (!input.skipLastPrintQuantity) recordLastPrintQuantity(copies, input.documentId);
   if (state.label.serialWriteback?.enabled) {
     const batch = selectBatchInputs(state);
     const count = batch?.dataset.rows.length ?? 1;
@@ -46,7 +56,7 @@ export function notePrintSuccess(input: {
       printer: input.printer,
       title: input.title,
       count,
-      copies: printCopiesOf(state.label),
+      copies,
     });
   }
   // Server jobs are kept locally too so the reprint dialog can replay them
@@ -76,7 +86,11 @@ export function noteRawPrintSuccess(job: {
   bitmap?: PrintHistoryBitmap;
   reprintOf?: string;
   reprintReason?: string;
+  source?: PrintOrigin;
 }): void {
+  if (!job.reprintOf && job.source?.copies !== undefined) {
+    recordLastPrintQuantity(job.source.copies, job.source.documentId);
+  }
   if (!(job.payload instanceof Uint8Array)) return;
   const binaryBase64 = bytesToBase64(job.payload);
   recordPrintJob({
@@ -98,6 +112,7 @@ export function noteRawPrintSuccess(job: {
 function runPostPrintHook(
   state: ReturnType<typeof useLabelStore.getState>,
   input: { printer: string; channel?: PrintHistoryEntry['channel']; title?: string },
+  copies: number,
 ): void {
   const source = (state.label.scripts?.onPostPrint ?? '').trim();
   if (!source) return;
@@ -106,7 +121,6 @@ function runPostPrintHook(
     const rows = state.dataset?.rows.length
       ? state.dataset.rows
       : [state.variables.map((v) => v.defaultValue ?? '')];
-    const copies = printCopiesOf(state.label);
     const now = new Date().toISOString();
     const template = input.title ?? `${state.label.widthMm}×${state.label.heightMm} mm`;
     for (let index = 0; index < rows.length; index++) {

@@ -9,6 +9,7 @@ export function currentPrintOrigin(): PrintOrigin {
   const tab = activeDocument();
   const copies = printCopiesOf(useLabelStore.getState().label);
   return {
+    ...(tab?.id ? { documentId: tab.id } : {}),
     ...(tab?.name ? { fileName: tab.name } : {}),
     ...(tab?.path ? { filePath: tab.path } : {}),
     copies,

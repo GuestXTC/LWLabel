@@ -304,6 +304,9 @@ export const labelConfigSchema = z.object({
    *  needs V50.14/V60.14+, older firmware would misplace x, hence opt-in. */
   emit1dZJustify: z.boolean().optional(),
   printQuantity: z.number().optional(),
+  /** Copies actually sent by this label's last successful print. Saved in the
+   *  label file and restored as the next print quantity; absent means 1. */
+  lastPrintQuantity: z.number().int().min(1).max(99999999).optional().catch(undefined),
   /** Operator preference from the print dialog: keep resuming serial counters
    *  on later jobs even when the field's schedule does not enable resume. */
   serialAutoContinue: z.boolean().optional(),
@@ -643,6 +646,7 @@ export const LABEL_CONFIG_FIELDS = {
   labelsAcross: { scope: 'design', emits: false, scales: 'never' },
   emit1dZJustify: { scope: 'design', emits: true, scales: 'never' },
   printQuantity: { scope: 'perLabel', emits: true, scales: 'never', perFormat: true },
+  lastPrintQuantity: { scope: 'design', emits: false, scales: 'never' },
   pauseCount: { scope: 'perLabel', emits: true, scales: 'never', perFormat: true },
   replicates: { scope: 'perLabel', emits: true, scales: 'never', perFormat: true },
   overridePauseCount: { scope: 'perLabel', emits: true, scales: 'never', perFormat: true },

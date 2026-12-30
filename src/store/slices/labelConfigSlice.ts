@@ -20,6 +20,7 @@ import { applyProfilePatch } from './printerProfileSlice';
 import { changedConfigKeys, configPatchAffectsEmit, type WithTemporal } from '../labelStore.internals';
 import { dropPageOverlays } from '@lwlabel/core/lib/pageOverlay';
 import { rescaleDesign, rescaleParamsFor } from '../../lib/densityRescale';
+import { printCopiesOf, withLastPrintedQuantity } from '../../lib/printCopies';
 import type { LabelState } from '../labelStore';
 
 export interface LabelConfigSlice {
@@ -32,6 +33,9 @@ export interface LabelConfigSlice {
   commitSerialCounters: (updates: Record<string, number>) => void;
   /** Record reset-cycle bookkeeping per serial field after a successful print. */
   commitSerialResetStates: (updates: Record<string, { count?: number; day?: string }>) => void;
+  /** Remember the copies a successful print actually sent. Saved with the
+   *  label and restored as next time's print quantity. */
+  commitLastPrintQuantity: (copies: number) => void;
   /** Forget the persisted resume counter for one serial field (counter reset). */
   resetSerialCounter: (fieldId: string) => void;
   /** Forget the persisted counters for several serial fields in one undo step. */
@@ -116,6 +120,19 @@ export const createLabelConfigSlice: StateCreator<LabelState, [], [], LabelConfi
           },
     ),
 
+  commitLastPrintQuantity: (copies) =>
+    set((state) => {
+      const quantity = printCopiesOf({ printQuantity: copies });
+      if (state.label.lastPrintQuantity === quantity && printCopiesOf(state.label) === quantity) return {};
+      return {
+        label: {
+          ...state.label,
+          lastPrintQuantity: quantity,
+          printQuantity: quantity > 1 ? quantity : undefined,
+        },
+      };
+    }),
+
   resetSerialCounter: (fieldId) =>
     set((state) => {
       const counters = state.label.serialCounters;
@@ -190,7 +207,7 @@ export const createLabelConfigSlice: StateCreator<LabelState, [], [], LabelConfi
     api.setState({
       // Scrub legacy path-less font bindings at the load boundary so no
       // component logic or extra undo step is needed.
-      label: { ...label, customFonts: dropLegacyFontBindings(label.customFonts) },
+      label: withLastPrintedQuantity({ ...label, customFonts: dropLegacyFontBindings(label.customFonts) }),
       pages: pages.length > 0 ? pages : [{ objects: [] }],
       currentPageIndex: 0,
       selectedIds: [],
@@ -253,7 +270,11 @@ export const createLabelConfigSlice: StateCreator<LabelState, [], [], LabelConfi
     if (imported.pages.length === 0) {
       if (profilePatch) set(profilePatch);
     } else if (mode === 'replace') {
-      get().loadDesign(replaceImportLabel(get().label, imported.labelConfig), imported.pages, imported.variables, imported.batch?.columnMapping);
+      const nextLabel = replaceImportLabel(get().label, imported.labelConfig);
+      // A replaced stream is a different design; the old design's last-print
+      // count must not become its default quantity.
+      delete nextLabel.lastPrintQuantity;
+      get().loadDesign(nextLabel, imported.pages, imported.variables, imported.batch?.columnMapping);
       if (imported.batch) get().loadDataset(imported.batch.dataset);
       if (profilePatch) api.setState(profilePatch);
       // The profile and the rows belong to the same replacement as loadDesign, not to a step after it.

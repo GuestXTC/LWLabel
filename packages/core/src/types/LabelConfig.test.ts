@@ -50,7 +50,7 @@ describe('LABEL_CONFIG_FIELDS derivations', () => {
   });
 
   it('derives NON_EMITTING_CONFIG_FIELDS', () => {
-    expect(sorted(NON_EMITTING_CONFIG_FIELDS)).toEqual(['clockHolidays', 'clockRefreshPerLabel', 'clockRollWorkday', 'defaultStyles', 'duplex', 'labelOrientationDeg', 'labelsAcross', 'outline', 'pageOrientationDeg', 'rfidAntenna', 'rfidKillAfterWrite', 'safeAreaMm', 'scripts', 'serialAutoContinue', 'serialCounters', 'serialResetState', 'serialWriteback', 'stockRef', 'templatePagesMeta']);
+    expect(sorted(NON_EMITTING_CONFIG_FIELDS)).toEqual(['clockHolidays', 'clockRefreshPerLabel', 'clockRollWorkday', 'defaultStyles', 'duplex', 'labelOrientationDeg', 'labelsAcross', 'lastPrintQuantity', 'outline', 'pageOrientationDeg', 'rfidAntenna', 'rfidKillAfterWrite', 'safeAreaMm', 'scripts', 'serialAutoContinue', 'serialCounters', 'serialResetState', 'serialWriteback', 'stockRef', 'templatePagesMeta']);
   });
 
   it('derives the scaled field sets', () => {

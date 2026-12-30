@@ -8,11 +8,13 @@ import {
   markSaved,
   newDocument,
   openDocument,
+  recordLastPrintQuantity,
   renameActive,
   shouldShowCanvas,
   suggestSaveName,
   switchDocument,
 } from './documentTabs';
+import { printCopiesOf } from './printCopies';
 
 const state = () => getDocuments();
 const activeTab = () => {
@@ -87,6 +89,23 @@ describe('documentTabs', () => {
     expect(tab?.name).toBe('箱唛-50x30.lw');
     expect(useLabelStore.getState().label).toEqual({ widthMm: 50, heightMm: 30, dpmm: 12 });
     expect(useLabelStore.getState().pages).toEqual([{ objects: [] }]);
+  });
+
+  it('records a finished queued print on its own tab, not on the tab now open', () => {
+    const first = state().tabs[0]?.id ?? '';
+    newDocument();
+    const second = state().activeId;
+    expect(second).not.toBe(first);
+
+    recordLastPrintQuantity(6, first);
+
+    expect(printCopiesOf(useLabelStore.getState().label)).toBe(1);
+    expect(useLabelStore.getState().label.lastPrintQuantity).toBeUndefined();
+
+    switchDocument(first);
+    expect(printCopiesOf(useLabelStore.getState().label)).toBe(6);
+    expect(useLabelStore.getState().label.lastPrintQuantity).toBe(6);
+    expect(activeTab()?.dirty).toBe(true);
   });
 
   it('marks the active tab dirty after an edit and clean after save', () => {

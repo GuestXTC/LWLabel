@@ -120,7 +120,9 @@ export function useZplImportExport(canvasRef: RefObject<LabelCanvasHandle | null
       return;
     }
     try {
-      await printLabel(image, { widthMm: page.widthMm, heightMm: page.heightMm }, printCopiesOf(useLabelStore.getState().label));
+      const copies = printCopiesOf(useLabelStore.getState().label);
+      await printLabel(image, { widthMm: page.widthMm, heightMm: page.heightMm }, copies);
+      useLabelStore.getState().commitLastPrintQuantity(copies);
       clearUserError();
     } catch (e) {
       if (e !== printReplaced) setUserError(printErrorMessage);
@@ -183,8 +185,10 @@ export function useZplImportExport(canvasRef: RefObject<LabelCanvasHandle | null
     const shifted = shiftMono(raster, mmToDotsAtDpi(override.offsetXMm, dpi), mmToDotsAtDpi(override.offsetYMm, dpi));
     const dots = dotsAt(dpi, page.widthMm, page.heightMm);
     const packed = packDibRows(scaleMono(shifted, dots.width, dots.height));
+    const copies = printCopiesOf(useLabelStore.getState().label);
     const result = await sendGdiLocal(printerSystemName, packed, dots.width, dots.height, dpi, currentPrintOrigin());
     if (result.kind === "error") throw new Error(result.message);
+    useLabelStore.getState().commitLastPrintQuantity(copies);
     // Keep the exact DIB bits so the job can be reprinted through the GDI channel.
     recordPrintJob({
       title: `GDI ${page.widthMm}×${page.heightMm} mm @ ${dpi} dpi`,

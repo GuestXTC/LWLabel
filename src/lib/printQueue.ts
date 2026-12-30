@@ -233,7 +233,9 @@ export const printQueue = new PrintQueue(defaultPrintRunner, {
           printer: job.printer,
           channel: 'local',
           title: job.title,
-          ...(job.reprintOf ? { reprintOf: job.reprintOf } : {}),
+          ...(job.source?.copies !== undefined ? { copies: job.source.copies } : {}),
+          ...(job.source?.documentId ? { documentId: job.source.documentId } : {}),
+          ...(job.reprintOf ? { reprintOf: job.reprintOf, skipLastPrintQuantity: true } : {}),
           ...(job.reprintReason ? { reprintReason: job.reprintReason } : {}),
         }),
       );

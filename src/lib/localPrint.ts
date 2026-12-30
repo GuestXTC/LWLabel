@@ -19,6 +19,9 @@ export interface PrintOrigin {
   fileName?: string;
   filePath?: string;
   copies?: number;
+  /** Tab the send came from; used to write last-print metadata back to the
+   *  right document when a queued job finishes after a tab switch. */
+  documentId?: string;
 }
 
 /** Tauri maps this camelCase object onto the command's `Option<PrintOrigin>`. */

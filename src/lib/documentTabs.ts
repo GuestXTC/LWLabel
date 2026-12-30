@@ -4,6 +4,7 @@ import { printerBindingForSave } from './printerBinding';
 import { useLabelStore } from '../store/labelStore';
 import { openZoomForMode } from '../store/slices/uiSlice';
 import { docTabsStrings } from '../locales/docTabsStrings';
+import { printCopiesOf } from './printCopies';
 
 /**
  * 多文档标签页：同时开多份设计、点标签切换、× 关闭。
@@ -277,6 +278,32 @@ useLabelStore.subscribe((s, prev) => {
 /** 当前标签，用于保存时取文件名与已存路径。 */
 export function activeDocument(): DocumentTab | null {
   return tabs.find((t) => t.id === activeId) ?? null;
+}
+
+/** Store the copies of a successful print on the label that sent it. A queued
+ *  job can finish after the user switched tabs, so a non-active tab's saved
+ *  design is patched in place instead of touching the open canvas. */
+export function recordLastPrintQuantity(copies: number, documentId?: string): void {
+  const quantity = printCopiesOf({ printQuantity: copies });
+  const targetId = documentId ?? activeId;
+  if (!targetId || targetId === activeId) {
+    useLabelStore.getState().commitLastPrintQuantity(quantity);
+    return;
+  }
+  const tab = tabs.find((t) => t.id === targetId);
+  if (!tab) return;
+  try {
+    const design = JSON.parse(tab.design) as { label?: Record<string, unknown> };
+    if (!design.label) return;
+    design.label.lastPrintQuantity = quantity;
+    if (quantity > 1) design.label.printQuantity = quantity;
+    else delete design.label.printQuantity;
+    tab.design = JSON.stringify(design, null, 2);
+    tab.dirty = true;
+    emit();
+  } catch {
+    // An unreadable background snapshot is left untouched rather than corrupting the tab.
+  }
 }
 
 /** 保存对话框的默认文件名：沿用标签名，把后缀统一成 .lw（本应用默认格式）。 */
