@@ -10,7 +10,11 @@ import {
   queryDatasetRows,
   type DatasetQuery,
   type DatasetSortDirection,
+  type DatasetFilterOp,
+  type DatasetFilterRule,
+  crossFilterAllowedValues,
 } from '../../lib/datasetQuery';
+import { parseCsvFile } from '../../lib/csvImport';
 import {
   deleteDatasetFilter,
   loadSavedDatasetFilters,
@@ -58,10 +62,33 @@ export function DatasetBrowserModal({ onClose }: { onClose: () => void }) {
   const [selectedFilter, setSelectedFilter] = useState('');
   const [filterName, setFilterName] = useState('');
   const [notice, setNotice] = useState('');
+  const [rules, setRules] = useState<DatasetFilterRule[]>([]);
+  const [ruleCombine, setRuleCombine] = useState<'AND' | 'OR'>('AND');
+  const [sortRules, setSortRules] = useState<Array<{ column: number; direction: DatasetSortDirection }>>([]);
+  const [hiddenColumns, setHiddenColumns] = useState<Set<number>>(() => new Set());
+  const [colPanelOpen, setColPanelOpen] = useState(false);
+  const [crossFilterLocalCol, setCrossFilterLocalCol] = useState(0);
+  const [crossFilterExtHeaders, setCrossFilterExtHeaders] = useState<string[]>([]);
+  const [crossFilterExtRows, setCrossFilterExtRows] = useState<string[][]>([]);
+  const [crossFilterExtValueCol, setCrossFilterExtValueCol] = useState(0);
+  const [crossFilterMode, setCrossFilterMode] = useState<'in' | 'notIn'>('in');
+  const [crossFilterName, setCrossFilterName] = useState('');
+  const [crossFilterGateCol, setCrossFilterGateCol] = useState<number | null>(null);
+  const [crossFilterGateValue, setCrossFilterGateValue] = useState('');
+  const [crossFilterError, setCrossFilterError] = useState('');
+  const [savedCrossFilter, setSavedCrossFilter] = useState<DatasetQuery['crossFilter']>(null);
+  const zhUI = locale.startsWith('zh');
   const [selected, setSelected] = useState<Set<number>>(() => {
     const initial = storedSelection ?? Array.from({ length: totalRows }, (_, index) => index);
     return new Set(initial);
   });
+
+  const crossFilterValue = useMemo(() => {
+    if (savedCrossFilter) return savedCrossFilter;
+    if (crossFilterExtRows.length === 0) return null;
+    const allowedValues = crossFilterAllowedValues(crossFilterExtRows, crossFilterExtValueCol, crossFilterGateCol, crossFilterGateValue);
+    return { localColumn: crossFilterLocalCol, allowedValues, mode: crossFilterMode };
+  }, [savedCrossFilter, crossFilterExtRows, crossFilterExtValueCol, crossFilterGateCol, crossFilterGateValue, crossFilterLocalCol, crossFilterMode]);
 
   const query = useMemo<DatasetQuery>(
     () => ({
@@ -72,8 +99,11 @@ export function DatasetBrowserModal({ onClose }: { onClose: () => void }) {
       rangeEnd: parsePositiveInput(rangeEnd),
       skip: parsePositiveInput(skip) ?? 0,
       dedupeColumn,
+      ...(rules.length > 0 ? { rules, ruleCombine } : {}),
+      ...(sortRules.length > 0 ? { sortRules } : {}),
+      ...(crossFilterValue ? { crossFilter: crossFilterValue } : {}),
     }),
-    [search, sortColumn, sortDirection, rangeStart, rangeEnd, skip, dedupeColumn],
+    [search, sortColumn, sortDirection, rangeStart, rangeEnd, skip, dedupeColumn, rules, ruleCombine, sortRules, crossFilterValue],
   );
 
   const visible = useMemo(() => queryDatasetRows(dataset?.rows ?? [], query), [dataset?.rows, query]);
@@ -121,6 +151,13 @@ export function DatasetBrowserModal({ onClose }: { onClose: () => void }) {
     setRangeEnd(f.rangeEnd ? String(f.rangeEnd) : '');
     setSkip(f.skip ? String(f.skip) : '');
     setDedupeColumn(f.dedupeColumn ?? null);
+    setRules(f.rules ?? []);
+    setRuleCombine(f.ruleCombine ?? 'AND');
+    setSortRules(f.sortRules ?? []);
+    setSavedCrossFilter(f.crossFilter ?? null);
+    setCrossFilterExtRows([]);
+    setCrossFilterExtHeaders([]);
+    setCrossFilterName(f.crossFilter ? (zhUI ? '已载入模板中的关联过滤' : 'Loaded cross filter from preset') : '');
     setPage(0);
     setNotice('');
   };
@@ -358,6 +395,193 @@ export function DatasetBrowserModal({ onClose }: { onClose: () => void }) {
           {notice && <span className="text-emerald-600">{notice}</span>}
         </div>
         <p className="text-[10px] text-muted font-mono">{q.subsetHint}</p>
+
+        {/* #335 Column visibility */}
+        <div className="rounded border border-border bg-surface-2/30 px-3 py-2 text-xs">
+          <div className="flex items-center gap-2">
+            <button type="button" aria-expanded={colPanelOpen} onClick={() => setColPanelOpen((v) => !v)} className="font-medium text-text hover:text-accent">
+              {zhUI ? (colPanelOpen ? '▾ 显示列设置' : '▸ 显示列设置') : (colPanelOpen ? '▾ Column visibility' : '▸ Column visibility')}
+            </button>
+            {hiddenColumns.size > 0 && <span className="text-[11px] text-muted">{(zhUI ? '已隐藏 ' : 'Hidden ') + hiddenColumns.size}</span>}
+          </div>
+          {colPanelOpen && (
+          <div className="mt-2 flex flex-wrap items-center gap-2">
+            <button type="button" onClick={() => setHiddenColumns(new Set())} className="rounded border border-border px-2 py-1 text-[11px] text-text hover:bg-surface-2">{zhUI ? '全部显示' : 'Show all'}</button>
+            {dataset.headers.map((h, i) => (
+              <label key={i} className="flex items-center gap-1 rounded border border-border/60 px-2 py-0.5 text-[11px] text-text">
+                <input
+                  type="checkbox"
+                  checked={!hiddenColumns.has(i)}
+                  aria-label={(zhUI ? '显示列 ' : 'Show column ') + (h || String(i + 1))}
+                  onChange={(ev) => setHiddenColumns((prev) => { const next = new Set(prev); if (ev.target.checked) next.delete(i); else next.add(i); return next; })}
+                />
+                <span className="max-w-36 truncate">{h || ('#' + (i + 1))}</span>
+              </label>
+            ))}
+          </div>
+          )}
+        </div>
+        {/* #333 Multi-rule filtering + template persistence */}
+        <div className="rounded border border-border bg-surface-2/20 px-3 py-2 text-xs">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="font-medium text-text">{zhUI ? '多条件筛选' : 'Filter rules'}</span>
+            <select aria-label={zhUI ? '条件组合逻辑' : 'Rule combine'} value={ruleCombine} onChange={(ev) => { setRuleCombine(ev.target.value as 'AND' | 'OR'); setPage(0); }} className={`${inputCls} w-28`}>
+              <option value="AND">{zhUI ? '全部满足 (AND)' : 'Match ALL (AND)'}</option>
+              <option value="OR">{zhUI ? '任一满足 (OR)' : 'Match ANY (OR)'}</option>
+            </select>
+            <button
+              type="button"
+              onClick={() => setRules((prev) => [...prev, { column: 0, op: 'eq', value: '' }])}
+              className="rounded border border-border px-2 py-1 text-[11px] text-text hover:bg-surface-2"
+            >
+              + {zhUI ? '添加条件' : 'Add rule'}
+            </button>
+            {rules.length > 0 && (
+              <button type="button" onClick={() => setRules([])} className="rounded border border-border px-2 py-1 text-[11px] text-muted hover:bg-surface-2">{zhUI ? '清空条件' : 'Clear rules'}</button>
+            )}
+          </div>
+          {rules.length > 0 && (
+            <div className="mt-2 flex flex-col gap-1.5">
+              {rules.map((rule, ri) => (
+                <div key={ri} className="flex flex-wrap items-center gap-1.5">
+                  <select aria-label={zhUI ? '条件列' : 'Rule column'} value={rule.column} onChange={(ev) => setRules((prev) => prev.map((r, i) => i === ri ? { ...r, column: Number(ev.target.value) } : r))} className={`${inputCls} w-32`}>
+                    {dataset.headers.map((h, i) => <option key={i} value={i}>{h || ('#' + (i + 1))}</option>)}
+                  </select>
+                  <select aria-label={zhUI ? '条件操作符' : 'Rule operator'} value={rule.op} onChange={(ev) => setRules((prev) => prev.map((r, i) => i === ri ? { ...r, op: ev.target.value as DatasetFilterOp } : r))} className={`${inputCls} w-32`}>
+                    <option value="eq">=</option>
+                    <option value="neq">≠</option>
+                    <option value="contains">{zhUI ? '包含' : 'Contains'}</option>
+                    <option value="notContains">{zhUI ? '不包含' : 'Not contains'}</option>
+                    <option value="gt">&gt;</option>
+                    <option value="gte">≥</option>
+                    <option value="lt">&lt;</option>
+                    <option value="lte">≤</option>
+                    <option value="between">{zhUI ? '区间' : 'Between'}</option>
+                    <option value="empty">{zhUI ? '为空' : 'Empty'}</option>
+                    <option value="notEmpty">{zhUI ? '非空' : 'Not empty'}</option>
+                  </select>
+                  {rule.op !== 'empty' && rule.op !== 'notEmpty' && (
+                    <input value={rule.value ?? ''} aria-label={zhUI ? '条件值' : 'Rule value'} onChange={(ev) => setRules((prev) => prev.map((r, i) => i === ri ? { ...r, value: ev.target.value } : r))} className={`${inputCls} w-32`} placeholder={zhUI ? '值' : 'Value'} />
+                  )}
+                  {rule.op === 'between' && (
+                    <input value={rule.value2 ?? ''} aria-label={zhUI ? '区间上限' : 'Upper bound'} onChange={(ev) => setRules((prev) => prev.map((r, i) => i === ri ? { ...r, value2: ev.target.value } : r))} className={`${inputCls} w-28`} placeholder={zhUI ? '至' : 'To'} />
+                  )}
+                  <button type="button" onClick={() => setRules((prev) => prev.filter((_, i) => i !== ri))} aria-label={zhUI ? '删除条件' : 'Remove rule'} className="px-1.5 text-muted hover:text-red-500">✕</button>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+
+        {/* #336 Multi-field sort priority */}
+        <div className="rounded border border-border bg-surface-2/20 px-3 py-2 text-xs">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="font-medium text-text">{zhUI ? '多字段排序（优先级从上到下）' : 'Multi-column sort (top priority first)'}</span>
+            <button
+              type="button"
+              onClick={() => setSortRules((prev) => [...prev, { column: sortColumn ?? 0, direction: 'asc' }])}
+              className="rounded border border-border px-2 py-1 text-[11px] text-text hover:bg-surface-2"
+            >
+              + {zhUI ? '添加排序字段' : 'Add sort level'}
+            </button>
+            {sortRules.length > 0 && (
+              <>
+                <span className="text-[10px] text-muted">{zhUI ? '多级排序生效中（覆盖上方单列排序）' : 'Overrides single-column sort above'}</span>
+                <button type="button" onClick={() => setSortRules([])} className="rounded border border-border px-2 py-1 text-[11px] text-muted hover:bg-surface-2">{zhUI ? '清空' : 'Clear'}</button>
+              </>
+            )}
+          </div>
+          {sortRules.length > 0 && (
+            <div className="mt-2 flex flex-col gap-1.5">
+              {sortRules.map((sr, si) => (
+                <div key={si} className="flex items-center gap-2">
+                  <span className="w-6 text-muted font-mono">{si + 1}.</span>
+                  <select aria-label={zhUI ? '排序字段' : 'Sort column'} value={sr.column} onChange={(ev) => setSortRules((prev) => prev.map((r, i) => i === si ? { ...r, column: Number(ev.target.value) } : r))} className={`${inputCls} w-36`}>
+                    {dataset.headers.map((h, i) => <option key={i} value={i}>{h || ('#' + (i + 1))}</option>)}
+                  </select>
+                  <select aria-label={zhUI ? '排序方向' : 'Sort direction'} value={sr.direction} onChange={(ev) => setSortRules((prev) => prev.map((r, i) => i === si ? { ...r, direction: ev.target.value as DatasetSortDirection } : r))} className={`${inputCls} w-24`}>
+                    <option value="asc">{q.asc}</option>
+                    <option value="desc">{q.desc}</option>
+                  </select>
+                  <button type="button" disabled={si === 0} onClick={() => setSortRules((prev) => { const next = [...prev]; const a = next[si - 1]; const b = next[si]; if (a && b) { next[si - 1] = b; next[si] = a; } return next; })} aria-label={zhUI ? '上移排序' : 'Move sort up'} className="px-1.5 text-muted hover:text-text disabled:opacity-30">↑</button>
+                  <button type="button" disabled={si === sortRules.length - 1} onClick={() => setSortRules((prev) => { const next = [...prev]; const a = next[si]; const b = next[si + 1]; if (a && b) { next[si] = b; next[si + 1] = a; } return next; })} aria-label={zhUI ? '下移排序' : 'Move sort down'} className="px-1.5 text-muted hover:text-text disabled:opacity-30">↓</button>
+                  <button type="button" onClick={() => setSortRules((prev) => prev.filter((_, i) => i !== si))} aria-label={zhUI ? '删除排序' : 'Remove sort'} className="px-1 text-muted hover:text-red-500">✕</button>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+
+        {/* #344 Cross-source CSV relation filter */}
+        <div className="rounded border border-border bg-surface-2/20 px-3 py-2 text-xs">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="font-medium text-text">{zhUI ? '跨源关联过滤（外部 CSV）' : 'Cross-source filter (external CSV)'}</span>
+            <label className="cursor-pointer rounded border border-border px-2 py-1 text-[11px] text-text hover:bg-surface-2">
+              {zhUI ? '选择外部 CSV…' : 'Choose external CSV…'}
+              <input
+                type="file"
+                accept=".csv,text/csv,text/plain"
+                className="hidden"
+                onChange={(ev) => {
+                  const file = ev.target.files?.[0];
+                  ev.target.value = '';
+                  if (!file) return;
+                  void parseCsvFile(file).then((res) => {
+                    if (res.ok) {
+                      setCrossFilterExtHeaders(res.value.headers);
+                      setCrossFilterExtRows(res.value.rows);
+                      setCrossFilterExtValueCol(0);
+                      setCrossFilterGateCol(null);
+                      setCrossFilterGateValue('');
+                      setCrossFilterName(file.name);
+                      setSavedCrossFilter(null);
+                      setCrossFilterError('');
+                    } else {
+                      setCrossFilterError(zhUI ? 'CSV 解析失败：' + String(res.error) : 'CSV parse failed: ' + String(res.error));
+                    }
+                  });
+                }}
+              />
+            </label>
+            {crossFilterName && <span className="text-emerald-600">{crossFilterName}</span>}
+            {crossFilterExtRows.length > 0 && (
+              <button type="button" onClick={() => { setCrossFilterExtRows([]); setCrossFilterExtHeaders([]); setCrossFilterName(''); setSavedCrossFilter(null); }} className="rounded border border-border px-2 py-1 text-[11px] text-muted hover:bg-surface-2">{zhUI ? '关闭关联' : 'Disable'}</button>
+            )}
+          </div>
+          {(crossFilterExtRows.length > 0 || savedCrossFilter) && (
+            <div className="mt-2 flex flex-wrap items-center gap-2 text-[11px]">
+              <span className="text-muted">{zhUI ? '本表列' : 'Local column'}</span>
+              <select aria-label={zhUI ? '关联本表列' : 'Cross local column'} value={crossFilterLocalCol} onChange={(ev) => { setCrossFilterLocalCol(Number(ev.target.value)); setSavedCrossFilter(null); }} className={`${inputCls} w-28`}>
+                {dataset.headers.map((h, i) => <option key={i} value={i}>{h || ('#' + (i + 1))}</option>)}
+              </select>
+              <span className="text-muted">{zhUI ? '匹配方式' : 'Mode'}</span>
+              <select aria-label={zhUI ? '关联匹配方式' : 'Cross match mode'} value={crossFilterMode} onChange={(ev) => { setCrossFilterMode(ev.target.value as 'in' | 'notIn'); setSavedCrossFilter(null); }} className={`${inputCls} w-32`}>
+                <option value="in">{zhUI ? '存在于外部值集' : 'In set'}</option>
+                <option value="notIn">{zhUI ? '不存在于外部值集' : 'Not in set'}</option>
+              </select>
+              {crossFilterExtRows.length > 0 && (
+                <>
+                  <span className="text-muted">{zhUI ? '外部取值列' : 'External value col'}</span>
+                  <select aria-label={zhUI ? '外部取值列' : 'External value column'} value={crossFilterExtValueCol} onChange={(ev) => { setCrossFilterExtValueCol(Number(ev.target.value)); }} className={`${inputCls} w-28`}>
+                    {crossFilterExtHeaders.map((h, i) => <option key={i} value={i}>{h || ('#' + (i + 1))}</option>)}
+                  </select>
+                  <span className="text-muted">{zhUI ? '外部前置条件' : 'Gate'}</span>
+                  <select aria-label={zhUI ? '外部前置条件列' : 'External gate column'} value={crossFilterGateCol === null ? '' : String(crossFilterGateCol)} onChange={(ev) => setCrossFilterGateCol(ev.target.value === '' ? null : Number(ev.target.value))} className={`${inputCls} w-24`}>
+                    <option value="">{zhUI ? '无' : 'None'}</option>
+                    {crossFilterExtHeaders.map((h, i) => <option key={i} value={i}>{h || ('#' + (i + 1))}</option>)}
+                  </select>
+                  {crossFilterGateCol !== null && (
+                    <input value={crossFilterGateValue} onChange={(ev) => setCrossFilterGateValue(ev.target.value)} placeholder={zhUI ? '等于此值' : 'Equals'} className={`${inputCls} w-24`} />
+                  )}
+                  <span className="text-muted">
+                    {zhUI ? '外部 ' + crossFilterExtRows.length + ' 行' : crossFilterExtRows.length + ' ext rows'}
+                  </span>
+                </>
+              )}
+            </div>
+          )}
+          {crossFilterError && <p className="mt-1 text-red-500">{crossFilterError}</p>}
+        </div>
       </div>
 
       <div className="flex-1 min-h-0 overflow-auto">
@@ -381,7 +605,7 @@ export function DatasetBrowserModal({ onClose }: { onClose: () => void }) {
                 {copiesColumn !== null && (
                   <th className="w-14 px-2 py-2 text-right">{q.copiesHeader}</th>
                 )}
-                {dataset.headers.map((header, index) => (
+                {dataset.headers.map((header, index) => ({ header, index })).filter(({ index }) => !hiddenColumns.has(index)).map(({ header, index }) => (
                   <th key={index} className="px-2 py-2 text-left font-medium truncate max-w-[220px]" title={header}>
                     {header || `#${index + 1}`}
                   </th>
@@ -425,7 +649,7 @@ export function DatasetBrowserModal({ onClose }: { onClose: () => void }) {
                         {q.copiesFmt.replace('{n}', String(copies))}
                       </td>
                     )}
-                    {dataset.headers.map((_, columnIndex) => {
+                    {dataset.headers.map((_, columnIndex) => ({ columnIndex })).filter(({ columnIndex }) => !hiddenColumns.has(columnIndex)).map(({ columnIndex }) => {
                       const cell = row[columnIndex] ?? '';
                       return (
                         <td
@@ -510,3 +734,4 @@ export function DatasetBrowserModal({ onClose }: { onClose: () => void }) {
     </DialogShell>
   );
 }
+

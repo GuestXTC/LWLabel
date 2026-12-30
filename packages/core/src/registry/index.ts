@@ -66,6 +66,7 @@ import {
   telepen,
   telepenNumeric,
 } from './longTail';
+import { ADVANCED_BARCODE_TYPES, wrapAdvancedBarcodeEmit } from './advancedBarcodeWrap';
 
 // Graphic shape primitives (no `props.rotation`): box/ellipse/line. They
 // quarter-turn via geometry (w/h swap, or a line's angle), unlike image which
@@ -143,7 +144,13 @@ const _ObjectRegistry = {
 /** Per-type Core entries. Literal-key access catches typos; use
  *  {@link getEntry} for dynamic `LabelObject['type']` lookups. */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-export const ObjectRegistry: Record<LeafType, ObjectTypeCore<any>> = _ObjectRegistry;
+const _wrappedObjectRegistry = Object.fromEntries(
+  Object.entries(_ObjectRegistry).map(([k, entry]) =>
+    ADVANCED_BARCODE_TYPES.has(k) ? [k, wrapAdvancedBarcodeEmit(entry as ObjectTypeCore<any>)] : [k, entry],
+  ),
+) as Record<LeafType, ObjectTypeCore<any>>;
+
+export const ObjectRegistry: Record<LeafType, ObjectTypeCore<any>> = _wrappedObjectRegistry;
 
 /** Dimensional truth for emit/rotation/bounds consumers, derived from each
  *  entry's `barcodeClass`: a symbology missing here would silently lose

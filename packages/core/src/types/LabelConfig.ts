@@ -305,6 +305,17 @@ export const labelConfigSchema = z.object({
   /** Operator preference from the print dialog: keep resuming serial counters
    *  on later jobs even when the field's schedule does not enable resume. */
   serialAutoContinue: z.boolean().optional(),
+  /** #291 Write printed serial numbers to an external log/HTTP endpoint after print. */
+  serialWriteback: z
+    .object({
+      enabled: z.boolean(),
+      url: z.string().optional(),
+      token: z.string().optional(),
+      downloadCsv: z.boolean().optional(),
+      lastStatus: z.string().optional(),
+      lastAt: z.string().optional(),
+    })
+    .optional(),
   /** Last printed numeric serial per serial-field id, persisted with the
    *  template so software serial schedules resume where they stopped. */
   serialCounters: z.record(z.string(), z.number()).optional(),
@@ -647,6 +658,7 @@ export const LABEL_CONFIG_FIELDS = {
   rfidAntenna: { scope: 'perLabel', emits: false, scales: 'never' },
   // Persisted serial resume state (per serial field id); never emitted to ZPL.
   serialAutoContinue: { scope: 'design', emits: false, scales: 'never' },
+  serialWriteback: { scope: 'design', emits: false, scales: 'never' },
   serialCounters: { scope: 'design', emits: false, scales: 'never' },
   serialResetState: { scope: 'design', emits: false, scales: 'never' },
   // Sandboxed document scripts (onRecord/onProcess/onPostPrint): data hooks, never ZPL bytes.

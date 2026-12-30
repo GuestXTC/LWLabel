@@ -1,3 +1,4 @@
+import { migrateSymbologyProps } from '@lwlabel/core/lib/barcodeAdvanced';
 import { getEntry, isGs1Active, ObjectRegistry } from "@lwlabel/core/registry";
 import { resolveContentSpec, hasValidLength, violatesCharset } from "@lwlabel/core/registry/contentSpec";
 import type { ContentSpec } from "@lwlabel/core/types/contentSpec";
@@ -103,5 +104,17 @@ export function convertSymbologyMapper(targetType: LeafType): (obj: LabelObject)
       props,
       ...(crossed ? { fieldJustify: undefined } : {}),
     } as unknown as LabelObject;
+  };
+}
+
+/** Lossless symbology conversion (#113): keeps target geometry defaults by default unless
+ *  `preserveAdvancedGeometry` is opted in via UI button. */
+export function losslessConvertSymbologyMapper(targetType: LeafType): (obj: LabelObject) => LabelObject {
+  return (obj) => {
+    const base = convertSymbologyMapper(targetType)(obj);
+    if (base === obj || !("props" in obj)) return base;
+    const migrated = migrateSymbologyProps(obj.type, targetType, obj.props as unknown as Record<string, unknown>);
+    const bp = (base as unknown as { props?: Record<string, unknown> }).props ?? {};
+    return { ...base, props: { ...bp, ...migrated } } as unknown as LabelObject;
   };
 }

@@ -1,4 +1,5 @@
 import type { PropSpecs } from '../types/propSpec';
+import { ADVANCED_BARCODE_PROP_SPECS, type BarcodeAdvancedProps } from '../lib/barcodeAdvanced';
 import type { LabelObjectBase, ObjectGroup } from '../types/LabelObject';
 import type { ObjectTypeCore } from '../types/ObjectType';
 import type { HriBehavior } from '../types/ZplEmit';
@@ -21,7 +22,7 @@ import type { HriFormatProps } from '../types/ZplEmit';
 import { applyHriOptions } from '../lib/barcodeHriText';
 import { clockCtxFromLabel, resolveContentPreview } from '../lib/markerResolve';
 
-export interface Barcode1DProps {
+export interface Barcode1DProps extends BarcodeAdvancedProps {
   content: string;
   height: number;
   moduleWidth: number;
@@ -102,6 +103,7 @@ export interface Barcode1DCoreConfig<P extends Barcode1DProps = Barcode1DProps> 
 const gs1ModeDFd = (s: string): string => planGs1Fd(s, 'code128').fd;
 
 export const BARCODE_1D_PROP_SPECS: PropSpecs<Barcode1DProps> = {
+  ...ADVANCED_BARCODE_PROP_SPECS,
   content: { type: 'string' },
   height: { type: 'number', scale: 'dots' },
   moduleWidth: moduleWidthSpec(),
@@ -244,7 +246,9 @@ export function createBarcode1DCore<P extends Barcode1DProps = Barcode1DProps>(
       // value are all under template control.
       const noStartStopHri =
         obj.type === 'code39' && (obj.props as { hriStartStop?: boolean }).hriStartStop === false;
-      const standaloneHri = printInterpretation && (obj.props.hriStandalone === true || noStartStopHri);
+      const advHri = obj.props as BarcodeAdvancedProps & { hriStandalone?: boolean; hriFontHeight?: number };
+      const customHriStyle = (advHri.hriFontId && advHri.hriFontId !== '0') || Boolean(advHri.hriFontWidth) || (advHri.hriAlign && advHri.hriAlign !== 'center');
+      const standaloneHri = printInterpretation && (obj.props.hriStandalone === true || noStartStopHri || customHriStyle);
       const hriAbove = printInterpretation && obj.props.printInterpretationAbove;
       const p = {
         ...obj.props,
@@ -317,13 +321,17 @@ export function createBarcode1DCore<P extends Barcode1DProps = Barcode1DProps>(
           ?? resolved;
         const text = applyHriOptions(obj.type, formatted, resolved, p as HriFormatProps);
         const fh = Math.max(6, Math.round(p.hriFontHeight ?? 20));
-        const fw = Math.max(1, Math.round(fh * 0.6));
+        const adv = obj.props as BarcodeAdvancedProps & { hriFontHeight?: number };
+        const fw = Math.max(1, Math.round(adv.hriFontWidth ?? fh * 0.6));
+        const fontId = adv.hriFontId && /^[0-9A-H]$/.test(adv.hriFontId) ? adv.hriFontId : '0';
         const y = hriAbove ? Math.max(0, Math.round(obj.y) - fh - 2) : Math.round(obj.y) + Math.round(p.height) + 2;
         const esc = text
           .replace(/_/g, '_5F')
           .replace(/\^/g, '_5E')
           .replace(/~/g, '_7E');
-        return `^FO${Math.round(obj.x)},${y}^A0N,${fh},${fw}^FH^FD${esc}^FS`;
+        const justify = adv.hriAlign === 'left' ? 'L' : adv.hriAlign === 'right' ? 'R' : 'C';
+        const boxW = Math.max(Math.round(fh), Math.round(Math.max(24, p.moduleWidth * Math.max(40, raw.length * 11))));
+        return `^FO${Math.round(obj.x)},${y}^A${fontId}N,${fh},${fw}^FB${boxW},1,0,${justify}^FH^FD${esc}^FS`;
       })();
       return [
         fieldPos1d(obj, ctx),

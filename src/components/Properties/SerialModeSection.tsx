@@ -18,6 +18,7 @@ import type { LabelObjectBase } from "@lwlabel/core/types/LabelObject";
 import { serialScheduleStrings } from "../../locales/serialScheduleStrings";
 import { nextSerialPreviews } from "../../lib/serialPrint";
 import { parseAlphanumericSerialSeed } from "@lwlabel/core/lib/alphanumericSerial";
+import { SerialAdvancedBatchOne } from "./SerialAdvancedBatchOne";
 
 type SerialLeaf = LabelObjectBase & {
   props: { content?: string; serial?: SerialMode; preSerialContent?: string };
@@ -130,7 +131,7 @@ export function SerialParts({ obj, onChange }: Props) {
       <NumberInput
         label={t.registry.serial.increment}
         value={serial.increment}
-        min={1}
+        min={-999999}
         // ^SN/^SF take an integer increment; NumberInput's clamp lets 1.5 through.
         onChange={(increment) => onChange({ serial: { ...serial, increment: Math.trunc(increment) } })}
         zplCmd={`^${serial.zplMode}`}
@@ -396,6 +397,7 @@ export function SerialParts({ obj, onChange }: Props) {
           </>
         )}
       </div>
+      <SerialAdvancedBatchOne objId={obj.id} serial={serial} seed={seed} onChange={onChange} />
     </div>
   );
 }

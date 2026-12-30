@@ -44,6 +44,16 @@ export interface SerialScheduleConfig {
   digitCharset?: string;
   /** Optional letter alphabet for alphanumeric seeds; defaults to A-Z. */
   letterCharset?: string;
+  /** #288 Arbitrary-base custom character set (e.g. "0123456789ABCDEF" for HEX). */
+  customCharset?: string;
+  /** #289 Expand run width on overflow instead of wrapping back to start. */
+  adaptiveWidth?: boolean;
+  /** Carry policy: wrap / expand / letterCarry (Z0001 -> Z9999 -> ZA01). */
+  carryMode?: 'wrap' | 'expand' | 'letterCarry';
+  /** #292 Rule lock: operator may edit seed/start value only unless unlocked by PIN. */
+  ruleLocked?: boolean;
+  /** SHA-256 hex of the rule-lock PIN. */
+  lockPinHash?: string;
 }
 
 /** True when the schedule uses the alphanumeric wheel (opt-in or custom charsets). */
@@ -213,4 +223,15 @@ export function rowSerialProps<P extends object>(props: P, seed: string | undefi
   const { serial } = props as { serial?: SerialMode };
   if (seed === undefined || !serial || serial.increment === 0 || labelCount < 2 || !countsFrom(seed, serial)) return props;
   return { ...props, content: seedAhead(seed, serial, labelIndex * serial.increment), serial: { ...serial, increment: serial.increment * labelCount } };
+}
+
+/** #292 Pure permission guard for serial-rule patches when template rule lock is enabled. */
+export function canEditSerialRule(
+  patch: Partial<SerialScheduleConfig>,
+  schedule: SerialScheduleConfig | undefined,
+  unlocked = false,
+): boolean {
+  if (!schedule?.ruleLocked || unlocked) return true;
+  const keys = Object.keys(patch).filter((k) => k !== "ruleLocked" && k !== "lockPinHash");
+  return keys.length === 0;
 }

@@ -7,6 +7,7 @@ import { serialFieldsForSend } from './sendZpl';
 import { plannedSerialUpdates } from './serialPrint';
 import { recordPrintJob, type PrintHistoryBitmap, type PrintHistoryEntry, type PrintHistoryFormat } from './reprintHistory';
 import { bytesToBase64 } from './localBitmap';
+import { runSerialWritebackAfterPrint } from './serialWritebackRunner';
 
 /** Called only after a send actually succeeded. Persists serial resume state
  *  into the template and appends the job to the recent-reprint history. */
@@ -38,6 +39,16 @@ export function notePrintSuccess(input: {
     if (Object.keys(updates.resetStates).length > 0) state.commitSerialResetStates(updates.resetStates);
   }
   runPostPrintHook(state, input);
+  if (state.label.serialWriteback?.enabled) {
+    const batch = selectBatchInputs(state);
+    const count = batch?.dataset.rows.length ?? 1;
+    void runSerialWritebackAfterPrint({
+      printer: input.printer,
+      title: input.title,
+      count,
+      copies: printCopiesOf(state.label),
+    });
+  }
   // Server jobs are kept locally too so the reprint dialog can replay them
   // through the same server channel; the server keeps its own job log as well.
   if (input.payload && input.channel !== 'browser') {

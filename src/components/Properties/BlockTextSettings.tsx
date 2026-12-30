@@ -9,6 +9,7 @@ import { BlockDragModeToggle } from "./BlockDragModeToggle";
 import type { TextProps } from "@lwlabel/core/registry/text";
 import { resolveDeviceFontId } from "@lwlabel/core/lib/customFonts";
 import { useLabelStore } from "../../store/labelStore";
+import { applyLineBreakChar } from "@lwlabel/core/lib/textOverflow";
 import { textToolsStrings } from "../../locales/textToolsStrings";
 import {
   blockGlyphCellDots,
@@ -37,7 +38,7 @@ export function BlockTextSettings({ props: p, onChange }: Props) {
   const label = useLabelStore((s) => s.label);
   const deviceFontId = resolveDeviceFontId(p.fontId, p.printerFontName, label);
   const contentLines = wrapBlockLines(
-    p.content,
+    applyLineBreakChar(p.content, p.lineBreakChar),
     p.blockWidth ?? 0,
     (line) => blockLineWidthDots(line, p.fontHeight, p.fontWidth, deviceFontId),
   ).length;
@@ -140,6 +141,29 @@ export function BlockTextSettings({ props: p, onChange }: Props) {
           onChangeDots={(blockParaSpacing) => onChange({ blockParaSpacing })}
           className={fieldGridCell}
         />
+      </div>
+      <div className={`grid grid-cols-2 ${fieldGridCols}`}>
+        <label className="flex flex-col gap-1">
+          <span className={labelCls}>{locale.startsWith("zh") ? "自定义换行符" : "Line break char"}</span>
+          <input
+            className="rounded border border-border bg-surface px-2 py-1 text-xs text-text"
+            placeholder={locale.startsWith("zh") ? "如 | 或 ;" : "e.g. | or ;"}
+            value={p.lineBreakChar ?? ""}
+            onChange={(e) => onChange({ lineBreakChar: e.target.value || undefined })}
+          />
+        </label>
+        <label className="flex flex-col gap-1">
+          <span className={labelCls}>{locale.startsWith("zh") ? "超行溢出策略" : "Overflow"}</span>
+          <select
+            className="rounded border border-border bg-surface px-2 py-1 text-xs text-text"
+            value={p.overflowStrategy ?? "clip"}
+            onChange={(e) => onChange({ overflowStrategy: e.target.value === "clip" ? undefined : e.target.value as TextProps["overflowStrategy"] })}
+          >
+            <option value="clip">{locale.startsWith("zh") ? "截断到最大行数" : "Clip at max lines"}</option>
+            <option value="ellipsis">{locale.startsWith("zh") ? "末尾加 ... 省略" : "Ellipsis (...)"}</option>
+            <option value="shrink">{locale.startsWith("zh") ? "自动缩字号至放下" : "Shrink font to fit"}</option>
+          </select>
+        </label>
       </div>
       <div className="flex flex-wrap items-center gap-2">
         <button

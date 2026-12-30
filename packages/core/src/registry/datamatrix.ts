@@ -13,6 +13,7 @@ import { moduleTooSmallPreflight } from '../lib/barcodeScannability';
 import { barcodeEciPrefix, barcodeEciSuffix } from '../lib/barcodeEci';
 import { type ZplRotation, ROTATION_SPEC } from './rotation';
 import { GS1_CONTENT_SPEC } from './gs1FieldSpec';
+import { ADVANCED_BARCODE_PROP_SPECS, type BarcodeAdvancedProps } from '../lib/barcodeAdvanced';
 
 /** ECC 200 square symbol sizes (rows = columns) the firmware accepts for ^BX c/r. */
 export const DM_SQUARE_SIZES = [
@@ -35,7 +36,7 @@ const dmGs1TemplateFd = (s: string): string =>
 const dmGs1Transform = (content: string): ((s: string) => string) =>
   hasTemplateMarkers(content) && !isLoneMarker(content) ? dmGs1TemplateFd : dmGs1Fd;
 
-export interface DataMatrixProps {
+export interface DataMatrixProps extends BarcodeAdvancedProps {
   content: string;
   dimension: number;   // module size in dots
   quality: 0 | 50 | 80 | 100 | 140 | 200;  // 0 = auto
@@ -56,6 +57,7 @@ export interface DataMatrixProps {
 const CONTROL_CHARS = true;
 
 export const DATAMATRIX_PROP_SPECS: PropSpecs<DataMatrixProps> = {
+  ...ADVANCED_BARCODE_PROP_SPECS,
   content: { type: 'string' },
   // ^BX h runs to the label width (spec p.144).
   dimension: { type: 'number', integer: true, min: 1, scale: 'uniform', clamp: { min: 1, max: 12 } },

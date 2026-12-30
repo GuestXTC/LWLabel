@@ -1,3 +1,27 @@
+const GS1_YEAR_WINDOW_STORAGE_KEY = "lwlabel.gs1.yearWindow";
+
+export function readStoredGs1YearWindow(): Gs1YearWindow {
+  try {
+    if (typeof localStorage === "undefined") return {};
+    const raw = localStorage.getItem(GS1_YEAR_WINDOW_STORAGE_KEY);
+    if (!raw) return {};
+    const parsed = JSON.parse(raw) as Gs1YearWindow;
+    if (!parsed || typeof parsed !== "object") return {};
+    return {
+      ...(typeof parsed.referenceYear === "number" ? { referenceYear: parsed.referenceYear } : {}),
+      ...(typeof parsed.pastYears === "number" ? { pastYears: parsed.pastYears } : {}),
+      ...(typeof parsed.futureYears === "number" ? { futureYears: parsed.futureYears } : {}),
+    };
+  } catch { return {}; }
+}
+
+export function writeStoredGs1YearWindow(window: Gs1YearWindow): void {
+  try {
+    if (typeof localStorage === "undefined") return;
+    localStorage.setItem(GS1_YEAR_WINDOW_STORAGE_KEY, JSON.stringify(window));
+  } catch { /* ignore quota errors */ }
+}
+
 /**
  * GS1 two-digit year window (GS1 General Specifications §7.12):
  * a YY value is resolved to the unique year that falls inside a sliding
@@ -23,9 +47,10 @@ export function normalizeYearWindow(window: Gs1YearWindow = {}, now: Date = new 
   pastYears: number;
   futureYears: number;
 } {
-  const referenceYear = Math.trunc(window.referenceYear ?? now.getFullYear());
-  const pastYears = Math.max(0, Math.trunc(window.pastYears ?? GS1_YEAR_WINDOW_PAST));
-  const futureYears = Math.max(0, Math.trunc(window.futureYears ?? GS1_YEAR_WINDOW_FUTURE));
+  const stored = readStoredGs1YearWindow();
+  const referenceYear = Math.trunc(window.referenceYear ?? stored.referenceYear ?? now.getFullYear());
+  const pastYears = Math.max(0, Math.trunc(window.pastYears ?? stored.pastYears ?? GS1_YEAR_WINDOW_PAST));
+  const futureYears = Math.max(0, Math.trunc(window.futureYears ?? stored.futureYears ?? GS1_YEAR_WINDOW_FUTURE));
   return { referenceYear, pastYears, futureYears };
 }
 

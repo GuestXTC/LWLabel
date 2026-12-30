@@ -23,6 +23,12 @@ export const PRINT_FORM_FIELD_TYPES = [
   "scanner",
   "signature",
   "image",
+  "radio",
+  "listbox",
+  "imageDisplay",
+  "button",
+  "staticText",
+  "groupBox",
   ...PRINT_FORM_BUILTIN_TYPES,
 ] as const;
 
@@ -58,6 +64,35 @@ export const printFormFieldSchema = z.object({
   /** For `select` + `dependsOn`: options keyed by the dependency's answer.
    *  Missing keys fall back to `options`. */
   optionsByValue: z.record(z.string(), z.array(z.string())).optional(),
+  maxLength: z.number().int().min(1).optional(),
+  passwordMask: z.boolean().optional(),
+  /** #309 dataset column name/index supplying deduplicated option values. */
+  optionSourceColumn: z.string().optional(),
+  /** #310 display labels parallel to options (display vs stored value separation). */
+  optionLabels: z.array(z.string()).optional(),
+  checkedValue: z.string().optional(),
+  uncheckedValue: z.string().optional(),
+  checkLabel: z.string().optional(),
+  numMin: z.number().optional(),
+  numMax: z.number().optional(),
+  numStep: z.number().optional(),
+  multiSelect: z.boolean().optional(),
+  multiSeparator: z.string().optional(),
+  imageUrl: z.string().optional(),
+  imageOptionMap: z.record(z.string(), z.string()).optional(),
+  buttonAction: z.enum(["resetAll", "clearField", "setValue", "nextStep", "print", "runScript"]).optional(),
+  buttonTargetField: z.string().optional(),
+  buttonValue: z.string().optional(),
+  buttonScript: z.string().optional(),
+  buttonLabel: z.string().optional(),
+  caption: z.string().optional(),
+  colSpan: z.number().int().min(1).max(4).optional(),
+  fieldWidth: z.number().min(40).optional(),
+  autoFocus: z.boolean().optional(),
+  inputPattern: z.string().optional(),
+  inputMask: z.string().optional(),
+  /** #332 dataset column (index string or header name) filtered by this field's answer. */
+  filterColumn: z.string().optional(),
 });
 
 export type PrintFormField = z.infer<typeof printFormFieldSchema>;
@@ -71,6 +106,12 @@ export const printFormSchema = z.object({
   fields: z.array(printFormFieldSchema),
   /** Omitted means "once" (batch shares one set of answers). */
   trigger: z.enum(PRINT_FORM_TRIGGERS).optional(),
+  touchMode: z.boolean().optional(),
+  accessPasswordHash: z.string().optional(),
+  lockEditDesign: z.boolean().optional(),
+  windowMode: z.enum(["default", "centered", "fullscreen"]).optional(),
+  windowWidth: z.number().int().min(360).optional(),
+  windowHeight: z.number().int().min(240).optional(),
 });
 
 export type PrintFormDefinition = z.infer<typeof printFormSchema>;

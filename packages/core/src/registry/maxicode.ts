@@ -4,6 +4,7 @@ import type { PreflightProducerResult } from "../types/preflight";
 import { fieldPosZ, fdFieldFor } from "./zplHelpers";
 import { clamp } from "./transformHelpers";
 import { hasTemplateMarkers } from "../lib/fnTemplate";
+import { ADVANCED_BARCODE_PROP_SPECS, type BarcodeAdvancedProps } from '../lib/barcodeAdvanced';
 
 // ISO/IEC 16023 fixed physical symbol; no magnification.
 // 2=US SCM, 3=intl SCM, 4=standard, 5=full EEC, 6=reader programming.
@@ -22,7 +23,7 @@ export const MAXICODE_HEIGHT_MM = INK_DOTS_8DPMM.h / 8;
 const MAXICODE_DEFAULT_MODE = 4 as const;
 
 // No rotation prop: ^BD has no orientation slot (spec p106).
-export interface MaxicodeProps {
+export interface MaxicodeProps extends BarcodeAdvancedProps {
   content: string;
   mode: 2 | 3 | 4 | 5 | 6;
   /** ^BD n/t structured append (spec p106, 1-8 each). Unexposed in the UI;
@@ -55,6 +56,7 @@ export function maxicodeScmOwnedByPreflight(rawContent: string, resolved: Maxico
 }
 
 export const MAXICODE_PROP_SPECS: PropSpecs<MaxicodeProps> = {
+  ...ADVANCED_BARCODE_PROP_SPECS,
   content: { type: 'string' },
   mode: { type: 'number', integer: true, min: 2, max: 6, scale: 'never' },
   symbolNumber: { type: 'number', integer: true, min: 1, max: 8, scale: 'never' },

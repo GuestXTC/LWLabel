@@ -30,8 +30,11 @@ import {
 } from "../../lib/gs1CatalogOverlay";
 import { triggerDownload } from "../../lib/triggerDownload";
 import { IdentifierToolsPanel } from "./IdentifierToolsPanel";
+import AggregationPanel from "./AggregationPanel";
+import Gs1YearWindowCard from "./Gs1YearWindowCard";
+import HibcCheckTools from "./HibcCheckTools";
 
-type Tab = "profiles" | "catalog" | "tools";
+type Tab = "profiles" | "catalog" | "tools" | "aggregation";
 
 interface BuiltResult {
   ok: boolean;
@@ -345,6 +348,20 @@ export function IndustryCodesModal({ onClose }: { onClose: () => void }) {
     setStatus(ts.applied);
   };
 
+  const insertCompositeToCanvas = () => {
+    if (!built.ok || !isComposite) return;
+    addObject("telepen", { x: 50, y: 50 }, {
+      content: compLinear,
+      gs1Composite: true,
+      gs1CompositeProfile: compProfile,
+      ccText: compComposite,
+      width: Math.max(300, Math.round(38 * dpmm)),
+      height: Math.max(160, Math.round(20 * dpmm)),
+      printInterpretation: true,
+    } as never);
+    setStatus(ts.inserted);
+  };
+
   const insertBarcode = () => {
     if (!built.ok || !built.insertCarrier) return;
     addObject(built.insertCarrier, { x: 50, y: 50 }, propsFor(built.insertCarrier));
@@ -585,7 +602,7 @@ export function IndustryCodesModal({ onClose }: { onClose: () => void }) {
         closeLabel={ts.close}
       />
       <div className="px-5 pt-3 flex items-center gap-2 border-b border-border">
-        {(["profiles", "catalog", "tools"] as const).map((key) => (
+        {(["profiles", "catalog", "tools", "aggregation"] as const).map((key) => (
           <button
             key={key}
             type="button"
@@ -594,7 +611,7 @@ export function IndustryCodesModal({ onClose }: { onClose: () => void }) {
               tab === key ? "border-accent text-text" : "border-transparent text-muted hover:text-text"
             }`}
           >
-            {key === "profiles" ? ts.tabProfiles : key === "catalog" ? ts.tabCatalog : (locale.startsWith("zh") ? "编号工具" : "Code tools")}
+            {key === "profiles" ? ts.tabProfiles : key === "catalog" ? ts.tabCatalog : key === "aggregation" ? (locale.startsWith("zh") ? "包装聚合" : "Aggregation") : (locale.startsWith("zh") ? "编号工具" : "Code tools")}
           </button>
         ))}
       </div>
@@ -608,6 +625,18 @@ export function IndustryCodesModal({ onClose }: { onClose: () => void }) {
             <div className="min-w-0">
               <h3 className="text-xs font-medium text-text mb-3">{ts[PROFILE_KEYS[profile]]}</h3>
               {renderProfileForm()}
+              {(profile === "hibc-lic" || profile === "hibc-pas") && (
+                <HibcCheckTools
+                  onFillLic={(f) => { setLic(f.lic); setPcn(f.pcn); setUom(f.uom); setHibcLot(f.lot); setHibcExpiry(f.expiry); setHibcExpiryFormat(f.expiryFormat); setStatus(locale.startsWith("zh") ? "HIBC LIC 扫码内容已解析回填" : "HIBC LIC filled"); }}
+                  onFillPas={(where, fields) => { setPasWhere(where); setPasFields(fields); setStatus(locale.startsWith("zh") ? "HIBC PAS 扫码内容已解析回填（请核对字段标识）" : "HIBC PAS filled"); }}
+                />
+              )}
+              {(profile === "hibc-lic" || profile === "hibc-pas") && (
+                <HibcCheckTools
+                  onFillLic={(f) => { setLic(f.lic); setPcn(f.pcn); setUom(f.uom); setHibcLot(f.lot); setHibcExpiry(f.expiry); setHibcExpiryFormat(f.expiryFormat); setStatus(locale.startsWith("zh") ? "HIBC LIC 扫码内容已解析回填" : "HIBC LIC filled"); }}
+                  onFillPas={(where, fields) => { setPasWhere(where); setPasFields(fields); setStatus(locale.startsWith("zh") ? "HIBC PAS 扫码内容已解析回填（请核对字段标识）" : "HIBC PAS filled"); }}
+                />
+              )}
               {built.errors.length > 0 && (
                 <div className="mt-3 rounded border border-danger/40 bg-danger/10 px-3 py-2">
                   <div className="text-[11px] font-medium text-danger mb-1">{ts.errorsTitle}</div>
@@ -675,8 +704,15 @@ export function IndustryCodesModal({ onClose }: { onClose: () => void }) {
             </div>
           </div>
         </div>
+      ) : tab === "aggregation" ? (
+        <div className="flex-1 min-h-0 overflow-y-auto">
+          <AggregationPanel onInsertSscc={(sscc) => { addObject("code128", { x: 50, y: 50 }, { content: "(00)" + sscc, gs1: true, width: Math.max(300, Math.round(38 * dpmm)), height: Math.max(120, Math.round(16 * dpmm)) } as never); setStatus(ts.inserted); }} />
+        </div>
       ) : tab === "tools" ? (
-        <IdentifierToolsPanel />
+        <div className="flex-1 min-h-0 flex flex-col">
+          <div className="shrink-0 px-4 pt-3"><Gs1YearWindowCard /></div>
+          <div className="flex-1 min-h-0 flex flex-col"><IdentifierToolsPanel /></div>
+        </div>
       ) : (
         <div className="flex-1 min-h-0 overflow-y-auto p-5 grid gap-3 content-start">
           <div className="text-xs font-medium text-text">{ts.catalogTitle}</div>
@@ -784,8 +820,8 @@ export function IndustryCodesModal({ onClose }: { onClose: () => void }) {
           </button>
           <button
             type="button"
-            disabled={!canInsert}
-            onClick={insertBarcode}
+            disabled={isComposite ? !built.ok : !canInsert}
+            onClick={isComposite ? insertCompositeToCanvas : insertBarcode}
             className={`${chipCls} border-accent bg-accent text-white hover:opacity-90 disabled:opacity-40`}
           >
             {ts.insertBarcode}

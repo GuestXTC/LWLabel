@@ -28,6 +28,8 @@ export interface PrintFormSlice {
   addFormField: (variableId: string) => string | null;
   /** Add a built-in print control (quantity / start serial / printer) once. */
   addBuiltinFormField: (type: 'quantity' | 'startSerial' | 'printer') => string | null;
+  addCustomFormField: (type: PrintFormFieldType) => string | null;
+  updatePrintFormSettings: (patch: Partial<Omit<PrintFormDefinition, 'fields'>>) => void;
   /** Patch a form field. */
   updateFormField: (id: string, patch: Partial<Omit<PrintFormField, 'id'>>) => void;
   /** Remove a field; the form becomes null when it was the last one. */
@@ -63,7 +65,7 @@ export const createPrintFormSlice: StateCreator<LabelState, [], [], PrintFormSli
       options: [],
     };
     set((s) => ({
-      printForm: { fields: [...(s.printForm?.fields ?? []), field] },
+      printForm: { ...(s.printForm ?? EMPTY_PRINT_FORM), fields: [...(s.printForm?.fields ?? []), field] },
     }));
     return field.id;
   },
@@ -80,7 +82,7 @@ export const createPrintFormSlice: StateCreator<LabelState, [], [], PrintFormSli
       options: [],
     };
     set((s) => ({
-      printForm: { fields: [...(s.printForm?.fields ?? []), field] },
+      printForm: { ...(s.printForm ?? EMPTY_PRINT_FORM), fields: [...(s.printForm?.fields ?? []), field] },
     }));
     return field.id;
   },
@@ -89,14 +91,14 @@ export const createPrintFormSlice: StateCreator<LabelState, [], [], PrintFormSli
     set((state) => {
       if (selectEditorFrozen(state) || !state.printForm) return {};
       const fields = state.printForm.fields.map((f) => (f.id === id ? { ...f, ...patch } : f));
-      return { printForm: { fields } };
+      return { printForm: { ...(state.printForm ?? EMPTY_PRINT_FORM), fields } };
     }),
 
   removeFormField: (id) =>
     set((state) => {
       if (selectEditorFrozen(state) || !state.printForm) return {};
       const fields = state.printForm.fields.filter((f) => f.id !== id);
-      return { printForm: fields.length === 0 ? null : { fields } };
+      return { printForm: fields.length === 0 ? null : { ...state.printForm, fields } };
     }),
 
   moveFormField: (id, direction) =>
@@ -114,9 +116,31 @@ export const createPrintFormSlice: StateCreator<LabelState, [], [], PrintFormSli
       next[index] = displaced;
       // Materialise explicit order so `orderedFormFields` and the designer's
       // visual order always agree after a move.
-      return { printForm: { fields: next.map((f, i) => ({ ...f, order: i })) } };
+      return { printForm: { ...(state.printForm ?? EMPTY_PRINT_FORM), fields: next.map((f, i) => ({ ...f, order: i })) } };
     }),
 
+  addCustomFormField: (type) => {
+    const state = get();
+    if (selectEditorFrozen(state)) return null;
+    const field: PrintFormField = {
+      id: newId(),
+      variableId: '',
+      type,
+      required: false,
+      options: type === 'select' || type === 'radio' || type === 'listbox' ? ['Option A', 'Option B'] : [],
+      ...(type === 'button' ? { buttonAction: 'setValue' as const, buttonLabel: 'Button', buttonValue: '1' } : {}),
+      ...(type === 'staticText' ? { caption: 'Note' } : {}),
+      ...(type === 'groupBox' ? { caption: 'Group' } : {}),
+    };
+    set((s) => ({
+      printForm: { ...(s.printForm ?? EMPTY_PRINT_FORM), fields: [...(s.printForm?.fields ?? []), field] },
+    }));
+    return field.id;
+  },
+  updatePrintFormSettings: (patch) =>
+    set((state) => ({
+      printForm: { ...(state.printForm ?? EMPTY_PRINT_FORM), ...patch },
+    })),
   setRuntimeAnswers: (runtimeAnswers) => set({ runtimeAnswers }),
   setRuntimeRowAnswers: (runtimeRowAnswers) => set({ runtimeRowAnswers }),
   setPrintFormTrigger: (trigger) =>

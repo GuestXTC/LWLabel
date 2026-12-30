@@ -10,6 +10,7 @@ import { type ZplRotation, ROTATION_SPEC } from './rotation';
 import { qrByHeight } from '../lib/qrBy';
 import { isQrEcLevel, qrFdWire, QR_EC_DEFAULT, QR_EC_LEVELS, type QrEcLevel } from '../lib/qrFd';
 import { barcodeEciPrefix, barcodeEciSuffix } from '../lib/barcodeEci';
+import { ADVANCED_BARCODE_PROP_SPECS, type BarcodeAdvancedProps } from '../lib/barcodeAdvanced';
 
 const qrFdTransform =
   (obj: LabelObjectBase & { props: QrCodeProps }) =>
@@ -37,7 +38,7 @@ export function qrMagnificationFromZpl(c: number): number {
   return c >= 1 && c <= 100 ? c : DEFAULT_MAGNIFICATION;
 }
 
-export interface QrCodeProps {
+export interface QrCodeProps extends BarcodeAdvancedProps {
   content: string;
   magnification: number;       // dot size per module
   errorCorrection: QrEcLevel;
@@ -60,6 +61,7 @@ export interface QrCodeProps {
 const CONTROL_CHARS = true;
 
 export const QRCODE_PROP_SPECS: PropSpecs<QrCodeProps> = {
+  ...ADVANCED_BARCODE_PROP_SPECS,
   content: { type: 'string' },
   magnification: { type: 'number', integer: true, min: 1, max: 100, scale: 'uniform' },
   errorCorrection: { type: 'string', values: QR_EC_LEVELS },

@@ -44,6 +44,9 @@ import { effectiveFontHeightDots } from "@lwlabel/core/lib/labelGeometry/deviceF
 import { isAxisSwapped, objectRotation } from "@lwlabel/core/registry/rotation";
 import { ctrlParityFor, type LeafObject } from "@lwlabel/core/registry";
 import type { TextProps } from "@lwlabel/core/registry/text";
+import { applyLineBreakChar, resolveTextOverflow } from "@lwlabel/core/lib/textOverflow";
+import { AdvancedBarcodeObject } from "./AdvancedBarcodeObject";
+import { barcodeNeedsAdvancedRaster } from "@lwlabel/core/lib/barcodeAdvanced";
 
 type Props = KonvaObjectProps;
 
@@ -202,8 +205,24 @@ function TextFieldContent({
   if (obj.type !== "text") {
     return <Text key={fontVersion} x={shift} y={shiftY} text={content} {...base} />;
   }
-  const { blockWidth, blockLines, blockHeight, blockJustify, blockLineSpacing, blockHangingIndent, fontHeight, fontWidth } = obj.props;
+  const { blockWidth, blockLines, blockHeight, blockJustify, blockLineSpacing, blockHangingIndent, fontWidth } = obj.props;
+  const propsFontHeight = obj.props.fontHeight;
   const mode = resolveTextMode(obj.props);
+  const fbContent = applyLineBreakChar(content, obj.props.lineBreakChar);
+  const overflow = mode === "fb" && blockWidth
+    ? resolveTextOverflow({
+        content: fbContent,
+        blockWidth,
+        maxLines: blockLines ?? 1,
+        fontHeight: propsFontHeight,
+        fontWidth,
+        fontId: deviceFontId,
+        strategy: obj.props.overflowStrategy,
+      })
+    : null;
+  content = overflow ? overflow.content : (mode === "fb" ? fbContent : content);
+  const fontHeight = overflow ? overflow.fontHeight : propsFontHeight;
+  const fontScale = fontHeight / Math.max(1, propsFontHeight);
   if (mode === "normal" || !blockWidth) {
     // Single-line text has no spec-defined min width, so only empty
     // content triggers the placeholder (block also covers too-narrow).
@@ -383,6 +402,7 @@ function TextFieldContent({
             y={dotsToPx(startDots.y, scale, dpmm) + shiftY}
             text={line}
             {...base}
+            fontSize={base.fontSize ? base.fontSize * fontScale : base.fontSize}
           />,
         ];
       })}
@@ -548,6 +568,7 @@ export function KonvaObject(props_: Props) {
     obj.type === "pathText" ? <PathTextObject {...renderProps} obj={obj} /> :
     obj.type === "line" ? <LineObject {...renderProps} obj={obj} /> :
     obj.type === "image" ? <ImageObject {...renderProps} obj={obj} /> :
+    (BARCODE_TYPES.has(obj.type) || LONG_TAIL_BARCODE_TYPES.has(obj.type)) && barcodeNeedsAdvancedRaster(obj.type, obj.props as unknown as import("@lwlabel/core/lib/barcodeAdvanced").BarcodeAdvancedProps) ? <AdvancedBarcodeObject {...renderProps} obj={obj as Extract<LabelObject, { type: "telepen" }>} /> :
     LONG_TAIL_BARCODE_TYPES.has(obj.type) ? <RasterBarcodeObject {...renderProps} obj={obj as Extract<LabelObject, { type: "telepen" }>} /> :
     BARCODE_TYPES.has(obj.type) ? <BarcodeObject {...renderProps} preBindingContent={getObjectStringContent(props_.obj) ?? ""} /> :
     <KonvaObjectInner {...renderProps} />;

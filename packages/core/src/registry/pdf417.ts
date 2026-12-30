@@ -4,11 +4,12 @@ import { fieldPosZ, fdFieldFor } from "./zplHelpers";
 import { commitStacked2DTransform, moduleWidthSpec } from "./transformHelpers";
 import { moduleTooSmallPreflight } from "../lib/barcodeScannability";
 import { type ZplRotation, ROTATION_SPEC } from "./rotation";
+import { ADVANCED_BARCODE_PROP_SPECS, type BarcodeAdvancedProps } from '../lib/barcodeAdvanced';
 
 /** ^BY module width with ^B7 is 2 to 10 (spec p.82), unlike the general 1. */
 const PDF417_MODULE_WIDTH_MIN = 2;
 
-export interface Pdf417Props {
+export interface Pdf417Props extends BarcodeAdvancedProps {
   content: string;
   rowHeight: number;
   securityLevel: number; // 0–8
@@ -20,6 +21,7 @@ export interface Pdf417Props {
 const CONTROL_CHARS = true;
 
 export const PDF417_PROP_SPECS: PropSpecs<Pdf417Props> = {
+  ...ADVANCED_BARCODE_PROP_SPECS,
   content: { type: 'string' },
   rowHeight: { type: 'number', scale: 'dots' },
   securityLevel: { type: 'number', integer: true, min: 0, max: 8, scale: 'never' },

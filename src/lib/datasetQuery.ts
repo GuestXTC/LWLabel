@@ -18,6 +18,49 @@ export interface DatasetQuery {
   skip?: number;
   /** Keep only the first row for each non-empty value of this column. */
   dedupeColumn?: number | null;
+  rules?: DatasetFilterRule[];
+  ruleCombine?: DatasetFilterCombine;
+  sortRules?: Array<{ column: number; direction: DatasetSortDirection }>;
+  crossFilter?: { localColumn: number; allowedValues: string[]; mode?: 'in' | 'notIn' } | null;
+}
+
+export type DatasetFilterOp = 'eq' | 'neq' | 'contains' | 'notContains' | 'gt' | 'gte' | 'lt' | 'lte' | 'between' | 'empty' | 'notEmpty';
+export type DatasetFilterCombine = 'AND' | 'OR';
+export interface DatasetFilterRule {
+  id?: string;
+  column: number;
+  op: DatasetFilterOp;
+  value?: string;
+  value2?: string;
+}
+export function matchDatasetFilterRule(cell: string, rule: DatasetFilterRule): boolean {
+  const v = cell, target = rule.value ?? '', lv = v.toLowerCase(), lt = target.toLowerCase();
+  switch (rule.op) {
+    case 'eq': return lv === lt;
+    case 'neq': return lv !== lt;
+    case 'contains': return lv.includes(lt);
+    case 'notContains': return !lv.includes(lt);
+    case 'empty': return v.trim() === '';
+    case 'notEmpty': return v.trim() !== '';
+    case 'gt': case 'gte': case 'lt': case 'lte': {
+      const nv = Number(v.trim()), nt = Number(target.trim());
+      const useNum = v.trim() !== '' && target.trim() !== '' && Number.isFinite(nv) && Number.isFinite(nt);
+      const cmp = useNum ? (nv - nt) : collator.compare(v, target);
+      if (rule.op === 'gt') return cmp > 0;
+      if (rule.op === 'gte') return cmp >= 0;
+      if (rule.op === 'lt') return cmp < 0;
+      return cmp <= 0;
+    }
+    case 'between': {
+      const v2 = rule.value2 ?? target;
+      const nv = Number(v.trim()), n1 = Number(target.trim()), n2 = Number(v2.trim());
+      if (v.trim() !== '' && Number.isFinite(nv) && Number.isFinite(n1) && Number.isFinite(n2)) {
+        return nv >= Math.min(n1, n2) && nv <= Math.max(n1, n2);
+      }
+      return collator.compare(v, target) >= 0 && collator.compare(v, v2) <= 0;
+    }
+    default: return true;
+  }
 }
 
 const collator = new Intl.Collator(undefined, { numeric: true, sensitivity: 'base' });
@@ -48,6 +91,24 @@ export function queryDatasetRows(
     if (terms.every((term) => cells.some((cell) => cell.includes(term)))) matches.push(index);
   }
 
+  const rules = (query.rules ?? []).filter((r) => Number.isInteger(r.column) && r.column >= 0);
+  if (rules.length > 0) {
+    const combine = query.ruleCombine === 'OR' ? 'OR' : 'AND';
+    matches = matches.filter((index) => {
+      const row = rows[index] ?? [];
+      const results = rules.map((r) => matchDatasetFilterRule(row[r.column] ?? '', r));
+      return combine === 'OR' ? results.some(Boolean) : results.every(Boolean);
+    });
+  }
+  const cf = query.crossFilter;
+  if (cf && Number.isInteger(cf.localColumn) && cf.localColumn >= 0 && cf.allowedValues.length > 0) {
+    const allowed = new Set(cf.allowedValues.map((v) => v.toLowerCase()));
+    const notIn = cf.mode === 'notIn';
+    matches = matches.filter((index) => {
+      const has = allowed.has((rows[index]?.[cf.localColumn] ?? '').toLowerCase());
+      return notIn ? !has : has;
+    });
+  }
   const dedupeColumn = query.dedupeColumn;
   if (dedupeColumn !== null && dedupeColumn !== undefined && dedupeColumn >= 0) {
     const seen = new Set<string>();
@@ -60,8 +121,24 @@ export function queryDatasetRows(
     });
   }
 
+  const sortRules = (query.sortRules ?? []).filter((r) => Number.isInteger(r.column) && r.column >= 0);
+  if (sortRules.length > 0) {
+    matches = matches
+      .map((index, order) => ({ index, order }))
+      .sort((a, b) => {
+        for (const sr of sortRules) {
+          const av = rows[a.index]?.[sr.column] ?? '';
+          const bv = rows[b.index]?.[sr.column] ?? '';
+          const dir = sr.direction === 'desc' ? -1 : 1;
+          const cmp = collator.compare(av, bv) * dir;
+          if (cmp !== 0) return cmp;
+        }
+        return a.order - b.order;
+      })
+      .map((entry) => entry.index);
+  }
   const column = query.sortColumn;
-  if (column !== null && column >= 0) {
+  if (sortRules.length === 0 && column !== null && column >= 0) {
     const direction = query.sortDirection === 'desc' ? -1 : 1;
     matches = matches
       .map((index, order) => ({ index, order }))
@@ -136,3 +213,54 @@ export function normalizeRowCopies(
   }
   return hasOverride ? out : null;
 }
+
+export function datasetColumnUniqueValues(rows: readonly (readonly string[])[], colIndex: number): string[] {
+  const out: string[] = [], seen = new Set<string>();
+  for (const row of rows) {
+    const v = row[colIndex] ?? '';
+    if (!seen.has(v)) { seen.add(v); out.push(v); }
+  }
+  return out;
+}
+
+export function filterDatasetIndicesByFormAnswers(
+  rows: readonly (readonly string[])[],
+  headers: readonly string[],
+  fields: readonly { id: string; filterColumn?: string }[],
+  answers: Record<string, string>,
+): number[] {
+  const active: Array<{ col: number; value: string }> = [];
+  for (const f of fields) {
+    const raw = (f.filterColumn ?? '').trim();
+    if (!raw) continue;
+    const answer = (answers[f.id] ?? '').trim();
+    if (!answer) continue;
+    const byIndex = /^\d+$/.test(raw) ? Number(raw) : headers.indexOf(raw);
+    if (byIndex >= 0) active.push({ col: byIndex, value: answer });
+  }
+  if (active.length === 0) return rows.map((_, i) => i);
+  const out: number[] = [];
+  for (let i = 0; i < rows.length; i++) {
+    const row = rows[i] ?? [];
+    if (active.every((f) => (row[f.col] ?? '').toLowerCase() === f.value.toLowerCase())) out.push(i);
+  }
+  return out;
+}
+
+export function crossFilterAllowedValues(
+  extRows: readonly (readonly string[])[],
+  valueCol: number,
+  gateCol?: number | null,
+  gateValue?: string,
+): string[] {
+  const set = new Set<string>();
+  for (const row of extRows) {
+    if (gateCol !== undefined && gateCol !== null && gateCol >= 0 && gateValue !== undefined && gateValue !== '') {
+      if ((row[gateCol] ?? '') !== gateValue) continue;
+    }
+    const v = row[valueCol] ?? '';
+    if (v !== '') set.add(v);
+  }
+  return [...set];
+}
+

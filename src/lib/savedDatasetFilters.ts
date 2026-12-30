@@ -1,4 +1,4 @@
-import type { DatasetQuery, DatasetSortDirection } from './datasetQuery';
+import type { DatasetFilterOp, DatasetFilterRule, DatasetQuery, DatasetSortDirection } from './datasetQuery';
 
 export interface SavedDatasetFilter {
   name: string;
@@ -20,6 +20,28 @@ const nullablePositive = (value: unknown): number | null => {
   return Math.trunc(value);
 };
 
+const VALID_OPS = new Set<DatasetFilterOp>(['eq', 'neq', 'contains', 'notContains', 'gt', 'gte', 'lt', 'lte', 'between', 'empty', 'notEmpty']);
+function sanitizeRules(raw: unknown[]): DatasetFilterRule[] {
+  const out: DatasetFilterRule[] = [];
+  for (const item of raw) {
+    if (!item || typeof item !== 'object') continue;
+    const r = item as Record<string, unknown>;
+    const col = nullableIndex(r.column);
+    if (col === null || typeof r.op !== 'string' || !VALID_OPS.has(r.op as DatasetFilterOp)) continue;
+    out.push({ column: col, op: r.op as DatasetFilterOp, value: typeof r.value === 'string' ? r.value : '', ...(typeof r.value2 === 'string' ? { value2: r.value2 } : {}), ...(typeof r.id === 'string' ? { id: r.id } : {}) });
+  }
+  return out;
+}
+function sanitizeSortRules(raw: unknown[]): Array<{ column: number; direction: DatasetSortDirection }> {
+  const out: Array<{ column: number; direction: DatasetSortDirection }> = [];
+  for (const item of raw) {
+    if (!item || typeof item !== 'object') continue;
+    const r = item as Record<string, unknown>;
+    const col = nullableIndex(r.column);
+    if (col !== null) out.push({ column: col, direction: sortDirection(r.direction) });
+  }
+  return out;
+}
 function sanitizeQuery(raw: unknown): DatasetQuery | null {
   if (!raw || typeof raw !== 'object') return null;
   const q = raw as Record<string, unknown>;
@@ -32,6 +54,12 @@ function sanitizeQuery(raw: unknown): DatasetQuery | null {
     rangeEnd: nullablePositive(q.rangeEnd),
     skip: skipRaw,
     dedupeColumn: nullableIndex(q.dedupeColumn),
+    ...(Array.isArray(q.rules) && q.rules.length > 0 ? { rules: sanitizeRules(q.rules) } : {}),
+    ...(q.ruleCombine === 'OR' ? { ruleCombine: 'OR' as const } : {}),
+    ...(Array.isArray(q.sortRules) && q.sortRules.length > 0 ? { sortRules: sanitizeSortRules(q.sortRules) } : {}),
+    ...(q.crossFilter && typeof q.crossFilter === 'object' && Array.isArray((q.crossFilter as { allowedValues?: unknown }).allowedValues)
+      ? { crossFilter: { localColumn: nullableIndex((q.crossFilter as { localColumn?: unknown }).localColumn) ?? 0, allowedValues: (q.crossFilter as { allowedValues: unknown[] }).allowedValues.filter((v): v is string => typeof v === 'string'), mode: (q.crossFilter as { mode?: unknown }).mode === 'notIn' ? 'notIn' as const : 'in' as const } }
+      : {}),
   };
 }
 

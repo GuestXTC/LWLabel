@@ -4,8 +4,9 @@ import { fieldPosZ, fdFieldFor } from "./zplHelpers";
 import { commitStacked2DTransform, moduleWidthSpec } from "./transformHelpers";
 import { moduleTooSmallPreflight } from "../lib/barcodeScannability";
 import { type ZplRotation, ROTATION_SPEC } from "./rotation";
+import { ADVANCED_BARCODE_PROP_SPECS, type BarcodeAdvancedProps } from '../lib/barcodeAdvanced';
 
-export interface MicroPdf417Props {
+export interface MicroPdf417Props extends BarcodeAdvancedProps {
   content: string;
   moduleWidth: number; // bar width in dots
   rowHeight: number; // row height in dots
@@ -90,6 +91,7 @@ export function micropdf417ModeFits(columns: number, rows: number, text: string)
 }
 
 export const MICROPDF417_PROP_SPECS: PropSpecs<MicroPdf417Props> = {
+  ...ADVANCED_BARCODE_PROP_SPECS,
   content: { type: 'string' },
   moduleWidth: moduleWidthSpec(),
   rowHeight: { type: 'number', scale: 'dots' },

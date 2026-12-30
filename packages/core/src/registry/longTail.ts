@@ -2,6 +2,8 @@ import type { PropSpecs } from '../types/propSpec';
 import type { ObjectTypeCore } from '../types/ObjectType';
 import type { LabelObjectBase } from '../types/LabelObject';
 import { graphicBoxAnchor } from './zplHelpers';
+import { ADVANCED_BARCODE_PROP_SPECS, barcodeNeedsAdvancedRaster, type BarcodeAdvancedProps } from '../lib/barcodeAdvanced';
+import { advancedBarcodeZplFragment, buildAdvancedBarcodeBox } from '../lib/advancedBarcodeRaster';
 import { clockCtxFromLabel, resolveContentPreview } from '../lib/markerResolve';
 import {
   LONG_TAIL_SPECS,
@@ -14,7 +16,7 @@ import {
 /** Raster-emitted long-tail symbology: rendered from a 1-bit matrix at the
  *  exact dot box (preview + ^GFA share it) because the ZPL firmware has no
  *  native command for these codes. */
-export interface RasterBarcodeProps {
+export interface RasterBarcodeProps extends BarcodeAdvancedProps {
   content: string;
   symbology: LongTailSymbology;
   width: number;
@@ -22,6 +24,7 @@ export interface RasterBarcodeProps {
 }
 
 export const RASTER_BARCODE_PROP_SPECS: PropSpecs<RasterBarcodeProps> = {
+  ...ADVANCED_BARCODE_PROP_SPECS,
   content: { type: 'string' },
   symbology: { type: 'string', values: LONG_TAIL_SYMBOLOGIES },
   width: { type: 'number', scale: 'dots' },
@@ -68,6 +71,14 @@ export function createLongTailBarcode(symbology: LongTailSymbology): ObjectTypeC
         ctx ? clockCtxFromLabel(ctx.label, ctx.now) : undefined,
         { sources: ctx?.sources },
       );
+      if (resolved && barcodeNeedsAdvancedRaster(obj.type, p)) {
+        const box = buildAdvancedBarcodeBox({ type: obj.type, content: resolved, props: p, longTailSymbology: p.symbology });
+        if (box) {
+          const x0 = Math.round(obj.x);
+          const y0 = obj.positionType === 'FT' ? Math.round(obj.y) - box.heightDots : Math.round(obj.y);
+          return advancedBarcodeZplFragment(box, x0, y0, 'N');
+        }
+      }
       const gfa = resolved ? longTailGfa(p.symbology, resolved, p.width, p.height) : null;
       const anchor = graphicBoxAnchor(obj, rasterBarcodeAnchorBox(obj));
       if (!gfa) {

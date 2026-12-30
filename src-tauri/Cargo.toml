@@ -1,6 +1,6 @@
 [package]
 name = "lwlabel"
-version = "1.0.3"
+version = "1.0.4"
 description = "LWLabel desktop shell"
 authors = ["GuestXTC"]
 license = "MIT"

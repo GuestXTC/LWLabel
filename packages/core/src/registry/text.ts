@@ -29,6 +29,7 @@ import {
   type TextBoxFrame,
   type TextVAlign,
 } from "../lib/textBoxLayout";
+import { applyLineBreakChar, resolveTextOverflow, TEXT_OVERFLOW_STRATEGIES, type TextOverflowStrategy } from '../lib/textOverflow';
 
 export { resolveTextMode, type TextMode };
 export type { TextBoxFrame, TextBoxColor, TextVAlign };
@@ -117,6 +118,10 @@ export interface TextProps {
   fontId?: string;
   /** ^FB field block properties */
   blockWidth?: number;
+  /** #67 Custom line-break delimiter for ^FB (e.g. "|" or ";"); converted to hard LF before wrapping. */
+  lineBreakChar?: string;
+  /** #66 Overflow strategy when content wraps past blockLines: firmware clip (default), ellipsis, or font shrink. */
+  overflowStrategy?: TextOverflowStrategy;
   blockLines?: number;
   blockLineSpacing?: number;
   blockJustify?: BlockJustify;
@@ -167,6 +172,8 @@ export const TEXT_PROP_SPECS: PropSpecs<TextProps> = {
   printerFontName: { type: 'string' },
   fontId: { type: 'string' },
   blockWidth: { type: 'number', scale: 'dots' },
+  lineBreakChar: { type: 'string' },
+  overflowStrategy: { type: 'string', values: TEXT_OVERFLOW_STRATEGIES },
   blockLines: { type: 'number', scale: 'never' },
   blockLineSpacing: { type: 'number', scale: 'dotsSigned' },
   blockJustify: { type: 'string', values: BLOCK_JUSTIFY_VALUES },
@@ -224,7 +231,7 @@ export const text: ObjectTypeCore<TextProps> = {
     }
     // ^FB honours newlines as hard breaks; ^TB collapses them to spaces (mirrors
     // encodeTbContent), so wrap the collapsed form there to avoid false overset.
-    const content = mode === "tb" ? (p.content ?? "").replace(/\n/g, " ") : (p.content ?? "");
+    const content = mode === "tb" ? (p.content ?? "").replace(/\n/g, " ") : applyLineBreakChar(p.content ?? "", p.lineBreakChar);
     const lines = wrapBlockLines(content, p.blockWidth ?? 0, lineWidth);
     const tbHeight = (p.blockHeight ?? 0) > 0
       ? tbStackHeightDots(lines.length, p.fontHeight, deviceFontId)
@@ -233,6 +240,7 @@ export const text: ObjectTypeCore<TextProps> = {
       mode === "fb"
         ? lines.length > (p.blockLines ?? 1)
         : (p.blockHeight ?? 0) > 0 && tbHeight > (p.blockHeight ?? 0);
+    if (mode === "fb" && (p.overflowStrategy === "ellipsis" || p.overflowStrategy === "shrink")) return [];
     return overset ? [{ kind: "textOverset" }] : [];
   },
   // Rectangle resize: corner drag updates fontHeight from sy and
@@ -256,7 +264,7 @@ export const text: ObjectTypeCore<TextProps> = {
       const merged = { ..._obj.props, ...patched };
       if (resolveTextMode(merged) === "fb") {
         const grown = deriveBlockTextPatch(
-          patched.content,
+          applyLineBreakChar(patched.content, merged.lineBreakChar),
           { blockWidth: merged.blockWidth, blockLines: merged.blockLines },
           merged.fontHeight,
           merged.fontWidth,
@@ -328,11 +336,28 @@ export const text: ObjectTypeCore<TextProps> = {
     // fdFieldFor via `encodeDefault`. Each encoder is symmetric with the
     // matching parser decoder, so payloads round-trip.
     let blockCmd = "";
+    let effFontCmd = fontCmd;
+    let effFontHeight = p.fontHeight;
+    let effParaContent = applyLineBreakChar(p.content ?? "", p.lineBreakChar);
     let content = p.content;
     let encodeDefault: (s: string) => string = (s) => s;
     if (mode === "fb") {
       blockCmd = `^FB${p.blockWidth ?? 0},${p.blockLines ?? 1},${p.blockLineSpacing ?? 0},${p.blockJustify ?? "L"},${p.blockHangingIndent ?? 0}`;
-      content = encodeFbContent(p.content);
+      const ov = resolveTextOverflow({
+        content: effParaContent,
+        blockWidth: p.blockWidth ?? 0,
+        maxLines: p.blockLines ?? 1,
+        fontHeight: p.fontHeight,
+        fontWidth: p.fontWidth ?? 0,
+        fontId: deviceFontId,
+        strategy: p.overflowStrategy,
+      });
+      content = encodeFbContent(ov.content);
+      effParaContent = ov.content;
+      if (ov.fontHeight !== p.fontHeight) {
+        effFontHeight = ov.fontHeight;
+        effFontCmd = resolveFontCmd({ ...p, fontHeight: ov.fontHeight }, ctx);
+      }
       encodeDefault = encodeFbContent;
     } else if (mode === "tb") {
       blockCmd = `^TB${p.rotation},${p.blockWidth ?? 0},${p.blockHeight ?? 0}`;
@@ -354,11 +379,11 @@ export const text: ObjectTypeCore<TextProps> = {
     // emitted as one ^FB field per paragraph, each anchored at its stacked
     // offset — canvas (fbRows) uses the same arithmetic.
     if (mode === "fb" && (p.blockParaSpacing ?? 0) > 0) {
-      const paras = splitFbParagraphs(p.content ?? "");
+      const paras = splitFbParagraphs(effParaContent);
       if (paras.length > 1) {
         const measure = (line: string) =>
-          blockLineWidthDots(line, p.fontHeight, p.fontWidth ?? 0, deviceFontId);
-        const step = blockLineStepDots(p.fontHeight, p.blockLineSpacing ?? 0, deviceFontId);
+          blockLineWidthDots(line, effFontHeight, p.fontWidth ?? 0, deviceFontId);
+        const step = blockLineStepDots(effFontHeight, p.blockLineSpacing ?? 0, deviceFontId);
         const gap = Math.max(0, p.blockParaSpacing ?? 0);
         let offset = 0;
         const out: string[] = [];
@@ -366,7 +391,7 @@ export const text: ObjectTypeCore<TextProps> = {
           const v = stackShiftDots(p.rotation, Math.round(offset));
           const anchor = textFieldPos({ ...moved, x: moved.x + v.dx, y: moved.y + v.dy }, ctx?.label, ctx?.variables);
           const fd = fdFieldFor(encodeFbContent(para), ctx, undefined, encodeFbContent);
-          out.push([anchor, fpCmd, fontCmd, blockCmd, frCmd, fd].filter(Boolean).join(""));
+          out.push([anchor, fpCmd, effFontCmd, blockCmd, frCmd, fd].filter(Boolean).join(""));
           const rows = wrapBlockLines(para, p.blockWidth ?? 0, measure).length;
           // Mirrors fbRows(): a paragraph takes `rows` line steps, then the
           // blank separator row (one more step) plus blockParaSpacing.
@@ -377,7 +402,7 @@ export const text: ObjectTypeCore<TextProps> = {
     }
     const anchor = textFieldPos(moved, ctx?.label, ctx?.variables);
     const fd = fdFieldFor(content, ctx, undefined, encodeDefault);
-    return [frameZpl, anchor, fpCmd, fontCmd, blockCmd, frCmd, fd].filter(Boolean).join("");
+    return [frameZpl, anchor, fpCmd, effFontCmd, blockCmd, frCmd, fd].filter(Boolean).join("");
   },
 };
 

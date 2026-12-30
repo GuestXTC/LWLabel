@@ -4,6 +4,7 @@ import type { PreflightProducerResult } from "../types/preflight";
 import { fieldPosZ, fdFieldFor } from "./zplHelpers";
 import { moduleTooSmallPreflight } from "../lib/barcodeScannability";
 import { type ZplRotation, ROTATION_SPEC } from "./rotation";
+import { ADVANCED_BARCODE_PROP_SPECS, type BarcodeAdvancedProps } from '../lib/barcodeAdvanced';
 
 const EC_LEVEL_MIN = 0;
 // NumberInput can't express the discontinuous AztecProps domain; use the
@@ -31,7 +32,7 @@ function ecLevelFindings(ecLevel: number): PreflightProducerResult[] {
   return [];
 }
 
-export interface AztecProps {
+export interface AztecProps extends BarcodeAdvancedProps {
   content: string;
   magnification: number; // module size in dots
   ecLevel: number; // 0=default, 1-99=error correction %, 101-104=compact, 201-232=full, 300=rune
@@ -43,6 +44,7 @@ const CONTROL_CHARS = true;
 const magnificationTooSmall = moduleTooSmallPreflight<AztecProps>('magnification');
 
 export const AZTEC_PROP_SPECS: PropSpecs<AztecProps> = {
+  ...ADVANCED_BARCODE_PROP_SPECS,
   content: { type: 'string' },
   magnification: { type: 'number', integer: true, min: 1, max: 10, scale: 'uniform' },
   ecLevel: { type: 'number', integer: true, min: EC_LEVEL_MIN, max: EC_LEVEL_MAX, scale: 'never' },

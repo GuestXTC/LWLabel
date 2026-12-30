@@ -78,14 +78,16 @@ const hasSkippedSuffix = (value: number, suffixes: readonly number[] | undefined
 export function advanceSerial(value: number, options: SerialScheduleOptions): number | null {
   const step = options.increment ?? 1;
   if (step === 0) return hasSkippedSuffix(value, options.skipSuffixes) ? null : value;
+  const hasExplicitMin = options.min !== undefined;
   const lo = options.min ?? options.start;
   const hi = options.max;
   let candidate = value;
   for (let guard = 0; guard < 10000; guard++) {
     candidate += step;
+    const belowFloor = step < 0 && !hasExplicitMin ? false : candidate < lo;
     if (hi !== undefined && candidate > hi) {
       candidate = options.min ?? lo;
-    } else if (candidate < lo) {
+    } else if (belowFloor) {
       candidate = hi ?? lo;
     }
     if (!hasSkippedSuffix(candidate, options.skipSuffixes)) return candidate;
@@ -97,6 +99,8 @@ export function advanceSerial(value: number, options: SerialScheduleOptions): nu
 /** First printable serial: start or resume value, advanced past skipped
  *  suffixes, clamped into the rollover range when one is configured. */
 export function firstSerial(options: SerialScheduleOptions): number | null {
+  const step = options.increment ?? 1;
+  const hasExplicitMin = options.min !== undefined;
   const lo = options.min ?? options.start;
   const hi = options.max;
   let candidate =
@@ -105,10 +109,8 @@ export function firstSerial(options: SerialScheduleOptions): number | null {
       : options.resumeFrom !== undefined
         ? (advanceSerial(options.resumeFrom, options) ?? options.start)
         : options.start;
-  if (hi !== undefined) {
-    if (candidate > hi) candidate = lo;
-    if (candidate < lo) candidate = lo;
-  }
+  if (hi !== undefined && candidate > hi) candidate = lo;
+  if ((hasExplicitMin || step >= 0) && candidate < lo) candidate = lo;
   for (let guard = 0; guard < 10000; guard++) {
     if (!hasSkippedSuffix(candidate, options.skipSuffixes)) return candidate;
     const next = advanceSerial(candidate, options);

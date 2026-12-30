@@ -11,6 +11,7 @@ import { UnitNumberInput } from "../components/Properties/UnitNumberInput";
 import { ContentEditorButton } from "../components/Properties/ContentEditorButton";
 import { FpSettings } from "../components/Properties/FpSettings";
 import { TextModeSection } from "../components/Properties/TextModeSection";
+import { TextAnchor9Section } from "../components/Properties/TextAnchor9Section";
 import { SectionCard, StaticSectionCard } from "../components/Properties/SectionCard";
 import { SerialModeCheckbox, SerialParts } from "../components/Properties/SerialModeSection";
 import { FieldLabel, ZplCmd } from "../components/Properties/ZplCmd";
@@ -363,6 +364,7 @@ export const textPanel: ObjectTypeUi<TextProps> = {
         )}
 
         {!isSerial && <TextModeSection props={p} onChange={onChange} />}
+          {!isSerial && <TextAnchor9Section obj={obj as Extract<LabelObject, { type: "text" }>} />}
 
         {charMapOpen && (
           <CharMapDialog

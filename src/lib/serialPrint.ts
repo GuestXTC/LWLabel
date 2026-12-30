@@ -18,6 +18,11 @@ import {
   planAlphanumericSerial,
   type AlphanumericSerialOptions,
 } from '@lwlabel/core/lib/alphanumericSerial';
+import {
+  customCharsetSeedParts,
+  formatCustomCharsetSerial,
+  planCustomCharsetSerial,
+} from '@lwlabel/core/lib/customBaseSerial';
 
 export interface SerialSeedParts {
   prefix: string;
@@ -69,6 +74,43 @@ export function serialFieldsOfObjects(objects: readonly LabelObject[]): SerialFi
   return out;
 }
 
+/** Computes the exact formatted serial string printed for each field in the batch (for #291 writeback). */
+export function plannedSerialStrings(
+  fields: readonly SerialFieldInfo[],
+  options: {
+    count: number;
+    copies: number;
+    counters?: Record<string, number>;
+    resetStates?: Record<string, SerialResetState>;
+    startSerial?: number | null;
+    autoResume?: boolean;
+    now?: Date;
+  },
+): Record<string, string[]> {
+  const out: Record<string, string[]> = {};
+  const context: SerialPlanningContext = {
+    counters: options.counters ?? {},
+    resetStates: options.resetStates,
+    startSerial: options.startSerial,
+    autoResume: options.autoResume,
+    now: options.now,
+  };
+  const count = Math.max(1, Math.floor(options.count));
+  const copies = Math.max(1, Math.floor(options.copies));
+  for (const field of fields) {
+    if (field.serial.shareWith && field.serial.shareWith !== field.id) continue;
+    const info = planForField(field, count, copies, context, fields);
+    if (!info) continue;
+    const list: string[] = [];
+    for (const entry of info.plan.entries) {
+      const formatted = formatPlanEntry(info, entry.serial);
+      if (formatted !== null) list.push(formatted);
+    }
+    if (list.length > 0) out[field.id] = list;
+  }
+  return out;
+}
+
 function alphaOptionsOf(schedule: SerialScheduleConfig | undefined): AlphanumericSerialOptions {
   return { digitCharset: schedule?.digitCharset, letterCharset: schedule?.letterCharset };
 }
@@ -90,7 +132,8 @@ export function scheduledSerialFields(
       return (
         parseSerialSeed(f.seed) !== null ||
         (alphanumericScheduleActive(f.serial.schedule) &&
-          parseAlphanumericSerialSeed(f.seed, alphaOptionsOf(f.serial.schedule)) !== null)
+          parseAlphanumericSerialSeed(f.seed, alphaOptionsOf(f.serial.schedule)) !== null) ||
+        customCharsetSeedParts(f.seed, f.serial.schedule.customCharset) !== null
       );
     }
     return forceNumeric && parseSerialSeed(f.seed) !== null;
@@ -118,6 +161,7 @@ interface FieldPlan {
   plan: SerialPlan;
   /** Entries carry alphanumeric step offsets instead of numeric serials. */
   alpha?: boolean;
+  customBase?: boolean;
   /** Counter key: the leader's id for shared counters, otherwise field.id. */
   stateKey: string;
   resetState?: SerialResetState;
@@ -160,6 +204,13 @@ function mapSharedEntry(_info: FieldPlan, entrySerial: number): number | null {
 }
 
 function formatPlanEntry(info: FieldPlan, value: number): string | null {
+  if (info.customBase) {
+    return formatCustomCharsetSerial(info.field.seed, value, {
+      charset: info.field.serial.schedule?.customCharset ?? '',
+      adaptiveWidth: info.field.serial.schedule?.adaptiveWidth === true,
+      carryMode: info.field.serial.schedule?.carryMode,
+    });
+  }
   if (info.alpha) {
     return formatAlphanumericSerial(
       info.field.seed,
@@ -189,11 +240,16 @@ function planForField(
       field,
       plan: leaderPlan.plan,
       alpha: leaderPlan.alpha,
+      customBase: leaderPlan.customBase,
       stateKey: leaderPlan.stateKey,
       shared: true,
     };
-    if (leaderPlan.alpha) {
-      if (parseAlphanumericSerialSeed(field.seed, alphaOptionsOf(field.serial.schedule)) === null) {
+    if (leaderPlan.alpha || leaderPlan.customBase) {
+      if (
+        leaderPlan.customBase
+          ? customCharsetSeedParts(field.seed, field.serial.schedule?.customCharset) === null
+          : parseAlphanumericSerialSeed(field.seed, alphaOptionsOf(field.serial.schedule)) === null
+      ) {
         return null;
       }
       out.plan = {
@@ -211,7 +267,8 @@ function planForField(
   const alphaSeed = alphanumericScheduleActive(schedule)
     ? parseAlphanumericSerialSeed(field.seed, alphaOptionsOf(schedule))
     : null;
-  if (!seed && !alphaSeed) return null;
+  const customParts = customCharsetSeedParts(field.seed, schedule?.customCharset);
+  if (!seed && !alphaSeed && !customParts) return null;
   const startOverride =
     context.startSerial !== undefined && context.startSerial !== null ? context.startSerial : undefined;
   const force = startOverride !== undefined && seed !== null;
@@ -232,6 +289,43 @@ function planForField(
     schedule?.resume === true ||
     context.autoResume === true ||
     (reset !== undefined && reset.mode !== 'none');
+
+  if (customParts && schedule?.enabled === true) {
+    const saved = resumeEnabled && periodOk ? (context.counters ?? {})[stateKey] : undefined;
+    const increment = Math.max(1, Math.trunc(field.serial.increment || 1));
+    const startStep =
+      !force && saved !== undefined ? (resetAfter !== undefined && saved + 1 >= resetAfter ? 0 : saved + increment) : 0;
+    const custom = planCustomCharsetSerial(
+      field.seed,
+      {
+        count,
+        copies,
+        increment,
+        copiesMode: schedule.copiesMode ?? 'perSerial',
+        startStep,
+        resetAfter,
+        labelsSinceReset,
+        carryMode: schedule.carryMode,
+      },
+      { charset: customParts.charset, adaptiveWidth: schedule.adaptiveWidth === true, carryMode: schedule.carryMode },
+    );
+    if (!custom) return null;
+    const plan: SerialPlan = {
+      entries: custom.entries.map((e) => ({ serial: e.step, copyIndex: e.copyIndex, serialIndex: e.serialIndex, labelIndex: e.labelIndex })),
+      serials: custom.entries.map((e) => e.step),
+      lastSerial: custom.lastStep,
+      nextSerial: custom.nextStep,
+      labelsSinceReset: custom.labelsSinceReset,
+    };
+    let resetState: SerialResetState | undefined;
+    if (reset && reset.mode !== 'none') {
+      resetState =
+        reset.mode === 'count'
+          ? { count: plan.labelsSinceReset ?? 0, day: serialDayKey(now) }
+          : { day: serialDayKey(now) };
+    }
+    return { field, plan, alpha: true, customBase: true, stateKey, resetState };
+  }
 
   if (alphaSeed && (schedule?.enabled === true || force || forceSchedule)) {
     // (alpha branch below)
@@ -273,7 +367,7 @@ function planForField(
     copies,
     increment: field.serial.increment || 1,
     copiesMode: enabled && schedule ? schedule.copiesMode : 'perCopy',
-    min: schedule?.enabled && schedule.min !== undefined ? schedule.min : seed.start,
+    min: schedule?.enabled && schedule.min !== undefined ? schedule.min : (field.serial.increment < 0 ? undefined : seed.start),
     max: schedule?.enabled ? schedule.max : undefined,
     skipSuffixes: schedule?.enabled ? schedule.skipSuffixes : undefined,
     resumeFrom,
@@ -338,7 +432,8 @@ export function expandSerialScheduleZpl(
       (f) =>
         f.serial.schedule?.resume &&
         parseSerialSeed(f.seed) === null &&
-        parseAlphanumericSerialSeed(f.seed, alphaOptionsOf(f.serial.schedule)) === null,
+        parseAlphanumericSerialSeed(f.seed, alphaOptionsOf(f.serial.schedule)) === null &&
+          customCharsetSeedParts(f.seed, f.serial.schedule?.customCharset) === null,
     )
   ) {
     return { zpl, expanded: false, counters: {}, resetStates: {}, error: '种子内容必须包含数字才能启用软件序号调度' };

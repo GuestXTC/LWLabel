@@ -18,7 +18,8 @@ import type { Variable } from "../types/Variable";
 /** Field id -> raw string answer. Checkboxes use "1" / "". */
 export type FormAnswers = Record<string, string>;
 
-const TEXTUAL_TYPES = new Set(["text", "number", "date", "select", "scanner", "printer"]);
+export const NON_VALUE_FORM_TYPES = new Set<string>(["button", "staticText", "groupBox", "imageDisplay"]);
+
 const IMAGE_TYPES = new Set(["signature", "image"]);
 const BUILTIN_TYPES = new Set(["quantity", "startSerial", "printer"]);
 const IMAGE_DATA_URL = /^data:image\/(?:png|jpe?g|webp|gif|bmp|svg\+xml);base64,/i;
@@ -52,6 +53,10 @@ export function initialFormAnswers(
   const byId = new Map(variables.map((v) => [v.id, v]));
   const answers: FormAnswers = {};
   for (const field of form.fields) {
+    if (NON_VALUE_FORM_TYPES.has(field.type)) {
+      answers[field.id] = "";
+      continue;
+    }
     if (isBuiltinFormFieldType(field.type)) {
       answers[field.id] = builtinInitial[field.type] ?? "";
       continue;
@@ -88,13 +93,19 @@ export function visibleFormFields(form: PrintFormDefinition, answers: FormAnswer
 }
 
 /** Options currently offered by a select field (linked dropdown aware). */
-export function fieldOptions(field: PrintFormField, answers: FormAnswers): string[] {
+export function fieldOptions(field: PrintFormField, answers: FormAnswers, sourceColumnOptions?: readonly string[]): string[] {
+  if (field.optionSourceColumn && sourceColumnOptions) return [...sourceColumnOptions];
   if (field.dependsOn !== undefined && field.optionsByValue !== undefined) {
     const key = answers[field.dependsOn] ?? "";
     const linked = field.optionsByValue[key];
     if (linked !== undefined) return linked;
   }
   return field.options;
+}
+
+/** Display labels for options (display/value separation #310). */
+export function fieldOptionLabels(field: PrintFormField, opts: readonly string[]): string[] {
+  return opts.map((opt, i) => field.optionLabels?.[i] ?? opt);
 }
 
 /** Answers kept for the next form open: fields without `clearAfterPrint`
@@ -133,6 +144,71 @@ export function mergeRememberedAnswers(
  * fields are skipped. Error keys: `required` for an empty mandatory answer and
  * `invalid` for a signature/image answer that is not an image data URL.
  */
+export function applyInputMask(raw: string, mask: string): string {
+  if (!mask) return raw;
+  let out = "";
+  let ri = 0;
+  const fits = (tok: string, ch: string): boolean => {
+    if (tok === "A") return /[A-Za-z]/.test(ch);
+    if (tok === "9") return /[0-9]/.test(ch);
+    if (tok === "N" || tok === "X") return /[A-Za-z0-9]/.test(ch);
+    return ch === tok;
+  };
+  for (let mi = 0; mi < mask.length; mi++) {
+    const tok = mask[mi]!;
+    const isSpecial = tok === "A" || tok === "9" || tok === "N" || tok === "X";
+    if (!isSpecial) {
+      if (ri < raw.length && raw[ri] === tok) ri++;
+      out += tok;
+      continue;
+    }
+    while (ri < raw.length && !fits(tok, raw[ri]!)) ri++;
+    if (ri >= raw.length) break;
+    out += raw[ri]!;
+    ri++;
+  }
+  return out;
+}
+
+export function matchesInputMask(value: string, mask: string): boolean {
+  if (!mask || value === "") return true;
+  return value.length === mask.length && applyInputMask(value, mask) === value;
+}
+
+/** Single-field validation error key (or null). Old keys preserved for legacy types. */
+export function validateSingleFieldInput(field: PrintFormField, value: string): string | null {
+  if (NON_VALUE_FORM_TYPES.has(field.type)) return null;
+  const checkedVal = field.checkedValue ?? "1";
+  if (field.type === "checkbox") {
+    return field.required && value !== checkedVal ? "required" : null;
+  }
+  if (IMAGE_TYPES.has(field.type)) {
+    const t = value.trim();
+    if (t === "") return field.required ? "required" : null;
+    return IMAGE_DATA_URL.test(t) ? null : "invalid";
+  }
+  const trimmed = value.trim();
+  if (trimmed === "") return field.required ? "required" : null;
+  if (field.maxLength !== undefined && trimmed.length > field.maxLength) return "maxLength";
+  if (field.type === "quantity" || field.type === "startSerial" || field.type === "number") {
+    const n = Number(trimmed);
+    const isIntOnly = field.type === "quantity" || field.type === "startSerial";
+    if (!Number.isFinite(n) || (isIntOnly && !Number.isInteger(n))) return "invalidNumber";
+    const lo = field.numMin ?? (field.type === "quantity" ? 1 : field.type === "startSerial" ? 0 : -Infinity);
+    const hi = field.numMax ?? (field.type === "quantity" ? 99_999_999 : field.type === "startSerial" ? Number.MAX_SAFE_INTEGER : Infinity);
+    if (field.numMin !== undefined && n < lo && field.type === "number") return "min";
+    if (field.numMax !== undefined && n > hi && field.type === "number") return "max";
+    if (n < lo || n > hi) return field.type === "number" ? "min" : "invalidNumber";
+  }
+  if (field.inputMask && !matchesInputMask(trimmed, field.inputMask)) return "mask";
+  if (field.inputPattern) {
+    try {
+      if (!new RegExp(field.inputPattern).test(trimmed)) return "pattern";
+    } catch { /* invalid user regex: ignore */ }
+  }
+  return null;
+}
+
 export function validateFieldAnswers(
   fields: readonly PrintFormField[],
   answers: FormAnswers,
@@ -140,37 +216,8 @@ export function validateFieldAnswers(
   const errors: Record<string, string> = {};
   for (const field of fields) {
     if (!isFormFieldVisible(field, answers)) continue;
-    const value = answers[field.id] ?? "";
-    if (field.type === "checkbox") {
-      if (field.required && value !== "1") errors[field.id] = "required";
-      continue;
-    }
-    if (IMAGE_TYPES.has(field.type)) {
-      const trimmed = value.trim();
-      if (trimmed === "") {
-        if (field.required) errors[field.id] = "required";
-      } else if (!IMAGE_DATA_URL.test(trimmed)) {
-        errors[field.id] = "invalid";
-      }
-      continue;
-    }
-    if (field.type === "quantity" || field.type === "startSerial") {
-      const trimmed = value.trim();
-      if (trimmed === "") {
-        if (field.required) errors[field.id] = "required";
-      } else {
-        const parsed = Number(trimmed);
-        const min = field.type === "quantity" ? 1 : 0;
-        const max = field.type === "quantity" ? 99_999_999 : Number.MAX_SAFE_INTEGER;
-        if (!Number.isInteger(parsed) || parsed < min || parsed > max) {
-          errors[field.id] = "invalidNumber";
-        }
-      }
-      continue;
-    }
-    if (field.required && TEXTUAL_TYPES.has(field.type) && value.trim() === "") {
-      errors[field.id] = "required";
-    }
+    const err = validateSingleFieldInput(field, answers[field.id] ?? "");
+    if (err !== null) errors[field.id] = err;
   }
   return errors;
 }
@@ -196,7 +243,7 @@ export function applyFormAnswers(
 ): Variable[] {
   const answerByVariable = new Map<string, string>();
   for (const field of visibleFormFields(form, answers)) {
-    if (BUILTIN_TYPES.has(field.type) || isBuiltinFormFieldType(field.type)) continue;
+    if (NON_VALUE_FORM_TYPES.has(field.type) || !field.variableId || BUILTIN_TYPES.has(field.type) || isBuiltinFormFieldType(field.type)) continue;
     if (!Object.prototype.hasOwnProperty.call(answers, field.id)) continue;
     answerByVariable.set(field.variableId, answers[field.id] ?? "");
   }
@@ -214,10 +261,10 @@ export function sanitisePrintForm(
   if (!form) return null;
   const liveIds = new Set(variables.map((v) => v.id));
   const fields = form.fields.filter(
-    (f) => isBuiltinFormFieldType(f.type) || liveIds.has(f.variableId),
+    (f) => NON_VALUE_FORM_TYPES.has(f.type) || isBuiltinFormFieldType(f.type) || (f.variableId !== "" && liveIds.has(f.variableId)),
   );
   if (fields.length === 0) return null;
-  return fields.length === form.fields.length ? form : { ...form, fields };
+  return fields.length === form.fields.length && form.fields.every((f, i) => f === fields[i]) ? form : { ...form, fields };
 }
 
 /** Variables not yet used by a form field, in store order. */
@@ -227,8 +274,55 @@ export function availableVariablesForForm(
 ): Variable[] {
   const used = new Set(
     (form?.fields ?? [])
-      .filter((f) => !isBuiltinFormFieldType(f.type))
+      .filter((f) => !NON_VALUE_FORM_TYPES.has(f.type) && !isBuiltinFormFieldType(f.type))
       .map((f: PrintFormField) => f.variableId),
   );
   return variables.filter((v) => !used.has(v.id));
 }
+
+/** Pure reducer for form push-button actions (#316). */
+export function applyFormButtonAction(
+  form: PrintFormDefinition,
+  answers: FormAnswers,
+  field: PrintFormField,
+  initialAnswers: FormAnswers = {},
+): { answers: FormAnswers; sideEffect: 'none' | 'nextStep' | 'print' | 'runScript'; script?: string; targetFieldId?: string } {
+  const action = field.buttonAction ?? 'setValue';
+  if (action === 'resetAll') {
+    const next: FormAnswers = { ...answers };
+    for (const f of form.fields) {
+      if (NON_VALUE_FORM_TYPES.has(f.type)) continue;
+      next[f.id] = initialAnswers[f.id] ?? (f.type === 'checkbox' ? (f.uncheckedValue ?? '') : '');
+    }
+    return { answers: next, sideEffect: 'none' };
+  }
+  if (action === 'clearField') {
+    const target = field.buttonTargetField || field.id;
+    return { answers: { ...answers, [target]: '' }, sideEffect: 'none', targetFieldId: target };
+  }
+  if (action === 'setValue') {
+    const target = field.buttonTargetField || field.id;
+    return { answers: { ...answers, [target]: field.buttonValue ?? '' }, sideEffect: 'none', targetFieldId: target };
+  }
+  if (action === 'nextStep') return { answers, sideEffect: 'nextStep' };
+  if (action === 'print') return { answers, sideEffect: 'print' };
+  return { answers, sideEffect: 'runScript', script: field.buttonScript ?? '' };
+}
+
+/** Equal-width grid alignment (#318). */
+export function layoutFormFieldsGrid(fields: readonly PrintFormField[], cols = 2, containerWidth = 340): PrintFormField[] {
+  const safeCols = Math.max(1, Math.min(4, Math.trunc(cols)));
+  const width = Math.max(60, Math.floor((containerWidth - (safeCols - 1) * 12) / safeCols));
+  let order = 0;
+  return fields.map((f) => {
+    const fullRow = f.type === 'groupBox' || f.type === 'staticText';
+    const cs = fullRow ? safeCols : Math.max(1, Math.min(safeCols, Math.trunc(f.colSpan ?? 1) || 1));
+    return {
+      ...f,
+      order: order++,
+      colSpan: cs,
+      fieldWidth: fullRow ? containerWidth : cs > 1 ? cs * width + (cs - 1) * 12 : width,
+    };
+  });
+}
+
