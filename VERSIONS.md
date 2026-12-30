@@ -7,7 +7,7 @@
 | 渠道 | 地址 |
 | --- | --- |
 | GitHub Releases | <https://github.com/GuestXTC/LWLabel/releases/latest> |
-| 当前版本直链 | <https://github.com/GuestXTC/LWLabel/releases/download/v0.0.67/LWLabel_0.0.67_x64-setup.exe>（同一 Release 包含便携版、`latest.json`、macOS DMG 与 Linux AppImage/DEB/RPM） |
+| 当前版本直链 | <https://github.com/GuestXTC/LWLabel/releases/download/v1.1.4/LWLabel_1.1.4_x64-setup.exe>（同一 Release 包含 `latest.json`、`.sig` 与 macOS DMG） |
 | 更新清单 | <https://github.com/GuestXTC/LWLabel/releases/latest/download/latest.json> |
 | Gitee 仓库 | <https://gitee.com/GuestXTC/LWLabel> |
 
@@ -15,6 +15,7 @@
 
 | 版本 | 安装包 | 主要变更 |
 | --- | --- | --- |
+| 1.1.4 | `LWLabel_1.1.4_x64-setup.exe`、macOS arm64/x64 DMG | 修复自有 XML 往返、动态图片与连接串处理、修改密码 PBKDF2 加固、上次打印数量与打印记账；36 种语言与官网清理第三方品牌文案并补充商标免责声明（2026-12-30） |
 | 0.0.67（0.67） | `LWLabel_0.0.67_x64-setup.exe` | 修复双击 / 文件关联打开 `.lw` 后点「保存」仍弹出另存为并提示覆盖：设计文件原位保存改走 Rust 命令直接写盘，不再受 Tauri fs 作用域限制；首次保存与「另存为」仍正常弹出保存对话框 |
 | 0.0.66（0.66） | `LWLabel_0.0.66_x64-setup.exe` | 应用内更新改为后台自动下载：启动或手动检查发现新版本后自动在后台下载安装包，下载完成后弹出安装确认（同时保留顶部提示条与设置页「安装并重启」入口），确认前不会安装或重启 |
 | 0.0.65（0.65） | `LWLabel_0.0.65_x64-setup.exe` | 设置里新增「打开文件时的默认缩放」四套方案：260%（默认）、300%、100%、自适应画布（受限边占可用区域 90%）；每次打开设计文件按所选方案设置起始缩放，选择结果持久保存，新建空白标签仍自动适应窗口；手动「适应窗口」与新建空白标签统一按 90% 受限边计算 |

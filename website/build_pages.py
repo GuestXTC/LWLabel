@@ -62,7 +62,7 @@ FOOTER = '''<footer>
           <li><a href="index.html#faq">常见问题</a></li>
           <li><a href="index.html#langs">支持的语言</a></li>
           <li><a href="https://demo.lwlabel.cn" target="_blank" rel="noopener">在线 Web 演示</a></li>
-          <li><a href="https://github.com/GuestXTC/LWLabel/releases/download/v1.0.1/LWLabel_1.0.1_x64-setup.exe" target="_blank" rel="noopener">Windows 安装包 v1.0.1</a></li>
+          <li><a href="https://github.com/GuestXTC/LWLabel/releases/download/v1.1.4/LWLabel_1.1.4_x64-setup.exe" target="_blank" rel="noopener">Windows 安装包 v1.1.4</a></li>
           <li><a href="https://github.com/GuestXTC/LWLabel/blob/main/LICENSE" target="_blank" rel="noopener">MIT 许可证</a></li>
         </ul>
       </div>

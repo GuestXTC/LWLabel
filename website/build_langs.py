@@ -12,9 +12,9 @@ SITE = "https://lwlabel.cn/"
 REPO_GH = "https://github.com/GuestXTC/LWLabel"
 REPO_GE = "https://gitee.com/GuestXTC/LWLabel"
 REL_LATEST = "https://github.com/GuestXTC/LWLabel/releases/latest"
-WIN_EXE = "https://github.com/GuestXTC/LWLabel/releases/download/v1.0.1/LWLabel_1.0.1_x64-setup.exe"
+WIN_EXE = "https://github.com/GuestXTC/LWLabel/releases/download/v1.1.4/LWLabel_1.1.4_x64-setup.exe"
 DEMO = "https://demo.lwlabel.cn"
-VER = "v1.0.1"
+VER = "v1.1.4"
 
 def esc(s: str) -> str:
     return html.escape(s, quote=True)
@@ -58,7 +58,7 @@ def build_page(entry):
         "operatingSystem": "Windows, macOS, Linux, Web",
         "description": desc,
         "inLanguage": lang_codes,
-        "softwareVersion": "1.0.1",
+        "softwareVersion": "1.1.4",
         "license": REPO_GH + "/blob/main/LICENSE",
         "codeRepository": REPO_GH,
         "sameAs": [REPO_GH, REPO_GE],
@@ -219,14 +219,14 @@ def build_page(entry):
           <div class="dl-actions">
             <a class="btn btn-white" href="{WIN_EXE}" target="_blank" rel="noopener">
               <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0 4.5-4.5M12 15l-4.5-4.5M4 19h16"/></svg>
-              {esc(t.get('dlWin', 'Download Windows installer v1.0.1'))}
+              {esc(t.get('dlWin', 'Download Windows installer v1.1.4'))}
             </a>
             <a class="btn btn-line" href="{REL_LATEST}" target="_blank" rel="noopener">GitHub Releases</a>
             <a class="btn btn-line" href="{DEMO}" target="_blank" rel="noopener">{esc(t.get('demoBtn', 'Web Demo'))}</a>
           </div>
           <div class="dl-meta">
-            <span>v1.0.1</span>
-            <span>LWLabel_1.0.1_x64-setup.exe</span>
+            <span>v1.1.4</span>
+            <span>LWLabel_1.1.4_x64-setup.exe</span>
             <span>NSIS /S</span>
             <span>MIT License</span>
           </div>
