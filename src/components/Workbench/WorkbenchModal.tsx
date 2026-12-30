@@ -10,12 +10,14 @@ import { FormulaScriptPanel } from "./FormulaScriptPanel";
 import { DataSourceStudioPanel } from "./DataSourceStudioPanel";
 import { RfidStudioPanel } from "./RfidStudioPanel";
 import { AuditCompliancePanel } from "./AuditCompliancePanel";
+import { GraphicsColorPanel } from "./GraphicsColorPanel";
+import { PreviewOpsPanel } from "./PreviewOpsPanel";
 
 export function WorkbenchModal({ onClose, initialCategory }: { onClose: () => void; initialCategory?: string }) {
   const defaultItem = WORKBENCH_ITEMS.find((i) => i.categoryId === initialCategory) ?? WORKBENCH_ITEMS[0];
   const [categoryId, setCategoryId] = useState(defaultItem?.categoryId ?? "geometry");
   const [subTab, setSubTab] = useState(defaultItem?.subTab ?? "stock");
-  const [expandedCats, setExpandedCats] = useState<Record<string, boolean>>({ geometry: true, printerMedia: true, dateTime: true, resident: true, batchJobs: true, formulaScript: true, dataSources: true, rfidStudio: true, auditCompliance: true });
+  const [expandedCats, setExpandedCats] = useState<Record<string, boolean>>({ geometry: true, printerMedia: true, dateTime: true, resident: true, batchJobs: true, formulaScript: true, dataSources: true, rfidStudio: true, auditCompliance: true, graphicsColor: true, previewOps: true });
   const [query, setQuery] = useState("");
 
   const filtered = useMemo(() => {
@@ -129,6 +131,8 @@ export function WorkbenchModal({ onClose, initialCategory }: { onClose: () => vo
             {categoryId === "dataSources" ? <DataSourceStudioPanel subTab={subTab} onSubTabChange={setSubTab} /> : null}
             {categoryId === "rfidStudio" ? <RfidStudioPanel subTab={subTab} onSubTabChange={setSubTab} /> : null}
             {categoryId === "auditCompliance" ? <AuditCompliancePanel subTab={subTab} onSubTabChange={setSubTab} /> : null}
+            {categoryId === "graphicsColor" ? <GraphicsColorPanel subTab={subTab} onSubTabChange={setSubTab} /> : null}
+            {categoryId === "previewOps" ? <PreviewOpsPanel subTab={subTab} onSubTabChange={setSubTab} /> : null}
           </main>
         </div>
       </div>
