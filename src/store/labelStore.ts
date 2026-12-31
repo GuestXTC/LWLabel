@@ -404,6 +404,15 @@ export function migrateLegacy(persistedState: unknown, version: number): unknown
     s = next;
   }
 
+  // v23→v24: the local printer is the first way and the default one; stored sessions that still
+  // point at the old network default move to it once.
+  if (version < 24) {
+    const pt = s.printTarget;
+    if (pt && typeof pt === 'object') {
+      s = { ...s, printTarget: { ...(pt as Record<string, unknown>), transport: 'local' } };
+    }
+  }
+
   // Unconditional rather than version-gated: main-era sessions persist at the current
   // version but carry legacy overlays whose head ^JM or ^DF rode only in the bytes, so
   // a full regen would drop them. Latch both back the way a load does.
@@ -635,7 +644,7 @@ export const useLabelStore = create<LabelState>()(
     {
       name: 'zpl-designer-session',
       // Bumped for every rehydrate repair: persist runs migrate only on a version change.
-      version: 23,
+      version: 24,
       migrate: (persistedState, version) => migrateLegacy(persistedState, version) as LabelState,
       storage: sessionStore,
       partialize: persistPartialize,

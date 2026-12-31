@@ -7,7 +7,7 @@
 | 渠道 | 地址 |
 | --- | --- |
 | GitHub Releases | <https://github.com/GuestXTC/LWLabel/releases/latest> |
-| 当前版本直链 | <https://github.com/GuestXTC/LWLabel/releases/download/v1.1.6/LWLabel_1.1.6_x64-setup.exe>（同一 Release 包含 `latest.json`、`.sig`、macOS DMG 与 Linux amd64 安装包） |
+| 当前版本直链 | <https://github.com/GuestXTC/LWLabel/releases/download/v1.1.7/LWLabel_1.1.7_x64-setup.exe>（同一 Release 包含 `latest.json`、`.sig`、macOS DMG 与 Linux amd64 安装包） |
 | 更新清单 | <https://github.com/GuestXTC/LWLabel/releases/latest/download/latest.json> |
 | Gitee 仓库 | <https://gitee.com/GuestXTC/LWLabel> |
 
@@ -15,6 +15,7 @@
 
 | 版本 | 安装包 | 主要变更 |
 | --- | --- | --- |
+| 1.1.7 | `LWLabel_1.1.7_x64-setup.exe`、macOS arm64/x64 DMG、Linux amd64 AppImage / deb / rpm | 桌面端打印方式中本地打印机固定排在第一位并默认选中，本地打印机图标改为台式电脑图标；旧版保存的打印方式升级后一次性迁移到本地打印机（2026-12-31） |
 | 1.1.6 | `LWLabel_1.1.6_x64-setup.exe`、macOS arm64/x64 DMG、Linux amd64 AppImage / deb / rpm | 修复公式 `if/iif/coalesce` 惰性求值与 `replace("")`、小写 A1 引用列号、集成条件空值按 0 比较、XSLT 值 `$` 转义、队列暂停时中止挂起、打印中心 `^PQ` 参数残留、超长流水号精度、断点续传乱序确认丢失与 Base64 缺填充解码（2026-12-31） |
 | 1.1.5 | `LWLabel_1.1.5_x64-setup.exe`、macOS arm64/x64 DMG | 统一打印份数与 `^PQ` 校验；修复真实圆、实际对象包围盒、跨轴/分组镜像、跨零点班次与每批单次切纸；加固模板包路径、审批留痕、归档 ID、字体授权及密码面板；清理 36 语言命令目录品牌文案（2026-12-30） |
 | 1.1.4 | `LWLabel_1.1.4_x64-setup.exe`、macOS arm64/x64 DMG | 修复自有 XML 往返、动态图片与连接串处理、修改密码 PBKDF2 加固、上次打印数量与打印记账；36 种语言与官网清理第三方品牌文案并补充商标免责声明（2026-12-30） |

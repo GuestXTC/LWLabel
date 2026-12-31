@@ -1,6 +1,6 @@
 import {
   ArrowUpTrayIcon,
-  DevicePhoneMobileIcon,
+  ComputerDesktopIcon,
   GlobeAltIcon,
   PrinterIcon,
   ServerStackIcon,
@@ -21,7 +21,7 @@ export function PrintWayIcon({
     case "network":
       return <SignalIcon aria-hidden="true" className={cls} />;
     case "local":
-      return <DevicePhoneMobileIcon aria-hidden="true" className={cls} />;
+      return <ComputerDesktopIcon aria-hidden="true" className={cls} />;
     case "usb":
       return <ArrowUpTrayIcon aria-hidden="true" className={cls} />;
     case "server":

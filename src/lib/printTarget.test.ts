@@ -25,8 +25,8 @@ describe("printTarget", () => {
     const none = { local: false, usb: false, server: false };
     const all = { local: true, usb: true, server: true };
     expect(offeredTransports(WEB, all)).toEqual(["network"]);
-    expect(offeredTransports(DESKTOP, none)).toEqual(["network"]);
-    expect(offeredTransports(DESKTOP, all)).toEqual(["network", "local", "usb"]);
+    expect(offeredTransports(DESKTOP, none)).toEqual(["local", "network"]);
+    expect(offeredTransports(DESKTOP, all)).toEqual(["local", "network", "usb"]);
     expect(offeredTransports(SERVED, all)).toEqual(["network", "server"]);
     expect(offeredTransports(SERVED, none)).toEqual(["network"]);
     // In a browser with WebUSB/Web Bluetooth the direct way stays reachable before pairing.
@@ -36,7 +36,7 @@ describe("printTarget", () => {
 
   it("lists the ways a build can ever offer, whatever its device lists hold", () => {
     expect(reachableTransports(WEB)).toEqual(["network"]);
-    expect(reachableTransports(DESKTOP)).toEqual(["network", "local", "usb"]);
+    expect(reachableTransports(DESKTOP)).toEqual(["local", "network", "usb"]);
     expect(reachableTransports(DIRECT)).toEqual(["network", "usb"]);
     expect(reachableTransports(SERVED)).toEqual(["network", "server"]);
   });
@@ -49,11 +49,22 @@ describe("printTarget", () => {
   it("shows the network form for a way the build lacks without rewriting the choice", () => {
     const all = { local: true, usb: true, server: true };
     expect(effectiveTransport("usb", offeredTransports(DESKTOP, all))).toBe("usb");
-    expect(effectiveTransport("usb", offeredTransports(DESKTOP, { ...all, usb: false }))).toBe("network");
+    expect(effectiveTransport("usb", offeredTransports(DESKTOP, { ...all, usb: false }))).toBe("local");
+    expect(effectiveTransport("network", offeredTransports(DESKTOP, { ...all, usb: false }))).toBe("network");
     expect(effectiveTransport("local", offeredTransports(WEB, all))).toBe("network");
     expect(effectiveTransport("browserprint", offeredTransports(WEB, all))).toBe("network");
     expect(effectiveTransport("server", offeredTransports(SERVED, all))).toBe("server");
     expect(effectiveTransport("server", offeredTransports(WEB, all))).toBe("network");
+  });
+
+  it("puts the local printer first and makes it the default of the desktop shell", () => {
+    expect(DEFAULT_PRINT_TARGET.transport).toBe("local");
+    // The local tab stays on offer while its list is empty or still loading.
+    expect(offeredTransports(DESKTOP, { local: false, usb: false, server: false })[0]).toBe("local");
+    // A stored way the build lacks falls back to the first offered way, local on desktop.
+    expect(effectiveTransport("network", ["local", "network", "usb"])).toBe("network");
+    expect(effectiveTransport("browserprint", ["local", "network", "usb", "system"])).toBe("local");
+    expect(effectiveTransport("usb", ["network", "system"])).toBe("network");
   });
 
   it("names the ways a status read blocks", () => {
@@ -111,7 +122,7 @@ describe("printTarget", () => {
 
   it("falls back to the defaults for missing or broken keys", () => {
     const storage = storageOf({ zebra_print_port: "carrier-pigeon", zebra_preview_transport: "usb" });
-    expect(readLegacyPrintTarget(storage)).toEqual(DEFAULT_PRINT_TARGET);
+    expect(readLegacyPrintTarget(storage)).toEqual({ ...DEFAULT_PRINT_TARGET, transport: "network" });
   });
 
   it("resolves the USB way and lets one without a device fall through to the network", () => {

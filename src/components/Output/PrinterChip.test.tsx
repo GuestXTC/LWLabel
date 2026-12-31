@@ -81,6 +81,7 @@ describe("PrinterChip", () => {
   it("notes that the check went over the address when the way is not the network", () => {
     const target = (over: Partial<PrintTarget>) =>
       act(() => useLabelStore.setState({ printTarget: { ...DEFAULT_PRINT_TARGET, host: "172.17.17.175", ...over } }));
+    target({ transport: "network" });
     const r = render(<PrinterChip />);
     fireEvent.click(r.getByText("172.17.17.175"));
     expect(r.queryByText(en.zebraPrint.wayQueryAddress)).toBeNull();

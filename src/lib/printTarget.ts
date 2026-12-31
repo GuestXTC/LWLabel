@@ -30,7 +30,7 @@ export interface PrintReach {
 export const DEFAULT_PRINT_PORT = 9100;
 
 export const DEFAULT_PRINT_TARGET: PrintTarget = {
-  transport: "network",
+  transport: "local",
   host: "",
   port: DEFAULT_PRINT_PORT,
   usbId: "",
@@ -54,21 +54,24 @@ interface DevicesPresent {
   server: boolean;
 }
 
-/** The ways a build can ever offer, in the order they are listed. The web build no longer offers the
+/** The ways a build can ever offer, in the order they are listed. The desktop shell leads with the
+ *  local printer: it is always the first way and the default one. The web build no longer offers the
  *  closed-source Zebra Browser Print agent; its label path is the universal system print dialog. */
 export function reachableTransports(reach: PrintReach): PrintTransport[] {
   return [
+    ...(reach.desktop ? (["local"] as const) : []),
     "network",
-    ...(reach.desktop ? (["local", "usb"] as const) : reach.direct === true ? (["usb"] as const) : []),
+    ...(reach.desktop ? (["usb"] as const) : reach.direct === true ? (["usb"] as const) : []),
     ...(reach.server ? (["server"] as const) : []),
   ];
 }
 
-/** The ways a build offers, a device way only while its list has something to offer. The browser direct
- *  way stays visible before pairing so its picker can be reached and asked for a device. */
+/** The ways a build offers, a device way only while its list has something to offer. The local way is
+ *  always the first tab of the desktop shell, even while its list is empty or loading; the browser
+ *  direct way stays visible before pairing so its picker can be reached and asked for a device. */
 export function offeredTransports(reach: PrintReach, present: DevicesPresent): PrintTransport[] {
   return reachableTransports(reach).filter(
-    (way) => way === "network" || way === "browserprint" || present[way] || (way === "usb" && reach.direct === true),
+    (way) => way === "local" || way === "network" || way === "browserprint" || present[way] || (way === "usb" && reach.direct === true),
   );
 }
 
@@ -87,9 +90,11 @@ export function carriesReply(way: PrintWay, reach: PrintReach): boolean {
   return way === "server" ? reach.server : reach.desktop && (way === "network" || way === "usb");
 }
 
-/** The stored way when the build offers it, else the network form, without rewriting the choice. */
+/** The stored way when the build offers it, else the first way the build offers (the local printer on
+ *  desktop, the network form on the web), without rewriting the choice. */
 export function effectiveTransport(transport: PrintTransport, offered: readonly PrintWay[]): PrintTransport {
-  return offered.includes(transport) ? transport : "network";
+  if (offered.includes(transport)) return transport;
+  return offered.find((way): way is PrintTransport => way !== "system") ?? "network";
 }
 
 const LEGACY_KEYS = {

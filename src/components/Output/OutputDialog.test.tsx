@@ -40,11 +40,21 @@ beforeEach(() => {
 
 describe("OutputDialog", () => {
   // 份数字段的显示规则（何时在 ^PQ 上生效）由 OutputDialog.quantity.test.tsx 覆盖。
-  it("opens on the ways to the printer and offers the file next to them", () => {
+  it("opens on the local printer first and offers the file next to them", () => {
     const r = showDialog();
 
     expect(r.getByText(loc.kindFile)).toBeTruthy();
     expect(r.getByText(loc.tabSystem)).toBeTruthy();
+    // The local way is the first tab and the one that opens selected.
+    const tabs = [...r.container.querySelectorAll<HTMLButtonElement>("[role='tab'], button[aria-current]")].filter((b) =>
+      [loc.tabLocal, loc.tabNetwork, loc.tabUsb, loc.tabServer, loc.tabSystem].includes(b.textContent ?? ""),
+    );
+    expect(tabs[0]?.textContent).toBe(loc.tabLocal);
+    expect(r.getByRole("button", { name: loc.tabLocal }).getAttribute("aria-current")).toBe("page");
+    // The network form is still one click away with its address.
+    act(() => {
+      fireEvent.click(r.getByText(loc.tabNetwork));
+    });
     expect(r.getByDisplayValue("172.17.17.175")).toBeTruthy();
   });
 
@@ -84,7 +94,7 @@ describe("OutputDialog", () => {
 
     expect(r.queryByText(loc.kindFile)).toBeNull();
     expect(r.getByText(loc.tabSystem)).toBeTruthy();
-    expect(r.getByDisplayValue("172.17.17.175")).toBeTruthy();
+    expect(r.getByRole("button", { name: loc.tabLocal }).getAttribute("aria-current")).toBe("page");
   });
 
   it("offers the batch only where a dataset and a renderer meet", () => {
@@ -201,7 +211,11 @@ describe("OutputDialog", () => {
   });
 
   it("keeps the system way out of the address form it has no use for", () => {
+    act(() => {
+      useLabelStore.getState().setPrintTarget({ transport: "network" });
+    });
     const r = showDialog();
+    expect(r.getByDisplayValue("172.17.17.175")).toBeTruthy();
     act(() => {
       fireEvent.click(r.getByText(loc.tabSystem));
     });
