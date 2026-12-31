@@ -77,7 +77,7 @@ $ld
     <h1>$h1</h1>
     <p class="article-lead">$lead</p>
     <div class="article-meta">
-      <span>更新于 2026-12-28</span>
+      <span>更新于 2026-12-31</span>
       <span>阅读约 $minutes 分钟</span>
       <span>LWLabel 标签知识库</span>
     </div>
@@ -125,6 +125,8 @@ $toc
           <li><a href="sitemap.html">网站地图</a></li>
           <li><a href="https://github.com/GuestXTC/LWLabel" target="_blank" rel="noopener">GitHub 仓库</a></li>
           <li><a href="https://gitee.com/GuestXTC/LWLabel" target="_blank" rel="noopener">Gitee 镜像</a></li>
+          <li><a href="https://lwlabel.cn/downloads/LWLabel_1.1.8_x64-setup.exe" target="_blank" rel="noopener">国内直下镜像</a></li>
+          <li><a href="https://gitee.com/GuestXTC/LWLabel/releases/tag/v1.1.8" target="_blank" rel="noopener">Gitee 发行版</a></li>
           <li><a href="https://github.com/GuestXTC/LWLabel/releases/latest" target="_blank" rel="noopener">GitHub Releases</a></li>
           <li><a href="https://demo.lwlabel.cn" target="_blank" rel="noopener">在线 Web 演示</a></li>
           <li><a href="index.html#langs">支持的语言</a></li>
@@ -150,7 +152,7 @@ CTA = '''
     <div class="article-cta">
       <h3>现在就用 LWLabel 做一张标签</h3>
       <p>MIT 开源免费，Windows 安装包直链下载；也可以先在浏览器里体验 Web 版。</p>
-      <a class="btn btn-white" href="https://github.com/GuestXTC/LWLabel/releases/download/v1.1.4/LWLabel_1.1.4_x64-setup.exe" target="_blank" rel="noopener">下载 Windows 安装包 v1.1.4</a>
+      <a class="btn btn-white" href="https://lwlabel.cn/downloads/LWLabel_1.1.8_x64-setup.exe" target="_blank" rel="noopener">下载 Windows 安装包 v1.1.8</a>
       <a class="btn btn-line" href="https://demo.lwlabel.cn" target="_blank" rel="noopener">在线体验 Web 版</a>
       <a class="btn btn-line" href="https://github.com/GuestXTC/LWLabel" target="_blank" rel="noopener">GitHub 仓库</a>
     </div>

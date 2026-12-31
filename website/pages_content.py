@@ -1,9 +1,13 @@
 # -*- coding: utf-8 -*-
 """Content for LWLabel official site extra pages (rendered by build_pages.py)."""
 
-DL_EXE = "https://github.com/GuestXTC/LWLabel/releases/download/v1.1.4/LWLabel_1.1.4_x64-setup.exe"
-DL_MAC_ARM = "https://github.com/GuestXTC/LWLabel/releases/download/v1.1.4/LWLabel_1.1.4_aarch64.dmg"
-DL_MAC_X64 = "https://github.com/GuestXTC/LWLabel/releases/download/v1.1.4/LWLabel_1.1.4_x64.dmg"
+DL_EXE = "https://lwlabel.cn/downloads/LWLabel_1.1.8_x64-setup.exe"
+DL_MAC_ARM = "https://github.com/GuestXTC/LWLabel/releases/download/v1.1.8/LWLabel_1.1.8_aarch64.dmg"
+DL_MAC_X64 = "https://github.com/GuestXTC/LWLabel/releases/download/v1.1.8/LWLabel_1.1.8_x64.dmg"
+DL_EXE_GH = "https://github.com/GuestXTC/LWLabel/releases/download/v1.1.8/LWLabel_1.1.8_x64-setup.exe"
+DL_LATEST = "https://lwlabel.cn/downloads/latest.json"
+DL_SIG = "https://lwlabel.cn/downloads/LWLabel_1.1.8_x64-setup.exe.sig"
+DL_GITEE_REL = "https://gitee.com/GuestXTC/LWLabel/releases/tag/v1.1.8"
 DL_APPIMAGE = "https://github.com/GuestXTC/LWLabel/releases/latest"
 DL_DEB = "https://github.com/GuestXTC/LWLabel/releases/latest"
 DL_RPM = "https://github.com/GuestXTC/LWLabel/releases/latest"
@@ -18,7 +22,7 @@ def cta(title="现在就用 LWLabel 做一张标签", text="MIT 开源免费，W
     return '''    <div class="article-cta">
       <h3>%s</h3>
       <p>%s</p>
-      <a class="btn btn-white" href="%s" target="_blank" rel="noopener">下载 Windows 安装包 v1.1.4</a>
+      <a class="btn btn-white" href="%s" target="_blank" rel="noopener">下载 Windows 安装包 v1.1.8</a>
       <a class="btn btn-line" href="%s" target="_blank" rel="noopener">在线体验 Web 版</a>
       <a class="btn btn-line" href="download.html">查看全部下载</a>
     </div>''' % (title, text, DL_EXE, DEMO)
@@ -46,7 +50,7 @@ FEATURES = {
     "keywords": "LWLabel 功能,标签设计打印软件功能,标签设计软件,标签打印软件,条码标签打印软件,ZPL 编辑器,TSPL 标签软件,批量标签打印,Excel 批量打印,AI 标签设计,文字转曲线,GS1 标签,UDI 标签,RFID 标签打印",
     "h1": "功能大全：LWLabel 能做什么",
     "lead": "从画布对象、表格、文字排版与条码，到 Excel/数据库批量、ZPL/TSPL 原生打印、AI 助手、CLI/HTTP API 与合规审计——按模块梳理 LWLabel 的实际能力与当前边界。",
-    "meta": ["更新于 2026-12-29", "当前版本 v1.1.4", "约 10 分钟阅读"],
+    "meta": ["更新于 2026-12-31", "当前版本 v1.1.8", "约 10 分钟阅读"],
     "crumbs": [("功能大全", "features.html")],
     "toc": [
         ("canvas", "一、可视化画布与对象"),
@@ -173,7 +177,7 @@ FEATURES = {
     </ul>
     <p>版本演进与每个版本的详细变更见 <a href="changelog.html">更新日志</a>；安装包与系统要求见 <a href="download.html">下载中心</a>；更多操作说明见 <a href="docs.html">使用文档</a>。</p>
 ''' + cta() + '\n' + related([
-        ("changelog.html", "更新日志：v1.1.4 与历史版本变更"),
+        ("changelog.html", "更新日志：v1.1.8 与历史版本变更"),
         ("printers.html", "支持哪些标签打印机：通道、机型与校准"),
         ("guide-excel-batch-label-print.html", "Excel 批量标签打印教程：从字段映射到打印机直发"),
     ]),
@@ -187,15 +191,16 @@ DOWNLOAD = {
     "slug": "download.html",
     "crumb": "下载中心",
     "h1_short": "下载中心",
-    "title": "下载 LWLabel v1.1.4 - Windows / macOS / Linux / Web 开源免费标签设计打印软件",
-    "desc": "下载 LWLabel v1.1.4：Windows x64 安装包（NSIS，支持静默安装 /S）、macOS dmg、Linux AppImage / deb / rpm、Web 版 demo.lwlabel.cn，以及 Docker 自托管镜像与更新说明。",
+    "title": "下载 LWLabel v1.1.8 - Windows / macOS / Linux / Web 开源免费标签设计打印软件",
+    "desc": "下载 LWLabel v1.1.8：官网 lwlabel.cn 与 Gitee 发行版国内直下 Windows x64 安装包（NSIS，支持静默安装 /S），另有 macOS dmg、Linux AppImage / deb / rpm、Web 版 demo.lwlabel.cn 与 Docker 自托管镜像。",
     "keywords": "LWLabel 下载,标签设计打印软件下载,标签设计软件下载,免费标签打印软件下载,Windows 标签打印软件,macOS 标签软件,Linux 标签打印软件,标签设计软件安装包,ZPL 标签软件下载",
-    "h1": "下载 LWLabel v1.1.4",
-    "lead": "开源免费（MIT）的标签设计打印软件，支持 Windows、macOS、Linux 桌面端与 Web 版。安装包托管在 GitHub Releases，国内可走 Gitee 镜像。",
-    "meta": ["当前版本 v1.1.4", "发布于 2026-12-30", "MIT License"],
+    "h1": "下载 LWLabel v1.1.8",
+    "lead": "开源免费（MIT）的标签设计打印软件，支持 Windows、macOS、Linux 桌面端与 Web 版。国内可直接从官网 lwlabel.cn/downloads 或 Gitee 发行版下载 Windows 安装包，GitHub Releases 作为全球备用源。",
+    "meta": ["当前版本 v1.1.8", "发布于 2026-12-31", "MIT License"],
     "crumbs": [("下载中心", "download.html")],
     "schema_type": "WebPage",
     "toc": [
+        ("mirror", "国内直下镜像（推荐）"),
         ("win", "Windows x64"),
         ("mac", "macOS"),
         ("linux", "Linux x86_64"),
@@ -208,7 +213,7 @@ DOWNLOAD = {
     "extra_ld": [{
         "@type": "SoftwareApplication",
         "name": "LWLabel",
-        "softwareVersion": "1.1.4",
+        "softwareVersion": "1.1.8",
         "applicationCategory": "DesignApplication",
         "operatingSystem": "Windows 10/11, macOS, Linux, Web",
         "license": "https://github.com/GuestXTC/LWLabel/blob/main/LICENSE",
@@ -217,30 +222,45 @@ DOWNLOAD = {
         "offers": {"@type": "Offer", "price": "0", "priceCurrency": "CNY"},
     }],
     "body": '''
-    <p>当前版本 <strong>v1.1.4（2026-12-30）</strong>。所有安装包与更新清单均在 <a href="%s" target="_blank" rel="noopener">GitHub Releases v1.1.4</a> 发布；每个版本的变更见 <a href="changelog.html">更新日志</a>。如果无法访问 GitHub，可从 <a href="%s" target="_blank" rel="noopener">Gitee 镜像仓库</a> 获取源码与发布入口。</p>
+    <p>当前版本 <strong>v1.1.8（2026-12-31）</strong>。Windows 安装包与更新清单优先放在<strong>官网国内直下镜像</strong> <code>lwlabel.cn/downloads/</code>，并同步到 <a href="https://gitee.com/GuestXTC/LWLabel/releases/tag/v1.1.8" target="_blank" rel="noopener">Gitee 发行版 v1.1.8</a> 与 <a href="%s" target="_blank" rel="noopener">GitHub Releases v1.1.8</a>；源码镜像见 <a href="%s" target="_blank" rel="noopener">Gitee 仓库</a>。每个版本的变更见 <a href="changelog.html">更新日志</a>。</p>
 
     <div class="article-cta" style="margin-top:22px">
-      <h3>Windows 用户直接下载</h3>
-      <p>LWLabel_1.1.4_x64-setup.exe · NSIS 安装包 · 支持静默安装 /S</p>
-      <a class="btn btn-white" href="%s" target="_blank" rel="noopener">下载 Windows 安装包 v1.1.4</a>
+      <h3>Windows 用户直接下载（国内直下）</h3>
+      <p>LWLabel_1.1.8_x64-setup.exe · NSIS 安装包 · 支持静默安装 /S · 官网直下无需访问 GitHub</p>
+      <a class="btn btn-white" href="%s" target="_blank" rel="noopener">下载 Windows 安装包 v1.1.8</a>
+      <a class="btn btn-line" href="https://gitee.com/GuestXTC/LWLabel/releases/tag/v1.1.8" target="_blank" rel="noopener">Gitee 国内发行版</a>
       <a class="btn btn-line" href="%s" target="_blank" rel="noopener">在线体验 Web 版</a>
     </div>
+
+    <h2 id="mirror">国内直下镜像（推荐）</h2>
+    <p>国内用户无需访问 GitHub，可直接从官网静态镜像或 Gitee 发行版下载；两处文件同名同版本，均可用于覆盖安装或原位升级。</p>
+    <table class="dl-table">
+      <thead><tr><th>下载渠道</th><th>地址</th><th>说明</th></tr></thead>
+      <tbody>
+        <tr><td>官网国内镜像 · 安装包</td><td><a href="https://lwlabel.cn/downloads/LWLabel_1.1.8_x64-setup.exe" target="_blank" rel="noopener">lwlabel.cn/downloads/LWLabel_1.1.8_x64-setup.exe</a></td><td>Windows x64 NSIS 安装包（推荐）</td></tr>
+        <tr><td>官网国内镜像 · 更新清单</td><td><a href="https://lwlabel.cn/downloads/latest.json" target="_blank" rel="noopener">lwlabel.cn/downloads/latest.json</a></td><td>应用内更新优先读取的清单</td></tr>
+        <tr><td>官网国内镜像 · 签名</td><td><a href="https://lwlabel.cn/downloads/LWLabel_1.1.8_x64-setup.exe.sig" target="_blank" rel="noopener">lwlabel.cn/downloads/LWLabel_1.1.8_x64-setup.exe.sig</a></td><td>更新包 minisign 签名</td></tr>
+        <tr><td>Gitee 发行版 v1.1.8</td><td><a href="https://gitee.com/GuestXTC/LWLabel/releases/tag/v1.1.8" target="_blank" rel="noopener">gitee.com/GuestXTC/LWLabel/releases/tag/v1.1.8</a></td><td>附件提供 exe、<code>.sig</code> 与 <code>latest.json</code>（国内备用）</td></tr>
+        <tr><td>GitHub Releases</td><td><a href="https://github.com/GuestXTC/LWLabel/releases/tag/v1.1.8" target="_blank" rel="noopener">github.com/GuestXTC/LWLabel/releases/tag/v1.1.8</a></td><td>Windows / macOS / Linux 全部安装包与更新清单（全球备用）</td></tr>
+      </tbody>
+    </table>
 
     <h2 id="win">Windows x64</h2>
     <table class="dl-table">
       <thead><tr><th>文件</th><th>说明</th></tr></thead>
       <tbody>
-        <tr><td>安装包（NSIS）</td><td><a href="%s" target="_blank" rel="noopener">LWLabel_1.1.4_x64-setup.exe</a></td></tr>
-        <tr><td>静默安装</td><td><code>LWLabel_1.1.4_x64-setup.exe /S</code>，适合批量部署与原位升级</td></tr>
-        <tr><td>更新清单与签名</td><td>同 Release 页面的 <code>latest.json</code> 与 <code>LWLabel_1.1.4_x64-setup.exe.sig</code></td></tr>
+        <tr><td>安装包（NSIS）· 国内直下</td><td><a href="%s" target="_blank" rel="noopener">LWLabel_1.1.8_x64-setup.exe</a>（官网镜像）</td></tr>
+        <tr><td>安装包（NSIS）· GitHub 备用</td><td><a href="https://github.com/GuestXTC/LWLabel/releases/download/v1.1.8/LWLabel_1.1.8_x64-setup.exe" target="_blank" rel="noopener">LWLabel_1.1.8_x64-setup.exe</a></td></tr>
+        <tr><td>静默安装</td><td><code>LWLabel_1.1.8_x64-setup.exe /S</code>，适合批量部署与原位升级</td></tr>
+        <tr><td>更新清单与签名</td><td>国内镜像 <code>latest.json</code> 与 <code>LWLabel_1.1.8_x64-setup.exe.sig</code>；GitHub Release 与 Gitee 发行版附件同步提供</td></tr>
       </tbody>
     </table>
     <p>安装后关联 <code>.lw</code>、<code>.prn</code>、<code>.xtc</code> 等文件，并在资源管理器注册轻量 <code>.lw</code> 预览处理器（无需启动主程序，卸载自动清理）。若首次启动被 SmartScreen 拦截，可点击「更多信息 → 仍要运行」。</p>
 
     <h2 id="mac">macOS（Apple Silicon / Intel）</h2>
     <ul>
-      <li>Apple Silicon（arm64）：<a href="%s" target="_blank" rel="noopener">LWLabel_1.0.1_aarch64.dmg</a></li>
-      <li>Intel（x64）：<a href="%s" target="_blank" rel="noopener">LWLabel_1.0.1_x64.dmg</a></li>
+      <li>Apple Silicon（arm64）：<a href="%s" target="_blank" rel="noopener">LWLabel_1.1.8_aarch64.dmg</a></li>
+      <li>Intel（x64）：<a href="%s" target="_blank" rel="noopener">LWLabel_1.1.8_x64.dmg</a></li>
     </ul>
     <p>macOS 构建为 ad-hoc 签名（未公证）。首次打开请右键应用选择「打开」，或在拖入「应用程序」后执行：</p>
     <pre><code>xattr -dr com.apple.quarantine /Applications/LWLabel.app</code></pre>
@@ -259,7 +279,7 @@ sudo dnf install ./LWLabel-<version>-1.x86_64.rpm</code></pre>
     <p><code>.deb</code> / <code>.rpm</code> 会安装 <code>/usr/bin/lwlabel-thumbnailer</code> 并注册 <code>application/x-lwlabel</code> MIME 类型，GNOME Files、Dolphin、Thunar 等文件管理器可直接显示 <code>.lw</code> 缩略图。便携版 AppImage 内含缩略图程序，但不会自行注册系统缩略图器。</p>
 
     <h2 id="web">Web 版（无需安装）</h2>
-    <p>打开 <a href="%s" target="_blank" rel="noopener">demo.lwlabel.cn</a> 即可在浏览器里设计与打印标签，当前部署 v1.0.1 服务端完整版；也可将 <code>ghcr.io/guestxtc/lwlabel</code> 静态镜像部署到自己的服务器。功能范围与浏览器要求见 <a href="web.html">Web 版说明</a>。</p>
+    <p>打开 <a href="%s" target="_blank" rel="noopener">demo.lwlabel.cn</a> 即可在浏览器里设计与打印标签，当前部署 v1.1.8 服务端完整版；也可将 <code>ghcr.io/guestxtc/lwlabel</code> 静态镜像部署到自己的服务器。功能范围与浏览器要求见 <a href="web.html">Web 版说明</a>。</p>
 
     <h2 id="server">服务端与 Docker 自托管</h2>
     <table>
@@ -284,7 +304,7 @@ docker compose -f docker/compose.example.yml up -d</code></pre>
 
     <h2 id="update">更新机制与版本策略</h2>
     <ul>
-      <li><strong>应用内更新</strong>：启动或手动检查时读取 <code>releases/latest/download/latest.json</code>；发现新版本后后台自动下载带签名的安装包，下载完成后弹出确认，确认前不会安装或重启。</li>
+      <li><strong>应用内更新</strong>：启动或手动检查时优先读取国内镜像 <code>https://lwlabel.cn/downloads/latest.json</code>，国内源不可达时自动回退到 GitHub 的 <code>releases/latest/download/latest.json</code>；发现新版本后后台自动下载带签名的安装包，下载完成后弹出确认，确认前不会安装或重启。</li>
       <li><strong>版本号规则</strong>：每次提交/发版补丁号加 1（<code>1.0.0 → 1.0.1 → … → 1.0.9 → 1.1.0</code>，不出现 <code>1.0.10</code>），同步更新 <code>package.json</code>、<code>Cargo.toml</code>、<code>Cargo.lock</code>、<code>THIRD-PARTY-LICENSES-RUST.md</code> 与对应的 release notes。</li>
       <li><strong>历史版本</strong>：全部发布记录在 <a href="changelog.html">更新日志</a> 与 <a href="%s/releases" target="_blank" rel="noopener">GitHub Releases</a>。</li>
     </ul>
@@ -296,9 +316,9 @@ docker compose -f docker/compose.example.yml up -d</code></pre>
       <li>问题反馈：<a href="%s/issues" target="_blank" rel="noopener">GitHub Issues</a>；用户 QQ 群：69909136。</li>
       <li>从源码构建与测试门禁：见 <a href="%s" target="_blank" rel="noopener">README</a> 与 <a href="%s" target="_blank" rel="noopener">docs/development.md</a>。</li>
     </ul>
-''' % (GH + "/releases/tag/v1.1.4", GITEE, DL_EXE, DEMO, DL_EXE, DL_MAC_ARM, DL_MAC_X64, DL_APPIMAGE, DL_DEB, DL_RPM, DEMO, GH_BLOB + "docker/compose.example.yml", GH_BLOB + "packages/server/README.md", GH, GH_BLOB, GH + "/issues", GH_BLOB + "README.md", GH_BLOB + "docs/development.md") + cta("还没决定？先看看它有哪些功能", "功能大全按模块整理了画布、排版、条码、批量、打印、AI 与自动化能力。") + '\n' + related([
+''' % (GH + "/releases/tag/v1.1.8", GITEE, DL_EXE, DEMO, DL_EXE, DL_MAC_ARM, DL_MAC_X64, DL_APPIMAGE, DL_DEB, DL_RPM, DEMO, GH_BLOB + "docker/compose.example.yml", GH_BLOB + "packages/server/README.md", GH, GH_BLOB, GH + "/issues", GH_BLOB + "README.md", GH_BLOB + "docs/development.md") + cta("还没决定？先看看它有哪些功能", "功能大全按模块整理了画布、排版、条码、批量、打印、AI 与自动化能力。") + '\n' + related([
         ("features.html", "功能大全：LWLabel 能做什么"),
-        ("changelog.html", "更新日志：v1.1.4 与历史版本"),
+        ("changelog.html", "更新日志：v1.1.8 与历史版本"),
         ("docs.html", "使用文档与帮助中心"),
     ]),
 }
@@ -316,7 +336,7 @@ AI = {
     "keywords": "AI 标签设计,AI 生成标签,AI 标签设计软件,AI 标签打印,本地大模型标签设计,LM Studio 标签,Ollama 标签,MCP 标签打印,DeepSeek 标签设计,智能标签排版",
     "h1": "AI 助手：说一句话，把标签排好",
     "lead": "LWLabel 把大模型放进标签设计流程，但不让它直接乱动画布：模型只输出受约束的模板 JSON、结构化编辑操作或字段映射，经 schema、越界与重叠检查后才落到画布，并且每次编辑都能一步撤销。",
-    "meta": ["更新于 2026-12-29", "在线模型 + 本地模型", "约 6 分钟阅读"],
+    "meta": ["更新于 2026-12-31", "在线模型 + 本地模型", "约 6 分钟阅读"],
     "crumbs": [("AI 助手", "ai-assistant.html")],
     "toc": [
         ("what", "一、AI 助手能做什么"),
@@ -423,7 +443,7 @@ PRINTERS = {
     "keywords": "标签打印机软件,ZPL 打印软件,TSPL 打印软件,标签打印机连接,启锐 QR-588,标签打印机驱动,打印机校准,标签打印预检,热敏标签打印机,条码打印机软件",
     "h1": "支持哪些标签打印机",
     "lead": "Zebra 用 ZPL、TSC 与启锐 QR-588 用 TSPL，其他品牌走系统打印队列——LWLabel 按机型能力自动选择原生指令、RAW 透传或 GDI 位图通道，并内置 30 款设备档案、测试页、校准与诊断工具。",
-    "meta": ["更新于 2026-12-29", "当前版本 v1.1.4", "约 7 分钟阅读"],
+    "meta": ["更新于 2026-12-31", "当前版本 v1.1.8", "约 7 分钟阅读"],
     "crumbs": [("打印机兼容", "printers.html")],
     "toc": [
         ("channels", "一、三条打印通道"),
@@ -506,7 +526,7 @@ PRINTERS = {
 ''' + cta("下载 LWLabel，连上你的打印机试试", "内置 30 款打印机档案与测试页，装好即可打印；也可以先在 Web 版体验排版。") + '\n' + related([
         ("features.html", "功能大全：LWLabel 能做什么"),
         ("guide-zpl-label-design.html", "ZPL 标签设计入门：坐标、命令与可视化编辑"),
-        ("download.html", "下载 LWLabel v1.1.4（Windows / macOS / Linux / Web）"),
+        ("download.html", "下载 LWLabel v1.1.8（Windows / macOS / Linux / Web）"),
     ]),
 }
 
@@ -519,11 +539,11 @@ WEB = {
     "crumb": "Web 版",
     "h1_short": "Web 版",
     "title": "Web 版 LWLabel - 浏览器里直接设计和打印标签 | demo.lwlabel.cn",
-    "desc": "打开 demo.lwlabel.cn 即可在浏览器中使用 LWLabel 标签设计打印软件 v1.0.1：拖拽排版、条码二维码、表格、打印预检、导出 PDF/PNG、系统打印与 WebUSB / Web Bluetooth 直连；也支持 Docker 自托管静态版与服务端完整版。",
+    "desc": "打开 demo.lwlabel.cn 即可在浏览器中使用 LWLabel 标签设计打印软件 v1.1.8：拖拽排版、条码二维码、表格、打印预检、导出 PDF/PNG、系统打印与 WebUSB / Web Bluetooth 直连；也支持 Docker 自托管静态版与服务端完整版。",
     "keywords": "Web 标签设计,在线标签设计,在线标签打印,浏览器标签打印,免费在线标签制作,Web 标签设计软件,标签设计 Web 版,WebUSB 标签打印,Web Bluetooth 打印,LWLabel Web",
     "h1": "Web 版 LWLabel：打开浏览器就能设计标签",
     "lead": "无需安装，打开 demo.lwlabel.cn 即可使用与桌面端同源的标签设计器：拖拽排版、条码二维码、富文本、表格、打印预检与导出都在浏览器本地完成；需要局域网打印机或 REST API 时，可部署服务端完整版。",
-    "meta": ["更新于 2026-12-29", "在线版本 v1.0.1", "约 5 分钟阅读"],
+    "meta": ["更新于 2026-12-31", "在线版本 v1.1.8", "约 5 分钟阅读"],
     "crumbs": [("Web 版", "web.html")],
     "schema_type": "WebPage",
     "toc": [
@@ -536,7 +556,7 @@ WEB = {
     "body": '''
     <div class="article-cta" style="margin-top:0">
       <h3>在线体验 LWLabel Web 版</h3>
-      <p>demo.lwlabel.cn · 当前部署 v1.0.1 服务端完整版 · 打开即用</p>
+      <p>demo.lwlabel.cn · 当前部署 v1.1.8 服务端完整版 · 打开即用</p>
       <a class="btn btn-white" href="https://demo.lwlabel.cn" target="_blank" rel="noopener">打开 Web 版 →</a>
       <a class="btn btn-line" href="download.html">下载桌面版</a>
     </div>
@@ -595,7 +615,7 @@ docker compose -f docker/compose.example.yml up -d</code></pre>
 ''' + cta("想要离线、原生直发与 AI 本地模型？下载桌面版", "桌面版完全离线运行，支持原生 ZPL / TSPL / RAW 通道、打印机校准与内置 MCP 服务。") + '\n' + related([
         ("printers.html", "支持哪些标签打印机：通道、机型与校准"),
         ("ai-assistant.html", "AI 助手：在线模型、本地模型与 MCP"),
-        ("download.html", "下载 LWLabel v1.1.4"),
+        ("download.html", "下载 LWLabel v1.1.8"),
     ]),
 }
 
@@ -612,7 +632,7 @@ DOCS = {
     "keywords": "LWLabel 文档,LWLabel 教程,标签设计软件教程,标签打印软件使用说明,ZPL 教程,Excel 批量打印标签教程,标签软件 API 文档,LWLabel 帮助",
     "h1": "使用文档与帮助中心",
     "lead": "无论你是第一次安装，还是要接入 ERP、写脚本调用 API 或准备合规审计，都可以从下面找到对应的教程与参考。",
-    "meta": ["更新于 2026-12-29", "对应版本 v1.1.4"],
+    "meta": ["更新于 2026-12-31", "对应版本 v1.1.8"],
     "crumbs": [("使用文档", "docs.html")],
     "schema_type": "CollectionPage",
     "toc": [
@@ -637,7 +657,7 @@ DOCS = {
       <a class="doc-card" href="guide-zpl-label-design.html"><b>ZPL 标签设计入门</b><span>理解 ZPL II 坐标与核心命令，用发件标签示例演示导入、预览与可视化编辑。</span><em>阅读指南 →</em></a>
       <a class="doc-card" href="guide-excel-batch-label-print.html"><b>Excel 批量标签打印教程</b><span>准备数据、映射字段、序列号与日期、打印预检，直发 ZPL / TSPL 或导出 PDF。</span><em>阅读教程 →</em></a>
       <a class="doc-card" href="template-migration.html"><b>标签模板迁移指南</b><span>从 ZPL、.ddl / .xtc 与通用 XML 到 LWLabel 的迁移步骤、检查清单与选型建议。</span><em>阅读指南 →</em></a>
-      <a class="doc-card" href="changelog.html"><b>更新日志</b><span>v1.1.4 与历史各版本的变更要点。</span><em>查看更新 →</em></a>
+      <a class="doc-card" href="changelog.html"><b>更新日志</b><span>v1.1.8 与历史各版本的变更要点。</span><em>查看更新 →</em></a>
     </div>
 
     <h2 id="topics">功能专题</h2>
@@ -670,7 +690,7 @@ DOCS = {
       <a class="doc-card" href="%s" target="_blank" rel="noopener"><b>GHS 化学品标签模板</b><span>推荐尺寸、字段绑定表、制作步骤与法规要素核对清单。</span><em>GitHub →</em></a>
       <a class="doc-card" href="%s" target="_blank" rel="noopener"><b>21 CFR Part 11 证据包</b><span>版本与哈希、电子记录控制、IQ/OQ/PQ 清单与签署页模板。</span><em>GitHub →</em></a>
       <a class="doc-card" href="%s" target="_blank" rel="noopener"><b>模板说明 docs/templates.md</b><span>标签模板结构、变量与导入导出约定。</span><em>GitHub →</em></a>
-      <a class="doc-card" href="%s" target="_blank" rel="noopener"><b>v1.1.4 发布说明</b><span>逻辑与打印记账修复、上次打印数量与商标文案合规升级。</span><em>GitHub →</em></a>
+      <a class="doc-card" href="%s" target="_blank" rel="noopener"><b>v1.1.8 发布说明</b><span>官网与 Gitee 国内直下镜像、应用内更新源切换，以及桌面端首启打印机设置向导。</span><em>GitHub →</em></a>
       <a class="doc-card" href="%s" target="_blank" rel="noopener"><b>版本索引 VERSIONS.md</b><span>历史版本与主要变更摘要。</span><em>GitHub →</em></a>
       <a class="doc-card" href="%s" target="_blank" rel="noopener"><b>隐私政策 PRIVACY.md</b><span>程序的数据处理与联网行为说明。</span><em>GitHub →</em></a>
       <a class="doc-card" href="%s" target="_blank" rel="noopener"><b>许可证 LICENSE</b><span>MIT 许可证与上游 ZPLab 版权声明。</span><em>GitHub →</em></a>
@@ -684,7 +704,7 @@ DOCS = {
       <li>用户 QQ 群：69909136。</li>
       <li>源码与发布：<a href="%s" target="_blank" rel="noopener">GitHub</a> · <a href="%s" target="_blank" rel="noopener">Gitee 镜像</a>。</li>
     </ul>
-''' % (GITEE, GH_BLOB + "README.md", GH_BLOB + "docs/development.md", GH_BLOB + "docs/erp-device-integration.md", GH_BLOB + "docs/btxml-com.md", GH_BLOB + "docs/wps-addin.md", GH_BLOB + "docs/printing-channels.md", GH_BLOB + "docs/preflight-rules.md", GH_BLOB + "docs/cluster-ha.md", GH_BLOB + "docs/rfid-gen2.md", GH_BLOB + "packages/server/README.md", GH_BLOB + "docker/compose.example.yml", GH_BLOB + "docs/zpl-coverage.md", GH_BLOB + "docs/compliance/ghs-label-template.md", GH_BLOB + "docs/compliance/part11-evidence-pack.md", GH_BLOB + "docs/templates.md", GH_BLOB + "docs/release-notes-v1.1.4.md", GH_BLOB + "VERSIONS.md", GH_BLOB + "PRIVACY.md", GH_BLOB + "LICENSE", GH_BLOB + "NOTICE.md", GH, GH, GITEE) + cta() + '\n' + related([
+''' % (GITEE, GH_BLOB + "README.md", GH_BLOB + "docs/development.md", GH_BLOB + "docs/erp-device-integration.md", GH_BLOB + "docs/btxml-com.md", GH_BLOB + "docs/wps-addin.md", GH_BLOB + "docs/printing-channels.md", GH_BLOB + "docs/preflight-rules.md", GH_BLOB + "docs/cluster-ha.md", GH_BLOB + "docs/rfid-gen2.md", GH_BLOB + "packages/server/README.md", GH_BLOB + "docker/compose.example.yml", GH_BLOB + "docs/zpl-coverage.md", GH_BLOB + "docs/compliance/ghs-label-template.md", GH_BLOB + "docs/compliance/part11-evidence-pack.md", GH_BLOB + "docs/templates.md", GH_BLOB + "docs/release-notes-v1.1.8.md", GH_BLOB + "VERSIONS.md", GH_BLOB + "PRIVACY.md", GH_BLOB + "LICENSE", GH_BLOB + "NOTICE.md", GH, GH, GITEE) + cta() + '\n' + related([
         ("changelog.html", "更新日志：每个版本改了什么"),
         ("features.html", "功能大全：LWLabel 能做什么"),
         ("sitemap.html", "网站地图：全部页面索引"),
@@ -704,7 +724,7 @@ ABOUT = {
     "keywords": "关于 LWLabel,LWLabel 开源,MIT 标签设计软件,ZPLab,Tauri 标签软件,开源标签打印软件,免费商用标签软件",
     "h1": "关于 LWLabel",
     "lead": "LWLabel 是一款开源免费、可商用的标签设计打印软件：把可视化排版、条码二维码、批量数据、ZPL / TSPL 原生打印与 AI 助手放进同一套工作流，让工厂、仓库与开发者都能用得起、改得动。",
-    "meta": ["更新于 2026-12-29", "当前版本 v1.1.4", "MIT License"],
+    "meta": ["更新于 2026-12-31", "当前版本 v1.1.8", "MIT License"],
     "crumbs": [("关于 LWLabel", "about.html")],
     "schema_type": "AboutPage",
     "extra_ld": [{
@@ -748,7 +768,7 @@ ABOUT = {
       <li><strong>架构</strong>：Tauri 2 + React + Rust（桌面端），同一份前端同时构建为 Web 版与服务端版；<code>@lwlabel/server</code> 提供 REST API、CLI 与 OpenAPI。</li>
       <li><strong>平台</strong>：Windows 10/11 x64、macOS（Apple Silicon / Intel）、Linux x86_64（AppImage / deb / rpm）、Web。</li>
       <li><strong>语言与主题</strong>：36 种界面语言（含阿拉伯语、希伯来语、波斯语 RTL；不提供日语），浅色 / 深色 / 绿色 / 蓝色四套主题。</li>
-      <li><strong>当前版本</strong>：v1.1.4（2026-12-30），发布于 <a href="%s/releases/tag/v1.1.4" target="_blank" rel="noopener">GitHub Releases</a>；版本历史见 <a href="changelog.html">更新日志</a>。</li>
+      <li><strong>当前版本</strong>：v1.1.8（2026-12-31），国内直下镜像见 <a href="https://lwlabel.cn/downloads/LWLabel_1.1.8_x64-setup.exe" target="_blank" rel="noopener">lwlabel.cn/downloads</a> 与 <a href="https://gitee.com/GuestXTC/LWLabel/releases/tag/v1.1.8" target="_blank" rel="noopener">Gitee 发行版</a>，并同步发布于 <a href="%s/releases/tag/v1.1.8" target="_blank" rel="noopener">GitHub Releases</a>；版本历史见 <a href="changelog.html">更新日志</a>。</li>
       <li><strong>官网与演示</strong>：官网 lwlabel.cn（纯静态站点，源码在仓库 <code>website/</code>）；标签 Web 版在 demo.lwlabel.cn。</li>
       <li><strong>容器镜像</strong>：<code>ghcr.io/guestxtc/lwlabel</code>（静态 Web 设计器）与 <code>ghcr.io/guestxtc/lwlabel-server</code>（服务端完整版）。</li>
     </ul>
@@ -766,7 +786,7 @@ ABOUT = {
 
     <h2 id="privacy">五、隐私与商标</h2>
     <ul>
-      <li><strong>隐私</strong>：除非用户主动配置或请求（AI 服务、数据源、打印服务器、GitHub 更新检查等），程序不会向其他联网系统传输信息，详见 <a href="%sPRIVACY.md" target="_blank" rel="noopener">PRIVACY.md</a>。API Key 存入系统凭据库。</li>
+      <li><strong>隐私</strong>：除非用户主动配置或请求（AI 服务、数据源、打印服务器、lwlabel.cn / GitHub 更新检查等），程序不会向其他联网系统传输信息，详见 <a href="%sPRIVACY.md" target="_blank" rel="noopener">PRIVACY.md</a>。API Key 存入系统凭据库。</li>
       <li><strong>商标</strong>：LWLabel 为独立开源项目，与页面或文档中提及的任何第三方公司、品牌或产品均无关联，亦未获得其赞助、授权或背书。ZPL、TSPL、EPL、CPCL 及相关指令集名称仅用于说明兼容的打印协议或语言；Zebra、TSC、启锐（QIRUI）等品牌与产品名称归各自商标所有者所有，提及这些名称仅出于硬件兼容说明目的。其他品牌与商标同样归各自所有者。</li>
       <li><strong>合规工具</strong>：提供 Part 11 证据包模板、GHS 标签模板、审计哈希链与电子签名等工具，但最终合规责任由使用方按其质量与法规体系确认。</li>
     </ul>
@@ -779,7 +799,7 @@ ABOUT = {
       <li>更多内容：<a href="features.html">功能大全</a> · <a href="docs.html">使用文档</a> · <a href="changelog.html">更新日志</a> · <a href="sitemap.html">网站地图</a>。</li>
     </ul>
 ''' % (GH_BLOB, GH_BLOB, GH, GH_BLOB, GH, GH, GITEE) + cta("下载 LWLabel，看看它是否适合你的产线", "MIT 开源免费，Windows / macOS / Linux 安装包与 Web 版均可立即使用。") + '\n' + related([
-        ("changelog.html", "更新日志：v1.1.4 与历史版本"),
+        ("changelog.html", "更新日志：v1.1.8 与历史版本"),
         ("docs.html", "使用文档与帮助中心"),
         ("features.html", "功能大全：LWLabel 能做什么"),
     ]),
@@ -806,7 +826,7 @@ CONTRIBUTE = {
     "keywords": "LWLabel 参与贡献,LWLabel 开源社区,标签设计软件开源,贡献代码,打印机兼容回报,开源项目 GitHub,LWLabel Discussions",
     "h1": "参与 LWLabel 开源社区",
     "lead": "LWLabel 以 MIT 许可开源，成长靠的是真实用户的使用反馈与社区贡献。不需要会写代码，也能用几分钟帮到项目：点一个 Star、回报一台打印机的测试结果、纠正一句翻译，或者把使用经验写出来。",
-    "meta": ["更新于 2026-12-29", "MIT License", "当前版本 v1.1.4"],
+    "meta": ["更新于 2026-12-31", "MIT License", "当前版本 v1.1.8"],
     "crumbs": [("参与贡献", "contribute.html")],
     "schema_type": "WebPage",
     "extra_ld": [{
@@ -830,7 +850,7 @@ CONTRIBUTE = {
     ],
     "body": '''
     <h2 id="ways">一、参与方式一览</h2>
-    <p>LWLabel 是一个年轻的 MIT 开源项目（当前 v1.1.4），每个版本的更新都直接来自真实标签制作场景。以下每一种参与方式，都会留下公开可查的记录，帮助更多工厂、仓库、ERP 开发者和开源用户找到它：</p>
+    <p>LWLabel 是一个年轻的 MIT 开源项目（当前 v1.1.8），每个版本的更新都直接来自真实标签制作场景。以下每一种参与方式，都会留下公开可查的记录，帮助更多工厂、仓库、ERP 开发者和开源用户找到它：</p>
     <div class="site-map-grid">
       <a href="https://github.com/GuestXTC/LWLabel/stargazers" target="_blank" rel="noopener"><span>Star 仓库</span><small>让项目被更多人发现</small></a>
       <a href="https://github.com/GuestXTC/LWLabel/fork" target="_blank" rel="noopener"><span>Fork 与二开</span><small>MIT 许可，自由修改商用</small></a>
@@ -852,7 +872,7 @@ CONTRIBUTE = {
     <h2 id="reports">三、反馈问题与打印机回报</h2>
     <p>一份信息完整的问题报告，通常比十句“用不了”更快推动修复。请尽量附上：</p>
     <ul>
-      <li><strong>版本与平台</strong>：例如 v1.0.1 / Windows 11 x64 或 Ubuntu 24.04。</li>
+      <li><strong>版本与平台</strong>：例如 v1.1.8 / Windows 11 x64 或 Ubuntu 24.04。</li>
       <li><strong>最小样本</strong>：能复现问题的 <code>.lw</code>、<code>.zpl</code>、<code>.ddl</code>、<code>.xtc</code> 或 CSV 文件（请去掉客户隐私数据）。</li>
       <li><strong>期望结果与实际结果</strong>，以及截图或日志。</li>
       <li><strong>打印相关</strong>：打印机型号、分辨率（203 / 300 dpi）、标签尺寸、连接方式（网络 / USB / 驱动 / WebUSB）和打印出来的标签照片。</li>
@@ -889,7 +909,7 @@ CONTRIBUTE = {
       <li><strong>Gitee 镜像</strong>：<a href="https://gitee.com/GuestXTC/LWLabel" target="_blank" rel="noopener">gitee.com/GuestXTC/LWLabel</a></li>
       <li><strong>QQ 交流群</strong>：69909136</li>
       <li><strong>官网</strong>：<a href="index.html">lwlabel.cn</a> · <a href="changelog.html">更新日志</a> · <a href="docs.html">使用文档</a> · <a href="about.html">关于 LWLabel</a></li>
-      <li><strong>在线体验</strong>：<a href="https://demo.lwlabel.cn" target="_blank" rel="noopener">demo.lwlabel.cn</a>（标签 Web 版，v1.0.1）</li>
+      <li><strong>在线体验</strong>：<a href="https://demo.lwlabel.cn" target="_blank" rel="noopener">demo.lwlabel.cn</a>（标签 Web 版，v1.1.8）</li>
     </ul>
 
     <h2 id="faq">七、常见问题</h2>
@@ -918,7 +938,7 @@ SITEMAP = {
     "keywords": "LWLabel 网站地图,LWLabel 官网导航,标签设计打印软件页面索引",
     "h1": "网站地图",
     "lead": "LWLabel 官网的全部页面与主要章节索引，方便你快速找到功能说明、下载、文档与更新记录。",
-    "meta": ["更新于 2026-12-29"],
+    "meta": ["更新于 2026-12-31"],
     "crumbs": [("网站地图", "sitemap.html")],
     "schema_type": "WebPage",
     "toc": [
@@ -933,7 +953,7 @@ SITEMAP = {
     <div class="site-map-grid">
       <a href="index.html"><span>首页</span><small>产品总览</small></a>
       <a href="features.html"><span>功能大全</span><small>十大模块</small></a>
-      <a href="download.html"><span>下载中心</span><small>v1.1.4</small></a>
+      <a href="download.html"><span>下载中心</span><small>v1.1.8</small></a>
       <a href="changelog.html"><span>更新日志</span><small>全部版本</small></a>
       <a href="docs.html"><span>使用文档</span><small>教程与参考</small></a>
       <a href="about.html"><span>关于 LWLabel</span><small>许可与签名</small></a>
@@ -976,7 +996,7 @@ SITEMAP = {
     </div>
 ''' + cta() + '\n' + related([
         ("changelog.html", "更新日志：每个版本改了什么"),
-        ("download.html", "下载 LWLabel v1.1.4"),
+        ("download.html", "下载 LWLabel v1.1.8"),
     ]),
 }
 

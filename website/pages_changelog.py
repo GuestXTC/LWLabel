@@ -6,6 +6,31 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 GH = "https://github.com/GuestXTC/LWLabel"
 
 RELEASES = [
+    ("1.1.8", "2026-12-31", True, "官网与 Gitee 国内直下镜像、应用内更新源切换，以及桌面端首启打印机设置向导", [
+        "<strong>国内直下镜像</strong>：官网 <code>lwlabel.cn/downloads/</code> 提供 Windows 安装包 <code>LWLabel_1.1.8_x64-setup.exe</code>、签名 <code>.sig</code> 与更新清单 <code>latest.json</code>，国内下载无需访问 GitHub；Gitee 发行版 <code>v1.1.8</code> 同步提供 exe、<code>.sig</code> 与 <code>latest.json</code> 附件作为国内备用下载。",
+        "<strong>应用内更新源切换</strong>：更新端点调整为优先请求 <code>https://lwlabel.cn/downloads/latest.json</code>，国内源不可达时自动回退到 GitHub Releases 的 <code>latest.json</code>；<code>make-latest-json.mjs</code> 支持传入下载基址生成国内清单。",
+        "<strong>首启打印机设置向导</strong>：桌面端首次启动（或升级后尚未配置本地打印机）自动弹出三步向导——选择本机打印队列并默认选中第一个、确认自动识别的机型预设与标签纸预设（50×40 / 100×70 / 50×30 / 100×60 mm 或 10–300 mm 自定义尺寸）、预览并打印测试页确认出纸；完成后可按所选尺寸新建空白标签。",
+        "<strong>快速入口</strong>：欢迎页顶部新增「先配置打印机并打印测试页」主入口，打印设置页打印方式标题旁新增「打印机快速设置」按钮；跳过或完成后记录 <code>printerSetupDone</code>，不再重复弹出。",
+    ]),
+    ("1.1.7", "2026-12-31", True, "桌面端本地打印机固定第一位并默认选中，图标改为台式电脑图形", [
+        "<strong>本地打印机排第一</strong>：输出对话框的打印方式栏按「本地打印机 → 网络 → USB → 服务器 → 系统打印」排序，即使本地设备列表仍在加载也始终可见。",
+        "<strong>默认选中本地打印机</strong>：桌面端打开打印对话框默认选中本地打印机，默认打印目标与旧会话迁移逻辑同步改为 <code>local</code>，已有打印机队列选择保持不变；手动切换到其它方式仍按当次选择生效。",
+        "<strong>台式电脑图标</strong>：本地打印机图标由手机图形改为台式电脑（显示器）图形，设置页与打印站共用同一图标组件一并生效。",
+    ]),
+    ("1.1.6", "2026-12-31", False, "工作台核心模块 10 处逻辑错误与 Bug 修复", [
+        "<strong>命名公式</strong>：<code>if</code> / <code>iif</code> / <code>coalesce</code> / <code>nz</code> 改为惰性求值，未选中的除零分支不再导致整体失败；<code>replace(&quot;abc&quot;, &quot;&quot;, &quot;-&quot;)</code> 返回原串；拒绝 <code>1.2.3</code> 这类非法数字字面量。",
+        "<strong>Excel 命名区域</strong>：修复小写列字母（如 <code>b2</code>）列号计算错误，<code>sliceNamedRange(&quot;Sheet1!b1:b3&quot;)</code> 等小写区域引用随之正确。",
+        "<strong>集成条件与 XSLT 映射</strong>：集成条件比较不再把缺失变量或空字符串当作数字 0；XSLT 风格模板映射输出含 <code>$&amp;</code>、<code>$1</code> 等字符时原样保留。",
+        "<strong>队列与批量打印</strong>：暂停等待中中止 / 完成会唤醒等待者，<code>beforeNextItem()</code> 不再永久挂起；打印中心合并 ZPL 时整段移除已有 <code>^PQ</code>；超过 15 位流水号用 BigInt 递增；批量包过滤非对象条目。",
+        "<strong>断点续传与 Base64</strong>：保留乱序到达的确认索引，避免重复补打；Base64 解码显式拒绝缺失尾部字符，缺填充输入不再静默解出多余字节。",
+    ]),
+    ("1.1.5", "2026-12-30", True, "逻辑修复、安全加固与品牌文案合规", [
+        "<strong>打印份数</strong>：<code>printQuantity</code> 在 schema、批量总数、界面提示和 <code>^PQ</code> 生成入口统一按 1–99,999,999 整数处理，非法导入回落、旧运行时数据输出前归一化。",
+        "<strong>刀模、越界与跨轴镜像</strong>：非正方形标签上的圆形刀模按真实圆计算；越界检查使用真实对象包围盒；跨轴镜像按对象边缘对称计算并递归处理分组。",
+        "<strong>班次、序列号与切纸</strong>：跨零点班次同时检查当前与前一业务日；罗马数字限制 1–3999；修复简繁映射笔误；表头 + 表尾 + 分隔标签 + 批间切纸组合下每批只切纸一次。",
+        "<strong>模板库与审批</strong>：冷归档 ID 改为日期 + 内容摘要 + 随机后缀；字体授权支持完整 <code>restricted</code> 选项；密码面板至少 8 位并修正失败状态；审批链新增审计轨迹，驳回退回第一步仍保留签名与意见。",
+        "<strong>模板包路径安全与文案清理</strong>：导出与导入拒绝 <code>..</code>、反斜杠穿越、绝对路径、盘符 / UNC、空段与 NUL；清理核心命令目录及 35 个语言目录中的第三方品牌名、示例打印机名与品牌域名。",
+    ]),
     ("1.1.4", "2026-12-30", True, "修复模板 XML 往返、动态图片、连接串与上次打印数量/记账问题，清理多语言与官网品牌文案风险", [
         "<strong>自有 XML 完整往返</strong>：LWLabelDocument XML 导出后可直接通过文件打开、双击、拖放与迁移预览重新导入，旧外部根节点兼容保留。",
         "<strong>图片与连接串安全</strong>：修复 HTTPS 前缀拼接，拦截协议相对地址、file:// 与目录穿越；数据库连接串按 ODBC/双引号/Oracle TNS 各自规则转义并校验端口。",
@@ -191,16 +216,17 @@ def build():
     items = []
     for i, (ver, date, major, title, bullets) in enumerate(RELEASES):
         cls = "rel-item is-major" if major else "rel-item"
-        badge = '<span class="rel-latest">最新版本</span>' if ver == "1.0.1" else (
+        badge = '<span class="rel-latest">最新版本</span>' if ver == RELEASES[0][0] else (
             '<span class="rel-latest" style="background:#efedff;color:#4338ca">里程碑</span>' if major else "")
+        ge_link = ('<a class="rel-src" href="https://gitee.com/GuestXTC/LWLabel/releases/tag/v%s" target="_blank" rel="noopener">Gitee 发行版 ↗</a>' % ver) if ver == "1.1.8" else ""
         lis = "\n".join("        <li>%s</li>" % b for b in bullets)
         items.append('''    <div class="%s" id="%s">
-      <div class="rel-head"><span class="rel-ver">v%s</span><span class="rel-date">%s</span>%s<a class="rel-src" href="%s/releases/tag/v%s" target="_blank" rel="noopener">GitHub Release ↗</a></div>
+      <div class="rel-head"><span class="rel-ver">v%s</span><span class="rel-date">%s</span>%s%s<a class="rel-src" href="%s/releases/tag/v%s" target="_blank" rel="noopener">GitHub Release ↗</a></div>
       <h3>%s</h3>
       <ul>
 %s
       </ul>
-    </div>''' % (cls, _anchor(ver), ver, date, badge, GH, ver, title, lis))
+    </div>''' % (cls, _anchor(ver), ver, date, badge, ge_link, GH, ver, title, lis))
 
     rows = _archive_rows()
     archive = ""
@@ -216,8 +242,8 @@ def build():
     </table>''' % (GH, GH, trs)
 
     body = '''
-    <p>LWLabel 当前版本为 <strong>v1.0.1（2026-12-28）</strong>。本页按时间倒序整理 v0.0.68 以来每个版本的更新要点，并附 0.0.67 及更早版本的变更索引；每个版本的完整发布说明保存在仓库 <code>docs/release-notes-v*.md</code> 与 GitHub Releases。</p>
-    <div class="pill-row"><span>v1.0.1 最新</span><span>v1.0.0 文本排版</span><span>30 款打印机档案</span><span>ERP 适配器</span><span>RFID Gen2</span><span>RBAC 与审计</span></div>
+    <p>LWLabel 当前版本为 <strong>v1.1.8（2026-12-31）</strong>。本页按时间倒序整理 v0.0.68 以来每个版本的更新要点，并附 0.0.67 及更早版本的变更索引；每个版本的完整发布说明保存在仓库 <code>docs/release-notes-v*.md</code>、<a href="https://lwlabel.cn/downloads/latest.json" target="_blank" rel="noopener">国内更新清单</a> 与 GitHub Releases / Gitee 发行版。</p>
+    <div class="pill-row"><span>v1.1.8 国内镜像与首启向导</span><span>v1.1.7 本地打印机优先</span><span>v1.1.5 逻辑与安全加固</span><span>v1.1.4 上次打印数量</span><span>30 款打印机档案</span><span>RBAC 与审计</span></div>
     <div class="callout"><strong>版本号规则：</strong>每次提交 / 发版补丁号加 1（<code>1.0.0 → 1.0.1 → … → 1.0.9 → 1.1.0</code>，不出现 <code>1.0.10</code>），并同步更新 <code>package.json</code>、<code>Cargo.toml</code>、<code>Cargo.lock</code>、<code>THIRD-PARTY-LICENSES-RUST.md</code> 与对应的 release notes。</div>
     <div class="rel">
 %s
@@ -230,16 +256,21 @@ def build():
         "slug": "changelog.html",
         "crumb": "更新日志",
         "h1_short": "更新日志",
-        "title": "更新日志 - LWLabel 版本历史与发布说明（v1.0.1）",
-        "desc": "LWLabel 更新日志：v1.0.1 修复文字转曲线中文、按实际字体解析轮廓并移除日语；v1.0.0 文本盒、富文本、RTF 导入与字体排版；以及 0.0.96 打印机档案、0.0.94 ERP 适配器、0.0.93 RFID、0.0.77 审计签名等全部版本变更。",
-        "keywords": "LWLabel 更新日志,LWLabel 版本历史,标签设计打印软件更新,标签软件 release notes,v1.0.1 更新,LWLabel 新功能",
+        "title": "更新日志 - LWLabel 版本历史与发布说明（v1.1.8）",
+        "desc": "LWLabel 更新日志：v1.1.8 官网与 Gitee 国内直下镜像、应用内更新源切换与桌面端首启打印机设置向导；v1.1.7 本地打印机排第一并默认选中；v1.1.6 / v1.1.5 逻辑修复与安全加固；以及 1.1.4 至 0.0.1 各版本变更。",
+        "keywords": "LWLabel 更新日志,LWLabel 版本历史,标签设计打印软件更新,标签软件 release notes,v1.1.8 更新,LWLabel 新功能",
         "h1": "更新日志：每个版本改了什么",
-        "lead": "从 v1.0.1 的字体排版与文字转曲线修复，到 30 款打印机档案、ERP 适配器、RFID Gen2、RBAC 与审计——按版本记录 LWLabel 的每一次更新。",
-        "meta": ["更新于 2026-12-29", "当前版本 v1.0.1（2026-12-28）", "持续更新"],
+        "lead": "从 v1.1.8 的国内直下镜像与首启打印机向导，到 v1.1.5 的逻辑与安全加固，再到 30 款打印机档案、ERP 适配器、RFID Gen2、RBAC 与审计——按版本记录 LWLabel 的每一次更新。",
+        "meta": ["更新于 2026-12-31", "当前版本 v1.1.8（2026-12-31）", "持续更新"],
         "crumbs": [("更新日志", "changelog.html")],
         "schema_type": "CollectionPage",
         "toc": [
-            ("v1-0-1", "v1.0.1（最新）"),
+            ("v1-1-8", "v1.1.8（最新）"),
+            ("v1-1-7", "v1.1.7 本地打印机优先"),
+            ("v1-1-6", "v1.1.6 逻辑缺陷修复"),
+            ("v1-1-5", "v1.1.5 逻辑与安全加固"),
+            ("v1-1-4", "v1.1.4 上次打印数量与合规"),
+            ("v1-0-1", "v1.0.1 文字转曲线修复"),
             ("v1-0-0", "v1.0.0 文本排版"),
             ("v0-0-96", "v0.0.96 打印机档案"),
             ("v0-0-94", "v0.0.94 ERP 适配器"),

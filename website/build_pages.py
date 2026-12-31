@@ -50,6 +50,8 @@ FOOTER = '''<footer>
           <li><a href="sitemap.html">网站地图</a></li>
           <li><a href="https://github.com/GuestXTC/LWLabel" target="_blank" rel="noopener">GitHub 仓库</a></li>
           <li><a href="https://gitee.com/GuestXTC/LWLabel" target="_blank" rel="noopener">Gitee 镜像</a></li>
+          <li><a href="https://lwlabel.cn/downloads/LWLabel_1.1.8_x64-setup.exe" target="_blank" rel="noopener">国内直下镜像</a></li>
+          <li><a href="https://gitee.com/GuestXTC/LWLabel/releases/tag/v1.1.8" target="_blank" rel="noopener">Gitee 发行版</a></li>
           <li><a href="https://github.com/GuestXTC/LWLabel/releases/latest" target="_blank" rel="noopener">GitHub Releases</a></li>
         </ul>
       </div>
@@ -62,7 +64,7 @@ FOOTER = '''<footer>
           <li><a href="index.html#faq">常见问题</a></li>
           <li><a href="index.html#langs">支持的语言</a></li>
           <li><a href="https://demo.lwlabel.cn" target="_blank" rel="noopener">在线 Web 演示</a></li>
-          <li><a href="https://github.com/GuestXTC/LWLabel/releases/download/v1.1.4/LWLabel_1.1.4_x64-setup.exe" target="_blank" rel="noopener">Windows 安装包 v1.1.4</a></li>
+          <li><a href="https://lwlabel.cn/downloads/LWLabel_1.1.8_x64-setup.exe" target="_blank" rel="noopener">Windows 安装包 v1.1.8</a></li>
           <li><a href="https://github.com/GuestXTC/LWLabel/blob/main/LICENSE" target="_blank" rel="noopener">MIT 许可证</a></li>
         </ul>
       </div>
@@ -237,7 +239,7 @@ def render(p):
         "title": esc(title), "desc": esc(desc), "keywords": esc(p["keywords"]), "url": url, "ogtype": ogtype,
         "ld": ld.replace("</", "<\\/"), "nav": "\n".join(nav_links), "crumbs": crumb_html,
         "h1": p["h1"], "lead": p["lead"],
-        "meta": "\n".join("      <span>%s</span>" % esc(m) for m in p.get("meta", ["更新于 2026-12-29"])),
+        "meta": "\n".join("      <span>%s</span>" % esc(m) for m in p.get("meta", ["更新于 2026-12-31"])),
         "wrap_cls": wrap_cls, "body": p["body"], "toc_side": toc_side, "footer": FOOTER,
     }
     with open(os.path.join(HERE, slug), "w", encoding="utf-8", newline="\n") as f:

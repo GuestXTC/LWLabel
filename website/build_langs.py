@@ -12,9 +12,11 @@ SITE = "https://lwlabel.cn/"
 REPO_GH = "https://github.com/GuestXTC/LWLabel"
 REPO_GE = "https://gitee.com/GuestXTC/LWLabel"
 REL_LATEST = "https://github.com/GuestXTC/LWLabel/releases/latest"
-WIN_EXE = "https://github.com/GuestXTC/LWLabel/releases/download/v1.1.4/LWLabel_1.1.4_x64-setup.exe"
+REL_GE = "https://gitee.com/GuestXTC/LWLabel/releases/tag/v1.1.8"
+WIN_EXE = "https://lwlabel.cn/downloads/LWLabel_1.1.8_x64-setup.exe"
+LATEST_JSON = "https://lwlabel.cn/downloads/latest.json"
 DEMO = "https://demo.lwlabel.cn"
-VER = "v1.1.4"
+VER = "v1.1.8"
 
 def esc(s: str) -> str:
     return html.escape(s, quote=True)
@@ -58,7 +60,7 @@ def build_page(entry):
         "operatingSystem": "Windows, macOS, Linux, Web",
         "description": desc,
         "inLanguage": lang_codes,
-        "softwareVersion": "1.1.4",
+        "softwareVersion": "1.1.8",
         "license": REPO_GH + "/blob/main/LICENSE",
         "codeRepository": REPO_GH,
         "sameAs": [REPO_GH, REPO_GE],
@@ -219,27 +221,30 @@ def build_page(entry):
           <div class="dl-actions">
             <a class="btn btn-white" href="{WIN_EXE}" target="_blank" rel="noopener">
               <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0 4.5-4.5M12 15l-4.5-4.5M4 19h16"/></svg>
-              {esc(t.get('dlWin', 'Download Windows installer v1.1.4'))}
+              {esc(t.get('dlWin', 'Download Windows installer v1.1.8'))}
             </a>
+            <a class="btn btn-line" href="{REL_GE}" target="_blank" rel="noopener">Gitee Release</a>
             <a class="btn btn-line" href="{REL_LATEST}" target="_blank" rel="noopener">GitHub Releases</a>
             <a class="btn btn-line" href="{DEMO}" target="_blank" rel="noopener">{esc(t.get('demoBtn', 'Web Demo'))}</a>
           </div>
           <div class="dl-meta">
-            <span>v1.1.4</span>
-            <span>LWLabel_1.1.4_x64-setup.exe</span>
+            <span>v1.1.8</span>
+            <span>LWLabel_1.1.8_x64-setup.exe</span>
             <span>NSIS /S</span>
             <span>MIT License</span>
           </div>
         </div>
         <div class="dl-card">
           <h4>LINKS</h4>
+          <a href="{WIN_EXE}" target="_blank" rel="noopener"><span>lwlabel.cn mirror<small>Direct download in China · Windows installer</small></span><span class="arr">↗</span></a>
+          <a href="{REL_GE}" target="_blank" rel="noopener"><span>Gitee Release v1.1.8<small>China mirror · exe · latest.json · .sig</small></span><span class="arr">↗</span></a>
           <a href="{REPO_GH}" target="_blank" rel="noopener"><span>GitHub<small>Source · Issues · Releases</small></span><span class="arr">↗</span></a>
           <a href="{REPO_GE}" target="_blank" rel="noopener"><span>Gitee<small>Mirror repository</small></span><span class="arr">↗</span></a>
           <a href="{REL_LATEST}" target="_blank" rel="noopener"><span>Releases<small>Installers · latest.json</small></span><span class="arr">↗</span></a>
           <a href="{DEMO}" target="_blank" rel="noopener"><span>Web Demo<small>demo.lwlabel.cn</small></span><span class="arr">↗</span></a>
         </div>
       </div>
-      <p class="dl-fine">macOS (Apple Silicon / Intel dmg) and Linux (AppImage / deb / rpm) builds are available on GitHub Releases. Free code signing provided by SignPath.io, certificate by SignPath Foundation.</p>
+      <p class="dl-fine">In-app updates read {LATEST_JSON} first and fall back to GitHub Releases. macOS (Apple Silicon / Intel dmg) and Linux (AppImage / deb / rpm) builds are available on GitHub Releases. Free code signing provided by SignPath.io, certificate by SignPath Foundation.</p>
     </div>
   </div>
 </section>

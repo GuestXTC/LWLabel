@@ -7,7 +7,7 @@ from langs_data import ALL_LANGS
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SITE = "https://lwlabel.cn/"
-LASTMOD = "2026-12-29"
+LASTMOD = "2026-12-31"
 
 GUIDES = [
     ("guide-zpl-label-design.html", "ZPL 标签设计入门指南：ZPL II 核心命令与可视化编辑"),
@@ -17,7 +17,7 @@ GUIDES = [
 
 PAGES = [
     ("features.html", "0.9", "weekly", "功能大全：LWLabel 标签设计打印软件能力全景"),
-    ("download.html", "0.9", "weekly", "下载 LWLabel v1.0.1（Windows / macOS / Linux / Web）"),
+    ("download.html", "0.9", "weekly", "下载 LWLabel v1.1.8（Windows / macOS / Linux / Web）"),
     ("changelog.html", "0.8", "weekly", "更新日志：LWLabel 版本历史与发布说明"),
     ("ai-assistant.html", "0.8", "monthly", "AI 助手：在线模型、本地模型与 MCP"),
     ("printers.html", "0.8", "monthly", "打印机兼容：ZPL / TSPL 直发与 30 款设备档案"),
