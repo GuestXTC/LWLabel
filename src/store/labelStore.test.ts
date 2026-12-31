@@ -1719,6 +1719,22 @@ describe('migrateLegacy — v20→v21 serverPrinter', () => {
   });
 });
 
+describe('migrateLegacy — v23→v24 local printer default', () => {
+  it('moves the old network default to the local printer', () => {
+    const persisted = { printTarget: { transport: 'network', host: '10.0.0.5', port: 9100 } };
+    const migrated = migrateLegacy(persisted, 23) as { printTarget: Record<string, unknown> };
+    expect(migrated.printTarget.transport).toBe('local');
+    expect(migrated.printTarget.host).toBe('10.0.0.5');
+  });
+
+  it('keeps an explicit USB or server choice from a v23 snapshot', () => {
+    const usb = migrateLegacy({ printTarget: { transport: 'usb', usbId: 'usb-1' } }, 23) as { printTarget: Record<string, unknown> };
+    expect(usb.printTarget.transport).toBe('usb');
+    const server = migrateLegacy({ printTarget: { transport: 'server', serverPrinter: 'dock' } }, 23) as { printTarget: Record<string, unknown> };
+    expect(server.printTarget.transport).toBe('server');
+  });
+});
+
 describe('migrateLegacy — v14→v15 dataset-model renames', () => {
   it('renames csvMapping → columnMapping and csvRenderMode → dataRenderMode', () => {
     const persisted = {

@@ -405,10 +405,10 @@ export function migrateLegacy(persistedState: unknown, version: number): unknown
   }
 
   // v23→v24: the local printer is the first way and the default one; stored sessions that still
-  // point at the old network default move to it once.
+  // point at the old network default move to it once. Explicit USB/server choices stay as saved.
   if (version < 24) {
     const pt = s.printTarget;
-    if (pt && typeof pt === 'object') {
+    if (pt && typeof pt === 'object' && (pt as Record<string, unknown>).transport === 'network') {
       s = { ...s, printTarget: { ...(pt as Record<string, unknown>), transport: 'local' } };
     }
   }
