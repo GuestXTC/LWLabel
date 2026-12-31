@@ -2,6 +2,8 @@ import { useLabelStore } from "../../store/labelStore";
 import { welcomeStrings } from "../../locales/welcomeStrings";
 import {
   ArrowUpTrayIcon,
+  ChevronRightIcon,
+  ComputerDesktopIcon,
   DocumentArrowDownIcon,
   PrinterIcon,
   SparklesIcon,
@@ -28,6 +30,7 @@ export function WelcomeCard({
   onOpenFile,
   onImportZpl,
   onOpenPrintTarget,
+  onOpenPrinterSetup,
   onOpenShortcuts,
 }: {
   onAi: () => void;
@@ -35,6 +38,7 @@ export function WelcomeCard({
   onOpenFile: () => void;
   onImportZpl: () => void;
   onOpenPrintTarget: () => void;
+  onOpenPrinterSetup: () => void;
   onOpenShortcuts: () => void;
 }) {
   const locale = useLabelStore((s) => s.locale);
@@ -74,6 +78,26 @@ export function WelcomeCard({
             <XMarkIcon className="h-3.5 w-3.5" />
           </button>
         </div>
+        <button
+          type="button"
+          data-welcome-printer-setup=""
+          onClick={onOpenPrinterSetup}
+          className="pointer-events-auto group flex w-full items-center gap-3 rounded-lg border border-accent/40 bg-accent/10 px-3 py-2 text-left transition-colors hover:border-accent/70 hover:bg-accent/15"
+        >
+          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-accent/20 text-accent">
+            <ComputerDesktopIcon className="h-4 w-4" />
+          </span>
+          <span className="flex min-w-0 flex-1 flex-col">
+            <span className="flex items-center gap-1.5 text-[12px] font-medium text-text">
+              <span className="truncate">{s.setupTitle}</span>
+              <span className="shrink-0 rounded bg-accent/20 px-1 py-px font-mono text-[9px] text-accent">
+                {s.setupBadge}
+              </span>
+            </span>
+            <span className="text-[10px] leading-snug text-muted">{s.setupHint}</span>
+          </span>
+          <ChevronRightIcon className="h-3.5 w-3.5 shrink-0 text-muted transition-transform group-hover:translate-x-0.5 group-hover:text-accent" />
+        </button>
         <ul className="flex flex-col gap-1">
           {actions.map((a) => (
             <li key={a.id}>

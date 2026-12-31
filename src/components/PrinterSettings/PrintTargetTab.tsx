@@ -12,6 +12,7 @@ import { listProfiles, pickChannel, resolvePrinterProfile, type LocalChannel, ty
 import { localPrinterOverrideKey } from "../../lib/printerOverrides";
 import { PrinterDoctorPanel, NetworkPrinterDoctor } from "./PrinterDoctorPanel";
 import { printChannelStringsFor } from "../../locales/printChannelStrings";
+import { printerSetupStrings } from "../../locales/printerSetupStrings";
 import { pickerOptions, useBrowserPrintDevices, useLocalPrinters, useServerPrinters, useUsbPrinters, type DeviceListState } from "../../hooks/usePrintDevices";
 import { AdoptSettingsDialog } from "../Output/AdoptSettingsDialog";
 import { buttonCls, inputCls, labelCls, sectionHeadingCls } from "../ui/formStyles";
@@ -156,6 +157,8 @@ export function PrintTargetTab() {
   const netHost = useLabelStore((s) => s.printTarget.host);
   const netPort = useLabelStore((s) => s.printTarget.port);
   const setPrintTarget = useLabelStore((s) => s.setPrintTarget);
+  const locale = useLabelStore((s) => s.locale);
+  const openPrinterSetup = useLabelStore((s) => s.openPrinterSetup);
   const readPrinterSettings = useLabelStore((s) => s.readPrinterSettings);
   const reading = useLabelStore((s) => s.printerReading) !== undefined;
   const readsPrinter = useLabelStore(selectReadsPrinter);
@@ -174,7 +177,14 @@ export function PrintTargetTab() {
   return (
     <div className="flex flex-col gap-5">
       <section className="flex flex-col gap-2">
-        <h3 className={sectionHeadingCls}>{loc.transportHeading}</h3>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h3 className={sectionHeadingCls}>{loc.transportHeading}</h3>
+          {printReach.desktop && (
+            <button type="button" className={buttonCls} onClick={openPrinterSetup}>
+              {printerSetupStrings(locale).title}
+            </button>
+          )}
+        </div>
         {reachableTransports(printReach).map((value) => (
           <RadioOption
             key={value}

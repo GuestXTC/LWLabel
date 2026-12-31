@@ -23,6 +23,7 @@ const EXPECTED_PERSIST_KEYS = [
   'paletteView',
   'previewProvider',
   'printerProfile',
+  'printerSetupDone',
   'printForm',
   'printTarget',
   'rulerGuides',

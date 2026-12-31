@@ -13,6 +13,7 @@ function renderCard(overrides: Partial<Parameters<typeof WelcomeCard>[0]> = {}) 
     onOpenFile: vi.fn(),
     onImportZpl: vi.fn(),
     onOpenPrintTarget: vi.fn(),
+    onOpenPrinterSetup: vi.fn(),
     onOpenShortcuts: vi.fn(),
     ...overrides,
   };
@@ -33,6 +34,14 @@ describe('WelcomeCard', () => {
     expect(screen.getByText('导入 ZPL')).toBeDefined();
     expect(screen.getByText('连接打印机')).toBeDefined();
     expect(screen.getByText('快捷键')).toBeDefined();
+  });
+
+  it('leads with the printer setup entry and routes it', () => {
+    const h = renderCard();
+    expect(screen.getByText('先配置打印机并打印测试页')).toBeDefined();
+    fireEvent.click(screen.getByText('先配置打印机并打印测试页'));
+    expect(h.onOpenPrinterSetup).toHaveBeenCalledTimes(1);
+    expect(h.onOpenPrintTarget).not.toHaveBeenCalled();
   });
 
   it('routes each action to its handler', () => {

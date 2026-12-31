@@ -73,7 +73,9 @@ import { IndustryCodesModal } from "./Barcode/IndustryCodesModal";
 import { WorkbenchModal } from "./Workbench/WorkbenchModal";
 import { StarterLibraryModal } from "./Templates/StarterLibraryModal";
 import { WelcomeCard } from "./Welcome/WelcomeCard";
+import { PrinterSetupWizard } from "./Welcome/PrinterSetupWizard";
 import { EmptyWorkspace } from "./Welcome/EmptyWorkspace";
+import { printReach } from "../lib/printReach";
 import { NewLabelWizard } from "./Welcome/NewLabelWizard";
 import { PrintJobsPanel } from "./PrintJobs/PrintJobsPanel";
 import { Gs1ContentModal } from "./Barcode/Gs1ContentModal";
@@ -196,6 +198,20 @@ export function AppShell() {
   const showCanvas = shouldShowCanvas(documentState.tabs.length, hasObjects);
   const welcomeDismissed = useLabelStore((s) => s.welcomeDismissed);
   const dismissWelcome = useLabelStore((s) => s.dismissWelcome);
+  const printerSetupOpen = useLabelStore((s) => s.printerSetupOpen);
+  const openPrinterSetup = useLabelStore((s) => s.openPrinterSetup);
+  // Fresh desktop installs (and existing installs updating with no printer
+  // configured yet) get the printer wizard once; skipping or finishing it is
+  // remembered, and the welcome card and printer settings keep a manual entry.
+  const printerPrompted = useRef(false);
+  useEffect(() => {
+    if (printerPrompted.current) return;
+    printerPrompted.current = true;
+    if (!printReach.desktop) return;
+    const st = useLabelStore.getState();
+    if (st.printerSetupDone || st.printTarget.localPrinter) return;
+    st.openPrinterSetup();
+  }, []);
   const documentEmits = useLabelStore(selectDocumentEmits);
   const sourceEditing = useLabelStore(selectSourceEditing);
 
@@ -564,6 +580,7 @@ export function AppShell() {
       <FirstArticleDialog />
       {pdfProgress && <PdfExportDialog progress={pdfProgress} onCancel={cancelPdfExport} />}
       <PrinterSettingsModal />
+      {printerSetupOpen && <PrinterSetupWizard />}
       <TemplateLibraryModal />
       <StarterLibraryModal />
       {industryCodesOpen && <IndustryCodesModal onClose={() => setIndustryCodesOpen(false)} />}
@@ -931,6 +948,7 @@ export function AppShell() {
               onOpenFile={handleOpen}
               onImportZpl={openZplImport}
               onOpenPrintTarget={() => setPrinterSettingsTab("printTarget")}
+              onOpenPrinterSetup={openPrinterSetup}
               onOpenShortcuts={() => setPrinterSettingsTab("appSettings")}
             />
           )}

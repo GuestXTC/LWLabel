@@ -522,6 +522,7 @@ export const persistPartialize = (state: LabelState) => ({
   keepExportMetadata: state.keepExportMetadata,
   shortcutOverrides: state.shortcutOverrides,
   welcomeDismissed: state.welcomeDismissed,
+  printerSetupDone: state.printerSetupDone,
   cloudLink: state.cloudLink,
   mcpServerEnabled: state.mcpServerEnabled,
   mcpServerPort: state.mcpServerPort,

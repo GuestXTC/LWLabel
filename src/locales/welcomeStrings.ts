@@ -64,6 +64,17 @@ const S = {
     'zh-hant': '每個命令都有鍵位，也可以自己改。',
   },
   dismiss: { en: 'Hide this panel', 'zh-hans': '不再显示', 'zh-hant': '不再顯示' },
+  setupTitle: {
+    en: 'Set up your printer and print a test page',
+    'zh-hans': '先配置打印机并打印测试页',
+    'zh-hant': '先設定印表機並列印測試頁',
+  },
+  setupHint: {
+    en: 'Auto-detect the model, apply a 50×40 / 100×70 paper preset and confirm output in seconds.',
+    'zh-hans': '自动识别机型，套用 50×40 / 100×70 标签纸预设，几十秒确认出纸。',
+    'zh-hant': '自動識別機型，套用 50×40 / 100×70 標籤紙預設，幾十秒確認出紙。',
+  },
+  setupBadge: { en: 'Recommended', 'zh-hans': '推荐', 'zh-hant': '推薦' },
 } satisfies Record<string, Tri>;
 
 export type WelcomeStrings = Record<keyof typeof S, string>;

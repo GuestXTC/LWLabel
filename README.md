@@ -57,22 +57,24 @@ LWLabel is maintained in the open. Releases, commit history, issues and roadmap 
 
 ## Downloads
 
-Current version **1.1.7** — [GitHub Release v1.1.7](https://github.com/GuestXTC/LWLabel/releases/tag/v1.1.7) · [latest release](https://github.com/GuestXTC/LWLabel/releases/latest) · [Gitee mirror](https://gitee.com/GuestXTC/LWLabel). Installers are published on GitHub Releases.
+Current version **1.1.8** — **国内直下镜像（官网）**：<https://lwlabel.cn/downloads/LWLabel_1.1.8_x64-setup.exe> · [Gitee Release v1.1.8](https://gitee.com/GuestXTC/LWLabel/releases/tag/v1.1.8) · [GitHub Release v1.1.8](https://github.com/GuestXTC/LWLabel/releases/tag/v1.1.8) · [Gitee mirror](https://gitee.com/GuestXTC/LWLabel).
 
 **Windows x64**
 
-- Installer (NSIS): <https://github.com/GuestXTC/LWLabel/releases/download/v1.1.7/LWLabel_1.1.7_x64-setup.exe>
-- Updater manifest and signature: `latest.json`, `LWLabel_1.1.7_x64-setup.exe.sig` on the release page
+- Installer (NSIS), 国内直下（推荐）: <https://lwlabel.cn/downloads/LWLabel_1.1.8_x64-setup.exe>
+- Installer (NSIS), GitHub fallback: <https://github.com/GuestXTC/LWLabel/releases/download/v1.1.8/LWLabel_1.1.8_x64-setup.exe>
+- Gitee Release attachments: <https://gitee.com/GuestXTC/LWLabel/releases/tag/v1.1.8>
+- Updater manifest and signature: <https://lwlabel.cn/downloads/latest.json> (国内源), `LWLabel_1.1.8_x64-setup.exe.sig` on the release page / mirror
 
 ```powershell
 # Silent install (in-place upgrade)
-.\LWLabel_1.1.7_x64-setup.exe /S
+.\LWLabel_1.1.8_x64-setup.exe /S
 ```
 
 **macOS (Apple Silicon and Intel)**
 
-- Apple Silicon (arm64): <https://github.com/GuestXTC/LWLabel/releases/download/v1.1.7/LWLabel_1.1.7_aarch64.dmg>
-- Intel (x64): <https://github.com/GuestXTC/LWLabel/releases/download/v1.1.7/LWLabel_1.1.7_x64.dmg>
+- Apple Silicon (arm64): <https://github.com/GuestXTC/LWLabel/releases/download/v1.1.8/LWLabel_1.1.8_aarch64.dmg>
+- Intel (x64): <https://github.com/GuestXTC/LWLabel/releases/download/v1.1.8/LWLabel_1.1.8_x64.dmg>
 
 The macOS builds are ad-hoc signed (not notarized). On first launch, right-click the app and choose **Open**, or run `xattr -dr com.apple.quarantine /Applications/LWLabel.app` after dragging it into Applications. The Finder Quick Look extension is embedded in `LWLabel.app/Contents/PlugIns/LWLabelPreview.appex`; open LWLabel once after installation to register it, then select a `.lw` file and press **Space**.
 
@@ -89,11 +91,11 @@ sudo dnf install ./LWLabel-<version>-1.x86_64.rpm
 
 The `.deb` / `.rpm` packages install `/usr/bin/lwlabel-thumbnailer`, register the `application/x-lwlabel` MIME type, and keep the MIME database refreshed during install/remove. GNOME Files, Dolphin, Thunar and other file managers with freedesktop thumbnailer support then show `.lw` thumbnails; the Quick Look-style full preview pane depends on each file manager. The portable AppImage includes the thumbnailer binary but cannot register a system thumbnailer by itself.
 
-The in-app update check reads `releases/latest/download/latest.json` when a signed update manifest is published.
+The in-app update check reads `https://lwlabel.cn/downloads/latest.json` first (domestic mirror) and falls back to GitHub `releases/latest/download/latest.json` when the mirror is unreachable.
 
-See [`VERSIONS.md`](VERSIONS.md) for version history and [`docs/release-notes-v1.1.7.md`](docs/release-notes-v1.1.7.md) for the latest release notes.
+See [`VERSIONS.md`](VERSIONS.md) for version history and [`docs/release-notes-v1.1.8.md`](docs/release-notes-v1.1.8.md) for the latest release notes.
 
-**Version policy**: the current version is `1.1.7`. Every release increments the patch number by 1 (`1.0.0 → 1.0.1 → 1.0.2 → … → 1.0.9 → 1.1.0`, never `1.0.10`), kept in sync across `package.json`, `src-tauri/Cargo.toml`, `src-tauri/Cargo.lock`, `src-tauri/THIRD-PARTY-LICENSES-RUST.md`, and `docs/release-notes-v<version>.md`.
+**Version policy**: the current version is `1.1.8`. Every release increments the patch number by 1 (`1.0.0 → 1.0.1 → 1.0.2 → … → 1.0.9 → 1.1.0`, never `1.0.10`), kept in sync across `package.json`, `src-tauri/Cargo.toml`, `src-tauri/Cargo.lock`, `src-tauri/THIRD-PARTY-LICENSES-RUST.md`, and `docs/release-notes-v<version>.md`.
 
 **LWLabel user QQ group: 69909136**
 

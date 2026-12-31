@@ -7,14 +7,17 @@
 | 渠道 | 地址 |
 | --- | --- |
 | GitHub Releases | <https://github.com/GuestXTC/LWLabel/releases/latest> |
-| 当前版本直链 | <https://github.com/GuestXTC/LWLabel/releases/download/v1.1.7/LWLabel_1.1.7_x64-setup.exe>（同一 Release 包含 `latest.json`、`.sig`、macOS DMG 与 Linux amd64 安装包） |
-| 更新清单 | <https://github.com/GuestXTC/LWLabel/releases/latest/download/latest.json> |
+| 国内直下镜像（官网） | <https://lwlabel.cn/downloads/LWLabel_1.1.8_x64-setup.exe>（同目录提供 `latest.json` 与 `.sig`） |
+| 当前版本直链（GitHub） | <https://github.com/GuestXTC/LWLabel/releases/download/v1.1.8/LWLabel_1.1.8_x64-setup.exe>（同一 Release 包含 `latest.json`、`.sig`、macOS DMG 与 Linux amd64 安装包） |
+| Gitee 发行版 | <https://gitee.com/GuestXTC/LWLabel/releases/tag/v1.1.8>（附件含 exe、`.sig` 与 `latest.json`） |
+| 更新清单 | 优先 <https://lwlabel.cn/downloads/latest.json>，失败回退 <https://github.com/GuestXTC/LWLabel/releases/latest/download/latest.json> |
 | Gitee 仓库 | <https://gitee.com/GuestXTC/LWLabel> |
 
 ## 当前版本
 
 | 版本 | 安装包 | 主要变更 |
 | --- | --- | --- |
+| 1.1.8 | `LWLabel_1.1.8_x64-setup.exe`、macOS arm64/x64 DMG、Linux amd64 AppImage / deb / rpm | 官网与 Gitee 提供国内直下镜像，应用内更新优先走 lwlabel.cn 更新源并以 GitHub 兜底；桌面端新增首启打印机设置向导（选择本地打印机、自动识别机型预设、50×40 / 100×70 等标签纸预设与自定义尺寸、测试页预览与打印、完成后按尺寸新建空白标签），欢迎卡片与打印设置页新增快速入口（2026-12-31） |
 | 1.1.7 | `LWLabel_1.1.7_x64-setup.exe`、macOS arm64/x64 DMG、Linux amd64 AppImage / deb / rpm | 桌面端打印方式中本地打印机固定排在第一位并默认选中，本地打印机图标改为台式电脑图标；旧版保存的打印方式升级后一次性迁移到本地打印机（2026-12-31） |
 | 1.1.6 | `LWLabel_1.1.6_x64-setup.exe`、macOS arm64/x64 DMG、Linux amd64 AppImage / deb / rpm | 修复公式 `if/iif/coalesce` 惰性求值与 `replace("")`、小写 A1 引用列号、集成条件空值按 0 比较、XSLT 值 `$` 转义、队列暂停时中止挂起、打印中心 `^PQ` 参数残留、超长流水号精度、断点续传乱序确认丢失与 Base64 缺填充解码（2026-12-31） |
 | 1.1.5 | `LWLabel_1.1.5_x64-setup.exe`、macOS arm64/x64 DMG | 统一打印份数与 `^PQ` 校验；修复真实圆、实际对象包围盒、跨轴/分组镜像、跨零点班次与每批单次切纸；加固模板包路径、审批留痕、归档 ID、字体授权及密码面板；清理 36 语言命令目录品牌文案（2026-12-30） |

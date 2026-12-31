@@ -175,6 +175,15 @@ export interface UiSlice {
   /** The first-run card over an empty canvas; hidden once the user says so. */
   welcomeDismissed: boolean;
   dismissWelcome: () => void;
+  /** The first-run printer setup wizard has been completed or skipped; the
+   *  automatic prompt never returns after that, but the wizard stays reachable
+   *  from the welcome card and printer settings. */
+  printerSetupDone: boolean;
+  /** Whether the printer setup wizard modal is open (session-only). */
+  printerSetupOpen: boolean;
+  openPrinterSetup: () => void;
+  closePrinterSetup: () => void;
+  completePrinterSetup: () => void;
   /** The cloud template version this canvas mirrors; null when unlinked. */
   cloudLink: CloudLink | null;
   /** Point the canvas at a cloud version, or forget it with null. */
@@ -427,6 +436,8 @@ export const createUiSlice: StateCreator<LabelState, [], [], UiSlice> = (set, ge
   propsPreview: null,
   rulerGuides: NO_RULER_GUIDES,
   printerSettingsTab: null,
+  printerSetupDone: false,
+  printerSetupOpen: false,
   templateLibraryOpen: false,
   starterLibraryOpen: false,
   printJobsOpen: false,
@@ -536,6 +547,9 @@ export const createUiSlice: StateCreator<LabelState, [], [], UiSlice> = (set, ge
   setKeepExportMetadata: (on) => set({ keepExportMetadata: on }),
   setShortcutBindings: (next) => set({ shortcutOverrides: { ...next } }),
   dismissWelcome: () => set({ welcomeDismissed: true }),
+  openPrinterSetup: () => set({ printerSetupOpen: true }),
+  closePrinterSetup: () => set({ printerSetupOpen: false }),
+  completePrinterSetup: () => set({ printerSetupDone: true, printerSetupOpen: false }),
   setCloudLink: (link) => set({ cloudLink: link }),
   resetShortcuts: () => set({ shortcutOverrides: {} }),
   setMcpServerEnabled: (enabled) => set({ mcpServerEnabled: enabled }),
