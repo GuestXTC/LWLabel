@@ -1,0 +1,87 @@
+name: Linux Build
+
+# 在 GitHub Actions 的 Ubuntu 构建机上打包 Linux 安装包（AppImage / deb / rpm）：
+# 与 macos.yml 一样由手动触发，按 package.json 的版本号出包，再挂到同版本的
+# GitHub Release 上（Release 由 release.yml 先行创建）。
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: linux-build
+  cancel-in-progress: false
+
+jobs:
+  build-linux:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: pnpm/action-setup@v6
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - name: install Linux dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev \
+            libcups2-dev libdbus-1-dev patchelf libfuse2 rpm libssl-dev
+
+      - uses: swatinem/rust-cache@v2
+        with:
+          workspaces: |
+            ./src-tauri -> target
+            ./src-tauri/preview-handler -> target
+          key: linux
+
+      - run: pnpm install --frozen-lockfile
+
+      # P3-5: run the golden print-channel regression before packaging.
+      - run: pnpm golden
+
+      - name: read version
+        run: |
+          set -euo pipefail
+          VERSION=$(node -p "require('./package.json').version")
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+          echo "version=$VERSION"
+
+      - name: build AppImage, deb and rpm
+        run: pnpm tauri build --bundles appimage,deb,rpm --config '{"bundle":{"createUpdaterArtifacts":false}}'
+
+      - name: stage assets
+        shell: bash
+        run: |
+          set -euo pipefail
+          STAGE="$RUNNER_TEMP/release"
+          mkdir -p "$STAGE"
+          cp src-tauri/target/release/bundle/appimage/*.AppImage "$STAGE/"
+          cp src-tauri/target/release/bundle/deb/*.deb "$STAGE/"
+          cp src-tauri/target/release/bundle/rpm/*.rpm "$STAGE/"
+          ls -lh "$STAGE"
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: linux-${{ env.VERSION }}
+          path: ${{ runner.temp }}/release/*
+          if-no-files-found: error
+
+      - name: verify release exists
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh release view "v${VERSION}" --repo "$GITHUB_REPOSITORY" > /dev/null
+
+      - name: attach Linux packages to release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          gh release upload "v${VERSION}" "$RUNNER_TEMP"/release/* --repo "$GITHUB_REPOSITORY" --clobber
