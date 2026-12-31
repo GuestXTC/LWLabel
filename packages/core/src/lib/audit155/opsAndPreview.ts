@@ -83,7 +83,7 @@ export interface SendCheckpoint {
   dataFingerprint: string; // 内容哈希，内容变动后拒绝盲续传防止串单
   totalItems: number;
   confirmedBoundary: number; // 连续已确认前缀下标（exclusive），断点从此索引续传
-  sentUnconfirmedIds: string[];
+  sentUnconfirmedIds: number[];
   updatedAtIso: string;
 }
 
@@ -92,14 +92,18 @@ export function createSendCheckpoint(batchId: string, batchContentText: string, 
 }
 
 export function recordConfirmedBatchItems(cp: SendCheckpoint, indices: readonly number[], nowIso = new Date().toISOString()): SendCheckpoint {
-  const set = new Set<number>(indices.filter((i) => i >= 0 && i < cp.totalItems));
-  let boundary = cp.confirmedBoundary;
+  const inRange = (i: number) => Number.isInteger(i) && i >= 0 && i < cp.totalItems;
+  const set = new Set<number>(indices.filter(inRange));
   // 允许索引集合推进到连续无空洞的前缀
   const allConfirmed = new Set<number>();
   for (let i = 0; i < cp.confirmedBoundary; i++) allConfirmed.add(i);
+  // 乱序到达的确认（例如先收到第 3 张的 ACK）必须保留下来，否则前缀推进时会被丢掉并导致重复补打。
+  for (const i of cp.sentUnconfirmedIds) if (inRange(i)) allConfirmed.add(i);
   set.forEach((i) => allConfirmed.add(i));
+  let boundary = cp.confirmedBoundary;
   while (allConfirmed.has(boundary) && boundary < cp.totalItems) boundary++;
-  return { ...cp, confirmedBoundary: boundary, sentUnconfirmedIds: [], updatedAtIso: nowIso };
+  const pending = Array.from(allConfirmed).filter((i) => i >= boundary).sort((a, b) => a - b);
+  return { ...cp, confirmedBoundary: boundary, sentUnconfirmedIds: pending, updatedAtIso: nowIso };
 }
 
 export function planCheckpointResume(cp: SendCheckpoint, currentBatchContentText: string): {
@@ -217,10 +221,13 @@ function decodeBase64Utf8(b64: string): string {
   const clean = b64.replace(/\s+/g, "");
   const bytes: number[] = [];
   for (let i = 0; i < clean.length; i += 4) {
-    const c0 = B64_ALPHABET.indexOf(clean.charAt(i));
-    const c1 = B64_ALPHABET.indexOf(clean.charAt(i + 1));
-    const c2 = clean.charAt(i + 2) === "=" ? 0 : B64_ALPHABET.indexOf(clean.charAt(i + 2));
-    const c3 = clean.charAt(i + 3) === "=" ? 0 : B64_ALPHABET.indexOf(clean.charAt(i + 3));
+    const ch0 = clean.charAt(i), ch1 = clean.charAt(i + 1), ch2 = clean.charAt(i + 2), ch3 = clean.charAt(i + 3);
+    // indexOf("") returns 0, so missing trailing characters must be rejected explicitly.
+    if (!ch1) throw new Error("Invalid base64 character");
+    const c0 = B64_ALPHABET.indexOf(ch0);
+    const c1 = B64_ALPHABET.indexOf(ch1);
+    const c2 = ch2 === "=" ? 0 : ch2 === "" ? -1 : B64_ALPHABET.indexOf(ch2);
+    const c3 = ch3 === "=" ? 0 : ch3 === "" ? -1 : B64_ALPHABET.indexOf(ch3);
     if (c0 < 0 || c1 < 0 || c2 < 0 || c3 < 0) throw new Error("Invalid base64 character");
     const tri = (c0 << 18) | (c1 << 12) | (c2 << 6) | c3;
     bytes.push((tri >>> 16) & 0xff);

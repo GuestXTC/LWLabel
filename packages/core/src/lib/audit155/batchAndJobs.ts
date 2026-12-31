@@ -155,7 +155,7 @@ function repeatInsideZpl(zpl: string, copies: number): string {
   const n = Math.max(1, Math.floor(Number.isFinite(copies) ? copies : 1));
   if (n === 1) return zpl;
   // 对每个 ^XA...^XZ 块：先移除已有 ^PQ，再在 ^XZ 前写入唯一的 ^PQn，避免出现 ^PQ2^PQ3 这类重复份数指令。
-  const applyBlock = (block: string) => block.replace(/\^PQ\d+/gi, "").replace(/\^XZ/i, `^PQ${n}\n^XZ`);
+  const applyBlock = (block: string) => block.replace(/\^PQ[^^\r\n]*/gi, "").replace(/\^XZ/i, `^PQ${n}\n^XZ`);
   if (!/\^XA[\s\S]*?\^XZ/i.test(zpl)) return `^XA\n${zpl}\n^PQ${n}\n^XZ`;
   return zpl.replace(/\^XA[\s\S]*?\^XZ/gi, applyBlock);
 }
@@ -200,7 +200,7 @@ export function createBatchPackage(
     version: BATCH_PACKAGE_VERSION,
     createdAt: now.toISOString(),
     packageName,
-    entries: entries.map((e) => ({ ...e, copies: Math.max(1, Math.floor(e.copies)) })),
+    entries: entries.map((e) => ({ ...e, copies: Math.max(1, Math.floor(Number.isFinite(e.copies) ? e.copies : 1)) })),
   };
   return JSON.stringify(file, null, 2);
 }
@@ -229,7 +229,9 @@ export function parseBatchPackage(json: string): ParseBatchResult {
       id: typeof en.id === "string" ? en.id : `entry-${i}`,
       name: typeof en.name === "string" ? en.name : `标签 ${i + 1}`,
       designJson: String(en.designJson),
-      records: Array.isArray(en.records) ? (en.records as Record<string, string>[]).map((r) => ({ ...r })) : [],
+      records: Array.isArray(en.records)
+        ? (en.records as unknown[]).filter((r): r is Record<string, string> => !!r && typeof r === "object" && !Array.isArray(r)).map((r) => ({ ...r }))
+        : [],
       printer: typeof en.printer === "string" ? en.printer : undefined,
       copies: Math.max(1, Number.isFinite(Number(en.copies)) ? Math.floor(Number(en.copies)) : 1),
       notes: typeof en.notes === "string" ? en.notes : undefined,
@@ -260,8 +262,10 @@ export function incrementTrailingNumber(text: string, step: number): string {
   const head = m[1] ?? "";
   const digits = m[2] ?? "0";
   const tail = m[3] ?? "";
-  const next = Math.max(0, Number(digits) + Math.max(1, step));
-  const padded = String(next).padStart(digits.length, "0");
+  const stepN = Math.max(1, Number.isFinite(step) ? Math.floor(step) : 1);
+  // Serial numbers longer than 15 digits exceed IEEE-754 integer precision.
+  const next = digits.length > 15 ? (BigInt(digits) + BigInt(stepN)).toString() : String(Math.max(0, Number(digits) + stepN));
+  const padded = next.padStart(digits.length, "0");
   return `${head}${padded}${tail}`;
 }
 
@@ -332,8 +336,13 @@ export class BatchQueueController {
     }
   }
 
-  markAborted(): void { this.setState("aborted"); }
-  markCompleted(): void { if (this.stateValue !== "cancelled") this.setState("completed"); }
+  private releaseWaiters(): void {
+    const ws = this.resumeWaiters.splice(0);
+    ws.forEach((r) => r());
+  }
+
+  markAborted(): void { this.setState("aborted"); this.releaseWaiters(); }
+  markCompleted(): void { if (this.stateValue !== "cancelled") { this.setState("completed"); this.releaseWaiters(); } }
 
   /** 在执行下一个批次动作前等待；若处于 paused 挂起直到 resume/cancel，返回 false 表示应停止执行。 */
   async beforeNextItem(): Promise<boolean> {

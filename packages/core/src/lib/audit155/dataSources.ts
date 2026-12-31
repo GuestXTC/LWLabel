@@ -195,7 +195,7 @@ export function buildDbConnectionString(kind: "odbc" | "oledb" | "oracle" | "acc
 export function parseA1Cell(address: string): { row: number; col: number } | null {
   const m = /^\$?([A-Za-z]{1,3})\$?(\d+)$/.exec(address.trim());
   if (!m) return null;
-  const letters = m[1] ?? "";
+  const letters = (m[1] ?? "").toUpperCase();
   const rowNum = Number(m[2] ?? "0");
   let col = 0;
   for (let i = 0; i < letters.length; i++) col = col * 26 + (letters.charCodeAt(i) - 64);

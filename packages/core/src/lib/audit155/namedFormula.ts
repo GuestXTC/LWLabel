@@ -47,6 +47,7 @@ function tokenize(src: string): Tok[] {
     if (/[0-9]/.test(ch) || (ch === '.' && /[0-9]/.test(src.charAt(i + 1) ?? ''))) {
       let s = '';
       while (i < src.length && /[0-9.]/.test(src.charAt(i))) s += src.charAt(i++);
+      if (!/^(?:\d+\.?\d*|\.\d+)$/.test(s)) throw new Error(`无效的数字：${s}`);
       out.push({ t: 'num', v: s });
       continue;
     }
@@ -182,7 +183,12 @@ function callBuiltin(name: string, args: Value[]): Value {
     case 'mid': { const s = toStr(a0); const st = Math.max(1, toNum(args[1] ?? 1)) - 1; const len = args[2] !== undefined ? toNum(args[2]) : undefined; return len !== undefined ? s.slice(st, st + len) : s.slice(st); }
     case 'substr': return toStr(a0).slice(Math.max(0, toNum(args[1] ?? 0)), args[2] !== undefined ? Math.max(0, toNum(args[1] ?? 0)) + Math.max(0, toNum(args[2])) : undefined);
     case 'concat': return args.map(toStr).join('');
-    case 'replace': return toStr(a0).split(toStr(args[1] ?? '')).join(toStr(args[2] ?? ''));
+    case 'replace': {
+      const search = toStr(args[1] ?? '');
+      // split('') would weave the replacement between every character; an empty
+      // search string replaces nothing and must leave the input untouched.
+      return search === '' ? toStr(a0) : toStr(a0).split(search).join(toStr(args[2] ?? ''));
+    }
     case 'contains': return toStr(a0).includes(toStr(args[1] ?? ''));
     case 'startswith': return toStr(a0).startsWith(toStr(args[1] ?? ''));
     case 'endswith': return toStr(a0).endsWith(toStr(args[1] ?? ''));
@@ -246,8 +252,21 @@ function evalAst(node: Ast, lookup: (name: string) => string | undefined, named:
       throw new Error(`未知运算符 ${node.v}`);
     }
     case 'call': {
-      const args = (node.args ?? []).map((a) => evalAst(a, lookup, named, stack));
+      const rawArgs = node.args ?? [];
       const name = node.v ?? '';
+      // if/iif/coalesce/nz are lazy like && and ||: the untaken branch must not be
+      // evaluated, otherwise if(n == 0, 0, total / n) fails on the division by zero.
+      if (name === 'if' || name === 'iif') {
+        const cond = rawArgs[0] ? evalAst(rawArgs[0], lookup, named, stack) : '';
+        if (truthy(cond)) return rawArgs[1] ? evalAst(rawArgs[1], lookup, named, stack) : '';
+        return rawArgs[2] ? evalAst(rawArgs[2], lookup, named, stack) : '';
+      }
+      if (name === 'coalesce' || name === 'nz') {
+        const first = rawArgs[0] ? evalAst(rawArgs[0], lookup, named, stack) : '';
+        if (first !== '' && first !== undefined) return first;
+        return rawArgs[1] ? evalAst(rawArgs[1], lookup, named, stack) : '';
+      }
+      const args = rawArgs.map((a) => evalAst(a, lookup, named, stack));
       if (BUILTIN_NAMES.has(name)) return callBuiltin(name, args);
       const f = named.get(name === 'nf' ? String(args[0] ?? '').toLowerCase() : name);
       if (f) {

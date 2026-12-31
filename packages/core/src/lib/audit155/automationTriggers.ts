@@ -575,8 +575,12 @@ export function evalIntegrationCondition(expr: string, vars: Record<string, stri
     };
     if (opTok.value === "==") return operandsEqual();
     if (opTok.value === "!=") return !operandsEqual();
-    const ln = Number(l), rn = Number(r);
-    if (Number.isNaN(ln) || Number.isNaN(rn)) return null;
+    // Same rule as ==/!=: a missing variable or empty string is not numeric zero,
+    // otherwise `qty >= 0` would pass for a row without qty.
+    const ls = String(l).trim(), rs = String(r).trim();
+    if (!ls || !rs) return null;
+    const ln = Number(ls), rn = Number(rs);
+    if (!Number.isFinite(ln) || !Number.isFinite(rn)) return null;
     if (opTok.value === ">") return ln > rn;
     if (opTok.value === ">=") return ln >= rn;
     if (opTok.value === "<") return ln < rn;
@@ -642,7 +646,7 @@ export function applyXsltStyleTransform(sourceXml: string, transformTemplate: st
       for (const b of blocks) {
         const inner = b.replace(/^<xsl:for-each[^>]*>/i, "").replace(/<\/xsl:for-each>$/i, "");
         const rendered = items.map((n) => renderTemplate(n, inner)).join("\n");
-        out = out.replace(b, rendered);
+        out = out.replace(b, () => rendered);
       }
     } else if (items.length > 0) {
       out = items.map((n) => renderTemplate(n, transformTemplate)).join("\n");

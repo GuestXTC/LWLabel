@@ -7,7 +7,7 @@
 | 渠道 | 地址 |
 | --- | --- |
 | GitHub Releases | <https://github.com/GuestXTC/LWLabel/releases/latest> |
-| 当前版本直链 | <https://github.com/GuestXTC/LWLabel/releases/download/v1.1.5/LWLabel_1.1.5_x64-setup.exe>（同一 Release 包含 `latest.json`、`.sig` 与 macOS DMG） |
+| 当前版本直链 | <https://github.com/GuestXTC/LWLabel/releases/download/v1.1.6/LWLabel_1.1.6_x64-setup.exe>（同一 Release 包含 `latest.json`、`.sig`、macOS DMG 与 Linux amd64 安装包） |
 | 更新清单 | <https://github.com/GuestXTC/LWLabel/releases/latest/download/latest.json> |
 | Gitee 仓库 | <https://gitee.com/GuestXTC/LWLabel> |
 
@@ -15,6 +15,7 @@
 
 | 版本 | 安装包 | 主要变更 |
 | --- | --- | --- |
+| 1.1.6 | `LWLabel_1.1.6_x64-setup.exe`、macOS arm64/x64 DMG、Linux amd64 AppImage / deb / rpm | 修复公式 `if/iif/coalesce` 惰性求值与 `replace("")`、小写 A1 引用列号、集成条件空值按 0 比较、XSLT 值 `$` 转义、队列暂停时中止挂起、打印中心 `^PQ` 参数残留、超长流水号精度、断点续传乱序确认丢失与 Base64 缺填充解码（2026-12-31） |
 | 1.1.5 | `LWLabel_1.1.5_x64-setup.exe`、macOS arm64/x64 DMG | 统一打印份数与 `^PQ` 校验；修复真实圆、实际对象包围盒、跨轴/分组镜像、跨零点班次与每批单次切纸；加固模板包路径、审批留痕、归档 ID、字体授权及密码面板；清理 36 语言命令目录品牌文案（2026-12-30） |
 | 1.1.4 | `LWLabel_1.1.4_x64-setup.exe`、macOS arm64/x64 DMG | 修复自有 XML 往返、动态图片与连接串处理、修改密码 PBKDF2 加固、上次打印数量与打印记账；36 种语言与官网清理第三方品牌文案并补充商标免责声明（2026-12-30） |
 | 0.0.67（0.67） | `LWLabel_0.0.67_x64-setup.exe` | 修复双击 / 文件关联打开 `.lw` 后点「保存」仍弹出另存为并提示覆盖：设计文件原位保存改走 Rust 命令直接写盘，不再受 Tauri fs 作用域限制；首次保存与「另存为」仍正常弹出保存对话框 |
